@@ -53,7 +53,55 @@ namespace {
         return rect.adjusted(inset, inset, -inset, -inset);
     }
 
-    void DrawCardButton(GraphicsButton *button, QPainter *painter, const QIcon &icon){
+    const qreal GLYPH_GRID = 10.0;
+    const qreal GLYPH_STROKE = 1.2;
+
+    QPen GlyphPen(const QColor &ink){
+        return QPen(ink, GLYPH_STROKE, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    }
+
+    void BeginGlyph(QPainter *painter, const QRectF &box, const QColor &ink){
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->translate(box.topLeft());
+        painter->scale(box.width() / GLYPH_GRID, box.height() / GLYPH_GRID);
+        painter->setPen(GlyphPen(ink));
+        painter->setBrush(Qt::NoBrush);
+    }
+
+    void DrawCross(QPainter *painter, const QRectF &box, const QColor &ink){
+        BeginGlyph(painter, box, ink);
+        painter->drawLine(QPointF(1.5, 1.5), QPointF(8.5, 8.5));
+        painter->drawLine(QPointF(8.5, 1.5), QPointF(1.5, 8.5));
+        painter->restore();
+    }
+
+    void DrawSpeaker(QPainter *painter, const QRectF &box, const QColor &ink, bool muted){
+        BeginGlyph(painter, box, ink);
+        static const QPointF outline[] = {
+            QPointF(2.8, 3.4), QPointF(4.8, 3.4), QPointF(7.6, 0.9),
+            QPointF(7.6, 9.1), QPointF(4.8, 6.6), QPointF(2.8, 6.6),
+        };
+        painter->drawPolygon(outline, 6);
+        if(muted){
+            painter->drawLine(QPointF(3.0, 9.0), QPointF(9.5, 2.5));
+        } else {
+            const qreal r = 1.4;
+            painter->drawArc(QRectF(8.0 - r, 5.0 - r, 2 * r, 2 * r), -52 * 16, 104 * 16);
+        }
+        painter->restore();
+    }
+    void DrawAudible(QPainter *painter, const QRectF &box, const QColor &ink){
+        DrawSpeaker(painter, box, ink, false);
+    }
+    void DrawMuted(QPainter *painter, const QRectF &box, const QColor &ink){
+        DrawSpeaker(painter, box, ink, true);
+    }
+
+    typedef void (*GlyphFunction)(QPainter *, const QRectF &, const QColor &);
+
+    void DrawCardButton(GraphicsButton *button, QPainter *painter,
+                        const QIcon &icon, GlyphFunction glyph = nullptr){
         painter->save();
         const QRectF rect = button->boundingRect();
         const bool hovered = button->GetState() != GraphicsButton::NotHovered;
@@ -63,18 +111,21 @@ namespace {
                                   : Theme::Brush(Theme::VanillaPageBackground, 204));
         const int radius = button->GetTableView()->ScaleByDevice(CHIP_CORNER_RADIUS);
         painter->drawRoundedRect(rect, radius, radius);
-        painter->setRenderHint(QPainter::Antialiasing, false);
+        const Theme::Role ink = hovered ? Theme::VanillaPageBackground
+                                        : Theme::VanillaPageText;
         const QRectF inner = ButtonIconRect(button, rect);
-        const QPixmap pixmap = Theme::Fill(icon.pixmap(inner.size().toSize()),
-                                           hovered ? Theme::VanillaPageBackground
-                                                   : Theme::VanillaPageText);
-        painter->drawPixmap(inner, pixmap, QRect(QPoint(), pixmap.size()));
+        if(glyph){
+            glyph(painter, inner, Theme::Color(ink));
+        } else {
+            painter->setRenderHint(QPainter::Antialiasing, false);
+            const QPixmap pixmap = Theme::Fill(icon.pixmap(inner.size().toSize()), ink);
+            painter->drawPixmap(inner, pixmap, QRect(QPoint(), pixmap.size()));
+        }
         painter->restore();
     }
 
     void DrawCardCloseButton(CloseButton *button, QPainter *painter){
-        static const QIcon icon = Theme::Icon(QStringLiteral(":/resources/tableview/close.png"));
-        DrawCardButton(button, painter, icon);
+        DrawCardButton(button, painter, QIcon(), DrawCross);
     }
     void DrawCardCloneButton(CloneButton *button, QPainter *painter){
         static const QIcon clone = Theme::Icon(QStringLiteral(":/resources/tableview/clone.png"));
@@ -88,9 +139,7 @@ namespace {
         const bool muted = view && view->IsAudioMuted();
         const bool audible = view && view->RecentlyAudible();
         if(!muted && !audible) return;
-        static const QIcon muted_ = Theme::Icon(QStringLiteral(":/resources/tableview/muted.png"));
-        static const QIcon audible_ = Theme::Icon(QStringLiteral(":/resources/tableview/audible.png"));
-        DrawCardButton(button, painter, muted ? muted_ : audible_);
+        DrawCardButton(button, painter, QIcon(), muted ? DrawMuted : DrawAudible);
     }
 
     struct HeaderColors {
@@ -136,9 +185,7 @@ namespace {
         static QIcon up = Application::style()->standardIcon(QStyle::SP_TitleBarShadeButton);
         static QIcon table = Theme::Icon(QStringLiteral(":/resources/tableview/table.png"));
         static QIcon trash = Theme::Icon(QStringLiteral(":/resources/tableview/trash.png"));
-        static QIcon close = Theme::Icon(QStringLiteral(":/resources/tableview/close.png"));
         if(dynamic_cast<UpDirectoryButton*>(button)) return up;
-        if(dynamic_cast<CloseTableButton*>(button)) return close;
         return button->GetTableView()->IsDisplayingTrashTree() ? table : trash;
     }
 
@@ -189,8 +236,7 @@ namespace {
         const int side = gtv->ScaleByDevice(GADGETS_HEADER_ICON_SIZE);
         const QRect icon(qRound(rect.center().x() - side / 2.0),
                          qRound(rect.center().y() - side / 2.0), side, side);
-        const QPixmap pixmap = Theme::Fill(HeaderButtonIcon(button).pixmap(icon.size()), colors.strong);
-        painter->drawPixmap(icon, pixmap, QRect(QPoint(), pixmap.size()));
+        DrawCross(painter, icon, Theme::Color(colors.strong));
         painter->restore();
     }
 
@@ -217,10 +263,7 @@ namespace {
                               .translated(0.0, TableHeader::TextShift(GadgetsHeaderFont())),
                               Qt::AlignLeft | Qt::AlignVCenter, gtv->HeaderFilterPlaceholder());
         } else {
-            static QIcon close = Theme::Icon(QStringLiteral(":/resources/tableview/close.png"));
-            const QRect cross = filter->ClearRect().toRect();
-            const QPixmap pixmap = Theme::Fill(close.pixmap(cross.size()), colors.text);
-            painter->drawPixmap(cross, pixmap, QRect(QPoint(), pixmap.size()));
+            DrawCross(painter, filter->ClearRect().toRect(), Theme::Color(colors.text));
         }
         painter->restore();
     }
@@ -869,14 +912,7 @@ void GlassStyle::Render(NodeTitle *title, QPainter *painter) const {
 void GlassStyle::Render(SpotLight *light, QPainter *painter) const {
     const GraphicsTableView* parent = static_cast<GraphicsTableView*>(light->parentItem());
 
-    const bool p = light->GetType() == GraphicsTableView::PrimarySpotLight;
-    const bool h = light->GetType() == GraphicsTableView::HoveredSpotLight;
-    const bool l = light->GetType() == GraphicsTableView::LoadedSpotLight;
-
-    const int index =
-        p ? parent->m_PrimaryItemIndex :
-        h ? parent->m_HoveredItemIndex :
-        l ? light->GetIndex() : -1;
+    const int index = parent->m_HoveredItemIndex;
 
     if(index == -1 ||
        index >= parent->m_DisplayThumbnails.length())
@@ -919,12 +955,8 @@ void GlassStyle::Render(SpotLight *light, QPainter *painter) const {
 
     QPen pen;
 
-    const QColor fill = Theme::Color(p ? Theme::GlassSpotLightPrimary :
-                                     h ? Theme::GlassSpotLightHovered :
-                                         Theme::GlassSpotLightLoaded);
-    const QColor edge = Theme::Color(p ? Theme::GlassSpotLightPrimaryEdge :
-                                     h ? Theme::GlassSpotLightHoveredEdge :
-                                         Theme::GlassSpotLightLoadedEdge);
+    const QColor fill = Theme::Color(Theme::GlassSpotLightHovered);
+    const QColor edge = Theme::Color(Theme::GlassSpotLightHoveredEdge);
 
     const int r = fill.red();
     const int g = fill.green();

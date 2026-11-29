@@ -1195,7 +1195,7 @@ private slots:
         expect(0);
         first->SetStat({"3", "0.75"});
         second->SetStat({"3", "1.25"});
-        QVERIFY(!request("set", "gadgets/thumblist/@RightClickToRenameNode", true).contains("error"));
+        QVERIFY(!request("set", "gadgets/thumblist/@EnableAnimation", false).contains("error"));
         expect(3);
         QVERIFY(request("set", key, "invalid").contains("error"));
         expect(3);

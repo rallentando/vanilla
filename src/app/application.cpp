@@ -143,6 +143,8 @@ bool        Application::m_EnableCustomTitleBar = false;
 QString     Application::m_WindowEdgeColor = QStringLiteral("#000000");
 bool        Application::m_EnableTransparentWindow = false;
 bool        Application::m_TransparentWindowEffective = false;
+bool        Application::m_EnableTransparentWebPages = false;
+bool        Application::m_TransparentWebPagesEffective = false;
 bool        Application::m_EnableTranslucentPanels = false;
 QString     Application::m_ColorScheme = QStringLiteral("Auto");
 bool        Application::m_ReassertingColorScheme = false;
@@ -878,6 +880,7 @@ void Application::SaveGlobalSettings(){
     s.setValue(QStringLiteral("application/@EnableCustomTitleBar"),     m_EnableCustomTitleBar);
     s.setValue(QStringLiteral("application/@WindowEdgeColor"),          m_WindowEdgeColor);
     s.setValue(QStringLiteral("application/@EnableTransparentWindow"),     m_EnableTransparentWindow);
+    s.setValue(QStringLiteral("application/@EnableTransparentWebPages"), m_EnableTransparentWebPages);
     s.setValue(QStringLiteral("application/@EnableTranslucentPanels"),  m_EnableTranslucentPanels);
     s.setValue(QStringLiteral("application/@ColorScheme"),              m_ColorScheme);
     s.setValue(QStringLiteral("application/@EnableAutoSave"),           m_EnableAutoSave);
@@ -926,6 +929,7 @@ void Application::LoadGlobalSettings(){
     m_EnableCustomTitleBar     = s.value(QStringLiteral("application/@EnableCustomTitleBar"), false).value<bool>();
     m_WindowEdgeColor          = s.value(QStringLiteral("application/@WindowEdgeColor"), QStringLiteral("#000000")).value<QString>();
     m_EnableTransparentWindow     = s.value(QStringLiteral("application/@EnableTransparentWindow"), false).value<bool>();
+    m_EnableTransparentWebPages = s.value(QStringLiteral("application/@EnableTransparentWebPages"), false).value<bool>();
     m_EnableTranslucentPanels  = s.value(QStringLiteral("application/@EnableTranslucentPanels"), false).value<bool>();
     m_ColorScheme              = s.value(QStringLiteral("application/@ColorScheme"), QStringLiteral("Auto")).value<QString>();
     m_EnableAutoSave           = s.value(QStringLiteral("application/@EnableAutoSave"), true).value<bool>();
@@ -1108,6 +1112,7 @@ void Application::ApplyGraphicsApi(){
         BlurBehind::MainWindowMayBeTranslucent(qEnvironmentVariableIntValue("QT_WIDGETS_RHI"),
                                                qEnvironmentVariableIntValue("QT_WIDGETS_HIGHDPI_DOWNSCALE"),
                                                qgetenv("QT_WIDGETS_RHI_BACKEND"));
+    m_TransparentWebPagesEffective = m_EnableTransparentWebPages;
 }
 
 void Application::ApplyWidgetsRhi(bool enabled, QSGRendererInterface::GraphicsApi api, bool variable){
@@ -1276,6 +1281,10 @@ QString Application::WindowEdgeColor(){
 
 bool Application::EnableTransparentWindow(){
     return m_TransparentWindowEffective;
+}
+
+bool Application::EnableTransparentWebPages(){
+    return m_TransparentWindowEffective && m_TransparentWebPagesEffective;
 }
 
 void Application::TranslucentWindowUnsupported(){

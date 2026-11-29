@@ -759,8 +759,7 @@ bool LocalView::ThumbList_OpenNode(){
 
     if(Node *nd = GetHoveredNode()){
 
-        if(ScrollToChangeDirectory() ||
-           !ThumbList_DownDirectory()){
+        if(!ThumbList_DownDirectory()){
 
             OpenNode(nd);
             return true;
@@ -1932,7 +1931,7 @@ void LocalView::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
 }
 
 void LocalView::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *ev){
-    if(!ScrollBarAreaRect().contains(ev->pos()) && !ScrollToChangeDirectory())
+    if(!ScrollBarAreaRect().contains(ev->pos()))
         ThumbList_UpDirectory();
     ev->setAccepted(true);
 }
@@ -1992,15 +1991,6 @@ void LocalView::wheelEvent(QGraphicsSceneWheelEvent *ev){
             ev->setAccepted(true);
             return;
 
-        } else if(ScrollToChangeDirectory() &&
-                  ThumbnailAreaRect().contains(ev->pos())){
-
-            if(up) ThumbList_UpDirectory();
-            else   ThumbList_DownDirectory();
-
-            UpdateInPlaceNotifier(ev->pos(), ev->scenePos(), ignoreStatusBarMessage);
-            ev->setAccepted(true);
-            return;
         }
     }
     ignoreStatusBarMessage = false;

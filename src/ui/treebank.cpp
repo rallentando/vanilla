@@ -2237,7 +2237,7 @@ void TreeBank::PaintGadgetsNow(){
     if(m_CurrentView) m_CurrentView->OnBeforeStartingDisplayGadgets();
 }
 
-void TreeBank::AfterFinishingDisplayGadgets(){
+void TreeBank::AfterFinishingDisplayGadgets(bool showCurrentView){
     if(m_Gadgets && m_Gadgets->IsActive())
         m_Gadgets->Disconnect(this);
 
@@ -2250,11 +2250,13 @@ void TreeBank::AfterFinishingDisplayGadgets(){
             GetMainWindow()->SetWindowTitle(m_CurrentView->url().toString());
     }
 
-    if(m_CurrentView && m_CurrentView->size() != ViewSize() && !TreeBank::PurgeView())
-        m_CurrentView->resize(ViewSize());
+    if(showCurrentView){
+        if(m_CurrentView && m_CurrentView->size() != ViewSize() && !TreeBank::PurgeView())
+            m_CurrentView->resize(ViewSize());
 
-    if(m_CurrentView)
-        m_CurrentView->OnAfterFinishingDisplayGadgets();
+        if(m_CurrentView)
+            m_CurrentView->OnAfterFinishingDisplayGadgets();
+    }
 
     RestackChildWidgets(OverviewDown);
 }
@@ -2744,6 +2746,7 @@ void TreeBank::mouseMoveEvent(QMouseEvent *ev){
 }
 
 void TreeBank::mousePressEvent(QMouseEvent *ev){
+    if(ev->button() == Qt::RightButton) View::TakeRightButtonConsumed();
     QWidget::mousePressEvent(ev);
 }
 
@@ -2788,7 +2791,8 @@ void TreeBank::contextMenuEvent(QContextMenuEvent *ev){
     QWidget::contextMenuEvent(ev);
     if(ev->isAccepted()) return;
 
-    if(View::TakeRightButtonConsumed()){
+    if(ev->reason() == QContextMenuEvent::Mouse &&
+       View::TakeRightButtonConsumed()){
         ev->setAccepted(true);
         return;
     }

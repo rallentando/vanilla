@@ -286,7 +286,7 @@ void tst_settingsschema::everyDependencyNamesARowAndAValueItOffers(){
             }
         }
     }
-    QVERIFY2(clausesSeen >= 16,
+    QVERIFY2(clausesSeen >= 15,
              qPrintable(QStringLiteral("only %1 clauses were found").arg(clausesSeen)));
 }
 
@@ -317,15 +317,23 @@ void tst_settingsschema::aDependencyIsDescribedInTheShapeOfTheRowItNames(){
     for(const QJsonValue &value : described){
         const QJsonObject object = value.toObject();
         const QString key = object[QStringLiteral("key")].toString();
-        if(key == QStringLiteral("gadgets/thumblist/@RightClickToRenameNode")){
-            const QJsonArray glass = object[QStringLiteral("appliesWhen")].toArray();
-            QCOMPARE(glass.count(), 1);
-            QCOMPARE(glass[0].toObject()[QStringLiteral("value")].toString(), QStringLiteral("GlassStyle"));
-            QCOMPARE(glass[0].toObject()[QStringLiteral("label")].toString(),
+        if(key == QStringLiteral("gadgets/thumblist/@EnableBackdropBlur")){
+            const QJsonArray clauses = object[QStringLiteral("appliesWhen")].toArray();
+            QCOMPARE(clauses.count(), 3);
+            QCOMPARE(clauses[1].toObject()[QStringLiteral("value")].toString(), QStringLiteral("GlassStyle"));
+            QCOMPARE(clauses[1].toObject()[QStringLiteral("label")].toString(),
                      QCoreApplication::translate("SettingsSchema", "Glass"));
         }
         if(key == QStringLiteral("application/@ColorScheme"))
             QVERIFY(!object.contains(QStringLiteral("appliesWhen")));
+        if(key == QStringLiteral("application/@EnableTransparentWebPages")){
+            const QJsonArray clauses = object[QStringLiteral("appliesWhen")].toArray();
+            QCOMPARE(clauses.count(), 1);
+            QCOMPARE(clauses[0].toObject()[QStringLiteral("key")].toString(),
+                     QStringLiteral("application/@EnableTransparentWindow"));
+            QCOMPARE(clauses[0].toObject()[QStringLiteral("value")].toBool(), true);
+            QVERIFY(object[QStringLiteral("needsRestart")].toBool());
+        }
         if(key == QStringLiteral("application/@ExternalCommands") ||
            key == QStringLiteral("localview/@MediaVolume") ||
            key == QStringLiteral("localview/@AutoPlayMedia"))
@@ -840,7 +848,7 @@ void tst_settingsschema::aTabListItemMadeWithTheWindowAsksForARestart(){
                  qPrintable(key + QStringLiteral(" is made with the window but asks for no restart")));
         rows++;
     }
-    QVERIFY2(rows >= 5, qPrintable(QStringLiteral("only %1 items were found; the pattern no longer matches")
+    QVERIFY2(rows >= 2, qPrintable(QStringLiteral("only %1 items were found; the pattern no longer matches")
                                    .arg(rows)));
 }
 

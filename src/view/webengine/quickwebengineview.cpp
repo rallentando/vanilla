@@ -499,8 +499,9 @@ void QuickWebEngineView::OnLoadFinished(bool ok){
 
 void QuickWebEngineView::ApplyTheme(){
     if(!m_QmlWebEngineView) return;
-    const bool clear = Application::EnableTransparentWindow() &&
-        VanillaPage::IsTranslucentPage(url());
+    const bool clear = Application::EnableTransparentWebPages() ||
+        (Application::EnableTransparentWindow() &&
+         VanillaPage::IsTranslucentPage(url()));
     const QColor color = clear ? QColor(Qt::transparent) : QColor(Qt::white);
     if(color == m_BaseBackgroundColor) return;
     m_BaseBackgroundColor = color;

@@ -144,10 +144,6 @@ void tst_theme::lightColorsAreTheOnesTheCallSitesUsedToHold_data(){
     ROW(GlassThumbPrimary,  42,  99, 208,  77);
     ROW(GlassThumbHovered,                  255, 255, 255,  77);
     ROW(GlassThumbSelected,                 255, 200, 220, 170);
-    ROW(GlassSpotLightLoaded,               255, 255, 200,  44);
-    ROW(GlassSpotLightLoadedEdge,           255, 255, 200,  30);
-    ROW(GlassSpotLightPrimary,  42,  99, 208,  77);
-    ROW(GlassSpotLightPrimaryEdge,  42,  99, 208,  50);
     ROW(GlassSpotLightHovered,              255, 255, 255,  77);
     ROW(GlassSpotLightHoveredEdge,          255, 255, 255,  50);
     ROW(GlassBorder,                        255, 255, 255, 255);
@@ -295,10 +291,6 @@ void tst_theme::darkColorsAreTheOnesTheDarkPaletteMeans_data(){
     ROW(GlassThumbPrimary, 122, 162, 247,  90);
     ROW(GlassThumbHovered,                  255, 255, 255,  60);
     ROW(GlassThumbSelected,                 255, 170, 200, 150);
-    ROW(GlassSpotLightLoaded,               255, 255, 200,  44);
-    ROW(GlassSpotLightLoadedEdge,           255, 255, 200,  30);
-    ROW(GlassSpotLightPrimary, 122, 162, 247,  90);
-    ROW(GlassSpotLightPrimaryEdge, 122, 162, 247,  60);
     ROW(GlassSpotLightHovered,              255, 255, 255,  60);
     ROW(GlassSpotLightHoveredEdge,          255, 255, 255,  40);
     ROW(GlassBorder,                        255, 255, 255, 255);
@@ -415,7 +407,7 @@ void tst_theme::everyRoleHasAValue(){
                      qPrintable(QStringLiteral("role %1 is transparent black; a row is probably missing").arg(i)));
     }
 
-    QCOMPARE(static_cast<int>(Theme::RoleCount), 145);
+    QCOMPARE(static_cast<int>(Theme::RoleCount), 141);
 }
 
 void tst_theme::schemeSurvivesThePropertiesThatMatter(){
@@ -454,7 +446,6 @@ void tst_theme::schemeSurvivesThePropertiesThatMatter(){
     for(int s = 0; s < 2; s++){
         Theme::ApplyScheme(schemes[s]);
         for(Theme::Role role : {Theme::BarTabCurrentAccent, Theme::GlassThumbPrimary,
-                               Theme::GlassSpotLightPrimary, Theme::GlassSpotLightPrimaryEdge,
                                Theme::FlatPrimaryBorder, Theme::FlatShadowPrimary,
                                Theme::PlainAccent}){
             QCOMPARE(Theme::Color(role).rgb(), Theme::Color(Theme::VanillaPageAccent).rgb());

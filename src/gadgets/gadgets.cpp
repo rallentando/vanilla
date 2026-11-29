@@ -235,7 +235,7 @@ void Gadgets::Deactivate(){
 }
 
 void Gadgets::Dismiss(){
-    GraphicsTableView::Deactivate();
+    DeactivateLeavingViewHidden();
 
     QTimer::singleShot(0, this, &Gadgets::DisableAccessKey);
 
@@ -1803,15 +1803,6 @@ void Gadgets::wheelEvent(QGraphicsSceneWheelEvent *ev){
             ev->setAccepted(true);
             return;
 
-        } else if(ScrollToChangeDirectory() &&
-                  ThumbnailAreaRect().contains(ev->pos())){
-
-            if(up) ThumbList_UpDirectory();
-            else   ThumbList_DownDirectory();
-
-            UpdateInPlaceNotifier(ev->pos(), ev->scenePos(), ignoreStatusBarMessage);
-            ev->setAccepted(true);
-            return;
         }
     }
     ignoreStatusBarMessage = false;

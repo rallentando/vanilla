@@ -8,6 +8,7 @@
 #include "treebank.hpp"
 
 #include <QTimer>
+#include <QDir>
 #include <QDebug>
 #ifdef WEBENGINEVIEW
 #  include <QWebEngineSettings>
@@ -470,6 +471,11 @@ void EdgeWebView::ApplyPageSettings(){
                                                  COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_BALANCED);
     }
 
+    if(profile){
+        const QString folder = QDir::toNativeSeparators(QDir::cleanPath(Application::GetDownloadDirectory()));
+        profile->put_DefaultDownloadFolderPath(reinterpret_cast<LPCWSTR>(folder.utf16()));
+    }
+
 }
 
 QString BlankBackgroundJsCode(const QColor &color){
@@ -485,14 +491,15 @@ void EdgeWebView::ApplyTheme(){
     const QUrl uri = url();
     const bool wasClear = m_Impl->m_BaseBackgroundColor.isValid() &&
         m_Impl->m_BaseBackgroundColor.alpha() < 255;
-    const bool clear = Application::EnableTransparentWindow() &&
-        VanillaPage::IsTranslucentPage(uri);
+    const bool clear = Application::EnableTransparentWebPages() ||
+        (Application::EnableTransparentWindow() &&
+         VanillaPage::IsTranslucentPage(uri));
     m_Impl->m_BaseBackgroundColor = clear ? QColor(0, 0, 0, 1)
         : EdgeThemesDocument(uri) ? Theme::Color(Theme::PageBackground) : QColor(Qt::white);
     ApplyThemeToBackend();
     if(clear || wasClear) PaintHostWindow(wasClear && !clear);
 
-    if(uri == BLANK_URL && m_Impl && m_Impl->m_WebView)
+    if(uri == BLANK_URL && !clear && m_Impl && m_Impl->m_WebView)
         RunScript(BlankBackgroundJsCode(m_Impl->m_BaseBackgroundColor));
 }
 
@@ -503,7 +510,7 @@ void EdgeWebView::ApplyThemeToBackend(){
     if(SUCCEEDED(m_Impl->m_Controller->QueryInterface(IID_PPV_ARGS(&controller2))) &&
        controller2 && m_Impl->m_BaseBackgroundColor.isValid()){
         COREWEBVIEW2_COLOR color = {};
-        if(!EdgeThemesDocument(url())){
+        if(!EdgeThemesDocument(url()) && m_Impl->m_BaseBackgroundColor.alpha() == 255){
             color.A = 255;
             color.R = static_cast<BYTE>(m_Impl->m_BaseBackgroundColor.red());
             color.G = static_cast<BYTE>(m_Impl->m_BaseBackgroundColor.green());

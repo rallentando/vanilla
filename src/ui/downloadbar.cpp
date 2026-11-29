@@ -368,7 +368,6 @@ void DownloadPanel::Rebuild(){
     if(entries.size() > DOWNLOAD_PANEL_ROWS) entries = entries.mid(0, DOWNLOAD_PANEL_ROWS);
 
     QWidget *inner = new QWidget;
-    inner->setAutoFillBackground(false);
     QVBoxLayout *rowsLayout = new QVBoxLayout(inner);
     rowsLayout->setContentsMargins(0, 0, 0, 0);
     rowsLayout->setSpacing(0);
@@ -491,6 +490,7 @@ void DownloadPanel::Rebuild(){
     const int scrolled = m_Scroll->verticalScrollBar()->value();
     if(QWidget *old = m_Scroll->takeWidget()) old->deleteLater();
     m_Scroll->setWidget(inner);
+    inner->setAutoFillBackground(false);
     inner->show();
 
     const int rows = inner->sizeHint().height();

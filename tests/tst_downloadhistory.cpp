@@ -422,6 +422,19 @@ private slots:
         QVERIFY2(showFor.contains(QStringLiteral("setAttribute(Qt::WA_ShowWithoutActivating);")),
                  "the panel is not always shown without activating");
     }
+
+    void theRowsAreNotABoxOfTheirOwn(){
+        QFile file(QDir::cleanPath(QStringLiteral(VANILLA_SOURCE_DIR)) + QStringLiteral("/ui/downloadbar.cpp"));
+        QVERIFY2(file.open(QIODevice::ReadOnly), "the panel's source was not read; check VANILLA_SOURCE_DIR");
+        const QString source = QString::fromUtf8(file.readAll()).remove(QLatin1Char('\r'));
+
+        const int set = source.indexOf(QStringLiteral("m_Scroll->setWidget(inner);"));
+        QVERIFY2(set >= 0, "the rows are no longer put in the scroll area as 'inner'");
+        const int end = source.indexOf(QStringLiteral("\n}"), set);
+        const int off = source.indexOf(QStringLiteral("inner->setAutoFillBackground(false);"), set);
+        QVERIFY2(off > set && off < end,
+                 "the rows' ground is not turned off after 'setWidget': they are a dark box on the panel");
+    }
 };
 
 QTEST_MAIN(tst_downloadhistory)

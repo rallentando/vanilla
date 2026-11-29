@@ -49,8 +49,6 @@ public:
     virtual QGraphicsRectItem *CreateSelectRect(GraphicsTableView *gtv, QPointF pos) const = 0;
     virtual QRectF ThumbnailHitRect(const Thumbnail *thumb) const = 0;
 
-    virtual bool ScrollToChangeDirectory(bool value) const = 0;
-    virtual bool RightClickToRenameNode(bool value) const = 0;
     virtual bool UseGraphicsItemUpdate() const = 0;
     virtual bool DrawsScrollBarTrack() const { return true;}
     virtual bool CoversViewBehind(GraphicsTableView*) const { return false;}
@@ -116,8 +114,6 @@ public:
     QGraphicsRectItem *CreateSelectRect(GraphicsTableView *gtv, QPointF pos) const override;
     QRectF ThumbnailHitRect(const Thumbnail *thumb) const override;
 
-    bool ScrollToChangeDirectory(bool value) const override { return value;}
-    bool RightClickToRenameNode(bool value) const override { return value;}
     bool UseGraphicsItemUpdate() const override { return false;}
 
     bool NodeTitleDrawBorder() const override { return m_NodeTitleDrawBorder;}
@@ -174,8 +170,6 @@ public:
     QGraphicsRectItem *CreateSelectRect(GraphicsTableView *gtv, QPointF pos) const override;
     QRectF ThumbnailHitRect(const Thumbnail *thumb) const override;
 
-    bool ScrollToChangeDirectory(bool) const override { return false;}
-    bool RightClickToRenameNode(bool) const override { return false;}
     bool UseGraphicsItemUpdate() const override { return true;}
 
     bool NodeTitleDrawBorder() const override { return false;}

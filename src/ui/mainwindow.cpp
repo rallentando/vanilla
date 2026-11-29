@@ -1145,10 +1145,17 @@ void MainWindow::ShowWithFirstFrame(){
     const bool cloaked = SUCCEEDED(::DwmSetWindowAttribute(hwnd, 13, &cloak, sizeof(cloak)));
     show();
     if(cloaked && Application::IsRestoringWindows()){
+        const auto settled = [this](){
+            QWindow *window = windowHandle();
+            return window && window->isExposed() && size() == window->size();
+        };
+        const QSize shown = size();
         QElapsedTimer waiting;
         waiting.start();
-        while(!(windowHandle() && windowHandle()->isExposed()) && waiting.elapsed() < 150)
+        while(!settled() && waiting.elapsed() < 150)
             QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents | QEventLoop::WaitForMoreEvents, 20);
+        if(size() != shown && windowHandle() && windowHandle()->isExposed())
+            repaint();
     }
     if(cloaked){
         cloak = FALSE;

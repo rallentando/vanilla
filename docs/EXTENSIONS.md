@@ -17,10 +17,22 @@ vanilla で Chrome 拡張（Manifest V3）がどこまで動くかを、拡張�
 
 Qt WebEngine のビューのうち `QuickWebEngineView`（ディレクトリ名の `;qwev`）では、上の前提と表に加えて次のものが動かない。
 
-- 拡張の worker が受け取る `sender.tab.id` が本物のタブ id にならない（文書ごとの番号になる）。worker からそのタブへ送る操作（`tabs.sendMessage` など）は `No tab with id` で失敗する。Vimium では、スクロールなどページの中で済む操作は動き、リンクのヒント（`f`）は出ない
+- 拡張の worker が受け取る `sender.tab.id` が本物のタブ id にならない（文書ごとの番号になる）。worker からそのタブへ送る操作（`tabs.sendMessage` など）は `No tab with id` で失敗する。Vimium では、スクロールなどページの中で済む操作は動き、リンクのヒント（`f`）は出ない。Vimium のポップアップは「Vimium is not allowed to run on this page」と出る
 - `sidePanel` は使えない。サイドパネルを開く拡張のボタンは、代わりにポップアップの窓を開く
 - `offscreen`・`downloads`・`identity` は使えない（`not available in this view`）。SingleFile は保存まで届かず、DeepL はログインできない
 - 寝ている worker を、ボタン・右クリックの項目・ショートカットのイベントでは起こさない。worker が寝ている間は、そのイベントはその場では届かない
+
+## Chrome と動きが違うところ
+
+- **Qt WebEngine**
+  - `scripting.insertCSS` の `origin: 'USER'` の CSS は、文書と、その拡張の content script が作った shadow root に効く。ページ自身が作った shadow root の中には効かない
+  - `scripting.removeCSS` で外れるのは、入れたときと同じ `origin` を指定した CSS だけ
+  - `downloads.search` は `id` を指定したときだけ答える。ほかの条件で探すと空の配列になる
+  - `declarativeNetRequest` の規則のうち、次のものは効かない: ヘッダーを書き換える規則（`modifyHeaders`）、`regexSubstitution` の redirect、拡張のページへの `transform`、タブを指定した規則、応答ヘッダーを条件にする規則
+- **Edge WebView2**
+  - 拡張が `chrome.downloads` で保存するファイルは vanilla の保存先へ出る。「ダウンロードごとに尋ねる」の設定でも尋ねない。保存先を変えた直後は、新しくタブを開くまで前の保存先へ出ることがある
+  - タブの中に埋め込まれた拡張のページ（Vimium の Vomnibar など）から worker へ送ったメッセージの `sender.tab.id` は、拡張に `scripting` の権限があるときだけ vanilla のタブの id になる。権限が無いときは WebView2 自身の id のままで、`tabs` の操作に使うと `No tab with id` で失敗する
+  - ポップアップは `window.close()` で閉じる。サイドパネルは閉じない
 
 ## 方針: 仕様には追従しない
 
@@ -82,9 +94,9 @@ Chrome で権限の要る名前空間（`alarms` / `scripting` / `userScripts` �
 | `declarativeNetRequest` | `getDynamicRules` | ○ | ○ |
 |  | `getEnabledRulesets` | ○ | ○ |
 |  | `getSessionRules` | ○ | ○ |
-|  | `updateDynamicRules` | × | ○ |
+|  | `updateDynamicRules` | ○ | ○ |
 |  | `updateEnabledRulesets` | ○ | ○ |
-|  | `updateSessionRules` | × | ○ |
+|  | `updateSessionRules` | ○ | ○ |
 | `downloads` | `cancel` | ○ | ○ |
 |  | `download` | ○ | ○※ |
 |  | `erase` | ○ | ○ |

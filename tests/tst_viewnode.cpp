@@ -116,6 +116,7 @@ private slots:
     void theRestoreGivesTheWindowOfTheIdItsNode();
 
     void overviewSharesTheWebViewAreaAndLeavesCompanionsAlone();
+    void openingATabFromTheOverviewLeavesTheOldPageHidden();
     void showingAnAlreadyVisibleEngineViewDoesNotJiggleItsSize();
     void showingATabStampsItsLastAccessWhicheverEngineShowsIt();
     void aFinishedLoadTakesItsThumbnailWhateverTheBarShows();
@@ -1296,6 +1297,7 @@ void tst_viewnode::theTabMenuGoesInTheOverviewsOrder(){
     QCOMPARE(names, QStringList()
              << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow")
              << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("RenameNode")
+             << QStringLiteral("CopyNodeUrl")
              << QStringLiteral("DirectorySettings") << QStringLiteral("ReloadNode")
              << QStringLiteral("MakeDirectory") << QStringLiteral("MakeDirectoryWithSelectedNode")
              << QStringLiteral("MakeDirectoryWithSameDomainNode")
@@ -1517,6 +1519,37 @@ void tst_viewnode::overviewSharesTheWebViewAreaAndLeavesCompanionsAlone(){
     QVERIFY(repaint != -1);
     QVERIFY2(hide > repaint,
              "a native page is hidden before the overview is painted");
+}
+
+void tst_viewnode::openingATabFromTheOverviewLeavesTheOldPageHidden(){
+    const QString tree = TreeBankSource();
+    const QString gadgets = SourceFile(QStringLiteral("/gadgets/gadgets.cpp"));
+    const QString table = SourceFile(QStringLiteral("/gadgets/graphicstableview.cpp"));
+    QVERIFY2(!tree.isEmpty() && !gadgets.isEmpty() && !table.isEmpty(),
+             "sources were not read; check VANILLA_SOURCE_DIR");
+
+    const QString dismiss = BodyOf(gadgets, QStringLiteral("void Gadgets::Dismiss()"));
+    QVERIFY(!dismiss.isEmpty());
+    QVERIFY2(dismiss.contains(QStringLiteral("DeactivateLeavingViewHidden()")),
+             "dismissing the overview shows the tab it was opened from");
+    QVERIFY2(!dismiss.contains(QStringLiteral("GraphicsTableView::Deactivate()")),
+             "dismissing the overview shows the tab it was opened from");
+
+    QVERIFY(BodyOf(table, QStringLiteral("void GraphicsTableView::Deactivate()"))
+            .contains(QStringLiteral("Close(true)")));
+    QVERIFY(BodyOf(table, QStringLiteral("void GraphicsTableView::DeactivateLeavingViewHidden()"))
+            .contains(QStringLiteral("Close(false)")));
+    QVERIFY(BodyOf(table, QStringLiteral("void GraphicsTableView::Close(bool showCurrentView)"))
+            .contains(QStringLiteral("AfterFinishingDisplayGadgets(showCurrentView)")));
+
+    const QString after =
+        BodyOf(tree, QStringLiteral("void TreeBank::AfterFinishingDisplayGadgets(bool showCurrentView)"));
+    QVERIFY(!after.isEmpty());
+    const int guard = after.indexOf(QStringLiteral("if(showCurrentView)"));
+    const int show = after.indexOf(QStringLiteral("m_CurrentView->OnAfterFinishingDisplayGadgets()"));
+    QVERIFY(guard != -1 && show != -1);
+    QVERIFY2(show > guard && show < BodyOf(after.mid(guard), QStringLiteral("if(showCurrentView)")).length() + guard,
+             "the tab the overview was opened from is shown whatever the caller asked");
 }
 
 void tst_viewnode::showingAnAlreadyVisibleEngineViewDoesNotJiggleItsSize(){

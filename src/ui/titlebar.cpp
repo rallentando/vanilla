@@ -479,6 +479,7 @@ void TitleBar::Trigger(Button button){
     switch(button){
     case MenuButton: {
         QMenu *menu = m_MainWindow->GetTreeBank()->GlobalContextMenu();
+        PopupOpener::Install(menu, this, ButtonRect(MenuButton));
         menu->exec(mapToGlobal(ButtonRect(MenuButton).bottomLeft() + QPoint(0, 1)));
         delete menu;
         if(Application::GetCurrentWindow() == m_MainWindow) m_MainWindow->SetFocus();

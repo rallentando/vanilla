@@ -320,12 +320,23 @@ void Rules::AddRuleset(const QString &extensionId, const QByteArray &json, Skipp
                     continue;
                 }
                 rule.redirect = QUrl(QStringLiteral("chrome-extension://") + extensionId + path);
+            } else if(redirect.contains(QStringLiteral("transform"))){
+                const QJsonValue json = redirect[QStringLiteral("transform")];
+                QSharedPointer<Transform> transform(new Transform);
+                const Transform::Reading reading =
+                    json.isObject() ? Transform::FromJson(json.toObject(), transform.data()) : Transform::Malformed;
+                if(reading != Transform::Read){
+                    if(reading == Transform::NotWorkedOut) left.computedRedirect++;
+                    else left.malformed++;
+                    continue;
+                }
+                rule.transform = transform;
             } else {
                 left.computedRedirect++;
                 continue;
             }
-            if(!rule.redirect.isValid() || rule.redirect.isEmpty() ||
-               rule.redirect.scheme() == QStringLiteral("javascript")){
+            if(!rule.transform && (!rule.redirect.isValid() || rule.redirect.isEmpty() ||
+               rule.redirect.scheme() == QStringLiteral("javascript"))){
                 left.malformed++;
                 continue;
             }
@@ -574,8 +585,11 @@ Decision Rules::Evaluate(const Request &request) const {
         }
         if(decision.kind != Decision::None) continue;
         if(rule->action == RedirectTo){
+            const QUrl to = rule->transform ? rule->transform->Apply(request.url) : rule->redirect;
+            if(to == request.url) continue;
+            if(rule->transform && (!to.isValid() || to.host().isEmpty())) continue;
             decision.kind = Decision::Redirect;
-            decision.redirect = rule->redirect;
+            decision.redirect = to;
         } else if(rule->action == UpgradeScheme &&
                   request.url.scheme() == QStringLiteral("http")){
             decision.kind = Decision::Redirect;
@@ -583,13 +597,147 @@ Decision Rules::Evaluate(const Request &request) const {
             decision.redirect.setScheme(QStringLiteral("https"));
         }
     }
-    if(decision.kind == Decision::Redirect &&
-       (decision.redirect == request.url || type == WebSocket)){
+    if(decision.kind == Decision::Redirect && type == WebSocket){
         Decision none;
         none.frameAllows = decision.frameAllows;
         return none;
     }
     return decision;
+}
+
+namespace {
+
+    QString EscapedParam(const QString &text){
+        return QString::fromLatin1(QUrl::toPercentEncoding(text, QByteArrayLiteral("!~*'() "))
+                                   .replace(' ', '+'));
+    }
+
+    int DefaultPort(const QString &scheme){
+        if(scheme == QStringLiteral("http")) return 80;
+        if(scheme == QStringLiteral("https")) return 443;
+        if(scheme == QStringLiteral("ftp")) return 21;
+        return -1;
+    }
+
+    bool IsPort(const QString &port){
+        if(port.isEmpty()) return true;
+        if(port.size() > 5) return false;
+        for(const QChar c : port) if(c < QLatin1Char('0') || c > QLatin1Char('9')) return false;
+        return port.toInt() <= 65535;
+    }
+
+}
+
+Rules::Transform::Reading Rules::Transform::FromJson(const QJsonObject &json, Transform *transform){
+    static const QStringList parts = {
+        QStringLiteral("scheme"), QStringLiteral("host"), QStringLiteral("port"), QStringLiteral("path"),
+        QStringLiteral("query"), QStringLiteral("fragment"), QStringLiteral("username"), QStringLiteral("password") };
+    for(const QString &key : json.keys())
+        if(!parts.contains(key) && key != QStringLiteral("queryTransform")) return NotWorkedOut;
+
+    std::optional<QString> *fields[] = {
+        &transform->scheme, &transform->host, &transform->port, &transform->path,
+        &transform->query, &transform->fragment, &transform->username, &transform->password };
+    for(int i = 0; i < parts.size(); i++){
+        if(!json.contains(parts.at(i))) continue;
+        const QJsonValue value = json[parts.at(i)];
+        if(!value.isString()) return Malformed;
+        *fields[i] = value.toString();
+    }
+    if(transform->scheme){
+        const QString &scheme = *transform->scheme;
+        if(scheme == QStringLiteral("chrome-extension")) return NotWorkedOut;
+        if(scheme != QStringLiteral("http") && scheme != QStringLiteral("https") &&
+           scheme != QStringLiteral("ftp")) return Malformed;
+    }
+    if(transform->port && !IsPort(*transform->port)) return Malformed;
+    if(transform->query && !transform->query->isEmpty() && !transform->query->startsWith(QLatin1Char('?')))
+        return Malformed;
+    if(transform->fragment && !transform->fragment->isEmpty() && !transform->fragment->startsWith(QLatin1Char('#')))
+        return Malformed;
+
+    if(json.contains(QStringLiteral("queryTransform"))){
+        if(transform->query) return Malformed;
+        const QJsonValue value = json[QStringLiteral("queryTransform")];
+        if(!value.isObject()) return Malformed;
+        const QJsonObject query = value.toObject();
+        for(const QString &key : query.keys())
+            if(key != QStringLiteral("removeParams") && key != QStringLiteral("addOrReplaceParams")) return NotWorkedOut;
+        if(query.contains(QStringLiteral("removeParams"))){
+            const QJsonValue list = query[QStringLiteral("removeParams")];
+            if(!list.isArray()) return Malformed;
+            for(const QJsonValue &key : list.toArray()){
+                if(!key.isString()) return Malformed;
+                transform->removeParams.insert(EscapedParam(key.toString()));
+            }
+        }
+        if(query.contains(QStringLiteral("addOrReplaceParams"))){
+            const QJsonValue list = query[QStringLiteral("addOrReplaceParams")];
+            if(!list.isArray()) return Malformed;
+            for(const QJsonValue &item : list.toArray()){
+                if(!item.isObject()) return Malformed;
+                const QJsonObject param = item.toObject();
+                for(const QString &key : param.keys())
+                    if(key != QStringLiteral("key") && key != QStringLiteral("value") &&
+                       key != QStringLiteral("replaceOnly")) return NotWorkedOut;
+                if(!param[QStringLiteral("key")].isString() || !param[QStringLiteral("value")].isString())
+                    return Malformed;
+                if(param.contains(QStringLiteral("replaceOnly")) && !param[QStringLiteral("replaceOnly")].isBool())
+                    return Malformed;
+                Param added;
+                added.key = EscapedParam(param[QStringLiteral("key")].toString());
+                added.value = EscapedParam(param[QStringLiteral("value")].toString());
+                added.replaceOnly = param[QStringLiteral("replaceOnly")].toBool(false);
+                transform->addOrReplaceParams << added;
+            }
+        }
+    }
+    return Read;
+}
+
+QUrl Rules::Transform::Apply(const QUrl &url) const {
+    QUrl to = url;
+    if(scheme) to.setScheme(*scheme);
+    if(host) to.setHost(*host);
+    if(port) to.setPort(port->isEmpty() ? -1 : port->toInt());
+    if(path) to.setPath(path->startsWith(QLatin1Char('/')) ? *path : QLatin1Char('/') + *path, QUrl::TolerantMode);
+    if(query) to.setQuery(query->isEmpty() ? QString() : query->mid(1));
+
+    if(!removeParams.isEmpty() || !addOrReplaceParams.isEmpty()){
+        QList<Param> left = addOrReplaceParams;
+        QStringList kept;
+        bool changed = false;
+        if(to.hasQuery()){
+            for(const QString &part : to.query(QUrl::FullyEncoded).split(QLatin1Char('&'), Qt::SkipEmptyParts)){
+                const int equals = part.indexOf(QLatin1Char('='));
+                const QString key = equals < 0 ? part : part.left(equals);
+                const QString value = equals < 0 ? QString() : part.mid(equals + 1);
+                if(removeParams.contains(key)){ changed = true; continue; }
+                int found = -1;
+                for(int i = 0; i < left.size() && found < 0; i++) if(left.at(i).key == key) found = i;
+                if(found < 0){
+                    kept << key + QLatin1Char('=') + value;
+                    continue;
+                }
+                changed = true;
+                kept << key + QLatin1Char('=') + left.at(found).value;
+                left.removeAt(found);
+            }
+        }
+        for(const Param &param : std::as_const(left)){
+            if(param.replaceOnly) continue;
+            kept << param.key + QLatin1Char('=') + param.value;
+            changed = true;
+        }
+        if(changed) to.setQuery(kept.isEmpty() ? QString() : kept.join(QLatin1Char('&')));
+    }
+
+    if(fragment) to.setFragment(fragment->isEmpty() ? QString() : fragment->mid(1));
+    if(username) to.setUserName(username->isEmpty() ? QString() : *username, QUrl::TolerantMode);
+    if(password) to.setPassword(password->isEmpty() ? QString() : *password, QUrl::TolerantMode);
+    if((port || scheme) && to.port() == DefaultPort(to.scheme())) to.setPort(-1);
+    if(path) to = to.adjusted(QUrl::NormalizePathSegments);
+    return to;
 }
 
 QString Framed::KeyOf(const QUrl &url){

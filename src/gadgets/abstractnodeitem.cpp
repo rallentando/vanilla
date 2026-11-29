@@ -183,12 +183,7 @@ void AbstractNodeItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
     }
     if(ev->button() == Qt::RightButton){
 
-        if(GraphicsTableView::RightClickToRenameNode() &&
-           m_Node->TitleEditable()){
-
-            ev->setAccepted(m_TableView->ThumbList_RenameNode());
-
-        } else if(QMenu *menu = m_TableView->CreateNodeMenu()){
+        if(QMenu *menu = m_TableView->CreateNodeMenu()){
 
             menu->exec(ev->screenPos());
             delete menu;
@@ -238,21 +233,6 @@ void AbstractNodeItem::mouseMoveEvent(QGraphicsSceneMouseEvent *ev){
         list << m_TableView->GetHoveredSpotLight()->boundingRect();
     }
 
-    if(m_TableView->GetPrimarySpotLight() &&
-       m_TableView->GetHoveredItemIndex() != m_TableView->GetPrimaryItemIndex() &&
-       ((m_TableView->GetPrimaryThumbnail() &&
-         m_TableView->GetPrimaryThumbnail()->isSelected()) ||
-        (m_TableView->GetPrimaryNodeTitle() &&
-         m_TableView->GetPrimaryNodeTitle()->isSelected()))){
-        list << m_TableView->GetPrimarySpotLight()->boundingRect();
-    }
-
-    foreach(SpotLight *light, m_TableView->GetLoadedSpotLights()){
-        if(scene()->selectedItems().contains(light)){
-            list << light->boundingRect();
-        }
-    }
-
     foreach(QGraphicsItem *item, scene()->selectedItems()){
         list << item->boundingRect().translated(item->pos());
     }
@@ -261,21 +241,6 @@ void AbstractNodeItem::mouseMoveEvent(QGraphicsSceneMouseEvent *ev){
 
     if(m_TableView->GetHoveredSpotLight()){
         list << m_TableView->GetHoveredSpotLight()->boundingRect();
-    }
-
-    if(m_TableView->GetPrimarySpotLight() &&
-       m_TableView->GetHoveredItemIndex() != m_TableView->GetPrimaryItemIndex() &&
-       ((m_TableView->GetPrimaryThumbnail() &&
-         m_TableView->GetPrimaryThumbnail()->isSelected()) ||
-        (m_TableView->GetPrimaryNodeTitle() &&
-         m_TableView->GetPrimaryNodeTitle()->isSelected()))){
-        list << m_TableView->GetPrimarySpotLight()->boundingRect();
-    }
-
-    foreach(SpotLight *light, m_TableView->GetLoadedSpotLights()){
-        if(scene()->selectedItems().contains(light)){
-            list << light->boundingRect();
-        }
     }
 
     foreach(QGraphicsItem *item, scene()->selectedItems()){

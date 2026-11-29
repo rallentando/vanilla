@@ -11,10 +11,13 @@
 #include <QList>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSharedPointer>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
 #include <QVector>
+
+#include <optional>
 
 namespace Dnr {
 
@@ -95,11 +98,22 @@ private:
     enum Action { Allow, AllowAllRequests, Block, UpgradeScheme, RedirectTo };
     enum DomainType { AnyParty, FirstParty, ThirdParty };
 
+    struct Transform {
+        std::optional<QString> scheme, host, port, path, query, fragment, username, password;
+        QSet<QString> removeParams;
+        struct Param { QString key, value; bool replaceOnly = false; };
+        QList<Param> addOrReplaceParams;
+        QUrl Apply(const QUrl &url) const;
+        enum Reading { Read, NotWorkedOut, Malformed };
+        static Reading FromJson(const QJsonObject &json, Transform *transform);
+    };
+
     struct Rule {
         int extension = 0;
         quint64 rank = 0;
         Action action = Block;
         QUrl redirect;
+        QSharedPointer<const Transform> transform;
         quint32 types = 0;
         QList<QByteArray> methods;
         QList<QByteArray> excludedMethods;

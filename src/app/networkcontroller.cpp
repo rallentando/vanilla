@@ -537,7 +537,6 @@ NetworkAccessManager::NetworkAccessManager(QString id)
     , m_UserAgent(QString())
     , m_UserAgentBrand(QString())
     , m_UserAgentFullVersion(QString())
-    , m_SslProtocol(QSsl::UnknownProtocol)
 #ifdef WEBENGINEVIEW
     , m_Profile(WrapProfile(new QWebEngineProfile(NetworkController::ProfileStorageName(id))))
 #endif
@@ -822,13 +821,6 @@ QNetworkReply* NetworkAccessManager::createRequest(Operation op,
                                                    QIODevice *out){
     QNetworkRequest newreq = CompletedRequest(req, ResolvedUserAgent());
 
-    if(m_SslProtocol != QSsl::UnknownProtocol &&
-       (req.url().scheme() == QStringLiteral("https") || req.url().scheme() == QStringLiteral("ftps"))){
-        QSslConfiguration sslConfig = newreq.sslConfiguration();
-        sslConfig.setProtocol(m_SslProtocol);
-        newreq.setSslConfiguration(sslConfig);
-    }
-
     QNetworkReply *rep = QNetworkAccessManager::createRequest(op, newreq, out);
 
     connect(rep,  &QNetworkReply::errorOccurred,
@@ -1009,99 +1001,6 @@ QNetworkRequest NetworkAccessManager::CompletedRequest(const QNetworkRequest &re
     }
 
     return completed;
-}
-
-void NetworkAccessManager::SetProxy(QString proxySet){
-#ifndef QT_NO_NETWORKPROXY
-    QStringList set = proxySet.split(QStringLiteral(" "));
-    set.takeFirst();
-    if(set.length() < 1) return;
-
-    QString type = QString();
-    QString host = QString();
-    QString user = QString();
-    QString pass = QString();
-    int port = 1080;
-
-    QStringList addrplus;
-    QStringList hostplus;
-    QStringList userplus;
-
-    if(set.length() == 2){
-        type = set[0];
-        addrplus = set[1].split(QStringLiteral("@"));
-    } else {
-        type = QStringLiteral("default");
-        addrplus = set[0].split(QStringLiteral("@"));
-    }
-
-    if(addrplus.length() == 2){
-        userplus = addrplus[0].split(QStringLiteral(":"));
-        hostplus = addrplus[1].split(QStringLiteral(":"));
-        if(userplus.length() == 2){
-            user = userplus[0];
-            pass = userplus[1];
-        } else {
-            user = userplus[0];
-        }
-    } else {
-        hostplus = addrplus[0].split(QStringLiteral(":"));
-    }
-
-    if(hostplus.length() == 2){
-        host = hostplus[0];
-        port = hostplus[1].toInt();
-    } else {
-        host = hostplus[0];
-    }
-
-    if(!host.isEmpty() && proxy().hostName() != host){
-        QNetworkProxy proxy;
-        if     (Application::ExactMatch(QStringLiteral("[dD]efault(?:[pP]roxy)?"), type))
-            proxy.setType(QNetworkProxy::DefaultProxy);
-        else if(Application::ExactMatch(QStringLiteral("[sS]ocks5?(?:[pP]roxy)?"), type))
-            proxy.setType(QNetworkProxy::Socks5Proxy);
-        else if(Application::ExactMatch(QStringLiteral("[hH]ttp(?:[pP]roxy)?"), type))
-            proxy.setType(QNetworkProxy::HttpProxy);
-        else if(Application::ExactMatch(QStringLiteral("[hH]ttp[cC]aching(?:[pP]roxy)?"), type))
-            proxy.setType(QNetworkProxy::HttpCachingProxy);
-        else if(Application::ExactMatch(QStringLiteral("[fF]tp[cC]aching(?:[pP]roxy)?"), type))
-            proxy.setType(QNetworkProxy::FtpCachingProxy);
-        else
-            proxy.setType(QNetworkProxy::DefaultProxy);
-
-        if(!host.isEmpty()) proxy.setHostName(host);
-        if(!user.isEmpty()) proxy.setUser(user);
-        if(!pass.isEmpty()) proxy.setPassword(pass);
-        proxy.setPort(static_cast<quint16>(port));
-        setProxy(proxy);
-    }
-#else
-    Q_UNUSED(proxySet)
-#endif
-}
-
-QSsl::SslProtocol NetworkAccessManager::SslProtocolForSetting(const QString &sslSet){
-    const QString version = sslSet.split(QStringLiteral(" ")).last();
-
-    if     (Application::ExactMatch(QStringLiteral("[tT][lL][sS][vV](?:ersion)?1.2"), version))
-        return QSsl::TlsV1_2;
-    else if(Application::ExactMatch(QStringLiteral("[aA]ny(?:[pP]rotocol)?"), version))
-        return QSsl::AnyProtocol;
-    else if(Application::ExactMatch(QStringLiteral("[sS]ecure(?:[pP]rotocol)?"), version))
-        return QSsl::SecureProtocols;
-
-    else if(Application::ExactMatch(QStringLiteral("[tT][lL][sS][vV](?:ersion)?1(?:.0)?"), version) ||
-            Application::ExactMatch(QStringLiteral("[tT][lL][sS][vV](?:ersion)?1.1"), version) ||
-            Application::ExactMatch(QStringLiteral("[tT][lL][sS][vV](?:ersion)?1(?:.0)?"
-                                                   "[sS][sS][lL][vV](?:ersion)?3(?:.0)?"), version))
-        return QSsl::SecureProtocols;
-
-    return QSsl::UnknownProtocol;
-}
-
-void NetworkAccessManager::SetSslProtocol(QString sslSet){
-    m_SslProtocol = SslProtocolForSetting(sslSet);
 }
 
 #ifdef WEBENGINEVIEW
@@ -1738,18 +1637,6 @@ void NetworkController::SetUserAgent(NetworkAccessManager *nam, QStringList set)
     nam->SetUserAgent(set[pos]);
 }
 
-void NetworkController::SetProxy(NetworkAccessManager *nam, QStringList set){
-    int pos = set.indexOf(QRegularExpression(QStringLiteral("\\A[pP][rR][oO][xX][yY] [^ ].*")));
-    if(pos == -1) return;
-    nam->SetProxy(set[pos]);
-}
-
-void NetworkController::SetSslProtocol(NetworkAccessManager *nam, QStringList set){
-    int pos = set.indexOf(QRegularExpression(QStringLiteral("\\A[sS][sS][lL] [^ ]+")));
-    if(pos == -1) return;
-    nam->SetSslProtocol(set[pos]);
-}
-
 #ifdef WEBENGINEVIEW
 QWebEngineProfile* NetworkController::InspectorProfile(){
     static QWebEngineProfile *profile = nullptr;
@@ -2138,8 +2025,6 @@ NetworkAccessManager* NetworkController::GetNetworkAccessManager(QString id, QSt
         InitializeNetworkAccessManager(id, QList<QNetworkCookie>());
     NetworkAccessManager *nam = m_NetworkAccessManagerTable[id];
     SetUserAgent(nam, set);
-    SetProxy(nam, set);
-    SetSslProtocol(nam, set);
     return nam;
 }
 
@@ -2147,12 +2032,7 @@ NetworkAccessManager* NetworkController::CopyNetworkAccessManager(QString bef, Q
     NetworkAccessManager *bnam = GetNetworkAccessManager(bef);
     InitializeNetworkAccessManager(aft, bnam->GetNetworkCookieJar()->GetPersistableCookies());
     NetworkAccessManager *nam = m_NetworkAccessManagerTable[aft];
-#ifndef QT_NO_NETWORKPROXY
-    nam->setProxy(bnam->proxy());
-#endif
     SetUserAgent(nam, set);
-    SetProxy(nam, set);
-    SetSslProtocol(nam, set);
     return nam;
 }
 
@@ -2165,8 +2045,6 @@ NetworkAccessManager* NetworkController::MoveNetworkAccessManager(QString bef, Q
         m_NetworkAccessManagerTable.remove(bef);
     }
     SetUserAgent(nam, set);
-    SetProxy(nam, set);
-    SetSslProtocol(nam, set);
     return nam;
 }
 
@@ -2304,8 +2182,6 @@ NetworkAccessManager* NetworkController::PlaceSpace(const QString &from, const Q
     InitializeNetworkAccessManager(to, m_HeldCookies.take(from));
     NetworkAccessManager *nam = m_NetworkAccessManagerTable[to];
     SetUserAgent(nam, set);
-    SetProxy(nam, set);
-    SetSslProtocol(nam, set);
     return nam;
 }
 

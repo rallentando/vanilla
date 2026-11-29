@@ -118,6 +118,8 @@ void tst_vanillapage::onlyTheTwoPagesAreThisSchemes(){
         const QByteArray code = file.readAll();
         QVERIFY2(code.contains("Application::EnableTransparentWindow() &&") &&
                  code.contains("VanillaPage::IsTranslucentPage("), qPrintable(view));
+        QVERIFY2(code.contains("const bool clear = Application::EnableTransparentWebPages() ||"),
+                 qPrintable(view));
         QVERIFY2(!code.contains("VanillaPage::IsStartUrl("), qPrintable(view));
     }
 }

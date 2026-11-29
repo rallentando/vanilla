@@ -38,12 +38,6 @@ GadgetsStyle *GraphicsTableView::m_Style = nullptr;
 GraphicsTableView::NodeCollectionType
 GraphicsTableView::m_DefaultNodeCollectionType = GraphicsTableView::Flat;
 
-bool GraphicsTableView::m_ScrollToChangeDirectory = false;
-bool GraphicsTableView::m_RightClickToRenameNode  = false;
-bool GraphicsTableView::m_EnablePrimarySpotLight  = false;
-bool GraphicsTableView::m_EnableHoveredSpotLight  = false;
-bool GraphicsTableView::m_EnableLoadedSpotLight   = false;
-bool GraphicsTableView::m_EnableInPlaceNotifier   = false;
 bool GraphicsTableView::m_EnableCloseButton       = false;
 bool GraphicsTableView::m_EnableCloneButton       = false;
 QString GraphicsTableView::m_SelectionOperation   = QStringLiteral("None");
@@ -77,14 +71,9 @@ GraphicsTableView::GraphicsTableView(TreeBank *parent)
     connect(&m_RepaintTimer, &QTimer::timeout, this, [this](){ Update();});
 
     m_DummyViewNode = new DummyViewNode();
-    m_LoadedSpotLights = QList<SpotLight*>();
 
-    m_PrimarySpotLight =
-        m_EnablePrimarySpotLight ? new SpotLight(PrimarySpotLight, this) : nullptr;
-    m_HoveredSpotLight =
-        m_EnableHoveredSpotLight ? new SpotLight(HoveredSpotLight, this) : nullptr;
-    m_InPlaceNotifier =
-        m_EnableInPlaceNotifier  ? new InPlaceNotifier(this) : nullptr;
+    m_HoveredSpotLight = new SpotLight(this);
+    m_InPlaceNotifier = new InPlaceNotifier(this);
     m_CloseButton =
         m_EnableCloseButton ? new CloseButton(this) : nullptr;
     m_CloneButton =
@@ -179,12 +168,6 @@ void GraphicsTableView::LoadSettings(){
     m_DefaultNodeCollectionType = NodeCollectionTypeFromName
         (s.value(QStringLiteral("gadgets/thumblist/@NodeCollectionType"), QStringLiteral("Flat")).value<QString>());
 
-    m_ScrollToChangeDirectory = s.value(QStringLiteral("gadgets/thumblist/@ScrollToChangeDirectory"), false).value<bool>();
-    m_RightClickToRenameNode  = s.value(QStringLiteral("gadgets/thumblist/@RightClickToRenameNode"),  false).value<bool>();
-    m_EnablePrimarySpotLight  = s.value(QStringLiteral("gadgets/thumblist/@EnablePrimarySpotLight"),  false).value<bool>();
-    m_EnableHoveredSpotLight  = s.value(QStringLiteral("gadgets/thumblist/@EnableHoveredSpotLight"),   true).value<bool>();
-    m_EnableLoadedSpotLight   = s.value(QStringLiteral("gadgets/thumblist/@EnableLoadedSpotLight"),   false).value<bool>();
-    m_EnableInPlaceNotifier   = s.value(QStringLiteral("gadgets/thumblist/@EnableInPlaceNotifier"),    true).value<bool>();
     m_EnableCloseButton       = s.value(QStringLiteral("gadgets/thumblist/@EnableCloseButton"),        true).value<bool>();
     m_EnableCloneButton       = s.value(QStringLiteral("gadgets/thumblist/@EnableCloneButton"),        true).value<bool>();
     m_SelectionOperation      = s.value(QStringLiteral("gadgets/thumblist/@SelectionOperation"), QStringLiteral("None")).value<QString>();
@@ -197,12 +180,6 @@ void GraphicsTableView::SaveSettings(){
 
     s.setValue(QStringLiteral("gadgets/@Style"), GetStyle()->StyleName());
 
-    s.setValue(QStringLiteral("gadgets/thumblist/@ScrollToChangeDirectory"), m_ScrollToChangeDirectory);
-    s.setValue(QStringLiteral("gadgets/thumblist/@RightClickToRenameNode"),  m_RightClickToRenameNode);
-    s.setValue(QStringLiteral("gadgets/thumblist/@EnablePrimarySpotLight"),  m_EnablePrimarySpotLight);
-    s.setValue(QStringLiteral("gadgets/thumblist/@EnableHoveredSpotLight"),  m_EnableHoveredSpotLight);
-    s.setValue(QStringLiteral("gadgets/thumblist/@EnableLoadedSpotLight"),   m_EnableLoadedSpotLight);
-    s.setValue(QStringLiteral("gadgets/thumblist/@EnableInPlaceNotifier"),   m_EnableInPlaceNotifier);
     s.setValue(QStringLiteral("gadgets/thumblist/@EnableCloseButton"),       m_EnableCloseButton);
     s.setValue(QStringLiteral("gadgets/thumblist/@EnableCloneButton"),       m_EnableCloneButton);
     s.setValue(QStringLiteral("gadgets/thumblist/@SelectionOperation"),      m_SelectionOperation);
@@ -238,6 +215,14 @@ void GraphicsTableView::Activate(DisplayType type){
 }
 
 void GraphicsTableView::Deactivate(){
+    Close(true);
+}
+
+void GraphicsTableView::DeactivateLeavingViewHidden(){
+    Close(false);
+}
+
+void GraphicsTableView::Close(bool showCurrentView){
     SetHoveredItem(-1);
     FinishFoldAnimation();
     if(m_EnableFrameRate){
@@ -256,7 +241,7 @@ void GraphicsTableView::Deactivate(){
     m_NodesRegister.clear();
 
     if(m_TreeBank){
-        m_TreeBank->AfterFinishingDisplayGadgets();
+        m_TreeBank->AfterFinishingDisplayGadgets(showCurrentView);
     }
     hide();
 }
@@ -468,7 +453,6 @@ void GraphicsTableView::CollectNodes(Node *nd){
         }
     }
 
-    int loadcount = 0;
     m_PrimaryItemIndex = -1;
     Node *primaryNode = nd;
     if((type == Recursive || type == Foldable) && m_DisplayType == ViewTree){
@@ -496,20 +480,6 @@ void GraphicsTableView::CollectNodes(Node *nd){
         title->SetIndex(i);
         title->UnlockRect();
 
-        if(m_EnableLoadedSpotLight &&
-           thumb->GetNode()->GetView()){
-
-            if(loadcount >= m_LoadedSpotLights.length()){
-                m_LoadedSpotLights << new SpotLight(LoadedSpotLight, this);
-            }
-            SpotLight *light = m_LoadedSpotLights[loadcount];
-            light->SetIndex(i);
-            if(!light->isEnabled()) light->setEnabled(true);
-            if(!light->isVisible()) light->setVisible(true);
-
-            loadcount++;
-        }
-
         switch (type){
         case Flat:
             if(thumb->GetNode()->IsPrimaryOfParent())
@@ -523,14 +493,6 @@ void GraphicsTableView::CollectNodes(Node *nd){
         }
     }
 
-    while(m_LoadedSpotLights.length() > loadcount){
-        delete m_LoadedSpotLights.takeLast();
-    }
-
-    if(m_PrimarySpotLight){
-        m_PrimarySpotLight->setEnabled(true);
-        m_PrimarySpotLight->setVisible(true);
-    }
     if(m_HoveredSpotLight){
         m_HoveredSpotLight->setEnabled(true);
         m_HoveredSpotLight->setVisible(true);
@@ -928,16 +890,8 @@ void GraphicsTableView::Update(QRectF rect){
     update(rect);
 }
 
-SpotLight *GraphicsTableView::GetPrimarySpotLight() const {
-    return m_PrimarySpotLight;
-}
-
 SpotLight *GraphicsTableView::GetHoveredSpotLight() const {
     return m_HoveredSpotLight;
-}
-
-QList<SpotLight*> GraphicsTableView::GetLoadedSpotLights() const {
-    return m_LoadedSpotLights;
 }
 
 void GraphicsTableView::SetHoveredItem(int index){
@@ -1033,7 +987,6 @@ void GraphicsTableView::SetPrimaryItem(int index){
     QList<QRectF> list;
 
     if(m_PrimaryItemIndex != -1){
-        if(m_PrimarySpotLight) list << m_PrimarySpotLight->boundingRect();
         list << GetPrimaryThumbnail()->boundingRect();
         list << GetPrimaryNodeTitle()->boundingRect();
     }
@@ -1041,7 +994,6 @@ void GraphicsTableView::SetPrimaryItem(int index){
     m_PrimaryItemIndex = index;
 
     if(m_PrimaryItemIndex != -1){
-        if(m_PrimarySpotLight) list << m_PrimarySpotLight->boundingRect();
         list << GetPrimaryThumbnail()->boundingRect();
         list << GetPrimaryNodeTitle()->boundingRect();
     }
@@ -1752,14 +1704,6 @@ GraphicsTableView::NodeCollectionTypeFromName(const QString &name){
     return Flat;
 }
 
-bool GraphicsTableView::ScrollToChangeDirectory(){
-    return GetStyle()->ScrollToChangeDirectory(m_ScrollToChangeDirectory);
-}
-
-bool GraphicsTableView::RightClickToRenameNode(){
-    return GetStyle()->RightClickToRenameNode(m_RightClickToRenameNode);
-}
-
 bool GraphicsTableView::EnableCloseButton(){
     return m_EnableCloseButton;
 }
@@ -1949,8 +1893,7 @@ void GraphicsTableView::mouseMoveEvent(QGraphicsSceneMouseEvent *ev){
 void GraphicsTableView::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *ev){
     if(!ScrollBarAreaRect().contains(ev->pos())){
 
-        if(ScrollToChangeDirectory() ||
-           !ThumbList_UpDirectory()){
+        if(!ThumbList_UpDirectory()){
 
             Deactivate();
         }
@@ -1981,23 +1924,9 @@ void GraphicsTableView::contextMenuEvent(QGraphicsSceneContextMenuEvent *ev){
 void GraphicsTableView::wheelEvent(QGraphicsSceneWheelEvent *ev){
     if(!IsDisplayingNode()) return;
 
-    bool up = ev->delta() > 0;
-    bool ignoreStatusBarMessage = true;
+    Scroll(-ev->delta() * m_CurrentThumbnailColumnCount / 120.0);
 
-    if(m_TreeBank->GetView()->MouseEventSource() != Qt::MouseEventSynthesizedBySystem &&
-       ScrollToChangeDirectory() &&
-       ThumbnailAreaRect().contains(ev->pos())){
-
-        if(up) ThumbList_UpDirectory();
-        else   ThumbList_DownDirectory();
-
-    } else {
-
-        ignoreStatusBarMessage = false;
-        Scroll(-ev->delta() * m_CurrentThumbnailColumnCount / 120.0);
-    }
-
-    UpdateInPlaceNotifier(ev->pos(), ev->scenePos(), ignoreStatusBarMessage);
+    UpdateInPlaceNotifier(ev->pos(), ev->scenePos(), false);
     ev->setAccepted(true);
 }
 
@@ -2193,7 +2122,6 @@ bool GraphicsTableView::ThumbList_OpenNode(){
         }
 
         if(!nd->IsDirectory() ||
-           ScrollToChangeDirectory() ||
            !ThumbList_DownDirectory()){
 
             if(TreeBank::IsTrash(nd))
@@ -3607,11 +3535,9 @@ void GraphicsTableView::OnNodeCollectionTypeChosen(){
         (static_cast<NodeCollectionType>(action->data().toInt()));
 }
 
-SpotLight::SpotLight(GraphicsTableView::SpotLightType type, QGraphicsItem *parent)
+SpotLight::SpotLight(QGraphicsItem *parent)
     : QGraphicsItem(parent)
 {
-    m_Type = type;
-    m_Index = -1;
     setZValue(SPOT_LIGHT_LAYER);
     setAcceptHoverEvents(false);
     setAcceptDrops(false);
@@ -3625,14 +3551,7 @@ QRectF SpotLight::boundingRect() const {
 
     const GraphicsTableView* parent = static_cast<GraphicsTableView*>(parentItem());
 
-    const bool p = m_Type == GraphicsTableView::PrimarySpotLight;
-    const bool h = m_Type == GraphicsTableView::HoveredSpotLight;
-    const bool l = m_Type == GraphicsTableView::LoadedSpotLight;
-
-    const int index =
-        p ? parent->m_PrimaryItemIndex :
-        h ? parent->m_HoveredItemIndex :
-        l ? m_Index : -1;
+    const int index = parent->m_HoveredItemIndex;
 
     if(index == -1 ||
        index >= parent->m_DisplayThumbnails.length())
@@ -3660,14 +3579,7 @@ QPainterPath SpotLight::shape() const {
 
     const GraphicsTableView* parent = static_cast<GraphicsTableView*>(parentItem());
 
-    const bool p = m_Type == GraphicsTableView::PrimarySpotLight;
-    const bool h = m_Type == GraphicsTableView::HoveredSpotLight;
-    const bool l = m_Type == GraphicsTableView::LoadedSpotLight;
-
-    const int index =
-        p ? parent->m_PrimaryItemIndex :
-        h ? parent->m_HoveredItemIndex :
-        l ? m_Index : -1;
+    const int index = parent->m_HoveredItemIndex;
 
     if(index == -1 ||
        index >= parent->m_DisplayThumbnails.length())

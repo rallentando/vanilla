@@ -74,12 +74,6 @@ public:
         ScrollBarArea
     };
 
-    enum SpotLightType {
-        PrimarySpotLight,
-        HoveredSpotLight,
-        LoadedSpotLight
-    };
-
     enum NodeCollectionType {
         Flat = 0,
         Recursive = 2,
@@ -107,6 +101,8 @@ public:
     static QString NodeCollectionTypeName(NodeCollectionType);
     static NodeCollectionType NodeCollectionTypeFromName(const QString&);
 
+    void DeactivateLeavingViewHidden();
+
 public slots:
     virtual void Activate(DisplayType type);
     virtual void Deactivate();
@@ -127,9 +123,7 @@ public:
     void Update(QRectF rect = QRectF());
     void ScheduleRepaint();
 
-    SpotLight *GetPrimarySpotLight() const;
     SpotLight *GetHoveredSpotLight() const;
-    QList<SpotLight*> GetLoadedSpotLights() const;
     void SetCurrent(Node*);
 
     void SetHoveredItem(int);
@@ -205,9 +199,6 @@ public:
 
     static GadgetsStyle *GetStyle();
 
-    static bool ScrollToChangeDirectory();
-    static bool RightClickToRenameNode();
-
     static bool EnableCloseButton();
     bool IsDisplayingTrashTree() const { return m_DisplayType == TrashTree;}
     static bool EnableCloneButton();
@@ -244,6 +235,7 @@ public:
 
 private:
     bool DeleteNodes(NodeList list);
+    void Close(bool showCurrentView);
 
     SortFlags m_SortFlags;
 
@@ -423,21 +415,13 @@ private:
 
     static GadgetsStyle *m_Style;
     static NodeCollectionType m_DefaultNodeCollectionType;
-    static bool m_ScrollToChangeDirectory;
-    static bool m_RightClickToRenameNode;
-    static bool m_EnablePrimarySpotLight;
-    static bool m_EnableHoveredSpotLight;
-    static bool m_EnableLoadedSpotLight;
-    static bool m_EnableInPlaceNotifier;
     static bool m_EnableCloseButton;
     static bool m_EnableCloneButton;
     static QString m_SelectionOperation;
     static bool m_EnableAnimation;
     static bool m_EnableFrameRate;
 
-    SpotLight *m_PrimarySpotLight;
     SpotLight *m_HoveredSpotLight;
-    QList<SpotLight*> m_LoadedSpotLights;
 
 protected:
     Node *m_CurrentNode;
@@ -551,20 +535,13 @@ protected:
 class SpotLight : public QGraphicsItem {
 
 public:
-    SpotLight(GraphicsTableView::SpotLightType type, QGraphicsItem *parent = 0);
+    SpotLight(QGraphicsItem *parent = 0);
     ~SpotLight();
 
     QRectF boundingRect() const override;
     QPainterPath shape() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *item, QWidget *widget) override;
 
-private:
-    GraphicsTableView::SpotLightType m_Type;
-    int m_Index;
-public:
-    GraphicsTableView::SpotLightType GetType() const { return m_Type;}
-    int GetIndex() const { return m_Index;}
-    void SetIndex(int index){ m_Index = index;}
 };
 
 class ScrollIndicator : public QGraphicsRectItem {

@@ -2463,8 +2463,13 @@ void tst_edgestate::theViewThemesTheBlankAndItsOwnPagesAndNothingElse(){
     QVERIFY2(profile.count(QStringLiteral("EdgeThemesDocument(")) >= 2,
              "the theme's colour and the backend's base are not both decided by the predicate");
     QVERIFY2(!profile.contains(QStringLiteral("color.A = 255;")) ||
-             profile.contains(QStringLiteral("if(!EdgeThemesDocument(url())){")),
+             profile.contains(QStringLiteral("if(!EdgeThemesDocument(url()) &&")),
              "the backend's base is opaque without asking the predicate");
+    QVERIFY2(profile.contains(QStringLiteral(
+                 "if(!EdgeThemesDocument(url()) && m_Impl->m_BaseBackgroundColor.alpha() == 255){")),
+             "the backend's base is opaque under a page the view made clear");
+    QVERIFY2(profile.contains(QStringLiteral("if(uri == BLANK_URL && !clear &&")),
+             "the blank is painted opaque over a clear base");
 }
 
 void tst_edgestate::theBackendsTwoEventsAreWiredToTheDoor(){

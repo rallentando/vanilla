@@ -15,7 +15,6 @@
 #include <QLineEdit>
 #include <QTableView>
 #include <QHeaderView>
-#include <QCompleter>
 #include <QStyle>
 #include <QStyleOptionToolBar>
 #include <QStandardItemModel>

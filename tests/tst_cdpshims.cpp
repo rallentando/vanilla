@@ -105,6 +105,7 @@ private slots:
     void aContentScriptTellsItsOwnWorkerItsNonce();
     void aTabWithNoLinkIsFoundByAskingItsDocument();
     void whatARegisteredScriptSendsAheadOfTheShimIsOfOurTab();
+    void aUsersStyleSheetReachesTheShadowRootsOfThisWorld();
     void anEdgePageHasItsScriptingRunByTheWorker();
     void anEdgePageRunsAFuncInTheTabItLooksUp();
     void aDownloadIsAskedOfTheApplication();
@@ -3132,6 +3133,36 @@ void tst_cdpshims::whatARegisteredScriptSendsAheadOfTheShimIsOfOurTab(){
     QCOMPARE(Value(&worker, QStringLiteral("whoAsked.length")), QStringLiteral("1"));
     worker.evaluate(QStringLiteral("tabOf('b2000000000000000000000000000000', 140);"));
     Settle(&worker);
+
+    worker.evaluate(QStringLiteral("heard = []; kept = []; whoAsked = [];"
+                                   "function fromPage(what, frameId, nonce, tabId){ var replies = []; kept.push(replies);"
+                                   "  var sender = { id: chrome.runtime.id, origin: 'chrome-extension://' + chrome.runtime.id, frameId: 1234,"
+                                   "                 url: 'chrome-extension://' + chrome.runtime.id + '/v.html', tab: { id: tabId || 945650011, windowId: 77 } };"
+                                   "  return listeners.map(function(f){ return f({ __vanillaEnvelope: 1, from: { nonce: nonce || 'c3000000000000000000000000000000',"
+                                   "    frameId: frameId, tabUrl: 'https://b.example/x' }, message: { what: what } }, sender, function(r){ replies.push(r); }); }).join(); }"));
+    QCOMPARE(Value(&worker, QStringLiteral("fromPage('v', 55)")), QStringLiteral("true"));
+    Settle(&worker);
+    QCOMPARE(Value(&worker, QStringLiteral("whoAsked.join(' ') + '/' + heard.length")), QStringLiteral("945650011{\"__vanillaWho\":1}{\"frameId\":0}/0"));
+    worker.evaluate(QStringLiteral("tabOf('b2000000000000000000000000000000', 140);"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("heard.length")), QStringLiteral("1"));
+    QCOMPARE(Value(&worker, QStringLiteral("[heard[0].tab.id, heard[0].tab.windowId, heard[0].frameId].join()")), QStringLiteral("140,1,55"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("kept[0].join()")), QStringLiteral("answered v"));
+    worker.evaluate(QStringLiteral("heard = []; whoAsked = []; fromPage('v2', 55);"));
+    QCOMPARE(Value(&worker, QStringLiteral("heard.length + '/' + whoAsked.length + '/' + heard[0].tab.id")), QStringLiteral("1/0/140"));
+    worker.evaluate(QStringLiteral("heard = []; whoAsked = []; var clock = 1e12; var realNow = Date.now; Date.now = function(){ return clock; };"
+                                   "fromPage('n1', 55, 'c5000000000000000000000000000000', 945650099);"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("heard.length")), QStringLiteral("1"));
+    QCOMPARE(Value(&worker, QStringLiteral("heard[0].tab.id + '/' + heard[0].tab.windowId + '/' + whoAsked.length")), QStringLiteral("-1/-1/1"));
+    worker.evaluate(QStringLiteral("heard = []; whoAsked = []; clock += 29000; fromPage('n2', 55, 'c5000000000000000000000000000000', 945650099);"));
+    QCOMPARE(Value(&worker, QStringLiteral("heard.length + '/' + heard[0].tab.id + '/' + heard[0].tab.windowId + '/' + whoAsked.length")),
+             QStringLiteral("1/-1/-1/0"));
+    worker.evaluate(QStringLiteral("heard = []; whoAsked = []; clock += 2000; fromPage('n3', 55, 'c5000000000000000000000000000000', 945650099);"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("heard.length")), QStringLiteral("1"));
+    QCOMPARE(Value(&worker, QStringLiteral("heard[0].tab.id + '/' + whoAsked.length")), QStringLiteral("-1/1"));
+    worker.evaluate(QStringLiteral("Date.now = realNow;"));
+    worker.evaluate(QStringLiteral("heard = []; whoAsked = []; fromPage('w', 0, 'c4000000000000000000000000000000');"));
+    Settle(&worker);
+    QCOMPARE(Value(&worker, QStringLiteral("heard.length + '/' + whoAsked.length")), QStringLiteral("1/0"));
 
     worker.evaluate(QStringLiteral("heard = []; whoAsked = []; listeners.forEach(function(f){ f({ what: 'd' }, { id: 'another', tab: { id: 945650011 } }, function(){}); });"));
     QCOMPARE(Value(&worker, QStringLiteral("heard.length + '/' + whoAsked.length + '/' + heard[0].tab.id")), QStringLiteral("1/0/945650011"));
@@ -9628,9 +9659,14 @@ void tst_cdpshims::theWorkerPutsAStyleSheetIntoADocumentAndTakesItOut(){
     QTRY_COMPARE(Value(&worker, QStringLiteral("out")), QStringLiteral("called undefined"));
     worker.evaluate(QStringLiteral("outcome(chrome.scripting.insertCSS({ target: { tabId: 555, frameIds: [5] }, css: 'b{}', origin: 'USER' }));"));
     Settle(&worker);
-    QCOMPARE(Value(&worker, QStringLiteral("JSON.stringify(sub.last())")), QStringLiteral(R"({"style":2,"add":"b{}"})"));
+    QCOMPARE(Value(&worker, QStringLiteral("JSON.stringify(sub.last())")), QStringLiteral(R"({"style":2,"add":"b{}","user":true})"));
     worker.evaluate(QStringLiteral("sub.say({ styled: 2, error: 'boom' });"));
     QTRY_COMPARE(Value(&worker, QStringLiteral("out")), QStringLiteral("failed boom"));
+    worker.evaluate(QStringLiteral("outcome(chrome.scripting.removeCSS({ target: { tabId: 555, frameIds: [5] }, css: 'b{}', origin: 'USER' }));"));
+    Settle(&worker);
+    QCOMPARE(Value(&worker, QStringLiteral("JSON.stringify(sub.last())")), QStringLiteral(R"({"style":3,"remove":"b{}","user":true})"));
+    worker.evaluate(QStringLiteral("sub.say({ styled: 3 });"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("out")), QStringLiteral("resolved undefined"));
     worker.evaluate(QStringLiteral("outcome(chrome.scripting.insertCSS({ target: { tabId: 555, frameIds: [5] }, css: 'c{}' }));"));
     Settle(&worker);
     worker.evaluate(QStringLiteral("sub.die();"));
@@ -9711,6 +9747,35 @@ void tst_cdpshims::aStyleSheetOfTheWorkersIsPutInAndTakenOut(){
     QCOMPARE(Value(&page, QStringLiteral("typeof ports[0].last().error + ' ' + document.adoptedStyleSheets.length")), QStringLiteral("string 4"));
     page.evaluate(QStringLiteral("CSSStyleSheet = Sheet; ports[0].say({ style: 12, add: 'q{}', script: 'reg2', nth: 0 });"));
     QCOMPARE(Value(&page, QStringLiteral("JSON.stringify(ports[0].last()) + ' ' + document.adoptedStyleSheets.length")), QStringLiteral("{\"styled\":12} 5"));
+}
+
+void tst_cdpshims::aUsersStyleSheetReachesTheShadowRootsOfThisWorld(){
+    QJSEngine page;
+    Linked(&page, QStringLiteral(
+        "function CSSStyleSheet(){ this.text = null; this.replaceSync = function(t){ this.text = t; }; }"
+        "document.adoptedStyleSheets = [];"
+        "if (typeof WeakRef !== 'function') WeakRef = function(t){ this.deref = function(){ return t; }; };"
+        "function Element(){} Element.prototype.attachShadow = function(o){ return { mode: o.mode, adoptedStyleSheets: [] }; };"));
+    page.evaluate(QStringLiteral("var texts = function(r){ return r.adoptedStyleSheets.map(function(s){ return s.text; }).join(); };"
+                                 "var before = new Element().attachShadow({ mode: 'closed' });"));
+    QCOMPARE(Value(&page, QStringLiteral("before.mode")), QStringLiteral("closed"));
+    page.evaluate(QStringLiteral("ports[0].say({ style: 1, add: 'u{}', user: true }); ports[0].say({ style: 2, add: 'a{}' });"
+                                 "var after = new Element().attachShadow({ mode: 'open' });"));
+    QCOMPARE(Value(&page, QStringLiteral("texts(document) + ' ' + texts(before) + ' ' + texts(after)")), QStringLiteral("u{},a{} u{} u{}"));
+    page.evaluate(QStringLiteral("ports[0].say({ style: 3, remove: 'u{}', user: true });"));
+    QCOMPARE(Value(&page, QStringLiteral("JSON.stringify(ports[0].last()) + ' ' + texts(document) + '/' + texts(before) + '/' + texts(after)")),
+             QStringLiteral("{\"styled\":3} a{}//"));
+    page.evaluate(QStringLiteral("var later = new Element().attachShadow({ mode: 'closed' });"));
+    QCOMPARE(Value(&page, QStringLiteral("later.adoptedStyleSheets.length")), QStringLiteral("0"));
+
+    page.evaluate(QStringLiteral("ports[0].say({ style: 4, add: 's{}', user: true }); ports[0].say({ style: 5, add: 's{}' });"
+                                 "ports[0].say({ style: 6, remove: 's{}', user: true });"));
+    QCOMPARE(Value(&page, QStringLiteral("texts(document) + '/' + texts(before) + '/' + texts(later)")), QStringLiteral("a{},s{}//"));
+
+    page.evaluate(QStringLiteral("ports[0].say({ style: 7, add: 'k{}', user: true });"
+                                 "var many = []; for (var i = 0; i < 1100; i++) many.push(new Element().attachShadow({ mode: 'open' }));"));
+    QCOMPARE(Value(&page, QStringLiteral("many.filter(function(r){ return r.adoptedStyleSheets.length === 1; }).length + '/' + many[1099].adoptedStyleSheets.length")),
+             QStringLiteral("1021/0"));
 }
 
 void tst_cdpshims::aCarriersDocumentLinksWithNobodyListening(){
@@ -9951,10 +10016,10 @@ QJsonObject tst_cdpshims::Survey(bool edge){
                && !names.contains(name.toString()))
                 names.insert(name.toString(), mark);
     };
-    take(QStringLiteral("refused"), QStringLiteral("x"));
     take(QStringLiteral("hosted"), QStringLiteral("o"));
     take(QStringLiteral("sounded"), QStringLiteral("o"));
     take(QStringLiteral("own"), QStringLiteral("o"));
+    take(QStringLiteral("refused"), QStringLiteral("x"));
     take(QStringLiteral("made"), QStringLiteral("o"));
     return names;
 }

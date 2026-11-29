@@ -245,7 +245,7 @@ const QList<Table> &Tables(){
     static const QList<Table> tables = QList<Table>()
         << Table{ "webview/keymap", Keys, PageActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Keys on a page"),
-                  QT_TRANSLATE_NOOP("InputMapSchema", "While a page has the keyboard."),
+                  "",
                   true }
         << Table{ "application/keymap", Keys, TreeBankActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Keys in the window"),
@@ -253,7 +253,7 @@ const QList<Table> &Tables(){
                   true }
         << Table{ "gadgets/thumblist/keymap", Keys, GadgetsActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Keys in the tab list"),
-                  QT_TRANSLATE_NOOP("InputMapSchema", "While the tab list or the trash is shown."),
+                  QT_TRANSLATE_NOOP("InputMapSchema", "The trash uses them too."),
                   false }
         << Table{ "gadgets/accesskey/keymap", Keys, PageActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Keys on an access key"),
@@ -261,7 +261,7 @@ const QList<Table> &Tables(){
                   false }
         << Table{ "receiver/keymap", Keys, ReceiverActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Keys in the command bar"),
-                  QT_TRANSLATE_NOOP("InputMapSchema", "While the command bar is open."),
+                  "",
                   false }
         << Table{ "webview/mouse", Mouse, PageActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Mouse on a page"),
@@ -273,11 +273,11 @@ const QList<Table> &Tables(){
                   false }
         << Table{ "gadgets/thumblist/mouse", Mouse, GadgetsActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Mouse in the tab list"),
-                  QT_TRANSLATE_NOOP("InputMapSchema", "While the tab list or the trash is shown."),
+                  QT_TRANSLATE_NOOP("InputMapSchema", "The trash uses them too."),
                   false }
         << Table{ "webview/rightgesture", Gesture, PageActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Right button gestures"),
-                  QT_TRANSLATE_NOOP("InputMapSchema", "Drawn on a page with the right button held."),
+                  "",
                   false }
         << Table{ "webview/leftgesture", Gesture, PageActions,
                   QT_TRANSLATE_NOOP("InputMapSchema", "Drag gestures"),

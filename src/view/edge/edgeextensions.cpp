@@ -780,11 +780,8 @@ namespace {
                            key != VK_ESCAPE || kind != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN) return S_OK;
                         args->put_Handled(TRUE);
                         if(FAILED(args->get_PhysicalKeyStatus(&status)) || status.WasKeyDown ||
-                           !self || self->m_CloseQueued) return S_OK;
-                        self->m_CloseQueued = true;
-                        QTimer::singleShot(0, self.data(), [self](){
-                            if(self && !self->m_State.IsClosed()) self->window()->close();
-                        });
+                           !self) return S_OK;
+                        self->QueueClose();
                         return S_OK;
                     }).Get(), &acceleratorToken);
             if(!self || m_State.IsClosed()){
@@ -797,6 +794,22 @@ namespace {
             }
             m_AcceleratorToken = acceleratorToken;
             m_AcceleratorHooked = true;
+
+            if(!m_Docked){
+                EventRegistrationToken closeToken{};
+                const bool closeHooked = SUCCEEDED(web->add_WindowCloseRequested(
+                    Callback<ICoreWebView2WindowCloseRequestedEventHandler>(
+                        [self](ICoreWebView2 *, IUnknown *) -> HRESULT {
+                            if(self && !self->m_State.IsClosed()) self->QueueClose();
+                            return S_OK;
+                        }).Get(), &closeToken));
+                if(!self || m_State.IsClosed()){
+                    if(closeHooked) web->remove_WindowCloseRequested(closeToken);
+                    return S_OK;
+                }
+                m_CloseToken = closeToken;
+                m_CloseHooked = closeHooked;
+            }
 
             if(m_NamesTab){
                 EventRegistrationToken messageToken{};
@@ -860,6 +873,15 @@ namespace {
             if(isVisible() && hasFocus())
                 controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
             return S_OK;
+        }
+
+        void QueueClose(){
+            if(m_CloseQueued) return;
+            m_CloseQueued = true;
+            QPointer<EdgeExtensionView> self(this);
+            QTimer::singleShot(0, this, [self](){
+                if(self && !self->m_State.IsClosed()) self->window()->close();
+            });
         }
 
         void ScriptRegistered(HRESULT result, const QUrl &url){
@@ -956,15 +978,18 @@ namespace {
             const bool message = m_MessageHooked;
             const bool title = m_TitleHooked;
             const bool resource = m_ResourceHooked;
+            const bool close = m_CloseHooked;
             const EventRegistrationToken acceleratorToken = m_AcceleratorToken;
             const EventRegistrationToken messageToken = m_MessageToken;
             const EventRegistrationToken titleToken = m_TitleToken;
             const EventRegistrationToken resourceToken = m_ResourceToken;
-            m_AcceleratorHooked = m_MessageHooked = m_TitleHooked = m_ResourceHooked = false;
+            const EventRegistrationToken closeToken = m_CloseToken;
+            m_AcceleratorHooked = m_MessageHooked = m_TitleHooked = m_ResourceHooked = m_CloseHooked = false;
             if(accelerator && controller) controller->remove_AcceleratorKeyPressed(acceleratorToken);
             if(message && web) web->remove_WebMessageReceived(messageToken);
             if(title && web) web->remove_DocumentTitleChanged(titleToken);
             if(resource && web) web->remove_WebResourceRequested(resourceToken);
+            if(close && web) web->remove_WindowCloseRequested(closeToken);
             if(controller) controller->Close();
         }
 
@@ -994,10 +1019,12 @@ namespace {
         bool m_AcceleratorHooked = false;
         bool m_MessageHooked = false;
         bool m_ResourceHooked = false;
+        bool m_CloseHooked = false;
         EventRegistrationToken m_TitleToken{};
         EventRegistrationToken m_AcceleratorToken{};
         EventRegistrationToken m_MessageToken{};
         EventRegistrationToken m_ResourceToken{};
+        EventRegistrationToken m_CloseToken{};
         ComPtr<ICoreWebView2Controller> m_Controller;
         ComPtr<ICoreWebView2> m_Web;
         QScopedPointer<QObject> m_HostToken;

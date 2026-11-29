@@ -240,10 +240,11 @@ private slots:
         tables.node = MenuSchema::Default(QStringLiteral("TreeBarNodeMenu"));
         const QStringList all = Described(Receiver::TargetRows(tabs, tables, QString()));
         QVERIFY(!all.contains(QStringLiteral("bad heading")));
-        QCOMPARE(all.mid(0, 6), QStringList()
+        QCOMPARE(all.mid(0, 7), QStringList()
                  << QStringLiteral("5:action:OpenNode") << QStringLiteral("5:action:OpenNodeOnNewWindow")
                  << QStringLiteral("5:action:OpenNodeWithDefault") << QStringLiteral("5:command:Other")
-                 << QStringLiteral("5:action:RenameNode") << QStringLiteral("5:action:ReloadNode"));
+                 << QStringLiteral("5:action:RenameNode") << QStringLiteral("5:action:CopyNodeUrl")
+                 << QStringLiteral("5:action:ReloadNode"));
         QVERIFY(all.contains(QStringLiteral("5:action:DeleteRightNode")));
         QVERIFY(all.indexOf(QStringLiteral("5:action:DeleteNode")) > all.indexOf(QStringLiteral("5:action:DeleteRightNode")));
         QVERIFY(all.contains(QStringLiteral("5:action:CopyNodeUrl")));

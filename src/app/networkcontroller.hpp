@@ -146,9 +146,6 @@ public:
     static RequestPurpose PurposeOf(const QNetworkRequest &request);
     static void SetRequestOffTheRecord(QNetworkRequest &request, bool offTheRecord);
     static bool IsOffTheRecord(const QNetworkRequest &request);
-    void SetProxy(QString proxySet);
-    void SetSslProtocol(QString sslSet);
-    static QSsl::SslProtocol SslProtocolForSetting(const QString &sslSet);
 #ifdef WEBENGINEVIEW
 
     QWebEngineProfile *GetProfile(bool offTheRecord);
@@ -174,7 +171,6 @@ private:
     QString m_UserAgent;
     QString m_UserAgentBrand;
     QString m_UserAgentFullVersion;
-    QSsl::SslProtocol m_SslProtocol;
 #ifdef WEBENGINEVIEW
     SharedProfile m_Profile;
     SharedProfile m_PrivateProfile;
@@ -284,8 +280,6 @@ public:
     static void RemoveItem(DownloadItem *item);
 
     static void SetUserAgent(NetworkAccessManager *nam, QStringList set);
-    static void SetProxy(NetworkAccessManager *nam, QStringList set);
-    static void SetSslProtocol(NetworkAccessManager *nam, QStringList set);
 
 #ifdef WEBENGINEVIEW
     static QWebEngineProfile* InspectorProfile();

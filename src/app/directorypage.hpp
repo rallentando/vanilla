@@ -36,6 +36,8 @@ QStringList ViewKindWords();
 QString ViewKindWordIn(const QStringList &tokens);
 QString ViewKindTokenIn(const QStringList &tokens);
 
+bool KindReads(const QString &kindWord, const QString &key);
+
 QStringList InheritTokens(const QStringList &titlesNearestFirst);
 
 int StateIn(const QStringList &set, const QString &pattern);

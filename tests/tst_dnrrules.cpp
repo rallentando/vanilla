@@ -29,6 +29,8 @@ private slots:
     void theHigherPriorityWinsAndAnAllowWinsATie();
     void anAllowSpeaksForItsOwnExtensionOnly();
     void aRedirectGoesWhereTheRuleSays();
+    void aTransformIsWorkedOutOfTheAddressAskedFor();
+    void aTransformChromiumRefusesIsRefusedHere();
     void aRedirectNeedsTheHostPermissions();
 
     void whatIsNotEvaluatedIsCountedNotPretended();
@@ -81,6 +83,18 @@ private:
     }
     static Dnr::Decision::Kind Kind(const Dnr::Rules &rules, const Dnr::Request &request){
         return rules.Evaluate(request).kind;
+    }
+    static QJsonObject TransformRule(int id, const QJsonObject &condition, const QJsonObject &transform){
+        QJsonObject rule = Rule(id, QStringLiteral("redirect"), condition);
+        QJsonObject action = rule[QStringLiteral("action")].toObject();
+        QJsonObject to; to[QStringLiteral("transform")] = transform;
+        action[QStringLiteral("redirect")] = to;
+        rule[QStringLiteral("action")] = action;
+        return rule;
+    }
+    static QString Sent(const Dnr::Rules &rules, const QString &url, Dnr::ResourceType type = Dnr::MainFrame){
+        const Dnr::Decision decision = rules.Evaluate(Ask(url, type, QString()));
+        return decision.kind == Dnr::Decision::Redirect ? decision.redirect.toString(QUrl::FullyEncoded) : QString();
     }
 };
 
@@ -337,6 +351,159 @@ void tst_dnrrules::aRedirectGoesWhereTheRuleSays(){
     QCOMPARE(Kind(upgrade, Ask(QStringLiteral("https://plain.example/a.js"))), Dnr::Decision::None);
 }
 
+void tst_dnrrules::aTransformIsWorkedOutOfTheAddressAskedFor(){
+    auto removing = [](const QStringList &keys){
+        QJsonObject query; query[QStringLiteral("removeParams")] = QJsonArray::fromStringList(keys);
+        QJsonObject transform; transform[QStringLiteral("queryTransform")] = query;
+        return transform;
+    };
+    QJsonObject video = Filter(QStringLiteral("||video.example^"));
+    video[QStringLiteral("resourceTypes")] = QJsonArray() << QStringLiteral("main_frame");
+
+    Dnr::Rules remove;
+    remove.AddRuleset(QStringLiteral("ext"), Json(QJsonArray() << TransformRule(1, video, removing({ QStringLiteral("t") }))));
+    remove.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(remove, QStringLiteral("https://video.example/watch?v=abc&t=30s")),
+             QStringLiteral("https://video.example/watch?v=abc"));
+    QCOMPARE(Sent(remove, QStringLiteral("https://video.example/watch?t=1&v=abc&tt=2&t=3")),
+             QStringLiteral("https://video.example/watch?v=abc&tt=2"));
+    QCOMPARE(Sent(remove, QStringLiteral("https://video.example/watch?t=30s")),
+             QStringLiteral("https://video.example/watch"));
+    QCOMPARE(Sent(remove, QStringLiteral("https://video.example/watch?v=abc")), QString());
+    QCOMPARE(Sent(remove, QStringLiteral("https://video.example/watch")), QString());
+    Dnr::Rules ungranted;
+    ungranted.AddRuleset(QStringLiteral("ext"), Json(QJsonArray() << TransformRule(1, video, removing({ QStringLiteral("t") }))));
+    QCOMPARE(Sent(ungranted, QStringLiteral("https://video.example/watch?t=30s")), QString());
+
+    QJsonObject anything = Filter(QStringLiteral("*"));
+    anything[QStringLiteral("resourceTypes")] = QJsonArray() << QStringLiteral("main_frame");
+    QJsonObject elsewhere = Rule(1, QStringLiteral("redirect"), video);
+    {
+        QJsonObject action = elsewhere[QStringLiteral("action")].toObject();
+        QJsonObject to; to[QStringLiteral("url")] = QStringLiteral("https://elsewhere.example/");
+        action[QStringLiteral("redirect")] = to;
+        elsewhere[QStringLiteral("action")] = action;
+    }
+    Dnr::Rules two;
+    two.AddRuleset(QStringLiteral("first"), Json(QJsonArray() << TransformRule(1, anything, removing({ QStringLiteral("utm_source") }))));
+    two.AddRuleset(QStringLiteral("second"), Json(QJsonArray() << elsewhere));
+    two.SetHostAccess(QStringLiteral("first"), QStringList() << QStringLiteral("<all_urls>"), false);
+    two.SetHostAccess(QStringLiteral("second"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(two, QStringLiteral("https://video.example/watch?v=abc")), QStringLiteral("https://elsewhere.example/"));
+
+    QJsonObject cleared; cleared[QStringLiteral("query")] = QString();
+    QJsonObject set; set[QStringLiteral("query")] = QStringLiteral("?x=1");
+    Dnr::Rules query;
+    query.AddRuleset(QStringLiteral("ext"), Json(QJsonArray()
+        << TransformRule(1, Filter(QStringLiteral("||clear.example^")), cleared)
+        << TransformRule(2, Filter(QStringLiteral("||set.example^")), set)));
+    query.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(query, QStringLiteral("https://clear.example/pixel?id=1&u=2"), Dnr::Image),
+             QStringLiteral("https://clear.example/pixel"));
+    QCOMPARE(Sent(query, QStringLiteral("https://clear.example/pixel"), Dnr::Image), QString());
+    QCOMPARE(Sent(query, QStringLiteral("https://set.example/a?b=2"), Dnr::Image), QStringLiteral("https://set.example/a?x=1"));
+
+    auto param = [](const QString &key, const QString &value, bool replaceOnly){
+        QJsonObject p; p[QStringLiteral("key")] = key; p[QStringLiteral("value")] = value;
+        if(replaceOnly) p[QStringLiteral("replaceOnly")] = true;
+        return p;
+    };
+    QJsonObject adding;
+    adding[QStringLiteral("addOrReplaceParams")] = QJsonArray()
+        << param(QStringLiteral("a"), QStringLiteral("X"), false)
+        << param(QStringLiteral("c"), QStringLiteral("Y"), false)
+        << param(QStringLiteral("d"), QStringLiteral("Z"), true)
+        << param(QStringLiteral("q w"), QStringLiteral("é"), false);
+    adding[QStringLiteral("removeParams")] = QJsonArray() << QStringLiteral("b");
+    QJsonObject replace; replace[QStringLiteral("queryTransform")] = adding;
+    Dnr::Rules params;
+    params.AddRuleset(QStringLiteral("ext"), Json(QJsonArray() << TransformRule(1, video, replace)));
+    params.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(params, QStringLiteral("https://video.example/?a=1&b=2&a=3")),
+             QStringLiteral("https://video.example/?a=X&a=3&c=Y&q+w=%C3%A9"));
+    QCOMPARE(Sent(params, QStringLiteral("https://video.example/")),
+             QStringLiteral("https://video.example/?a=X&c=Y&q+w=%C3%A9"));
+    QCOMPARE(Sent(params, QStringLiteral("https://video.example/?")),
+             QStringLiteral("https://video.example/?a=X&c=Y&q+w=%C3%A9"));
+
+    Dnr::Rules bare;
+    bare.AddRuleset(QStringLiteral("ext"), Json(QJsonArray()
+        << TransformRule(1, video, removing({ QStringLiteral("t"), QStringLiteral("q w") }))));
+    bare.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(bare, QStringLiteral("https://video.example/?flag&t=1&")), QStringLiteral("https://video.example/?flag="));
+    QCOMPARE(Sent(bare, QStringLiteral("https://video.example/?flag&&x")), QString());
+    QCOMPARE(Sent(bare, QStringLiteral("https://video.example/?q+w=1&v=2")), QStringLiteral("https://video.example/?v=2"));
+
+    QJsonObject parts;
+    parts[QStringLiteral("scheme")] = QStringLiteral("https");
+    parts[QStringLiteral("host")] = QStringLiteral("mirror.example");
+    parts[QStringLiteral("port")] = QString();
+    parts[QStringLiteral("path")] = QString();
+    parts[QStringLiteral("username")] = QString();
+    parts[QStringLiteral("password")] = QString();
+    parts[QStringLiteral("fragment")] = QStringLiteral("#top");
+    QJsonObject ported;
+    ported[QStringLiteral("port")] = QStringLiteral("8443");
+    ported[QStringLiteral("path")] = QStringLiteral("a%20b/c");
+    Dnr::Rules other;
+    other.AddRuleset(QStringLiteral("ext"), Json(QJsonArray()
+        << TransformRule(1, Filter(QStringLiteral("||origin.example^")), parts)
+        << TransformRule(2, Filter(QStringLiteral("||ported.example^")), ported)));
+    other.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(other, QStringLiteral("http://u:p@origin.example:8080/deep/page?k=v"), Dnr::Image),
+             QStringLiteral("https://mirror.example/?k=v#top"));
+    QCOMPARE(Sent(other, QStringLiteral("https://ported.example/x"), Dnr::Image),
+             QStringLiteral("https://ported.example:8443/a%20b/c"));
+    QJsonObject defaultPort; defaultPort[QStringLiteral("port")] = QStringLiteral("443");
+    QJsonObject plain; plain[QStringLiteral("scheme")] = QStringLiteral("http");
+    plain[QStringLiteral("port")] = QStringLiteral("80");
+    QJsonObject dots; dots[QStringLiteral("path")] = QStringLiteral("/a/./b/../c");
+    Dnr::Rules canonical;
+    canonical.AddRuleset(QStringLiteral("ext"), Json(QJsonArray()
+        << TransformRule(1, Filter(QStringLiteral("||default.example^")), defaultPort)
+        << TransformRule(2, Filter(QStringLiteral("||plain.example^")), plain)
+        << TransformRule(3, Filter(QStringLiteral("||dots.example^")), dots)));
+    canonical.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(Sent(canonical, QStringLiteral("https://default.example/x"), Dnr::Image), QString());
+    QCOMPARE(Sent(canonical, QStringLiteral("https://plain.example/x"), Dnr::Image), QStringLiteral("http://plain.example/x"));
+    QCOMPARE(Sent(canonical, QStringLiteral("https://dots.example/a/c"), Dnr::Image), QString());
+    QCOMPARE(Sent(canonical, QStringLiteral("https://dots.example/x"), Dnr::Image), QStringLiteral("https://dots.example/a/c"));
+    Dnr::Rules empty;
+    empty.AddRuleset(QStringLiteral("ext"), Json(QJsonArray() << TransformRule(1, video, QJsonObject())));
+    empty.SetHostAccess(QStringLiteral("ext"), QStringList() << QStringLiteral("<all_urls>"), false);
+    QCOMPARE(empty.Count(), 1);
+    QCOMPARE(Sent(empty, QStringLiteral("https://video.example/watch?t=1")), QString());
+}
+
+void tst_dnrrules::aTransformChromiumRefusesIsRefusedHere(){
+    auto with = [](const QString &key, const QJsonValue &value){
+        QJsonObject transform; transform[key] = value;
+        return transform;
+    };
+    QJsonObject both; both[QStringLiteral("query")] = QStringLiteral("?a=1");
+    both[QStringLiteral("queryTransform")] = QJsonObject();
+    QJsonObject unknownParam;
+    unknownParam[QStringLiteral("removeParams")] = QJsonArray() << QStringLiteral("t");
+    unknownParam[QStringLiteral("somethingAddedLater")] = true;
+    const QJsonObject filter = Filter(QStringLiteral("||a.example^"));
+
+    Dnr::Skipped skipped;
+    Dnr::Rules rules;
+    rules.AddRuleset(QStringLiteral("ext"), Json(QJsonArray()
+        << TransformRule(1, filter, with(QStringLiteral("scheme"), QStringLiteral("javascript")))
+        << TransformRule(2, filter, with(QStringLiteral("query"), QStringLiteral("a=1")))
+        << TransformRule(3, filter, with(QStringLiteral("fragment"), QStringLiteral("top")))
+        << TransformRule(4, filter, with(QStringLiteral("port"), QStringLiteral("99999")))
+        << TransformRule(5, filter, with(QStringLiteral("host"), 3))
+        << TransformRule(6, filter, both)
+        << TransformRule(7, filter, with(QStringLiteral("scheme"), QStringLiteral("chrome-extension")))
+        << TransformRule(8, filter, with(QStringLiteral("somethingAddedLater"), QStringLiteral("x")))
+        << TransformRule(9, filter, with(QStringLiteral("queryTransform"), unknownParam))), &skipped);
+    QCOMPARE(skipped.malformed, 6);
+    QCOMPARE(skipped.computedRedirect, 3);
+    QVERIFY(rules.IsEmpty());
+}
+
 void tst_dnrrules::aRedirectNeedsTheHostPermissions(){
     const QJsonObject filter = Filter(QStringLiteral("app.js"));
     QJsonObject redirect = Rule(1, QStringLiteral("redirect"), filter, 2);
@@ -406,7 +573,7 @@ void tst_dnrrules::whatIsNotEvaluatedIsCountedNotPretended(){
     QJsonObject transform = Rule(2, QStringLiteral("redirect"), Filter(QStringLiteral("||b.example^")));
     {
         QJsonObject action = transform[QStringLiteral("action")].toObject();
-        QJsonObject to; to[QStringLiteral("transform")] = QJsonObject();
+        QJsonObject to; to[QStringLiteral("regexSubstitution")] = QStringLiteral("https://elsewhere.example/\\1");
         action[QStringLiteral("redirect")] = to;
         transform[QStringLiteral("action")] = action;
     }

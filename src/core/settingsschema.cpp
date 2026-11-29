@@ -32,9 +32,16 @@ namespace {
         { "application/@EnableTransparentWindow", SettingsSchema::Bool, "appearance",
           QT_TRANSLATE_NOOP("SettingsSchema", "Translucent window"),
           QT_TRANSLATE_NOOP("SettingsSchema",
-              "Shows what is behind the window, blurred, through it; web pages stay opaque (Windows)."),
+              "Web pages stay opaque unless the next setting is on (Windows)."),
           "", "false", true,
           "application/@EnableMainWindowRhi=false|application/@GraphicsApi=OpenGL" },
+
+        { "application/@EnableTransparentWebPages", SettingsSchema::Bool, "appearance",
+          QT_TRANSLATE_NOOP("SettingsSchema", "Let web pages show the window through"),
+          QT_TRANSLATE_NOOP("SettingsSchema",
+              "Only where a page paints no background of its own: clear it with an extension or a user style."),
+          "", "false", true,
+          "application/@EnableTransparentWindow=true" },
 
         { "application/@EnableCustomTitleBar", SettingsSchema::Bool, "appearance",
           QT_TRANSLATE_NOOP("SettingsSchema", "Draw the title bar in the application"),
@@ -140,16 +147,8 @@ namespace {
 
         { "gadgets/thumblist/@SelectionOperation", SettingsSchema::Choice, "gadgets",
           QT_TRANSLATE_NOOP("SettingsSchema", "Pasting selected nodes"),
-          QT_TRANSLATE_NOOP("SettingsSchema", "What a paste does with selected nodes that were not cut or copied first: Copy duplicates them, Cut moves them. It takes them as they are selected at that moment."),
+          QT_TRANSLATE_NOOP("SettingsSchema", "What a paste does when nothing was copied or cut: Copy duplicates the selected nodes, Cut moves them."),
           "None|Copy|Cut", "None", false },
-
-        { "gadgets/thumblist/@RightClickToRenameNode", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Right click renames"),
-          "", "", "false", false, "gadgets/@Style=GlassStyle" },
-
-        { "gadgets/thumblist/@ScrollToChangeDirectory", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Wheel changes directory"),
-          "", "", "false", false, "gadgets/@Style=GlassStyle" },
 
         { "gadgets/thumblist/@EnableCloseButton", SettingsSchema::Bool, "gadgets",
           QT_TRANSLATE_NOOP("SettingsSchema", "Close button on a thumbnail"),
@@ -158,22 +157,6 @@ namespace {
         { "gadgets/thumblist/@EnableCloneButton", SettingsSchema::Bool, "gadgets",
           QT_TRANSLATE_NOOP("SettingsSchema", "Duplicate button on a thumbnail"),
           "", "", "true", true },
-
-        { "gadgets/thumblist/@EnableInPlaceNotifier", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Show a panel of dates and URLs"),
-          "", "", "true", true, "gadgets/@Style=GlassStyle" },
-
-        { "gadgets/thumblist/@EnableHoveredSpotLight", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Join a hovered thumbnail to its title"),
-          "", "", "true", true, "gadgets/@Style=GlassStyle" },
-
-        { "gadgets/thumblist/@EnablePrimarySpotLight", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Join the current thumbnail to its title"),
-          "", "", "false", true, "gadgets/@Style=GlassStyle" },
-
-        { "gadgets/thumblist/@EnableLoadedSpotLight", SettingsSchema::Bool, "gadgets",
-          QT_TRANSLATE_NOOP("SettingsSchema", "Join every loaded thumbnail to its title"),
-          "", "", "false", false, "gadgets/@Style=GlassStyle" },
 
         { "gadgets/thumblist/@EnableAnimation", SettingsSchema::Bool, "gadgets",
           QT_TRANSLATE_NOOP("SettingsSchema", "Animate the tab list"), "", "", "true", false },
@@ -539,8 +522,7 @@ namespace {
         { "webview/@SmartScreen", SettingsSchema::Bool, "network",
           QT_TRANSLATE_NOOP("SettingsSchema", "Microsoft Defender SmartScreen"),
           QT_TRANSLATE_NOOP("SettingsSchema",
-              "Enabled in Edge. Sites and downloads are checked against "
-              "Microsoft's list of unsafe ones."),
+              "Enabled in Edge."),
           "", "true", false },
 #endif
 
@@ -741,7 +723,7 @@ namespace {
         { "webview/font/SerifFont", SettingsSchema::Text, "hidden",
           QT_TRANSLATE_NOOP("SettingsSchema", "Serif font"),
           QT_TRANSLATE_NOOP("SettingsSchema",
-              "What CSS asks for by these names. Empty, the system's own."),
+              "Empty, the system's own."),
           "", "", false },
         { "webview/font/SansSerifFont", SettingsSchema::Text, "hidden",
           QT_TRANSLATE_NOOP("SettingsSchema", "Sans serif font"),

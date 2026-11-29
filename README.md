@@ -16,8 +16,7 @@ it aims to keep large numbers of pages open while preserving their structure.
 - **Per-directory settings** — Tokens in a directory's name apply profile separation, disable JavaScript, switch engines, and more for everything under it. Settings are inherited downward ("Directory" in the settings page)
 - **Multiple rendering engines** — The default on Windows x64 is a view that **hosts Edge WebView2 directly** (`EdgeWebView`); on other operating systems it is Qt WebEngine. Either can be chosen per directory. There are also a QML WebEngine view and a Qt WebView-based view
 - **Chrome extensions** — Loads Manifest V3 extensions from unpacked folders (see [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for what is supported)
-- **Command bar** — A command input in the style of Emacs's Anything/Helm. Narrow down and choose from commands, tabs, trash, settings, and web search suggestions
-- **Address bar** — Suggests the current tab's surroundings (parent URLs, tabs at the same level, typed URL history) and actions on the page
+- **Command bar** — A command input in the style of Emacs's Anything/Helm. Narrow down and choose from commands, tabs, trash, settings, and web search suggestions. Clicking the address field opens it over the field, with the current address selected and the levels above it among the suggestions
 - **Site information** — A button left of the address field shows the connection, the permissions kept for the site, and a link to its settings. In Edge, Qt WebEngine, and Qt Quick WebEngine views it also counts the site's cookies and can delete its cookies and site data
 - **Title bar drawn by the application** — On Windows, the application can draw the title bar inside the window (off by default). The system still draws the window's edge, shadow, and rounded corners, and the window snaps as usual. Clicking the title turns it into the address field
 - **Start page** — A search box, cards for recently viewed tabs, and a tab history that includes closed tabs (`vanilla://start`)
@@ -94,10 +93,9 @@ BSD 3-Clause License. Copyright (c) 2016, rallentando. See [LICENSE](LICENSE) fo
 - **ディレクトリ固有の設定** — ディレクトリ名にトークンを書くと、その配下だけプロファイル分離・JavaScript 無効・エンジン切り替えなどが効く。設定は下の階層へ継承される（設定画面の「ディレクトリ」）
 - **複数のレンダリングエンジン** — Windows x64 の既定は **Edge WebView2 を直接ホストするビュー**（`EdgeWebView`）、それ以外の OS の既定は Qt WebEngine。どちらもディレクトリ単位で選べる。ほかに QML 版 WebEngine と Qt WebView 経由の実装がある
 - **Chrome 拡張** — 展開済みのフォルダから Manifest V3 の拡張を読み込める（対応状況は [docs/EXTENSIONS.md](docs/EXTENSIONS.md)）
-- **コマンドバー** — Emacs の Anything/Helm ライクなコマンド入力欄。コマンド・タブ・ゴミ箱・設定・Web 検索の候補を絞り込んで選べる
-- **アドレスバー** — 候補は今のタブとその周辺（上の階層の URL、同じ階層のタブ、入力した URL の履歴）とページへの操作
+- **コマンドバー** — Emacs の Anything/Helm ライクなコマンド入力欄。コマンド・タブ・ゴミ箱・設定・Web 検索の候補を絞り込んで選べる。アドレス欄を押すと欄の上に開き、今のアドレスを選んだ状態で、その上の階層も候補に出す
 - **サイト情報** — アドレス欄の左のボタンで、接続・そのサイトに保存した許可・サイトの設定へのリンクを出す。Edge・Qt WebEngine・Qt Quick WebEngine のビューでは、サイトの Cookie の件数も出し、Cookie とサイトデータを削除できる
-- **アプリケーションが描くタイトルバー** — Windows では、タイトルバーを窓の中にアプリケーションが描ける（既定はオフ）。窓の縁・影・角丸はシステムが描き、スナップもふつうの窓と同じ。タイトルをクリックするとその場でアドレス欄になる
+- **アプリケーションが描くタイトルバー** — Windows では、アプリケーションがタイトルバーをウィンドウの中に描ける（既定はオフ）。ウィンドウの縁・影・角丸はシステムが描き、スナップもふつうのウィンドウと同じ。タイトルをクリックするとその場でアドレス欄になる
 - **スタートページ** — 検索欄、最後に見た順のタブのカード、閉じたタブも含むタブ履歴（`vanilla://start`）
 - **キーボード操作とマウスジェスチャ** — 大半の操作にキーとジェスチャを割り当て可能。割り当ては設定画面（`vanilla://settings`）で変えられる
 - **パスワードの保存** — ログインフォームで保存するかを聞き、選んだアカウントを入力する。Qt WebEngine のビューでは OS の資格情報の保管庫に保存する

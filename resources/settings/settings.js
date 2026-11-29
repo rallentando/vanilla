@@ -2123,10 +2123,17 @@ function directoryCard(node, depth, current) {
             control.checked = st === 1 || borrowed;
             control.disabled = borrowed;
         }
-        if (sw.blocked) control.disabled = true;
-        controls.push({sw: sw, node: control, borrowed: borrowed});
-        const row = directoryRow(sw.label, control, sw.hint);
-        if (sw.blocked) row.classList.add('inapplicable');
+        const unread = (node.unread || []).includes(sw.key);
+        if (sw.blocked || unread) control.disabled = true;
+        controls.push({sw: sw, node: control, borrowed: borrowed, unread: unread});
+        const row = directoryRow(sw.label, control, unread ? '' : sw.hint);
+        if (sw.blocked || unread) row.classList.add('inapplicable');
+        if (unread) {
+            const note = document.createElement('span');
+            note.className = 'hint note';
+            note.textContent = node.unreadNote;
+            row.querySelector('.text').appendChild(note);
+        }
         card.appendChild(row);
     }
 
@@ -2134,7 +2141,7 @@ function directoryCard(node, depth, current) {
     if (id) {
         const follow = () => {
             if (!id.node.checked)
-                id.node.disabled = id.borrowed || name.value.trim() === '';
+                id.node.disabled = id.borrowed || id.unread || name.value.trim() === '';
         };
         follow();
         name.addEventListener('input', follow);
@@ -2151,7 +2158,7 @@ function directoryCard(node, depth, current) {
             kind.appendChild(option);
         }
         kind.value = node.kind || '';
-        card.appendChild(directoryRow(strings.viewKind, kind, strings.viewKindHint));
+        card.appendChild(directoryRow(strings.viewKind, kind));
     }
     const unclaimed = directoryUnclaimed(node.tokens);
     const claimed = node.kindToken ? unclaimed.indexOf(node.kindToken) : -1;

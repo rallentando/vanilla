@@ -73,14 +73,13 @@ const QStringList &NodeNames(){
 }
 
 const char *const IconsHint =
-    QT_TRANSLATE_NOOP("MenuSchema", "The line of icons at the top of the menu. What it holds is not "
-                                    "repeated below it; the command bar comes last.");
+    QT_TRANSLATE_NOOP("MenuSchema", "What is here is not repeated in the lines below.");
 
 const QList<Table> &Tables(){
     static const QList<Table> tables = {
         { "LinkMenu", "webview/menu/LinkMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Link"),
-          QT_TRANSLATE_NOOP("MenuSchema", "On a link."),
+          "",
           QStringList() << QStringLiteral("LinkUrl") << QStringLiteral("OpenLinkWithOtherBrowser"),
           QStringLiteral(
               "LinkUrl,"
@@ -90,7 +89,7 @@ const QList<Table> &Tables(){
               "OpenLinkWithOtherBrowser") },
         { "ImageMenu", "webview/menu/ImageMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Image"),
-          QT_TRANSLATE_NOOP("MenuSchema", "On an image."),
+          "",
           QStringList() << QStringLiteral("ImageUrl") << QStringLiteral("OpenImageWithOtherBrowser"),
           QStringLiteral(
               "ImageUrl,"
@@ -101,7 +100,7 @@ const QList<Table> &Tables(){
               "OpenImageWithOtherBrowser") },
         { "MediaMenu", "webview/menu/MediaMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Video and audio"),
-          QT_TRANSLATE_NOOP("MenuSchema", "On a video or an audio player."),
+          "",
           QStringList() << QStringLiteral("MediaUrl") << QStringLiteral("OpenMediaWithOtherBrowser"),
           QStringLiteral(
               "MediaUrl,"
@@ -115,9 +114,7 @@ const QList<Table> &Tables(){
               "OpenMediaWithOtherBrowser") },
         { "TextMenu", "webview/menu/TextMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Text field"),
-          QT_TRANSLATE_NOOP("MenuSchema", "In a field on the page. The application's own fields (the address bar, "
-                                          "the search) follow it too, with only the editing actions, and add Copy "
-                                          "while something is selected."),
+          QT_TRANSLATE_NOOP("MenuSchema", "The address bar, the command bar and the like follow it too."),
           QStringList(),
           QStringLiteral(
               "Undo,"
@@ -127,7 +124,7 @@ const QList<Table> &Tables(){
               "Cut") },
         { "SelectionMenu", "webview/menu/SelectionMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Selection"),
-          QT_TRANSLATE_NOOP("MenuSchema", "While text is selected."),
+          "",
           QStringList() << QStringLiteral("SearchMenu"),
           QStringLiteral(
               "Copy,"
@@ -136,7 +133,7 @@ const QList<Table> &Tables(){
               "SearchMenu") },
         { "RegularMenu", "webview/menu/RegularMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Page"),
-          QT_TRANSLATE_NOOP("MenuSchema", "At the end of every menu on the page."),
+          "",
           QStringList() << QStringLiteral("BookmarkletMenu") << QStringLiteral("OpenWithOtherBrowser")
                         << QStringLiteral("ViewOrApplySource"),
           QStringLiteral(
@@ -149,8 +146,7 @@ const QList<Table> &Tables(){
               "InspectElement") },
         { "TreeBarNodeMenu", "webview/menu/TreeBarNodeMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Tab bar"),
-          QT_TRANSLATE_NOOP("MenuSchema", "On a tab of the tab bar. What does not apply to the tab, "
-                                          "or to the tab bar, is left out."),
+          "",
           QStringList() << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("DirectorySettings")
                         << QStringLiteral("DeleteNodesTogether") << QStringLiteral("ReloadNode")
                         << QStringLiteral("RecentlyClosed") << QStringLiteral("TreeBarMenu"),
@@ -160,6 +156,7 @@ const QList<Table> &Tables(){
               "OpenNodeWithOtherBrowser,"
               "Separator,"
               "RenameNode,"
+              "CopyNodeUrl,"
               "DirectorySettings,"
               "ReloadNode,"
               "Separator,"
@@ -174,8 +171,7 @@ const QList<Table> &Tables(){
           NodeNames() },
         { "TableNodeMenu", "webview/menu/TableNodeMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Tab list"),
-          QT_TRANSLATE_NOOP("MenuSchema", "In the tab list and the trash, over a tab or not. What does not apply "
-                                          "there is left out; in the trash, the way back comes first."),
+          "",
           QStringList() << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("DirectorySettings")
                         << QStringLiteral("DeleteNodesTogether") << QStringLiteral("SortMenu")
                         << QStringLiteral("NodeCollectionTypeMenu"),
@@ -406,7 +402,7 @@ QJsonObject Describe(const SettingsIO::Map &settings){
     strings[QStringLiteral("menus")] =
         QCoreApplication::translate("MenuSchema", "Menus");
     strings[QStringLiteral("icons")] =
-        QCoreApplication::translate("MenuSchema", "Icons");
+        QCoreApplication::translate("MenuSchema", "The line of icons at the top of the menu");
     strings[QStringLiteral("items")] =
         QCoreApplication::translate("MenuSchema", "Items");
     strings[QStringLiteral("separator")] =

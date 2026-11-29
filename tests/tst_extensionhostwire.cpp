@@ -2502,6 +2502,7 @@ void tst_extensionhostwire::aSidePanelButtonIsThisViewsAndThisWindows(){
     const QString bar = body(read(QStringLiteral("ui/extensionbar.cpp")), QStringLiteral("bool ExtensionBar::PanelInstead("));
     QVERIFY(bar.contains(QStringLiteral("!view->MakesSidePanels()) return false;")));
     QVERIFY(bar.contains(QStringLiteral("window->GetSidePanels()->Toggle(")));
+    QVERIFY(bar.contains(QStringLiteral("qobject_cast<TitleBar*>(this->window())")));
     QVERIFY(!bar.contains(QStringLiteral("SidePanels::Toggle(")));
     const QString toggle = body(read(QStringLiteral("ui/sidepanels.cpp")), QStringLiteral("QString SidePanels::Toggle("));
     QVERIFY(!toggle.isEmpty() && !toggle.contains(QStringLiteral("All()")));

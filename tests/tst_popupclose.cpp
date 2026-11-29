@@ -1,10 +1,12 @@
 #include "switch.hpp"
 #include "application.hpp"
+#include "panelwindow.hpp"
 
 #include <QtTest>
 #include <QMenu>
 #include <QWidget>
 #include <QPointer>
+#include <QPushButton>
 
 class tst_popupclose : public QObject {
     Q_OBJECT
@@ -57,6 +59,35 @@ private slots:
         QCOMPARE(QApplication::activePopupWidget(), &popup);
         popup.hide();
         QVERIFY(!QApplication::activePopupWidget());
+    }
+
+    void aPressOnTheOpenerIsNotReplayed_data(){
+        QTest::addColumn<bool>("onOpener");
+        QTest::newRow("on the opener") << true;
+        QTest::newRow("on another button") << false;
+    }
+    void aPressOnTheOpenerIsNotReplayed(){
+        QFETCH(bool, onOpener);
+        QWidget window;
+        window.resize(240, 120);
+        QPushButton *opener = new QPushButton(QStringLiteral("opener"), &window);
+        opener->setGeometry(10, 10, 80, 30);
+        QPushButton *other = new QPushButton(QStringLiteral("other"), &window);
+        other->setGeometry(120, 10, 80, 30);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        QWidget popup(nullptr, Qt::Popup);
+        popup.setGeometry(QRect(window.mapToGlobal(QPoint(10, 70)), QSize(80, 30)));
+        PopupOpener::Install(&popup, opener);
+        popup.show();
+        QTRY_COMPARE(QApplication::activePopupWidget(), &popup);
+
+        const QPoint at = (onOpener ? opener : other)->geometry().center();
+        QTest::mousePress(window.windowHandle(), Qt::LeftButton, Qt::NoModifier, at);
+        QTRY_VERIFY(!popup.isVisible());
+        QCOMPARE(popup.testAttribute(Qt::WA_NoMouseReplay), onOpener);
+        QTest::mouseRelease(window.windowHandle(), Qt::LeftButton, Qt::NoModifier, at);
     }
 };
 

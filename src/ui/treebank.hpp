@@ -290,7 +290,7 @@ public:
 
 public:
     void BeforeStartingDisplayGadgets();
-    void AfterFinishingDisplayGadgets();
+    void AfterFinishingDisplayGadgets(bool showCurrentView = true);
 private:
     void PaintGadgetsNow();
 public:

@@ -308,7 +308,7 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
   `LocalView` だけは表示中に周期で描き直す（外さないと決めた。隠れれば止まる）。詳細: D-594、D-595
 - **セッションクッキーの永続**: WebView2 に API が無い。Edge では期限の無いクッキーは再起動で消える
 - **セッション履歴**: QuickWebEngine は保存だけ。QuickNative と Edge は URL だけ
-- **編集**: Edge の Ctrl+C / X / V（Ctrl+Insert、Shift+Delete、Shift+Insert も）はページ自身の編集で、貼り付けはファイルと画像も運ぶ（D-562）。右クリックメニューの「貼り付け」はバックエンドの既定項目に渡す（D-563）。パイプ・ジェスチャ・別のキーに束ねた貼り付けは、アプリ側の文字列を入れる代用
+- **編集**: Edge の Ctrl+C / X / V（Ctrl+Insert、Shift+Delete、Shift+Insert も）はページ自身の編集で、貼り付けはファイルと画像も運ぶ（D-562）。右クリックメニューの「貼り付け」はバックエンドの既定項目に渡す（D-563）。パイプ・ジェスチャ・別のキーに束ねた貼り付けは、アプリ側の文字列を入れる代用で、ファイルと画像は運ばない（本物にする口は CDP の `Input.dispatchKeyEvent`）
 - **WebAuthn / パスキー**: Windows では OS の「Windows セキュリティ」の窓が出て、vanilla のアカウント選択・PIN の窓は出ない。
   vanilla の窓（Windows 以外）は実機未確認。Edge も同じ OS の窓が出る（vanilla からの口は無い。D-196、D-533 追記 3）
 - **画面共有の共有先選択**: Edge はバックエンド自身の「共有する内容を選択」が出る（vanilla から選ばせる口は無い。D-196、D-533 追記 3）
@@ -322,6 +322,7 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
   Edge は写しが済むまで最初のページを開かない。QuickNative は表を使わない。設定画面の「サイトのアクセス許可」で一覧・切り替え・削除（D-577）。拡張機能のページも表に残し、一覧には名前を出す（D-650）
 - **local fonts**: Edge の `file://` のページでは、再読み込みで許可が「確認する」に戻る
 - **閲覧データの消去**: QuickWebEngine は訪問済みリンクだけ消せない（Qt に API が無い）
+- **HTTP キャッシュの消去**: WebEngine と QuickWebEngine では、消す前から開いていた文書の `fetch` が `net::ERR_ABORTED` で失敗し、サーバへ要求も出ない。読み込み直すか遷移すれば取れる。`QWebEngineProfile::clearHttpCache()` を呼ぶだけなので Qt か Chromium の挙動と見ているが、層は未確認（2026-10-30 の実機確認）
 - **ブロック / DNT**: Edge は iframe の文書を見逃す
 - **タブの休止**: Edge は凍結（Frozen）だけで、破棄（Discarded）は無い。QuickWebEngine は凍結をテストで確かめ、破棄は未確認（隠れたビューをエンジンにも隠すまで、どちらも効いていなかった: D-587）
 - **キャッシュを無視した再読み込み**: Edge はヘッダだけで、次の1回だけ
@@ -332,9 +333,13 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
 - **`vanilla://`**: QuickNative では開けず、代わりに WebEngine が開く
 - **印刷**: QuickNative は PDF の書き出しだけ
 - **ダウンロード**: どの実装も履歴（`DownloadHistory`、新しい 500 件）に記録し、ツールバーのボタンの吹き出し（`DownloadPanel`。ツールバーが無いときは窓の右上）と設定画面の「ダウンロード」がそれを見せる。Notifier には出さない。ボタンは進行中・終わってから 1 分・吹き出しが開いている間だけ出す（詳細: D-506、D-519）。
-- **フォームの送信**: メインフレームの multipart の送信が 2 秒続くと、同じ吹き出しの先頭に「送信中」の行と止めるボタンを出す（`RunningUploads`。WebEngineView と Edge。保存しない）。進捗は出ない。XHR と fetch は対象外（詳細: D-630、D-631）。
+- **フォームの送信**: メインフレームの multipart の送信が 2 秒続くと、同じ吹き出しの先頭に「送信中」の行と止めるボタンを出す（`RunningUploads`。WebEngineView と Edge。保存しない）。進捗は出ない。XHR と fetch は対象外。QuickWebEngine はページ単位のインターセプタが無くビューを特定できないので出さない（詳細: D-630、D-631）。
   Edge のダウンロードはそのビューの `CoreWebView2` が運び、閉じると何も聞こえなくなるので、ダウンロード中のタブを閉じてもビューは隠したまま終端まで生かし（`EdgeDownloadCarriers`）、終わってから消す。閉じたタブはたずねない（詳細: D-279、D-564）
 - **フォントの設定**: Edge には設定そのものが無い
+- **ミニマップのページ内検索**: 一致はすべて同じ色で、今の一致（n / m の n 番目）は区別しない。エンジンが返すのは件数だけで位置が無い（D-676 追記 1）
+- **PurgeView**: 独立した窓になるのは WebEngine（widgets）だけ。Quick と QuickNative は主窓の中のまま（D-677 追記 2）
+- **Edge のページからの持ち出し**: よほど繰り返すと、まれに左ボタンが効かなくなる（作り直すと治る。D-600 追記 3）
+- **地が透明なページの Edge**: 窓の透過が有効なとき、タブ一覧を開く・閉じる・一覧からタブを開く瞬間に、カードとページが一瞬混じる。主窓とページが別々に合成されるため（D-603 追記 2、D-724）
 - QuickNative の × の多くは Qt WebView の QML API が小さいため。`runJavaScript` はあるので、JS で書けるものは動く。
   ページの上の入力はネイティブ窓が先に取るので、API があっても届かない
 
@@ -471,6 +476,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 - `Private` はビューごとに、自分のノードの継承した言葉で決める
 - 自動読み込みは既定でしない。`!noload` を書いたディレクトリだけが起動時に裏で読み込む（`application/@EnableAutoLoad` もオンのとき。オフの間はディレクトリの行を選べない: D-586）。タイマーの 1 回で歩くのは 1,000 ノードまで（詳細: D-510）
 - 読む側はどれも `DirectoryPage::StateIn` に訊く（`1` / `0` / `-1`）
+- 効くビューの種類が読まない行（Edge の画像・プラグイン・Super drag、QuickNative の ID・Private・ジェスチャ・画像・プラグイン）は、設定画面でもノードのメニューでも灰色にして、どの種類が読まないかを書く。効く種類は、そのディレクトリの種類と、下のディレクトリが名指す種類の全部（`DirectoryPage::KindReads`。D-715）
 
 設定を書く口は2つで、実装は [directorypage.hpp](../src/app/directorypage.hpp) の1つ。
 
@@ -671,7 +677,9 @@ painter->setPen(Theme::Pen(Theme::GlassText));
 - 設定画面は、RHI on で描画 API が OpenGL 以外のとき「ウィンドウを半透明にする」の行を灰色にして触らせない
   （`appliesWhen` が `@EnableMainWindowRhi=false|@GraphicsApi=OpenGL`）。RHI off なら Edge だけで効くので、Auto でも選べる
 - メニュー・パネル・ダイアログは主窓の構成によらず accent（Windows 10 1803 以降。設定の説明にもそう書いてある）
-- ページは start と settings だけ下地を透かす（`VanillaPage::IsTranslucentPage`。Edge / WebEngine / Quick）。ほかのページと浮かせたドックは不透明
+- ページは start と settings だけ下地を透かす（`VanillaPage::IsTranslucentPage`。Edge / WebEngine / Quick）。ほかのページと浮かせたドックは不透明。
+  `application/@EnableTransparentWebPages`（「ページの背景のベースを透明にする」、既定 off、再起動で反映）を on にすると、すべてのページのビューの下地を透かす
+  （`Application::EnableTransparentWebPages()`）。ページが自分で塗る地は残るので、透けるのは拡張やユーザースタイルで地を消した部分だけ。詳細: D-723
 - 22H2 より前の Windows では backdrop が断られて accent になる。Windows 以外では主窓は不透明、カードはぼかさずに半透明なだけ
 - 詳細: D-541、D-542 追記 3・9・10・12、D-342 追記 2
 

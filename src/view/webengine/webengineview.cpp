@@ -233,8 +233,9 @@ void WebEngineView::ApplyTheme(){
     const QUrl uri = url();
     const bool blank = uri.isEmpty() || uri == BLANK_URL ||
         uri.scheme() == VANILLA_SCHEME;
-    const bool clear = Application::EnableTransparentWindow() &&
-        VanillaPage::IsTranslucentPage(uri);
+    const bool clear = Application::EnableTransparentWebPages() ||
+        (Application::EnableTransparentWindow() &&
+         VanillaPage::IsTranslucentPage(uri));
     const QColor color = clear ? QColor(Qt::transparent)
                        : blank ? Theme::Color(Theme::PageBackground)
                                : QColor(Qt::white);

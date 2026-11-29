@@ -215,6 +215,7 @@ SiteInfoPanel::SiteInfoPanel(QWidget *anchor, TreeBank *bank, const QUrl &url, S
 SiteInfoPanel *SiteInfoPanel::Open(QWidget *anchor, TreeBank *bank, const QUrl &url,
                                    SiteDataLink *link){
     SiteInfoPanel *panel = new SiteInfoPanel(anchor, bank, url, link);
+    PopupOpener::Install(panel, anchor);
     if(anchor) panel->setMaximumHeight(anchor->screen()->availableGeometry().height());
     panel->adjustSize();
     panel->move(panel->Place());

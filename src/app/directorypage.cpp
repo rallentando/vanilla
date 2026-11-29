@@ -55,9 +55,7 @@ namespace {
           0, true, false },
         { "rightgesture",
           QT_TRANSLATE_NOOP("DirectoryPage", "Mouse gestures"),
-          QT_TRANSLATE_NOOP("DirectoryPage",
-              "Dragging with the right mouse button runs the action assigned "
-              "to the shape drawn."),
+          "",
           "(?:[rR](?:ight)?[gG](?:esture)?|[mM](?:ouse)?[gG](?:esture)?)",
           "RightGesture", "!RightGesture", -1, false, false },
         { "draggesture",
@@ -69,13 +67,11 @@ namespace {
           -1, false, false },
         { "image",
           QT_TRANSLATE_NOOP("DirectoryPage", "Images"),
-          QT_TRANSLATE_NOOP("DirectoryPage",
-              "Off, pages under this directory are shown without their images."),
+          "",
           "[iI]mage", "Image", "!Image", -1, false, false },
         { "javascript",
           QT_TRANSLATE_NOOP("DirectoryPage", "JavaScript"),
-          QT_TRANSLATE_NOOP("DirectoryPage",
-              "Off, scripts do not run under this directory."),
+          "",
           "[jJ](?:ava)?[sS](?:cript)?", "Javascript", "!Javascript",
           -1, false, false },
         { "plugins",
@@ -92,8 +88,6 @@ namespace {
     const Family FAMILIES[] = {
         { "encoding",  "(?:[dD]efault)?(?:[tT]ext)?(?:[eE]ncod(?:e|ing)|[cC]odecs?) [^ ].*" },
         { "useragent", "[uU](?:ser)?[aA](?:gent)? [^ ]+" },
-        { "proxy",     "[pP][rR][oO][xX][yY] [^ ].*" },
-        { "ssl",       "[sS][sS][lL] [^ ]+" },
         { "viewkind",
           "(?:[gG](?:raphics)?|[qQ](?:uick)?)?[wW](?:eb)?(?:[eE](?:ngine)?|[kK](?:it)?)?(?:[vV](?:iew)?)?|"
           "(?:[qQ](?:uick)?)?[nN](?:ative)?[wW](?:eb)?(?:[vV](?:iew)?)?|"
@@ -101,26 +95,16 @@ namespace {
           "[eE](?:dge)?[wW](?:eb)?(?:[vV](?:iew)?)?|"
           "[lL](?:ocal)?(?:[vV](?:iew)?)?|"
           "[tT](?:rident)?(?:[vV](?:iew)?)?" },
-        { "histnode",  "[lL](?:oad)?[hH](?:ack)?|[hH](?:ist)?[nN](?:ode)?" },
         { "draggesture", "[dD](?:rag)?[hH](?:ack)?" },
-        { "inspector",         "[iI]nspector" },
-        { "dnsprefetch",       "[dD][nN][sS][pP]refetch" },
-        { "frameflatten",      "[fF]rame[fF]latten" },
         { "spatialnavigation", "[sS]patial(?:[nN]avigation)?" },
-        { "tiledbackingstore", "[tT]iled[bB]acking[sS]tore" },
-        { "zoomtextonly",      "[zZ]oom[tT]ext[oO]nly" },
-        { "caretbrowse",       "[cC]aret[bB]rowse" },
         { "scrollanimator",    "[sS]croll[aA]nimator" },
-        { "webaudio",          "[wW]eb[aA]udio" },
         { "webgl",             "[wW]eb[gG][lL]" },
     };
 
     bool WordAnswered(const QString &subject){
         return subject == QStringLiteral("viewkind")  ||
                subject == QStringLiteral("encoding")  ||
-               subject == QStringLiteral("useragent") ||
-               subject == QStringLiteral("proxy")     ||
-               subject == QStringLiteral("ssl");
+               subject == QStringLiteral("useragent");
     }
 
     bool SaysTheSame(const QString &a, const QString &b, const QString &subject){
@@ -265,6 +249,51 @@ namespace {
         return QString();
     }
 
+    QSet<int> CollectNamedKinds(Node *nd, const QSet<ViewNode*> &wanted,
+                                QHash<ViewNode*, QSet<int>> &below){
+        QSet<int> under;
+        foreach(Node *child, nd->GetChildren()){
+            if(!child->IsDirectory()) continue;
+            under.unite(CollectNamedKinds(child, wanted, below));
+        }
+        ViewNode *vn = nd->ToViewNode();
+        if(vn && wanted.contains(vn)) below[vn] = under;
+        const TreeBank::ViewKind own =
+            TreeBank::ViewKindNamedIn(DirectoryPage::TitleTokens(nd->GetTitle()));
+        if(own != TreeBank::NoView) under.insert(own);
+        return under;
+    }
+
+    QStringList UnreadRows(ViewNode *vn, const QSet<int> &namedBelow, QString *kinds){
+        QStringList titles;
+        for(Node *nd = vn; nd; nd = nd->GetParent())
+            if(nd->ToViewNode() && nd->IsDirectory()) titles << nd->GetTitle();
+        QSet<int> inForce = namedBelow;
+        inForce.insert(TreeBank::ViewKindFor(QUrl(), DirectoryPage::InheritTokens(titles)));
+
+        QStringList words;
+        for(int kind : inForce){
+            const QString word = WordOfKind(static_cast<TreeBank::ViewKind>(kind));
+            if(word.isEmpty()) return QStringList();
+            words << word;
+        }
+        words.sort();
+        QStringList unread;
+        foreach(const DirectoryPage::Token &token, DirectoryPage::Tokens()){
+            const QString key = QLatin1String(token.key);
+            bool read = false;
+            for(const QString &word : words) read = read || DirectoryPage::KindReads(word, key);
+            if(!read) unread << key;
+        }
+        if(kinds) *kinds = words.join(QStringLiteral(", "));
+        return unread;
+    }
+
+    QString UnreadSentence(const QString &kinds){
+        return QCoreApplication::translate
+            ("DirectoryPage", "Off in %1").arg(kinds);
+    }
+
     QJsonObject DescribeEntry(ViewNode *vn){
         QJsonObject object;
         object[QStringLiteral("id")]      = IdOf(vn);
@@ -348,15 +377,10 @@ namespace {
                 "\n"
                 "UserAgent <browser> -- claim to be another browser.\n"
                 "Encoding <name> -- the fallback text encoding.\n"
-                "Proxy <address> -- a proxy for this directory alone.\n"
-                "Ssl <protocol> -- which SSL protocol to offer: TLSv1.2, Any or Secure.\n"
                 "\n"
                 "A name can be turned off by writing it with a '!' in front.");
         strings[QStringLiteral("viewKind")] =
             QCoreApplication::translate("DirectoryPage", "Kind of view");
-        strings[QStringLiteral("viewKindHint")] =
-            QCoreApplication::translate("DirectoryPage",
-                "Which kind of view a new node here opens with.");
         strings[QStringLiteral("userAgentNames")] =
             QCoreApplication::translate("DirectoryPage",
                 "Browsers to name, or a whole user agent written out with its "
@@ -473,6 +497,18 @@ QString TokenSubject(const QString &token){
             return QLatin1String(FAMILIES[i].subject);
 
     return word.section(QStringLiteral(" "), 0, 0).toLower();
+}
+
+bool KindReads(const QString &kindWord, const QString &key){
+    static const QHash<QString, QStringList> unread = {
+        { QStringLiteral("Edge"),
+          { QStringLiteral("image"), QStringLiteral("plugins"), QStringLiteral("draggesture") } },
+        { QStringLiteral("NativeWeb"),
+          { QStringLiteral("id"), QStringLiteral("private"),
+            QStringLiteral("rightgesture"), QStringLiteral("draggesture"),
+            QStringLiteral("image"), QStringLiteral("plugins") } },
+    };
+    return !unread.value(kindWord).contains(key);
 }
 
 QStringList ViewKindWords(){
@@ -673,9 +709,21 @@ QJsonObject Describe(ViewNode *subject){
     root[QStringLiteral("strings")]   = PageStrings();
 
     const QList<ViewNode*> directories = ChainOf(subject);
+    QHash<ViewNode*, QSet<int>> namedBelow;
+    if(!directories.isEmpty())
+        CollectNamedKinds(directories.first(),
+                          QSet<ViewNode*>(directories.begin(), directories.end()), namedBelow);
     QJsonArray chain;
-    for(ViewNode *vn : directories)
-        chain.append(DescribeEntry(vn));
+    for(ViewNode *vn : directories){
+        QJsonObject entry = DescribeEntry(vn);
+        QString kinds;
+        const QStringList unread = UnreadRows(vn, namedBelow.value(vn), &kinds);
+        if(!unread.isEmpty()){
+            entry[QStringLiteral("unread")] = QJsonArray::fromStringList(unread);
+            entry[QStringLiteral("unreadNote")] = UnreadSentence(kinds);
+        }
+        chain.append(entry);
+    }
     root[QStringLiteral("chain")] = chain;
 
     QJsonArray children;
@@ -771,6 +819,11 @@ QMenu *CreateSettingsMenu(ViewNode *vn, std::function<void()> openPage,
 
     const QString id = IdOf(vn);
 
+    QHash<ViewNode*, QSet<int>> namedBelow;
+    CollectNamedKinds(vn, QSet<ViewNode*>() << vn, namedBelow);
+    QString kinds;
+    const QStringList unread = UnreadRows(vn, namedBelow.value(vn), &kinds);
+
     const QList<Token> &tokens = Tokens();
     for(int i = 0; i < tokens.length(); i++){
         QCheckBox *check = new QCheckBox();
@@ -783,13 +836,17 @@ QMenu *CreateSettingsMenu(ViewNode *vn, std::function<void()> openPage,
         if(!tokens[i].off[0] && own == -1 && inherited == 1)
             check->setEnabled(false);
         if(TokenBlocked(tokens[i])) check->setEnabled(false);
+        const bool isUnread = unread.contains(QLatin1String(tokens[i].key));
+        if(isUnread) check->setEnabled(false);
         if(QLatin1String(tokens[i].key) == QLatin1String("id") &&
            own != 1 && TitleName(vn->GetTitle()).isEmpty())
             check->setEnabled(false);
         QLabel *label = new QLabel(QCoreApplication::translate
                                    ("DirectoryPage", tokens[i].label));
-        const QString hint = QCoreApplication::translate
+        QString hint = QCoreApplication::translate
             ("DirectoryPage", tokens[i].hint);
+        if(isUnread) hint = hint.isEmpty() ? UnreadSentence(kinds)
+                                           : UnreadSentence(kinds) + QLatin1Char('\n') + hint;
         check->setToolTip(hint);
         label->setToolTip(hint);
         QObject::connect

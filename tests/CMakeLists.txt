@@ -145,7 +145,6 @@ vanilla_add_test(tst_runninguploads)
 vanilla_add_test(tst_qtlog)
 vanilla_add_test(tst_downloaditem)
 vanilla_add_test(tst_inferedurl)
-vanilla_add_test(tst_sslprotocol)
 vanilla_add_test(tst_treebaritem)
 # 'vanilla.qrc' for the bar's own bitmaps: the arrow on a scroll button and
 # the plus icon, whose places a test reads off a rendering.

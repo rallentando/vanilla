@@ -42,6 +42,7 @@ public:
 
     TitleBar(MainWindow *mainwindow, Mode mode);
     Mode GetMode() const { return m_Mode;}
+    MainWindow *GetMainWindow() const { return m_MainWindow;}
 
     int CompactWidth() const {
         return ScaleByDevice(SideButtonWidth)*3 + ScaleByDevice(CaptionButtonWidth)*3;

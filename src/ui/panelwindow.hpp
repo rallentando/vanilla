@@ -12,6 +12,8 @@
 #include <QIcon>
 #include <QPainter>
 #include <QShowEvent>
+#include <QMouseEvent>
+#include <QPointer>
 
 class PanelWindow : public QWidget {
 public:
@@ -72,6 +74,36 @@ inline void SpreadPanelAccent(QWidget *panel){
         widget->setPalette(palette);
     }
 }
+
+class PopupOpener : public QObject {
+public:
+    static void Install(QWidget *popup, QWidget *opener, const QRect &area = QRect()){
+        if(popup && opener) new PopupOpener(popup, opener, area);
+    }
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *ev) override {
+        if(ev->type() == QEvent::MouseButtonPress && m_Opener && watched == parent()){
+            QWidget *popup = static_cast<QWidget*>(watched);
+            const QPoint global = static_cast<QMouseEvent*>(ev)->globalPosition().toPoint();
+            const QRect area = m_Area.isNull() ? m_Opener->rect() : m_Area;
+            if(!popup->geometry().contains(global) &&
+               area.contains(m_Opener->mapFromGlobal(global)))
+                popup->setAttribute(Qt::WA_NoMouseReplay);
+        }
+        return false;
+    }
+
+private:
+    PopupOpener(QWidget *popup, QWidget *opener, const QRect &area)
+        : QObject(popup), m_Opener(opener), m_Area(area)
+    {
+        popup->installEventFilter(this);
+    }
+
+    QPointer<QWidget> m_Opener;
+    QRect m_Area;
+};
 
 inline QIcon PanelCloseIcon(){
     return QIcon(Theme::Pixmap(QStringLiteral(":/resources/treebar/close.png"),

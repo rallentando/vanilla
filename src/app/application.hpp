@@ -123,6 +123,7 @@ public:
     static QString WindowEdgeColor();
     static bool EnableTransparentWindow();
     static void TranslucentWindowUnsupported();
+    static bool EnableTransparentWebPages();
     static bool EnableTranslucentPanels();
     static QString ColorScheme();
     static void SetColorScheme(const QString &scheme);
@@ -141,6 +142,8 @@ private:
     static QString m_WindowEdgeColor;
     static bool m_EnableTransparentWindow;
     static bool m_TransparentWindowEffective;
+    static bool m_EnableTransparentWebPages;
+    static bool m_TransparentWebPagesEffective;
     static bool m_EnableTranslucentPanels;
     static QString m_ColorScheme;
     static bool m_ReassertingColorScheme;

@@ -9,6 +9,8 @@
 
 #include <functional>
 
+#include <QApplication>
+#include <QCursor>
 #include <QToolButton>
 #include <QPushButton>
 #include <QLabel>
@@ -32,6 +34,7 @@
 #include "extensionhost.hpp"
 #include "sidepanels.hpp"
 #include "mainwindow.hpp"
+#include "titlebar.hpp"
 #include "settingsschema.hpp"
 #include "plaintooltip.hpp"
 #ifdef EDGEWEBVIEW
@@ -45,9 +48,45 @@ namespace {
 
     QPoint Place(const QSize &size, const QWidget *anchor);
 
+    class SwallowPress : public QObject {
+    public:
+        explicit SwallowPress(QWidget *opener) : QObject(opener){
+            opener->installEventFilter(this);
+            QTimer::singleShot(QApplication::doubleClickInterval(), this, [this](){
+                if(m_Pressed) return;
+                m_Done = true;
+                deleteLater();
+            });
+        }
+
+    protected:
+        bool eventFilter(QObject *watched, QEvent *ev) override {
+            Q_UNUSED(watched)
+            if(m_Done) return false;
+            switch(ev->type()){
+            case QEvent::MouseButtonPress:
+            case QEvent::MouseButtonDblClick:
+                m_Pressed = true;
+                return true;
+            case QEvent::MouseButtonRelease:
+                if(!m_Pressed) return false;
+                m_Done = true;
+                deleteLater();
+                return true;
+            default:
+                return false;
+            }
+        }
+
+    private:
+        bool m_Pressed = false;
+        bool m_Done = false;
+    };
+
     class ExtensionPopup : public PanelWindow {
     public:
         QPointer<QWidget> m_Anchor;
+        QPointer<QWidget> m_Opener;
         QPointer<QLabel> m_Title;
         QString m_Name;
 
@@ -70,6 +109,9 @@ namespace {
         bool event(QEvent *ev) override {
             if(ev->type() == QEvent::WindowDeactivate &&
                windowType() == Qt::Tool && isVisible()){
+                if(m_Opener && m_Opener->isVisible() &&
+                   m_Opener->rect().contains(m_Opener->mapFromGlobal(QCursor::pos())))
+                    new SwallowPress(m_Opener);
                 close();
                 return true;
             }
@@ -395,6 +437,9 @@ bool ExtensionBar::PanelInstead(const QString &path){
     const SharedView view = OwnView();
     if(!view || !view->MakesSidePanels()) return false;
     MainWindow *window = qobject_cast<MainWindow*>(this->window());
+    if(!window)
+        if(TitleBar *strip = qobject_cast<TitleBar*>(this->window()))
+            window = strip->GetMainWindow();
     if(!window || !window->GetSidePanels()) return false;
     foreach(const ExtensionRow &row, m_Controller->Rows()){
         if(row.manifest.path != path) continue;
@@ -431,6 +476,7 @@ void ExtensionBar::ShowList(){
     }
     ClosePopup();
     PanelWindow *panel = new PanelWindow(this, Qt::Popup, BlurBehind::Enabled());
+    PopupOpener::Install(panel, m_Button);
     m_List = panel;
     panel->setObjectName(QStringLiteral("ExtensionsPanel"));
     panel->setFixedWidth(ScaleByDevice(EXTENSION_LIST_WIDTH));
@@ -653,6 +699,10 @@ void ExtensionBar::Open(const QString &path, bool options){
         layout->addWidget(content);
 
         panel->m_Anchor = this;
+        foreach(QToolButton *pin, m_Pins)
+            if(pin->objectName() == QStringLiteral("PinnedExtension_") + row.manifest.id)
+                panel->m_Opener = pin;
+        if(!toolWindow) PopupOpener::Install(panel, panel->m_Opener);
         Show(panel, this);
         if(toolWindow) panel->activateWindow();
         content->setFocus();

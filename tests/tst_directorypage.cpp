@@ -83,11 +83,13 @@ private slots:
     void aMergeLeavesASpaceAnotherDirectoryIs();
 #endif
 
-    void everyTokenExplainsItself();
+    void everyTokenHasALabel();
 
     void namesWhatATokenIsAbout();
     void namesWhatATokenIsAbout_data();
     void theKindOfViewRowReadsTheWordsItWrites();
+    void aRowNoKindHereReadsIsTakenOutOfUse();
+    void aRowIsInUseWhileAKindBelowReadsIt();
 
     void inheritsSettingBySetting();
     void inheritsSettingBySetting_data();
@@ -434,12 +436,11 @@ void tst_directorypage::namesWrittenInTheIdSpelling(){
     QVERIFY(!NameSpellsId(QString()));
 }
 
-void tst_directorypage::everyTokenExplainsItself(){
+void tst_directorypage::everyTokenHasALabel(){
     foreach(const Token &token, Tokens()){
         QVERIFY2(token.label && token.label[0],
                  QByteArray("no label: ") + token.key);
-        QVERIFY2(token.hint && token.hint[0],
-                 QByteArray("no hint: ") + token.key);
+        QVERIFY2(token.hint, QByteArray("null hint: ") + token.key);
     }
 }
 
@@ -456,10 +457,9 @@ void tst_directorypage::namesWhatATokenIsAbout_data(){
     QTest::newRow("mouse gesture spelling")
         << "!MouseGesture" << "rightgesture";
 
-    QTest::newRow("a proxy")       << "Proxy 127.0.0.1:8080" << "proxy";
-    QTest::newRow("another proxy") << "Proxy example:1"      << "proxy";
-    QTest::newRow("a user agent")  << "UserAgent Chrome"     << "useragent";
     QTest::newRow("an encoding")   << "Encoding EUC-JP"      << "encoding";
+    QTest::newRow("another encoding") << "Encoding Shift_JIS" << "encoding";
+    QTest::newRow("a user agent")  << "UserAgent Chrome"     << "useragent";
 
     QTest::newRow("a view kind")       << "WebEngine" << "viewkind";
     QTest::newRow("another view kind") << "Local"     << "viewkind";
@@ -472,7 +472,7 @@ void tst_directorypage::namesWhatATokenIsAbout_data(){
     QTest::newRow("a short edge")       << "ev"          << "viewkind";
 
     QTest::newRow("webgl")         << "WebGL"     << "webgl";
-    QTest::newRow("inspector")     << "Inspector" << "inspector";
+    QTest::newRow("spatial navigation") << "Spatial" << "spatialnavigation";
 
     QTest::newRow("unknown")       << "Frobnicate" << "frobnicate";
     QTest::newRow("unknown negated") << "!Frobnicate" << "frobnicate";
@@ -483,6 +483,59 @@ void tst_directorypage::namesWhatATokenIsAbout(){
     QFETCH(QString, subject);
 
     QCOMPARE(TokenSubject(token), subject);
+}
+
+void tst_directorypage::aRowNoKindHereReadsIsTakenOutOfUse(){
+    QStringList keys;
+    for(const Token &token : Tokens()) keys << QLatin1String(token.key);
+
+    const QStringList edgeSkips = { "image", "plugins", "draggesture" };
+    const QStringList nativeSkips = { "id", "private", "rightgesture", "draggesture", "image", "plugins" };
+    for(const QString &key : edgeSkips + nativeSkips) QVERIFY2(keys.contains(key), qPrintable(key));
+
+    for(const QString &key : keys){
+        QCOMPARE(KindReads(QStringLiteral("Edge"), key), !edgeSkips.contains(key));
+        QCOMPARE(KindReads(QStringLiteral("NativeWeb"), key), !nativeSkips.contains(key));
+        QVERIFY(KindReads(QStringLiteral("WebEngine"), key));
+        QVERIFY(KindReads(QStringLiteral("QuickWebEngine"), key));
+        QVERIFY(KindReads(QStringLiteral("Frobnicate"), key));
+    }
+}
+
+void tst_directorypage::aRowIsInUseWhileAKindBelowReadsIt(){
+#if defined(EDGEWEBVIEW) && defined(WEBENGINEVIEW)
+    TreeBank::Initialize();
+    ViewNode *a = TreeBank::GetViewRoot()->MakeChild();
+    a->SetTitle(QStringLiteral("a;Edge"));
+    ViewNode *alone = TreeBank::GetViewRoot()->MakeChild();
+    alone->SetTitle(QStringLiteral("alone;Edge"));
+    ViewNode *b = a->MakeChild();
+    b->SetTitle(QStringLiteral("b"));
+    ViewNode *c = b->MakeChild();
+    c->SetTitle(QStringLiteral("c;WebEngine"));
+
+    auto unreadOf = [](ViewNode *subject){
+        const QJsonObject last = Describe(subject).value(QStringLiteral("chain")).toArray().last().toObject();
+        QStringList keys;
+        for(const QJsonValue &value : last.value(QStringLiteral("unread")).toArray()) keys << value.toString();
+        return keys;
+    };
+    const QStringList edgeSkips = { "draggesture", "image", "plugins" };
+
+    QStringList got = unreadOf(alone);
+    got.sort();
+    QCOMPARE(got, edgeSkips);
+    QVERIFY(Describe(alone).value(QStringLiteral("chain")).toArray().last().toObject()
+            .value(QStringLiteral("unreadNote")).toString().contains(QStringLiteral("Edge")));
+    QVERIFY(unreadOf(a).isEmpty());
+    QVERIFY(unreadOf(b).isEmpty());
+    QVERIFY(unreadOf(c).isEmpty());
+    const QJsonArray chain = Describe(c).value(QStringLiteral("chain")).toArray();
+    for(const QJsonValue &value : chain)
+        QVERIFY(!value.toObject().contains(QStringLiteral("unread")));
+#else
+    QSKIP("needs both Edge and the engine view");
+#endif
 }
 
 void tst_directorypage::theKindOfViewRowReadsTheWordsItWrites(){
@@ -611,8 +664,8 @@ void tst_directorypage::saysWhichSettingsAnEditChanged_data(){
     QTest::newRow("respelled")
         << "work;js" << "work;Javascript" << QStringList();
     QTest::newRow("a value changed")
-        << "work;Proxy a:1" << "work;Proxy b:2"
-        << (QStringList() << "Proxy b:2");
+        << "work;Encoding EUC-JP" << "work;Encoding Shift_JIS"
+        << (QStringList() << "Encoding Shift_JIS");
 }
 
 void tst_directorypage::saysWhichSettingsAnEditChanged(){

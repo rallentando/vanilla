@@ -626,6 +626,11 @@ kbd {
 
 .bindings:has(.action) { columns: auto; }
 
+.bindings:has(.action), .bindings.menu-items, .input-table > .binding.adding {
+    width: fit-content;
+    max-width: 100%;
+}
+
 .binding .action {
     position: relative;
     width: 320px;
