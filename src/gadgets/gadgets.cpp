@@ -772,52 +772,13 @@ void Gadgets::OnUrlChanged(const QUrl &uri){
 void Gadgets::UpdateThumbnail(){
     if(m_ViewNode){
         MainWindow *win = Application::GetCurrentWindow();
-        QSize parentsize =
+        const QSize parentsize =
             GetTreeBank() ? GetTreeBank()->size() :
             win ? win->GetTreeBank()->size() :
             !size().isEmpty() ? size() :
             DEFAULT_WINDOW_SIZE;
-
-        QImage image(parentsize, QImage::Format_ARGB32);
-        QPainter painter(&image);
-        paint(&painter);
-
-        int count = 0;
-        foreach(QGraphicsItem *item, childItems()){
-            if(item->isVisible()){
-                if(item->zValue() > SPOT_LIGHT_LAYER) break;
-
-                item->paint(&painter, nullptr);
-                count++;
-            }
-        }
-
-        painter.end();
-
-        if(!count) return;
-
-        parentsize.scale(SAVING_THUMBNAIL_SIZE,
-                         Qt::KeepAspectRatioByExpanding);
-
-        int width_diff  = parentsize.width()  - SAVING_THUMBNAIL_SIZE.width();
-        int height_diff = parentsize.height() - SAVING_THUMBNAIL_SIZE.height();
-
-        if(width_diff == 0 && height_diff == 0){
-            m_ViewNode->SetImage(
-                image.
-                scaled(SAVING_THUMBNAIL_SIZE,
-                       Qt::KeepAspectRatioByExpanding,
-                       Qt::SmoothTransformation), KeepsOffDisk());
-        } else {
-            m_ViewNode->SetImage(
-                image.
-                scaled(parentsize,
-                       Qt::KeepAspectRatio,
-                       Qt::SmoothTransformation).
-                copy(width_diff / 2, height_diff / 2,
-                     SAVING_THUMBNAIL_SIZE.width(),
-                     SAVING_THUMBNAIL_SIZE.height()), KeepsOffDisk());
-        }
+        const std::optional<QImage> image = RenderedImage(parentsize);
+        if(image) SetThumbnailFrom(*image);
     }
 }
 
@@ -1264,25 +1225,35 @@ QMenu *Gadgets::CreateNodeMenu(){
     deactivate->setText(tr("CloseViewTree"));
     deactivate->setToolTip(deactivate->text());
 
-    const MenuSchema::Table *table = MenuSchema::Find(QStringLiteral("TableNodeMenu"));
-    const QStringList names = MenuSchema::Current(Application::GlobalSettings(), *table);
+    QStringList parts;
+    if(hovered)  parts << QStringLiteral("TableNodeMenu");
+    if(selected) parts << QStringLiteral("TableSelectionMenu");
+    QStringList names;
+    for(const QString &part : parts + QStringList(QStringLiteral("TableMenu"))){
+        if(!names.isEmpty()) names << QStringLiteral("Separator");
+        for(const QString &name : MenuSchema::Current(Application::GlobalSettings(), *MenuSchema::Find(part)))
+            if(name == QStringLiteral("Separator") || !names.contains(name)) names << name;
+    }
 
-    const MenuSchema::Table *iconTable = MenuSchema::IconsOf(QStringLiteral("TableNodeMenu"));
-    const QStringList icons = MenuSchema::Current(Application::GlobalSettings(), *iconTable);
+    if(parts.isEmpty()) parts << QStringLiteral("TableMenu");
     MenuIconRow *row = new MenuIconRow(menu);
-    for(const QString &name : icons){
-        if(name == QStringLiteral("RestoreNode")){
-            row->AddCell(name, restore, MenuIconRow::IconOf(name),
-                         trash ? hovered || selected : !TreeBank::GetTrashRoot()->HasNoChildren());
-        } else if(name == QStringLiteral("DeleteNode")){
-            row->AddCell(name, deleting, trash ? QStringLiteral("Trash") : MenuIconRow::IconOf(name),
-                         hovered || selected);
-        } else if(trash){
-            continue;
-        } else if(name == QStringLiteral("NewNode")){
-            row->AddCell(name, Action(_NewNode), MenuIconRow::IconOf(name));
-        } else if(name == QStringLiteral("CloneNode")){
-            row->AddCell(name, Action(_CloneNode), MenuIconRow::IconOf(name), hovered);
+    for(const QString &part : parts){
+        row->AddDivider();
+        for(const QString &name : MenuSchema::Current(Application::GlobalSettings(), *MenuSchema::IconsOf(part))){
+            if(row->Holds(name)) continue;
+            if(name == QStringLiteral("RestoreNode")){
+                row->AddCell(name, restore, MenuIconRow::IconOf(name),
+                             trash ? hovered || selected : !TreeBank::GetTrashRoot()->HasNoChildren());
+            } else if(name == QStringLiteral("DeleteNode")){
+                row->AddCell(name, deleting, trash ? QStringLiteral("Trash") : MenuIconRow::IconOf(name),
+                             hovered || selected);
+            } else if(trash){
+                continue;
+            } else if(name == QStringLiteral("NewNode")){
+                row->AddCell(name, Action(_NewNode), MenuIconRow::IconOf(name));
+            } else if(name == QStringLiteral("CloneNode")){
+                row->AddCell(name, Action(_CloneNode), MenuIconRow::IconOf(name), hovered || selected);
+            }
         }
     }
     row->Install();
@@ -1318,7 +1289,7 @@ QMenu *Gadgets::CreateNodeMenu(){
         } else if(name == QStringLiteral("CopyNodeUrl")){
             if(hovered) menu->addAction(Action(_CopyNodeUrl));
         } else if(name == QStringLiteral("CloneNode")){
-            if(hovered && !trash) menu->addAction(Action(_CloneNode));
+            if((hovered || selected) && !trash) menu->addAction(Action(_CloneNode));
         } else if(name == QStringLiteral("DirectorySettings")){
             if(!directory || trash) continue;
             TreeBank *tb = GetTreeBank();
@@ -1859,17 +1830,7 @@ Gadgets::GadgetsAction Gadgets::WithoutRepeat(GadgetsAction a, GadgetsAction &pr
         << _SelectToRightItem << _TransferToLast
         << _SelectToLeftItem  << _SwitchNodeCollectionType
         << _SelectToPrevPage  << _SwitchNodeCollectionTypeReverse;
-    if(exclude.contains(a)){
-        count = 0;
-        previous = _NoAction;
-    } else if(a == previous){
-        if(++count > MAX_SAME_ACTION_COUNT)
-            a = _NoAction;
-    } else {
-        count = 0;
-        previous = a;
-    }
-    return a;
+    return LimitRepeat(a, exclude, _NoAction, previous, count);
 }
 
 void Gadgets::SyncToggle(QAction *action, GadgetsAction a, TreeBank *tb){

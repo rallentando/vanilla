@@ -42,6 +42,7 @@
 #include "treebar.hpp"
 #include "toolbar.hpp"
 #include "systemmenu.hpp"
+#include "panelwindow.hpp"
 
 #if defined(Q_OS_WIN)
 class InnerMarginWatch : public QObject {
@@ -222,6 +223,9 @@ void MainWindow::SaveSettings(){
     s.setValue(QStringLiteral("mainwindow/tableview%1").arg(m_Index), m_TreeBank->GetGadgets()->GetStat());
     if(TreeBank::CanHaveMiniMap())
         s.setValue(QStringLiteral("mainwindow/minimap%1").arg(m_Index), m_TreeBank->GetMiniMap() ? true : false);
+    s.setValue(QStringLiteral("mainwindow/minimapwidth%1").arg(m_Index), m_TreeBank->MiniMapWidth());
+    s.setValue(QStringLiteral("mainwindow/minimaplayout%1").arg(m_Index), m_TreeBank->MiniMapLayout());
+    s.setValue(QStringLiteral("mainwindow/minimapwhole%1").arg(m_Index), m_TreeBank->MiniMapWhole());
     s.setValue(QStringLiteral("mainwindow/menubar%1").arg(m_Index), !IsMenuBarEmpty());
     s.setValue(QStringLiteral("mainwindow/toolbar%1").arg(m_Index), saveState());
     s.setValue(QStringLiteral("mainwindow/inspectordock%1").arg(m_Index), m_InspectorDockPlaced);
@@ -240,6 +244,9 @@ void MainWindow::LoadSettings(){
     QVariant tableview_data = s.value(QStringLiteral("mainwindow/tableview%1").arg(m_Index), QVariant());
     QVariant geometry_data  = s.value(QStringLiteral("mainwindow/geometry%1").arg(m_Index), QVariant());
     QVariant minimap_data   = s.value(QStringLiteral("mainwindow/minimap%1").arg(m_Index), QVariant());
+    QVariant minimapwidth_data = s.value(QStringLiteral("mainwindow/minimapwidth%1").arg(m_Index), QVariant());
+    QVariant minimaplayout_data = s.value(QStringLiteral("mainwindow/minimaplayout%1").arg(m_Index), QVariant());
+    QVariant minimapwhole_data = s.value(QStringLiteral("mainwindow/minimapwhole%1").arg(m_Index), QVariant());
     QVariant menubar_data   = s.value(QStringLiteral("mainwindow/menubar%1").arg(m_Index), QVariant());
     QVariant toolbar_data   = s.value(QStringLiteral("mainwindow/toolbar%1").arg(m_Index), QVariant());
     QVariant treebar_data   = s.value(QStringLiteral("mainwindow/treebar%1").arg(m_Index), QVariant());
@@ -294,6 +301,20 @@ void MainWindow::LoadSettings(){
         setGeometry(geometry_data.toRect());
     }
 
+    {
+        bool ok = false;
+        const int width = minimapwidth_data.toInt(&ok);
+        if(ok) GetTreeBank()->SetMiniMapWidth(width);
+        else if(current) GetTreeBank()->SetMiniMapWidth(current->GetTreeBank()->MiniMapWidth());
+    }
+    if(!minimaplayout_data.isNull())
+        GetTreeBank()->SetMiniMapLayout(minimaplayout_data.toInt());
+    else if(current)
+        GetTreeBank()->SetMiniMapLayout(current->GetTreeBank()->MiniMapLayout());
+    if(!minimapwhole_data.isNull())
+        GetTreeBank()->SetMiniMapWhole(minimapwhole_data.toBool());
+    else if(current)
+        GetTreeBank()->SetMiniMapWhole(current->GetTreeBank()->MiniMapWhole());
     if(TreeBank::CanHaveMiniMap()){
         const bool minimapEnabled = minimap_data.isNull()
             ? (current ? static_cast<bool>(current->GetTreeBank()->GetMiniMap()) : false)
@@ -377,6 +398,9 @@ void MainWindow::RemoveSettings(){
     s.remove(QStringLiteral("mainwindow/tableview%1").arg(m_Index));
     s.remove(QStringLiteral("mainwindow/geometry%1").arg(m_Index));
     s.remove(QStringLiteral("mainwindow/minimap%1").arg(m_Index));
+    s.remove(QStringLiteral("mainwindow/minimapwidth%1").arg(m_Index));
+    s.remove(QStringLiteral("mainwindow/minimaplayout%1").arg(m_Index));
+    s.remove(QStringLiteral("mainwindow/minimapwhole%1").arg(m_Index));
     s.remove(QStringLiteral("mainwindow/menubar%1").arg(m_Index));
     s.remove(QStringLiteral("mainwindow/toolbar%1").arg(m_Index));
     s.remove(QStringLiteral("mainwindow/treebar%1").arg(m_Index));
@@ -1099,6 +1123,20 @@ void MainWindow::SetFocus(){
     UpdateAllEdgeWidgets();
 }
 
+void MainWindow::ExecApplicationMenu(QWidget *opener, const QRect &area, bool alignRight){
+    QMenu *menu = GetTreeBank()->GlobalContextMenu();
+    PopupOpener::Install(menu, opener, area);
+    QPoint at = opener->mapToGlobal(area.bottomLeft() + QPoint(0, 1));
+    if(alignRight) at.rx() += area.width() - menu->sizeHint().width();
+    std::weak_ptr<View> held = GetTreeBank()->GetCurrentView();
+    if(SharedView view = held.lock()) view->HoldKeyboardForMenu(true);
+    menu->exec(at);
+    delete menu;
+    if(SharedView view = held.lock()) view->HoldKeyboardForMenu(false);
+    Receiver *receiver = GetTreeBank()->GetReceiver();
+    if(Application::GetCurrentWindow() == this && !(receiver && receiver->isVisible())) SetFocus();
+}
+
 void MainWindow::SetOwner(QWidget *window, MainWindow *owner){
     if(!window || !window->isWindow()) return;
     window->winId();
@@ -1281,7 +1319,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, qintptr
             delete m_SystemMenu;
             m_SystemMenuActions.clear();
             QList<QAction*> actions;
-            m_SystemMenu = m_TreeBank->GlobalContextMenu();
+            m_SystemMenu = m_TreeBank->ClassicMenu();
             const QList<SystemMenu::Entry> entries = SystemMenu::Entries(m_SystemMenu, actions);
             for(QAction *action : std::as_const(actions)) m_SystemMenuActions.append(QPointer<QAction>(action));
             SystemMenu::Install(internalWinId(), entries);

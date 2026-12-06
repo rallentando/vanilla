@@ -138,7 +138,6 @@ public:
     void SetInPlaceNotifierPosition(QPointF after);
     void UpdateInPlaceNotifier(QPointF pos, QPointF scenePos, bool ignoreStatusBarMessage);
 
-    inline int        GetHoveredItemIndex() const { return m_HoveredItemIndex;}
     inline Thumbnail *GetHoveredThumbnail() const { return m_DisplayThumbnails.value(m_HoveredItemIndex);}
     inline NodeTitle *GetHoveredNodeTitle() const { return m_DisplayNodeTitles.value(m_HoveredItemIndex);}
 
@@ -191,6 +190,7 @@ public:
     void ForgetSpentPress(Qt::MouseButton button){ m_TakenButtons.Press(button, false);}
     bool SettleSpentPress(Qt::MouseButton button){ return m_TakenButtons.Settle(button);}
     virtual void RenderBackground(QPainter *painter);
+    std::optional<QImage> RenderedImage(QSize size);
     virtual QRectF boundingRect() const override;
     virtual void paint(QPainter *painter, const QStyleOptionGraphicsItem *item = 0, QWidget *widget = 0) override;
     QRectF ThumbnailAreaRect();

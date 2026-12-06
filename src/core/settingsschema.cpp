@@ -784,6 +784,14 @@ namespace {
           QT_TRANSLATE_NOOP("SettingsSchema",
               "What ';useragent custom' sends. Empty, the engine's own."),
           "", "", false },
+
+        { "application/@ShowMiniMapTimings", SettingsSchema::Bool, "hidden",
+          QT_TRANSLATE_NOOP("SettingsSchema", "Show the minimap's timings"),
+          QT_TRANSLATE_NOOP("SettingsSchema",
+              "Over the foot of the minimap: how long the page took to collect "
+              "the blocks, the round trip to the engine, the reading of the "
+              "answer and the last paint, with the blocks and the nodes looked at."),
+          "", "false", false },
     };
 
     const SettingsSchema::Group GROUPS[] = {
@@ -829,6 +837,8 @@ namespace {
           QT_TRANSLATE_NOOP("SettingsSchema", "Generic fonts") },
         { "application/UserAgent_Edge",
           QT_TRANSLATE_NOOP("SettingsSchema", "User agents") },
+        { "application/@ShowMiniMapTimings",
+          QT_TRANSLATE_NOOP("SettingsSchema", "Diagnostics") },
     };
 
     QList<SettingsSchema::Item> BuildItems(){
@@ -1351,6 +1361,8 @@ QStringList UnlistedKeys(){
         << QStringLiteral("webview/menu/TextMenu")
         << QStringLiteral("webview/menu/TreeBarNodeMenu")
         << QStringLiteral("webview/menu/TableNodeMenu")
+        << QStringLiteral("webview/menu/TableMenu")
+        << QStringLiteral("webview/menu/TableSelectionMenu")
         << QStringLiteral("webview/menu/PageIcons")
         << QStringLiteral("webview/menu/LinkIcons")
         << QStringLiteral("webview/menu/ImageIcons")
@@ -1359,6 +1371,8 @@ QStringList UnlistedKeys(){
         << QStringLiteral("webview/menu/SelectionIcons")
         << QStringLiteral("webview/menu/TreeBarNodeIcons")
         << QStringLiteral("webview/menu/TableNodeIcons")
+        << QStringLiteral("webview/menu/TableIcons")
+        << QStringLiteral("webview/menu/TableSelectionIcons")
         << QStringLiteral("application/@RootName")
         << QStringLiteral("network/@DisabledExtensions")
         << QStringLiteral("network/@PinnedExtensions")
@@ -1384,7 +1398,7 @@ bool IsKnownKey(const QString &key){
     static const QRegularExpression window(QStringLiteral(
         "\\Amainwindow/(?:geometry|tableview|notifier|receiver|menubar|toolbar"
         "|inspectordock|sidepaneldock|treebar|status|titlebartoolbar"
-        "|stripexpanded|minimap)\\d+\\z"));
+        "|stripexpanded|minimap|minimapwidth|minimaplayout|minimapwhole)\\d+\\z"));
     return window.match(key).hasMatch();
 }
 

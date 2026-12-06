@@ -125,6 +125,7 @@ public:
     static void TranslucentWindowUnsupported();
     static bool EnableTransparentWebPages();
     static bool EnableTranslucentPanels();
+    static bool ShowMiniMapTimings();
     static QString ColorScheme();
     static void SetColorScheme(const QString &scheme);
     static void UpdateAllWidgets();
@@ -145,6 +146,7 @@ private:
     static bool m_EnableTransparentWebPages;
     static bool m_TransparentWebPagesEffective;
     static bool m_EnableTranslucentPanels;
+    static bool m_ShowMiniMapTimings;
     static QString m_ColorScheme;
     static bool m_ReassertingColorScheme;
     static bool m_EnableAutoSave;

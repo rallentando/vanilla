@@ -95,7 +95,7 @@ public:
     static void SetOpenCommandOperation(OpenCommandOperation operation){
         m_OpenCommandOperation = operation;
     }
-    static OpenCommandOperation GetOpenOparation(){
+    static OpenCommandOperation GetOpenOperation(){
         return m_OpenCommandOperation;
     }
 

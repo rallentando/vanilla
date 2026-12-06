@@ -29,6 +29,7 @@ class QWidgetAction;
 
 class View;
 class ExtensionController;
+namespace ExtensionUi { struct MenuShown; struct MenuContext; }
 class SiteDataLink;
 
 typedef std::shared_ptr<View> SharedView;
@@ -179,6 +180,9 @@ public:
 
     void AddContextMenu(QMenu *menu, SharedWebElement elem, Page::MediaType type = Page::MediaTypeNone);
     void AddExtensionMenu(QMenu *menu, SharedWebElement elem, Page::MediaType type = Page::MediaTypeNone);
+    static void AddExtensionMenuItems(QMenu *into, ExtensionController *controller, const QString &id,
+                                      const QList<ExtensionUi::MenuShown> &items,
+                                      const ExtensionUi::MenuContext &context, qint64 tab);
     void AddRegularMenu(QMenu *menu, SharedWebElement elem);
     static QWidgetAction *MenuCaption(QMenu *menu, const QString &text, Qt::Alignment align);
     static void AddMenuCommandCell(QMenu *menu, QAction *action);
@@ -298,6 +302,7 @@ public:
     void WireWebView(QObject *view, QObject *linkSource, TreeBank *tb, bool on);
 
     virtual void UpdateThumbnail();
+    void SetThumbnailFrom(const QImage &image);
 
     virtual bool ForbidToOverlap(){ return false;}
 
@@ -444,6 +449,7 @@ public:
     virtual bool visible() = 0;
     virtual void setFocus(Qt::FocusReason = Qt::OtherFocusReason) = 0;
     virtual void TakeKeyboardBack(){}
+    virtual void HoldKeyboardForMenu(bool){}
 
     virtual void Load();
     virtual void Load(const QString &url);

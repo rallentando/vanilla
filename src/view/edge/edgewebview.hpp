@@ -68,6 +68,7 @@ public:
     bool visible() override { return QWidget::isVisible();}
     void setFocus(Qt::FocusReason reason = Qt::OtherFocusReason) override;
     void TakeKeyboardBack() override;
+    void HoldKeyboardForMenu(bool hold) override;
 
     void OnBeforeStartingDisplayGadgets() override;
     void OnAfterFinishingDisplayGadgets() override { show();}

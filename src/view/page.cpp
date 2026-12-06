@@ -346,7 +346,8 @@ QList<QUrl> Page::MimeDataToUrls(const QMimeData *mime, QObject *source){
 }
 
 void Page::RegisterBookmarklet(QString key, Bookmarklet bookmark){
-    m_BookmarkletMap[key] = bookmark;
+    if(bookmark.isEmpty()) m_BookmarkletMap.remove(key);
+    else m_BookmarkletMap[key] = bookmark;
 }
 
 void Page::RemoveBookmarklet(QString key){
@@ -362,7 +363,7 @@ QMap<QString, Bookmarklet> Page::GetBookmarkletMap(){
 }
 
 Bookmarklet Page::GetBookmarklet(QString key){
-    return m_BookmarkletMap[key];
+    return m_BookmarkletMap.value(key);
 }
 
 void Page::RegisterDefaultSearchEngines(){
@@ -397,7 +398,8 @@ void Page::RegisterDefaultSearchEngines(){
 }
 
 void Page::RegisterSearchEngine(QString key, SearchEngine engine){
-    m_SearchEngineMap[key] = engine;
+    if(engine.isEmpty()) m_SearchEngineMap.remove(key);
+    else m_SearchEngineMap[key] = engine;
 }
 
 void Page::RemoveSearchEngine(QString key){
@@ -413,7 +415,7 @@ QMap<QString, SearchEngine> Page::GetSearchEngineMap(){
 }
 
 SearchEngine Page::GetSearchEngine(QString key){
-    return m_SearchEngineMap[key];
+    return m_SearchEngineMap.value(key);
 }
 
 SearchEngine Page::PrimarySearchEngine(){
@@ -1058,7 +1060,8 @@ void Page::ApplySource(){
 
 void Page::OpenBookmarklet(){
     if(QAction *action = qobject_cast<QAction*>(sender())){
-        m_View->Load(GetBookmarklet(action->text()).first());
+        const Bookmarklet bookmarklet = GetBookmarklet(action->text());
+        if(!bookmarklet.isEmpty()) m_View->Load(bookmarklet.first());
     }
 }
 
@@ -1824,16 +1827,7 @@ QAction *Page::Action(CustomAction a, QVariant data){
         << _Home     << _Paste    << _PrevWindow;
     static CustomAction previousAction = _NoAction;
     static int sameActionCount = 0;
-    if(exclude.contains(a)){
-        sameActionCount = 0;
-        previousAction = _NoAction;
-    } else if(a == previousAction){
-        if(++sameActionCount > MAX_SAME_ACTION_COUNT)
-            a = _NoAction;
-    } else {
-        sameActionCount = 0;
-        previousAction = a;
-    }
+    a = LimitRepeat(a, exclude, _NoAction, previousAction, sameActionCount);
 
     QAction *webaction = m_ActionTable[a];
     bool create = false;

@@ -84,6 +84,12 @@ public:
     int MiniMapStripWidth() const;
     void SetMiniMapShelved(bool shelved);
     inline MiniMap *GetMiniMap() const { return m_MiniMap;}
+    inline int MiniMapWidth() const { return m_MiniMapWidth;}
+    void SetMiniMapWidth(int width);
+    inline int MiniMapLayout() const { return m_MiniMapLayout;}
+    void SetMiniMapLayout(int parts);
+    inline bool MiniMapWhole() const { return m_MiniMapWhole;}
+    void SetMiniMapWhole(bool whole);
     static bool CanHaveMiniMap(){ return !m_PurgeView;}
     inline Gadgets  *GetGadgets()  const { return m_Gadgets;}
     inline QGraphicsScene *GetScene() const { return m_Scene;}
@@ -191,6 +197,7 @@ public:
     static bool  IsTrash(Node*);
     bool IsDisplayingTableView();
     void ConnectSeekToMiniMap();
+    void LayOutBesideMiniMap();
     bool IsCurrent(Node*);
     bool IsCurrent(SharedView);
 
@@ -324,6 +331,7 @@ public:
     QMenu *ApplicationMenu(bool expanded = false);
 
     QMenu *GlobalContextMenu();
+    QMenu *ClassicMenu();
     InputMap::KeyLayers KeyLayers() const;
     void ShowKeys(QMenu *menu) const;
 
@@ -508,6 +516,9 @@ private:
     Notifier *m_Notifier;
     Receiver *m_Receiver;
     MiniMap *m_MiniMap;
+    int m_MiniMapWidth;
+    int m_MiniMapLayout;
+    bool m_MiniMapWhole;
     Gadgets  *m_Gadgets;
     SharedView m_Gadgets_;
 

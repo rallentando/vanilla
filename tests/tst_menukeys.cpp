@@ -177,6 +177,87 @@ private slots:
         QVERIFY(!menu.isVisible());
     }
 
+    void aControlLineKeepsTheMenuOpenForItsStayingCells(){
+        QMenu menu;
+        menu.addAction(QStringLiteral("Line"));
+        MenuIconRow *row = new MenuIconRow(&menu);
+        row->SetLook(MenuIconRow::Control, QStringLiteral("Zoom"));
+        QAction *out = new QAction(QStringLiteral("ZoomOut"), &menu);
+        QAction *in = new QAction(QStringLiteral("ZoomIn"), &menu);
+        QAction *full = new QAction(QStringLiteral("ToggleFullScreen"), &menu);
+        int level = 100;
+        connect(in, &QAction::triggered, this, [&level](){ level += 10; });
+        row->AddStayingCell(QStringLiteral("ZoomOut"), out, QStringLiteral("Minus"));
+        row->AddReadout([&level](){ return QString::number(level) + QLatin1Char('%'); });
+        row->AddStayingCell(QStringLiteral("ZoomIn"), in, QStringLiteral("New"));
+        row->AddDivider();
+        row->AddCell(QStringLiteral("ToggleFullScreen"), full, QStringLiteral("FullScreen"));
+        QWidgetAction *zoom = row->Append();
+        QCOMPARE(menu.actions().last(), zoom);
+        QCOMPARE(row->CellCount(), 4);
+        QSignalSpy ranFull(full, &QAction::triggered);
+
+        menu.popup(QPoint(0, 0));
+        QVERIFY(QTest::qWaitForWindowExposed(&menu));
+        QTest::keyClick(&menu, Qt::Key_Down);
+        QTest::keyClick(&menu, Qt::Key_Down);
+        QCOMPARE(menu.activeAction(), zoom);
+        QCOMPARE(menu.focusWidget(), row);
+        QTest::keyClick(row, Qt::Key_Right);
+        QTest::keyClick(row, Qt::Key_Return);
+        QCOMPARE(level, 110);
+        QVERIFY(menu.isVisible());
+        QTest::keyClick(row, Qt::Key_Return);
+        QCOMPARE(level, 120);
+        QVERIFY(menu.isVisible());
+        QTest::keyClick(row, Qt::Key_Right);
+        QTest::keyClick(row, Qt::Key_Return);
+        QCOMPARE(ranFull.count(), 1);
+        QVERIFY(!menu.isVisible());
+    }
+
+    void aLabeledRowPutsWhatFollowsADividerAtTheRightEnd(){
+        QMenu menu;
+        MenuIconRow *row = new MenuIconRow(&menu);
+        row->SetLook(MenuIconRow::Labeled);
+        QAction *settings = new QAction(QStringLiteral("Settings"), &menu);
+        QAction *quit = new QAction(QStringLiteral("Quit"), &menu);
+        row->AddCell(QStringLiteral("OpenSettings"), settings, QStringLiteral("Settings"));
+        row->AddDivider();
+        row->AddCell(QStringLiteral("Quit"), quit, QStringLiteral("Quit"));
+        row->Append();
+        QSignalSpy ranSettings(settings, &QAction::triggered);
+        QSignalSpy ranQuit(quit, &QAction::triggered);
+        menu.addAction(QString(45, QLatin1Char('x')));
+
+        menu.popup(QPoint(0, 0));
+        QVERIFY(QTest::qWaitForWindowExposed(&menu));
+        const int y = row->height() / 2;
+        QVERIFY(row->width() > row->sizeHint().width() + 100);
+        QVERIFY(menu.width() >= row->width());
+        QTest::mouseClick(row, Qt::LeftButton, Qt::NoModifier, QPoint(row->width() / 2, y));
+        QCOMPARE(ranSettings.count() + ranQuit.count(), 0);
+        QTest::mouseClick(row, Qt::LeftButton, Qt::NoModifier, QPoint(row->width() - 3, y));
+        QCOMPARE(ranQuit.count(), 1);
+        QCOMPARE(ranSettings.count(), 0);
+    }
+
+    void theApplicationMenusIconsAreDrawn(){
+        QWidget ink;
+        const QSize size = MenuIconRow::Icon(QStringLiteral("New"), &ink).pixmap(64).toImage().size();
+        for(const char *icon : { "Minus", "FullScreen", "Undo", "Redo", "Window",
+                                 "Grid", "Quit", "Settings", "Info" }){
+            const QImage image = MenuIconRow::Icon(QString::fromLatin1(icon), &ink).pixmap(64).toImage();
+            QCOMPARE(image.size(), size);
+            bool inked = false;
+            for(int y = 0; y < image.height() && !inked; ++y)
+                for(int x = 0; x < image.width() && !inked; ++x)
+                    inked = qAlpha(image.pixel(x, y)) > 0;
+            QVERIFY2(inked, icon);
+        }
+        QVERIFY(MenuIconRow::Icon(QStringLiteral("Grid"), &ink, 20).pixmap(64).toImage().width() > size.width());
+    }
+
     void everyIconOfTheTablesIsDrawnTheSameSize(){
         QWidget ink;
         QSize size;
@@ -203,7 +284,7 @@ private slots:
             QVERIFY(!MenuIconRow::Icon(QString::fromLatin1(icon), &ink).pixmap(64).toImage().isNull());
 
         for(const char *lines : { "RegularMenu", "LinkMenu", "ImageMenu", "MediaMenu", "TextMenu",
-                                  "SelectionMenu", "TreeBarNodeMenu", "TableNodeMenu" })
+                                  "SelectionMenu", "TreeBarNodeMenu", "TableNodeMenu", "TableMenu", "TableSelectionMenu" })
             QVERIFY2(MenuSchema::IconsOf(QString::fromLatin1(lines)), lines);
         QCOMPARE(MenuSchema::Default(QStringLiteral("LinkIcons")), QStringLiteral("OpenLink,DownloadLink"));
         QCOMPARE(MenuSchema::Default(QStringLiteral("ImageIcons")), QStringLiteral("OpenImage,DownloadImage"));

@@ -905,30 +905,6 @@ void View::AddExtensionMenu(QMenu *menu, SharedWebElement elem, Page::MediaType 
     context.pageUrl = url();
     const qint64 tab = GetViewNode() ? static_cast<qint64>(GetViewNode()->GetSerial()) : 0;
 
-    QPointer<ExtensionController> weak(controller);
-    std::function<void(QMenu*, const QString&, const QList<ExtensionUi::MenuShown>&)> add;
-    add = [&add, weak, context, tab](QMenu *into, const QString &id, const QList<ExtensionUi::MenuShown> &items){
-        foreach(const ExtensionUi::MenuShown &one, items){
-            if(one.item.type == QStringLiteral("separator")){ into->addSeparator(); continue; }
-            if(!one.children.isEmpty()){
-                QMenu *sub = into->addMenu(one.title);
-                sub->setEnabled(one.item.enabled);
-                add(sub, id, one.children);
-                continue;
-            }
-            QAction *action = into->addAction(one.title);
-            action->setEnabled(one.item.enabled);
-            if(one.item.type == QStringLiteral("checkbox") || one.item.type == QStringLiteral("radio")){
-                action->setCheckable(true);
-                action->setChecked(one.item.checked);
-            }
-            const QString itemId = one.item.id;
-            QObject::connect(action, &QAction::triggered, into, [weak, id, itemId, context, tab](){
-                if(weak) weak->ClickMenu(id, itemId, context, tab);
-            });
-        }
-    };
-
     bool any = false;
     foreach(const ExtensionRow &row, controller->Rows()){
         if(!row.loaded || !row.enabled || !controller->HasPermission(row.manifest.id, QStringLiteral("contextMenus"))) continue;
@@ -939,11 +915,36 @@ void View::AddExtensionMenu(QMenu *menu, SharedWebElement elem, Page::MediaType 
         if(!any && !menu->isEmpty()) menu->addSeparator();
         any = true;
         if(shown.size() == 1 && shown.first().item.type != QStringLiteral("separator")){
-            add(menu, row.manifest.id, shown);
+            AddExtensionMenuItems(menu, controller, row.manifest.id, shown, context, tab);
         } else {
             QMenu *sub = menu->addMenu(row.manifest.icon, row.manifest.name);
-            add(sub, row.manifest.id, shown);
+            AddExtensionMenuItems(sub, controller, row.manifest.id, shown, context, tab);
         }
+    }
+}
+
+void View::AddExtensionMenuItems(QMenu *into, ExtensionController *controller, const QString &id,
+                                 const QList<ExtensionUi::MenuShown> &items,
+                                 const ExtensionUi::MenuContext &context, qint64 tab){
+    const QPointer<ExtensionController> weak(controller);
+    foreach(const ExtensionUi::MenuShown &one, items){
+        if(one.item.type == QStringLiteral("separator")){ into->addSeparator(); continue; }
+        if(!one.children.isEmpty()){
+            QMenu *sub = into->addMenu(one.title);
+            sub->setEnabled(one.item.enabled);
+            AddExtensionMenuItems(sub, controller, id, one.children, context, tab);
+            continue;
+        }
+        QAction *action = into->addAction(one.title);
+        action->setEnabled(one.item.enabled);
+        if(one.item.type == QStringLiteral("checkbox") || one.item.type == QStringLiteral("radio")){
+            action->setCheckable(true);
+            action->setChecked(one.item.checked);
+        }
+        const QString itemId = one.item.id;
+        QObject::connect(action, &QAction::triggered, into, [weak, id, itemId, context, tab](){
+            if(weak) weak->ClickMenu(id, itemId, context, tab);
+        });
     }
 }
 
@@ -1190,7 +1191,7 @@ void View::SaveSettings(){
     s.setValue(QStringLiteral("webview/@DragToStartDownload"),  m_DragToStartDownload);
     s.setValue(QStringLiteral("webview/@InspectorInMainWindow"), m_InspectorInMainWindow);
 
-    Page::OpenCommandOperation operation = Page::GetOpenOparation();
+    Page::OpenCommandOperation operation = Page::GetOpenOperation();
     if(operation == Page::InNewViewNode)  s.setValue(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("InNewViewNode"));
     if(operation == Page::InNewDirectory) s.setValue(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("InNewDirectory"));
     if(operation == Page::OnRoot)         s.setValue(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("OnRoot"));
@@ -1472,28 +1473,35 @@ void View::UpdateThumbnail(){
                              parentsize)));
         painter.end();
 
-        parentsize.scale(SAVING_THUMBNAIL_SIZE,
-                         Qt::KeepAspectRatioByExpanding);
+        SetThumbnailFrom(image);
+    }
+}
 
-        int width_diff  = parentsize.width()  - SAVING_THUMBNAIL_SIZE.width();
-        int height_diff = parentsize.height() - SAVING_THUMBNAIL_SIZE.height();
+void View::SetThumbnailFrom(const QImage &image){
+    if(!m_ViewNode) return;
 
-        if(width_diff == 0 && height_diff == 0){
-            m_ViewNode->SetImage(
-                image.
-                scaled(SAVING_THUMBNAIL_SIZE,
-                       Qt::KeepAspectRatioByExpanding,
-                       Qt::SmoothTransformation), KeepsOffDisk());
-        } else {
-            m_ViewNode->SetImage(
-                image.
-                scaled(parentsize,
-                       Qt::KeepAspectRatio,
-                       Qt::SmoothTransformation).
-                copy(width_diff / 2, height_diff / 2,
-                     SAVING_THUMBNAIL_SIZE.width(),
-                     SAVING_THUMBNAIL_SIZE.height()), KeepsOffDisk());
-        }
+    QSize parentsize = image.size();
+    parentsize.scale(SAVING_THUMBNAIL_SIZE,
+                     Qt::KeepAspectRatioByExpanding);
+
+    int width_diff  = parentsize.width()  - SAVING_THUMBNAIL_SIZE.width();
+    int height_diff = parentsize.height() - SAVING_THUMBNAIL_SIZE.height();
+
+    if(width_diff == 0 && height_diff == 0){
+        m_ViewNode->SetImage(
+            image.
+            scaled(SAVING_THUMBNAIL_SIZE,
+                   Qt::KeepAspectRatioByExpanding,
+                   Qt::SmoothTransformation), KeepsOffDisk());
+    } else {
+        m_ViewNode->SetImage(
+            image.
+            scaled(parentsize,
+                   Qt::KeepAspectRatio,
+                   Qt::SmoothTransformation).
+            copy(width_diff / 2, height_diff / 2,
+                 SAVING_THUMBNAIL_SIZE.width(),
+                 SAVING_THUMBNAIL_SIZE.height()), KeepsOffDisk());
     }
 }
 

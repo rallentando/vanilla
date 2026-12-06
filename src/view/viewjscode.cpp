@@ -293,7 +293,8 @@ QString View::GetScrollValuePointJsCode(){
 }
 
 QString View::SetScrollValuePointJsCode(const QPoint &pos){
-    return QStringLiteral("scrollTo(%1, %2);").arg(pos.x()).arg(pos.y());
+    return QStringLiteral("scrollTo({ left: %1, top: %2, behavior: 'instant' });")
+        .arg(pos.x()).arg(pos.y());
 }
 
 QString View::GetMediaTimeJsCode(){
@@ -382,7 +383,7 @@ QString View::SetScrollRatioPointJsCode(const QPointF &pos){
         "        vmax = body.scrollHeight - body.clientHeight;\n"
         "    var hval = hmax * %1;\n"
         "    var vval = vmax * %2;\n"
-        "    scrollTo(hval, vval);\n"
+        "    scrollTo({ left: hval, top: vval, behavior: 'instant' });\n"
         "})();").arg(pos.x()).arg(pos.y());
 }
 

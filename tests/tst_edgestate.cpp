@@ -4930,6 +4930,18 @@ void tst_edgestate::theMenuTakingTheKeyboardKeepsTheSelection(){
     const int shown = input.indexOf(QStringLiteral("page()->DisplayContextMenu("), take);
     const int freed = input.indexOf(QStringLiteral("m_Impl->m_MenuHoldsKeyboard = false;"), shown);
     QVERIFY(held > 0 && take > held && shown > take && freed > shown);
+
+    const int lend = input.indexOf(QStringLiteral("void EdgeWebView::HoldKeyboardForMenu(bool hold){"));
+    const int flag = input.indexOf(QStringLiteral("m_Impl->m_MenuHoldsKeyboard = hold;"), lend);
+    const int taken = input.indexOf(QStringLiteral("if(hold) TakeKeyboardBack();"), flag);
+    QVERIFY(lend > 0 && flag > lend && taken > flag);
+    const QString window = EdgeSourceTextOf(QStringLiteral("../../ui/mainwindow.cpp"));
+    const int exec = window.indexOf(QStringLiteral("void MainWindow::ExecApplicationMenu("));
+    const int hold = window.indexOf(QStringLiteral("view->HoldKeyboardForMenu(true);"), exec);
+    const int run = window.indexOf(QStringLiteral("menu->exec(at);"), hold);
+    const int free = window.indexOf(QStringLiteral("view->HoldKeyboardForMenu(false);"), run);
+    const int focus = window.indexOf(QStringLiteral("SetFocus();"), free);
+    QVERIFY(exec > 0 && hold > exec && run > hold && free > run && focus > free);
 }
 
 void tst_edgestate::thePressesHitIsForOneMenuOnItsDocument(){

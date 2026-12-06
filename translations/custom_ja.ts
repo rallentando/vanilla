@@ -16,7 +16,7 @@
     <message>
         <location line="+7"/>
         <source>Cannot show URL</source>
-        <translation>URLが表示できません</translation>
+        <translation>URLを表示できません</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -26,7 +26,7 @@
     <message>
         <location line="+6"/>
         <source>Cannot show mimetype</source>
-        <translation>MIMEタイプが表示できません</translation>
+        <translation>MIMEタイプを表示できません</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -183,7 +183,7 @@
         <location line="+5"/>
         <source>Add To Dictionary</source>
         <comment>Learn Spelling context menu item</comment>
-        <translation>ディレクトリに追加</translation>
+        <translation>辞書に追加</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -243,7 +243,7 @@
         <location line="+5"/>
         <source>Check Grammar With Spelling</source>
         <comment>Check grammar with spelling context menu item</comment>
-        <translation>文法チェックとスペル</translation>
+        <translation>スペルと一緒に文法をチェック</translation>
     </message>
     <message>
         <location line="+5"/>

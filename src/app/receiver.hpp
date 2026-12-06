@@ -112,6 +112,7 @@ public:
     void OpenQueryEditor(View* = nullptr, const QString &words = QString());
     void OpenUrlEditor(View* = nullptr);
     void OpenCommand(View* = nullptr);
+    void OpenTabSearch();
     void OpenAtField(QWidget *field);
     bool IsAnchored() const { return m_Anchor;}
 

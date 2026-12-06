@@ -7,8 +7,6 @@
 #include "extensionbar.hpp"
 #include "panelwindow.hpp"
 
-#include <functional>
-
 #include <QApplication>
 #include <QCursor>
 #include <QToolButton>
@@ -520,7 +518,11 @@ void ExtensionBar::ShowList(){
     layout->addLayout(buttons);
 
     RefreshList();
-    Show(panel, this);
+    Show(panel, Anchor());
+}
+
+const QWidget *ExtensionBar::Anchor() const {
+    return isVisible() || !m_OverflowAnchor ? static_cast<const QWidget*>(this) : m_OverflowAnchor.data();
 }
 
 void ExtensionBar::ManageExtensions(){
@@ -625,7 +627,7 @@ void ExtensionBar::RefreshList(){
     const int height = qMin(ScaleByDevice(EXTENSION_LIST_ROWS_MAX_HEIGHT), wanted);
     m_Rows->setFixedHeight(qMax(m_Rows->fontMetrics().height(), height));
     SpreadPanelAccent(m_List);
-    if(m_List->isVisible()) Show(m_List, this);
+    if(m_List->isVisible()) Show(m_List, Anchor());
 }
 
 void ExtensionBar::ClosePopup(){
@@ -698,12 +700,12 @@ void ExtensionBar::Open(const QString &path, bool options){
                                 ScaleByDevice(EXTENSION_POPUP_SIZE.height()));
         layout->addWidget(content);
 
-        panel->m_Anchor = this;
+        panel->m_Anchor = const_cast<QWidget*>(Anchor());
         foreach(QToolButton *pin, m_Pins)
             if(pin->objectName() == QStringLiteral("PinnedExtension_") + row.manifest.id)
                 panel->m_Opener = pin;
         if(!toolWindow) PopupOpener::Install(panel, panel->m_Opener);
-        Show(panel, this);
+        Show(panel, Anchor());
         if(toolWindow) panel->activateWindow();
         content->setFocus();
         return;
@@ -735,32 +737,8 @@ void ExtensionBar::More(const QString &path, QToolButton *button, const QPoint &
             const QUrl page = view->url();
             const QList<ExtensionUi::MenuShown> shown = menus->ActionShown(page);
             const qint64 tab = view->GetViewNode() ? static_cast<qint64>(view->GetViewNode()->GetSerial()) : 0;
-            const QPointer<ExtensionController> weak = m_Controller;
-            const QString id = row.manifest.id;
-            const ExtensionUi::MenuContext context = ExtensionUi::Menus::ActionContext(page);
-            std::function<void(QMenu*, const QList<ExtensionUi::MenuShown>&)> add;
-            add = [&add, weak, id, context, tab](QMenu *into, const QList<ExtensionUi::MenuShown> &items){
-                foreach(const ExtensionUi::MenuShown &one, items){
-                    if(one.item.type == QStringLiteral("separator")){ into->addSeparator(); continue; }
-                    if(!one.children.isEmpty()){
-                        QMenu *sub = into->addMenu(one.title);
-                        sub->setEnabled(one.item.enabled);
-                        add(sub, one.children);
-                        continue;
-                    }
-                    QAction *action = into->addAction(one.title);
-                    action->setEnabled(one.item.enabled);
-                    if(one.item.type == QStringLiteral("checkbox") || one.item.type == QStringLiteral("radio")){
-                        action->setCheckable(true);
-                        action->setChecked(one.item.checked);
-                    }
-                    const QString itemId = one.item.id;
-                    QObject::connect(action, &QAction::triggered, into, [weak, id, itemId, context, tab](){
-                        if(weak) weak->ClickMenu(id, itemId, context, tab);
-                    });
-                }
-            };
-            add(menu, shown);
+            View::AddExtensionMenuItems(menu, m_Controller, row.manifest.id, shown,
+                                        ExtensionUi::Menus::ActionContext(page), tab);
             if(!shown.isEmpty()) menu->addSeparator();
         }
 

@@ -477,14 +477,9 @@ void TitleBar::mouseReleaseEvent(QMouseEvent *ev){
 
 void TitleBar::Trigger(Button button){
     switch(button){
-    case MenuButton: {
-        QMenu *menu = m_MainWindow->GetTreeBank()->GlobalContextMenu();
-        PopupOpener::Install(menu, this, ButtonRect(MenuButton));
-        menu->exec(mapToGlobal(ButtonRect(MenuButton).bottomLeft() + QPoint(0, 1)));
-        delete menu;
-        if(Application::GetCurrentWindow() == m_MainWindow) m_MainWindow->SetFocus();
+    case MenuButton:
+        m_MainWindow->ExecApplicationMenu(this, ButtonRect(MenuButton), false);
         break;
-    }
     case ViewTreeButton: {
         Gadgets *g = m_MainWindow->GetTreeBank()->GetGadgets();
         if(g && g->IsActive()) g->Deactivate();

@@ -808,7 +808,7 @@ namespace {
 
     const int HistoryLimit = 5000;
 
-    const int StartTabCount = 12;
+    const int StartTabCount = 14;
     const int StartTabLimit = StartTabCount * 20;
     struct StartTabList {
         QList<ViewNode*> tabs;

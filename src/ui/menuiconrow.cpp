@@ -3,6 +3,7 @@
 #include "menuiconrow.hpp"
 #include "devicescale.hpp"
 #include "theme.hpp"
+#include "const.hpp"
 
 #include <QAction>
 #include <QWidgetAction>
@@ -22,6 +23,8 @@
 namespace {
 
 const int IconSide = 16;
+const int ButtonIconSide = 20;
+const int TextInset = 8;
 
 void Head(QPainterPath &path, const QPointF &tip, const QPointF &direction, qreal length = 4.0){
     const qreal angle = qAtan2(direction.y(), direction.x());
@@ -173,6 +176,47 @@ void Strokes(const QString &icon, QPainterPath &stroke, QPainterPath &fill){
     } else if(icon == QLatin1String("Dots")){
         for(qreal x : { 5.0, 12.0, 19.0 })
             fill.addEllipse(QPointF(x, 12), 1.6, 1.6);
+    } else if(icon == QLatin1String("Minus")){
+        line(5, 12, 19, 12);
+    } else if(icon == QLatin1String("FullScreen")){
+        stroke.moveTo(5, 9); stroke.lineTo(5, 5); stroke.lineTo(9, 5);
+        stroke.moveTo(15, 5); stroke.lineTo(19, 5); stroke.lineTo(19, 9);
+        stroke.moveTo(19, 15); stroke.lineTo(19, 19); stroke.lineTo(15, 19);
+        stroke.moveTo(9, 19); stroke.lineTo(5, 19); stroke.lineTo(5, 15);
+    } else if(icon == QLatin1String("Undo") || icon == QLatin1String("Redo")){
+        QPainterPath hook, none;
+        Strokes(QStringLiteral("Restore"), hook, none);
+        if(icon == QLatin1String("Redo")) hook = QTransform(-1, 0, 0, 1, 24, 0).map(hook);
+        stroke.addPath(hook);
+    } else if(icon == QLatin1String("Window")){
+        stroke.addRoundedRect(QRectF(3, 6, 14, 12), 1.5, 1.5);
+        line(3, 9.5, 17, 9.5);
+        line(20, 3, 20, 9);
+        line(17, 6, 23, 6);
+    } else if(icon == QLatin1String("Grid")){
+        for(qreal x : { 5.0, 13.0 })
+            for(qreal y : { 5.0, 13.0 })
+                fill.addRoundedRect(QRectF(x, y, 6, 6), 1, 1);
+    } else if(icon == QLatin1String("Quit")){
+        stroke.moveTo(12, 5);
+        stroke.lineTo(5, 5);
+        stroke.lineTo(5, 19);
+        stroke.lineTo(12, 19);
+        line(10, 12, 20, 12);
+        Head(stroke, QPointF(20, 12), QPointF(1, 0));
+    } else if(icon == QLatin1String("Settings")){
+        stroke.addEllipse(QPointF(12, 12), 3, 3);
+        stroke.addEllipse(QPointF(12, 12), 6, 6);
+        for(int i = 0; i < 8; ++i){
+            const qreal angle = qDegreesToRadians(45.0 * i);
+            const QPointF direction(qCos(angle), qSin(angle));
+            stroke.moveTo(QPointF(12, 12) + 6 * direction);
+            stroke.lineTo(QPointF(12, 12) + 8.5 * direction);
+        }
+    } else if(icon == QLatin1String("Info")){
+        stroke.addEllipse(QPointF(12, 12), 8, 8);
+        line(12, 11, 12, 16.5);
+        fill.addEllipse(QPointF(12, 8), 1.1, 1.1);
     }
 }
 
@@ -182,6 +226,7 @@ MenuIconRow::MenuIconRow(QMenu *menu)
     : QWidget(menu)
     , m_Menu(menu)
     , m_Action(nullptr)
+    , m_Look(Icons)
     , m_Divide(false)
     , m_Current(-1)
     , m_Hovered(-1)
@@ -201,6 +246,20 @@ QWidgetAction *MenuIconRow::Install(){
     return m_Action;
 }
 
+QWidgetAction *MenuIconRow::Append(){
+    if(m_Action) return m_Action;
+    m_Action = new QWidgetAction(m_Menu);
+    m_Action->setDefaultWidget(this);
+    m_Menu->addAction(m_Action);
+    return m_Action;
+}
+
+void MenuIconRow::SetLook(Look look, const QString &label){
+    m_Look = look;
+    m_Label = label;
+    updateGeometry();
+}
+
 MenuIconRow *MenuIconRow::Of(QMenu *menu){
     if(!menu) return nullptr;
     for(QAction *action : menu->actions())
@@ -212,15 +271,27 @@ MenuIconRow *MenuIconRow::Of(QMenu *menu){
 
 void MenuIconRow::AddCell(const QString &name, QAction *action, const QString &icon, bool enabled){
     if(Holds(name)) return;
-    m_Cells << Cell{ action, icon, enabled, false, m_Divide };
+    m_Cells << Cell{ action, icon, enabled, false, m_Divide, false, nullptr };
     m_Divide = false;
     m_Names << name;
     addAction(action);
     updateGeometry();
 }
 
+void MenuIconRow::AddStayingCell(const QString &name, QAction *action, const QString &icon, bool enabled){
+    if(Holds(name)) return;
+    AddCell(name, action, icon, enabled);
+    m_Cells.last().stays = true;
+}
+
+void MenuIconRow::AddReadout(const std::function<QString()> &text){
+    m_Cells << Cell{ nullptr, QString(), false, false, m_Divide, false, text };
+    m_Divide = false;
+    updateGeometry();
+}
+
 void MenuIconRow::AddCommandCell(QAction *action){
-    m_Cells << Cell{ action, QStringLiteral("Dots"), true, true, false };
+    m_Cells << Cell{ action, QStringLiteral("Dots"), true, true, false, false, nullptr };
     addAction(action);
     updateGeometry();
 }
@@ -244,11 +315,11 @@ void MenuIconRow::AddDivider(){
     m_Divide = !m_Cells.isEmpty();
 }
 
-QIcon MenuIconRow::Icon(const QString &icon, const QWidget *widget){
+QIcon MenuIconRow::Icon(const QString &icon, const QWidget *widget, int length){
     QPainterPath stroke, fill;
     Strokes(icon, stroke, fill);
 
-    const int side = widget ? DeviceScale::FromDpi(IconSide, widget->logicalDpiY()) : IconSide;
+    const int side = widget ? DeviceScale::FromDpi(length, widget->logicalDpiY()) : length;
     const qreal ratio = widget ? widget->devicePixelRatioF() : 1.0;
     QPixmap pixmap(QSize(side, side) * ratio);
     pixmap.setDevicePixelRatio(ratio);
@@ -316,7 +387,50 @@ int MenuIconRow::CellWidth() const {
     return qMin((width() - 2 * margin - gaps * Gap()) / n, Scaled(52));
 }
 
+QString MenuIconRow::TextOf(const QAction *action){
+    if(!action) return QString();
+    QString text = action->text();
+    const qsizetype tab = text.indexOf(QLatin1Char('\t'));
+    if(tab >= 0) text.truncate(tab);
+    text.remove(QLatin1Char('&'));
+    return text;
+}
+
+int MenuIconRow::CellWidthOf(int index) const {
+    const Cell &cell = m_Cells[index];
+    switch(m_Look){
+    case Labeled:
+        return Scaled(10) + Scaled(IconSide) + Scaled(6)
+            + fontMetrics().horizontalAdvance(TextOf(cell.action)) + Scaled(12);
+    case Control:
+        if(cell.readout) return fontMetrics().horizontalAdvance(QStringLiteral("000%")) + Scaled(12);
+        return Scaled(36);
+    case Buttons:
+    case Icons:
+        break;
+    }
+    return CellWidth();
+}
+
 QSize MenuIconRow::sizeHint() const {
+    const QFontMetrics metrics = fontMetrics();
+    const int n = qMax(1, int(m_Cells.length()));
+    switch(m_Look){
+    case Buttons:
+        return QSize(n * Scaled(96) + (n - 1) * Scaled(8),
+                     Scaled(12) + Scaled(ButtonIconSide) + Scaled(6) + metrics.height() + Scaled(10));
+    case Labeled:
+    case Control: {
+        int width = 0;
+        for(int i = 0; i < m_Cells.length(); ++i)
+            width += CellWidthOf(i) + (m_Cells[i].divided ? Gap() : 0);
+        if(m_Look == Labeled) width += (n - 1) * Scaled(4);
+        else width += TextInset + metrics.horizontalAdvance(m_Label) + Scaled(24) + Scaled(4);
+        return QSize(width, metrics.height() + 8 + DeviceScale::Primary(MENU_ITEM_EXTRA_HEIGHT));
+    }
+    case Icons:
+        break;
+    }
     const int margin = Scaled(4);
     int gaps = 0;
     for(const Cell &cell : m_Cells) if(cell.divided) ++gaps;
@@ -325,6 +439,35 @@ QSize MenuIconRow::sizeHint() const {
 }
 
 QRect MenuIconRow::CellRect(int index) const {
+    if(m_Look != Icons && (index < 0 || index >= m_Cells.length())) return QRect();
+    switch(m_Look){
+    case Buttons: {
+        const int gap = Scaled(8);
+        const int n = m_Cells.length();
+        const int width = (this->width() - (n - 1) * gap) / n;
+        return QRect(index * (width + gap), 0, width, height());
+    }
+    case Labeled: {
+        int split = m_Cells.length();
+        for(int i = 1; i < m_Cells.length(); ++i) if(m_Cells[i].divided){ split = i; break; }
+        int x = 0;
+        if(index < split){
+            for(int i = 0; i < index; ++i) x += CellWidthOf(i) + Scaled(4);
+        } else {
+            x = width();
+            for(int i = m_Cells.length() - 1; i >= index; --i) x -= CellWidthOf(i) + (i > index ? Scaled(4) : 0);
+        }
+        return QRect(x, 0, CellWidthOf(index), height());
+    }
+    case Control: {
+        int x = width() - Scaled(4);
+        for(int i = m_Cells.length() - 1; i >= index; --i) x -= CellWidthOf(i);
+        for(int i = m_Cells.length() - 1; i > index; --i) if(m_Cells[i].divided) x -= Gap();
+        return QRect(x, 0, CellWidthOf(index), height());
+    }
+    case Icons:
+        break;
+    }
     const int margin = Scaled(4);
     const int width = CellWidth();
     if(m_Cells.value(index).command)
@@ -354,6 +497,11 @@ void MenuIconRow::Run(int index){
     if(index < 0 || index >= m_Cells.length() || !m_Cells[index].enabled) return;
     QAction *action = m_Cells[index].action;
     if(!action) return;
+    if(m_Cells[index].stays){
+        action->trigger();
+        update();
+        return;
+    }
     m_Menu->hide();
     action->trigger();
 }
@@ -362,15 +510,32 @@ void MenuIconRow::paintEvent(QPaintEvent *){
     if(Chosen() && (m_Current == -1 || !m_Cells.value(m_Current).enabled)) m_Current = Next(-1, 1);
     QPainter painter(this);
     const int lit = m_Hovered != -1 ? m_Hovered : Chosen() ? m_Current : -1;
-    const int side = Scaled(IconSide);
+    const int iconSide = m_Look == Buttons ? ButtonIconSide : IconSide;
+    const int side = Scaled(iconSide);
+    const QColor ink = palette().color(QPalette::Active, QPalette::Text);
+    if(m_Look == Control && !m_Label.isEmpty()){
+        painter.setPen(ink);
+        painter.drawText(QRect(TextInset, 0, width() - TextInset, height()),
+                         Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, m_Label);
+    }
     for(int i = 0; i < m_Cells.length(); ++i){
+        const Cell &cell = m_Cells[i];
         const QRect rect = CellRect(i);
-        const bool enabled = m_Cells[i].enabled;
-        if(m_Cells[i].divided){
+        const bool enabled = cell.enabled;
+        if(cell.divided && m_Look != Labeled){
             const int x = rect.left() - Gap() / 2;
             const int inset = rect.height() / 4;
             painter.setPen(Theme::Pen(Theme::MenuSeparator));
             painter.drawLine(x, rect.top() + inset, x, rect.bottom() - inset);
+        }
+        if(m_Look == Buttons){
+            painter.save();
+            painter.setRenderHint(QPainter::Antialiasing, true);
+            painter.setPen(Theme::Pen(Theme::MenuSeparator));
+            painter.setBrush(Theme::Brush(Theme::MenuCard));
+            const int radius = Scaled(DIALOG_CORNER_RADIUS);
+            painter.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+            painter.restore();
         }
         if(i == lit && enabled){
             QStyleOptionMenuItem option;
@@ -381,9 +546,31 @@ void MenuIconRow::paintEvent(QPaintEvent *){
             option.checkType = QStyleOptionMenuItem::NotCheckable;
             m_Menu->style()->drawControl(QStyle::CE_MenuItem, &option, &painter, m_Menu);
         }
-        const QRect icon(rect.x() + (rect.width() - side) / 2, rect.y() + (rect.height() - side) / 2, side, side);
+        if(cell.readout){
+            painter.setPen(ink);
+            painter.drawText(rect, Qt::AlignCenter | Qt::TextSingleLine, cell.readout());
+            continue;
+        }
+        QRect icon(rect.x() + (rect.width() - side) / 2, rect.y() + (rect.height() - side) / 2, side, side);
+        QRect text;
+        if(m_Look == Buttons){
+            icon.moveTop(rect.y() + Scaled(12));
+            text = QRect(rect.x() + Scaled(4), icon.bottom() + 1 + Scaled(6),
+                         rect.width() - Scaled(8), fontMetrics().height());
+        } else if(m_Look == Labeled){
+            icon.moveLeft(rect.x() + Scaled(10));
+            text = QRect(icon.right() + 1 + Scaled(6), rect.y(),
+                         rect.right() - icon.right() - Scaled(6), rect.height());
+        }
         painter.setOpacity(enabled ? 1.0 : 0.3);
-        Icon(m_Cells[i].icon, this).paint(&painter, icon, Qt::AlignCenter);
+        Icon(cell.icon, this, iconSide).paint(&painter, icon, Qt::AlignCenter);
+        if(!text.isEmpty()){
+            painter.setPen(ink);
+            const Qt::Alignment align = m_Look == Buttons ? Qt::AlignHCenter | Qt::AlignTop
+                                                          : Qt::AlignLeft | Qt::AlignVCenter;
+            painter.drawText(text, align | Qt::TextSingleLine,
+                             fontMetrics().elidedText(TextOf(cell.action), Qt::ElideRight, text.width()));
+        }
         painter.setOpacity(1.0);
     }
 }

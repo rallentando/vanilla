@@ -55,6 +55,10 @@
 #include "webenginepage.hpp"
 #include "gadgets.hpp"
 #include "menukeys.hpp"
+#include "menucards.hpp"
+#include "menuiconrow.hpp"
+
+#include <QWidgetAction>
 #include "mainwindow.hpp"
 #include "downloadbar.hpp"
 #include "sidepanels.hpp"
@@ -119,6 +123,9 @@ TreeBank::TreeBank(QWidget *parent)
     , m_Receiver(new Receiver(this, m_PurgeReceiver || m_PurgeView))
 {
     m_MiniMap = nullptr;
+    m_MiniMapWidth = MINIMAP_WIDTH;
+    m_MiniMapLayout = 0;
+    m_MiniMapWhole = true;
     m_Gadgets_ = SharedView(new Gadgets(this), &DeleteView);
     m_Gadgets_->SetThis(WeakView(m_Gadgets_));
     m_Gadgets = static_cast<Gadgets*>(m_Gadgets_.get());
@@ -2624,6 +2631,102 @@ QMenu *TreeBank::ApplicationMenu(bool expanded){
 QMenu *TreeBank::GlobalContextMenu(){
     QMenu *menu = new QMenu(this);
     menu->setToolTipsVisible(true);
+    MenuCards::Mark(menu);
+    connect(menu, &QMenu::aboutToShow, this, [this, menu](){ ShowKeys(menu);});
+
+    auto card = [menu](QAction *action){
+        menu->addAction(action);
+        MenuCards::InCard(action);
+    };
+    auto row = [menu](const QString &label){
+        MenuIconRow *row = new MenuIconRow(menu);
+        row->SetLook(MenuIconRow::Control, label);
+        return row;
+    };
+    const bool page = static_cast<bool>(m_CurrentView);
+
+    MenuIconRow *top = new MenuIconRow(menu);
+    top->SetLook(MenuIconRow::Buttons);
+    top->AddCell(QStringLiteral("NewViewNode"),     Action(_NewViewNode),     QStringLiteral("New"));
+    top->AddCell(QStringLiteral("NewWindow"),       Action(_NewWindow),       QStringLiteral("Window"));
+    top->AddCell(QStringLiteral("DisplayViewTree"), Action(_DisplayViewTree), QStringLiteral("Grid"));
+    top->Append();
+
+    auto sub = [this](const QString &title, std::initializer_list<TreeBankAction> actions){
+        QMenu *list = new QMenu(title, this);
+        list->setToolTipsVisible(true);
+        connect(list, &QMenu::aboutToShow, this, [this, list](){ ShowKeys(list);});
+        for(TreeBankAction action : actions) list->addAction(Action(action));
+        return list;
+    };
+
+    MenuCards::AddHeading(menu, tr("Tabs"));
+    card(Action(_Close));
+    card(Action(_Restore));
+    card(Action(_OpenDirectorySettings));
+    QAction *search = new QAction(tr("Search Tabs"), menu);
+    search->setObjectName(QStringLiteral("SearchTabs"));
+    connect(search, &QAction::triggered, this, [this](){
+        if(m_Receiver) m_Receiver->OpenTabSearch();
+    });
+    card(search);
+
+    MenuCards::AddHeading(menu, tr("Page"));
+    MenuIconRow *zoom = row(tr("Zoom"));
+    zoom->AddStayingCell(QStringLiteral("ZoomOut"), Action(_ZoomOut), QStringLiteral("Minus"), page);
+    zoom->AddReadout([this](){
+        ViewNode *vn = m_CurrentView ? m_CurrentView->GetViewNode() : nullptr;
+        return vn ? QString::number(qRound(vn->GetZoom() * 100)) + QLatin1Char('%') : QStringLiteral("-");
+    });
+    zoom->AddStayingCell(QStringLiteral("ZoomIn"), Action(_ZoomIn), QStringLiteral("New"), page);
+    zoom->AddDivider();
+    zoom->AddCell(QStringLiteral("ToggleFullScreen"), Action(_ToggleFullScreen), QStringLiteral("FullScreen"));
+    MenuCards::InCard(zoom->Append());
+    card(Action(_Print));
+    card(Action(_Save));
+
+    MenuCards::AddHeading(menu, tr("Tools"));
+    card(Action(_OpenTextSeeker));
+    card(Action(_OpenCommand));
+    card(Action(_ShowDownloads));
+    card(Action(_OpenPasswords));
+
+    MenuCards::AddHeading(menu, tr("All Menus"));
+    MenuCards::InCard(menu->addMenu(sub(tr("Tabs"), {
+        _DisplayViewTree, _DisplayTrashTree, _Close, _Restore, _NextView, _PrevView,
+        _DigView, _BuryView, _NewViewNode, _CloneViewNode, _OpenDirectorySettings })));
+    MenuCards::InCard(menu->addMenu(sub(tr("Page"), {
+        _Reload, _Stop, _ZoomIn, _ZoomOut, _Load, _Save, _Print })));
+    MenuCards::InCard(menu->addMenu(sub(tr("Edit"), {
+        _Undo, _Redo, _Cut, _Copy, _Paste, _SelectAll })));
+    MenuCards::InCard(menu->addMenu(DisplayMenu()));
+    MenuCards::InCard(menu->addMenu(WindowMenu()));
+    QMenu *more = sub(tr("More Tools"), { _OpenQueryEditor, _OpenUrlEditor, _OpenDownloads });
+    more->addSeparator();
+    for(TreeBankAction action : { _Import, _Export, _ReleaseHiddenView }) more->addAction(Action(action));
+    more->addSeparator();
+    more->addAction(Action(_AboutQt));
+    MenuCards::InCard(menu->addMenu(more));
+    menu->addSeparator();
+
+    MenuIconRow *foot = new MenuIconRow(menu);
+    foot->SetLook(MenuIconRow::Labeled);
+    foot->AddCell(QStringLiteral("OpenSettings"), Action(_OpenSettings), QStringLiteral("Settings"));
+    foot->AddCell(QStringLiteral("AboutVanilla"), Action(_AboutVanilla), QStringLiteral("Info"));
+    foot->AddDivider();
+    foot->AddCell(QStringLiteral("Quit"),         Action(_Quit),         QStringLiteral("Quit"));
+    foot->Append();
+
+    foreach(QAction *action, menu->actions())
+        if(QMenu *sub = action->menu()) sub->setParent(menu, sub->windowFlags());
+
+    ShowKeys(menu);
+    return menu;
+}
+
+QMenu *TreeBank::ClassicMenu(){
+    QMenu *menu = new QMenu(this);
+    menu->setToolTipsVisible(true);
     connect(menu, &QMenu::aboutToShow, this, [this, menu](){ ShowKeys(menu);});
 
     menu->addMenu(ApplicationMenu(false));
@@ -3061,6 +3164,20 @@ void TreeBank::ToggleMiniMap(){
         m_MiniMap = nullptr;
     } else {
         m_MiniMap = new MiniMap(this);
+        m_MiniMap->SetStripWidth(m_MiniMapWidth);
+        connect(m_MiniMap, &MiniMap::StripWidthChanged, this, [this](){
+            if(!m_MiniMap) return;
+            m_MiniMapWidth = m_MiniMap->StripWidth();
+            LayOutBesideMiniMap();
+        });
+        m_MiniMap->SetLayout(m_MiniMapLayout);
+        connect(m_MiniMap, &MiniMap::LayoutChanged, this, [this](){
+            if(m_MiniMap) m_MiniMapLayout = m_MiniMap->Layout();
+        });
+        m_MiniMap->SetWhole(m_MiniMapWhole);
+        connect(m_MiniMap, &MiniMap::WholeChanged, this, [this](){
+            if(m_MiniMap) m_MiniMapWhole = m_MiniMap->Whole();
+        });
         if(m_Receiver) ConnectSeekToMiniMap();
         m_MiniMap->SetShelved(GetMainWindow()->IsContentFullScreen());
         m_MiniMap->ResizeNotify(size());
@@ -3071,12 +3188,32 @@ void TreeBank::ToggleMiniMap(){
         }
         RestackChildWidgets();
     }
+    LayOutBesideMiniMap();
+    UpdateAction();
+}
+
+void TreeBank::LayOutBesideMiniMap(){
+    if(m_MiniMap) m_MiniMap->ResizeNotify(size());
     const QSize viewSize = ViewSize();
     ResizeViewArea(viewSize);
     if(m_CurrentView) m_CurrentView->resize(viewSize);
     if(m_Notifier) m_Notifier->ResizeNotify(size());
     if(m_Receiver) m_Receiver->ResizeNotify(size());
-    UpdateAction();
+}
+
+void TreeBank::SetMiniMapWidth(int width){
+    m_MiniMapWidth = MiniMap::ClampWidth(width, -1);
+    if(m_MiniMap) m_MiniMap->SetStripWidth(m_MiniMapWidth);
+}
+
+void TreeBank::SetMiniMapLayout(int parts){
+    m_MiniMapLayout = parts & MiniMap::LayoutAll;
+    if(m_MiniMap) m_MiniMap->SetLayout(m_MiniMapLayout);
+}
+
+void TreeBank::SetMiniMapWhole(bool whole){
+    m_MiniMapWhole = whole;
+    if(m_MiniMap) m_MiniMap->SetWhole(m_MiniMapWhole);
 }
 
 void TreeBank::ToggleMenuBar(){
@@ -3909,16 +4046,7 @@ QAction *TreeBank::Action(TreeBankAction a){
         << _Home     << _Paste    << _PrevWindow;
     static TreeBankAction previousAction = _NoAction;
     static int sameActionCount = 0;
-    if(exclude.contains(a)){
-        sameActionCount = 0;
-        previousAction = _NoAction;
-    } else if(a == previousAction){
-        if(++sameActionCount > MAX_SAME_ACTION_COUNT)
-            a = _NoAction;
-    } else {
-        sameActionCount = 0;
-        previousAction = a;
-    }
+    a = LimitRepeat(a, exclude, _NoAction, previousAction, sameActionCount);
 
     QAction *action = m_ActionTable[a];
     if(action){

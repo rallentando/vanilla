@@ -9,6 +9,8 @@
 #include <QPointer>
 #include <QStringList>
 
+#include <functional>
+
 class QMenu;
 class QAction;
 class QWidgetAction;
@@ -19,10 +21,21 @@ class MenuIconRow : public QWidget {
 public:
     explicit MenuIconRow(QMenu *menu);
 
+    enum Look {
+        Icons,
+        Buttons,
+        Labeled,
+        Control,
+    };
+    void SetLook(Look look, const QString &label = QString());
+
     QWidgetAction *Install();
+    QWidgetAction *Append();
     static MenuIconRow *Of(QMenu *menu);
 
     void AddCell(const QString &name, QAction *action, const QString &icon, bool enabled = true);
+    void AddStayingCell(const QString &name, QAction *action, const QString &icon, bool enabled = true);
+    void AddReadout(const std::function<QString()> &text);
     void AddCommandCell(QAction *action);
     void AddDivider();
     int CellCount() const { return m_Cells.length(); }
@@ -33,7 +46,7 @@ public:
     }
     bool Holds(const QString &name) const { return m_Names.contains(name); }
 
-    static QIcon Icon(const QString &icon, const QWidget *widget);
+    static QIcon Icon(const QString &icon, const QWidget *widget, int side = 16);
     static QString IconOf(const QString &name);
 
     QSize sizeHint() const override;
@@ -56,7 +69,11 @@ private:
         bool enabled;
         bool command;
         bool divided;
+        bool stays;
+        std::function<QString()> readout;
     };
+    static QString TextOf(const QAction *action);
+    int CellWidthOf(int index) const;
     int Scaled(int length) const;
     int Gap() const;
     int CellWidth() const;
@@ -68,6 +85,8 @@ private:
 
     QMenu *m_Menu;
     QWidgetAction *m_Action;
+    Look m_Look;
+    QString m_Label;
     QList<Cell> m_Cells;
     QStringList m_Names;
     bool m_Divide;

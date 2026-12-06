@@ -37,6 +37,23 @@
 
 namespace {
 
+    bool IsOfProfile(ICoreWebView2Controller *controller, const QString &profileName,
+                     ComPtr<ICoreWebView2> *web, HRESULT *hr){
+        ComPtr<ICoreWebView2_13> web13;
+        ComPtr<ICoreWebView2Profile> profile;
+        LPWSTR name = nullptr;
+        BOOL privateMode = TRUE;
+        *hr = controller->get_CoreWebView2(web->ReleaseAndGetAddressOf());
+        if(SUCCEEDED(*hr)) *hr = web->As(&web13);
+        if(SUCCEEDED(*hr)) *hr = web13->get_Profile(&profile);
+        if(SUCCEEDED(*hr)) *hr = profile->get_ProfileName(&name);
+        if(SUCCEEDED(*hr)) *hr = profile->get_IsInPrivateModeEnabled(&privateMode);
+        const bool matches =
+            SUCCEEDED(*hr) && !privateMode && QString::fromWCharArray(name) == profileName;
+        CoTaskMemFree(name);
+        return matches;
+    }
+
     QString Failure(HRESULT hr){
         return ExtensionController::tr("WebView2 extension operation failed (0x%1).")
             .arg(static_cast<quint32>(hr), 8, 16, QLatin1Char('0'));
@@ -696,18 +713,7 @@ namespace {
                 return S_OK;
             }
             ComPtr<ICoreWebView2> web;
-            ComPtr<ICoreWebView2_13> web13;
-            ComPtr<ICoreWebView2Profile> profile;
-            LPWSTR name = nullptr;
-            BOOL privateMode = TRUE;
-            hr = controller->get_CoreWebView2(&web);
-            if(SUCCEEDED(hr)) hr = web.As(&web13);
-            if(SUCCEEDED(hr)) hr = web13->get_Profile(&profile);
-            if(SUCCEEDED(hr)) hr = profile->get_ProfileName(&name);
-            if(SUCCEEDED(hr)) hr = profile->get_IsInPrivateModeEnabled(&privateMode);
-            const bool matches =
-                SUCCEEDED(hr) && !privateMode && QString::fromWCharArray(name) == profileName;
-            CoTaskMemFree(name);
+            const bool matches = IsOfProfile(controller.Get(), profileName, &web, &hr);
             if(!self) return Discard(controller.Get());
             if(m_State.IsClosed() || !matches){
                 controller->Close();
@@ -1105,17 +1111,7 @@ namespace {
                 return S_OK;
             }
             ComPtr<ICoreWebView2> web;
-            ComPtr<ICoreWebView2_13> web13;
-            ComPtr<ICoreWebView2Profile> profile;
-            LPWSTR name = nullptr;
-            BOOL privateMode = TRUE;
-            hr = controller->get_CoreWebView2(&web);
-            if(SUCCEEDED(hr)) hr = web.As(&web13);
-            if(SUCCEEDED(hr)) hr = web13->get_Profile(&profile);
-            if(SUCCEEDED(hr)) hr = profile->get_ProfileName(&name);
-            if(SUCCEEDED(hr)) hr = profile->get_IsInPrivateModeEnabled(&privateMode);
-            const bool matches = SUCCEEDED(hr) && !privateMode && QString::fromWCharArray(name) == profileName;
-            CoTaskMemFree(name);
+            const bool matches = IsOfProfile(controller.Get(), profileName, &web, &hr);
             if(!self){ controller->Close(); return S_OK; }
             if(m_Closed || !matches){
                 controller->Close();

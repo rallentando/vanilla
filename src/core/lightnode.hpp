@@ -255,9 +255,6 @@ public:
         if(!m_Parent) return false;
         return m_Parent->ChildrenContains(nd);
     }
-    void PrependSibling(Node *nd){
-        if(m_Parent) m_Parent->PrependSibling(nd);
-    }
     void InsertSibling(int i, Node *nd){
         if(m_Parent) m_Parent->InsertChild(i, nd);
     }

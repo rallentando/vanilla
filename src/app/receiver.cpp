@@ -784,6 +784,11 @@ void Receiver::OpenCommand(View*){
     InitializeDisplay(Command);
 }
 
+void Receiver::OpenTabSearch(){
+    if(m_Anchor) Dismiss();
+    InitializeDisplay(Command, SuggestRow::Tabs + 1);
+}
+
 void Receiver::OpenTargetWhenFocused(const TargetArgs &target, QWidget *view){
     const quint64 request = ++m_TargetRequest;
     const QPointer<Receiver> self(this);
@@ -810,9 +815,16 @@ Receiver::TargetTables Receiver::CurrentTargetTables(const TargetArgs &target){
     tables.selection = View::GetSelectionMenu();
     tables.media = View::GetMediaMenu();
     tables.field = View::GetTextMenu();
-    if(const MenuSchema::Table *table = MenuSchema::Find(target.nodeTable.isEmpty()
-                                                         ? QStringLiteral("TableNodeMenu") : target.nodeTable))
-        tables.node = MenuSchema::Current(Application::GlobalSettings(), *table).join(QLatin1Char(','));
+    QStringList parts;
+    if(target.nodeTable.isEmpty() || target.nodeTable == QStringLiteral("TableNodeMenu"))
+        parts << QStringLiteral("TableNodeMenu") << QStringLiteral("TableSelectionMenu") << QStringLiteral("TableMenu");
+    else
+        parts << target.nodeTable;
+    QStringList names;
+    for(const QString &part : std::as_const(parts))
+        if(const MenuSchema::Table *table = MenuSchema::Find(part))
+            names << MenuSchema::Current(Application::GlobalSettings(), *table);
+    tables.node = names.join(QLatin1Char(','));
     tables.engines = Page::GetSearchEngineMap().keys();
     for(const auto &command : Application::ExternalCommands()) tables.commands << command.first;
     return tables;

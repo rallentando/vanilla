@@ -62,6 +62,7 @@ enum Role {
     WindowEdgeLine,
 
     MenuSeparator,
+    MenuCard,
 
     GlassOverlayBackground,
     GlassThumbLoaded,
@@ -144,6 +145,14 @@ enum Role {
     MiniMapFrame,
     MiniMapPositionedBackground,
     MiniMapMatch,
+    MiniMapCode,
+    MiniMapTable,
+    MiniMapQuote,
+    MiniMapFieldEmpty,
+    MiniMapError,
+    MiniMapFlex,
+    MiniMapGrid,
+    MiniMapScroll,
 
     ReceiverBackground,
     ReceiverBackgroundContrast,

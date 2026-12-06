@@ -784,6 +784,37 @@ private slots:
     }
 #endif
 
+    void theHostsScrollsLandAtOnce(){
+        const QString fixture = QStringLiteral(R"JS(
+(function(){
+    var calls = [];
+    function scrollTo(o){ calls.push(o); }
+    var document = {
+        documentElement: { scrollWidth: 2000, clientWidth: 1000,
+                           scrollHeight: 5000, clientHeight: 1000 },
+        body: { scrollWidth: 0, clientWidth: 0, scrollHeight: 0, clientHeight: 0 }
+    };
+    %1
+    %2
+    return calls;
+})()
+)JS").arg(View::SetScrollValuePointJsCode(QPoint(30, 40)),
+          View::SetScrollRatioPointJsCode(QPointF(0.5, 0.25)));
+        QJSEngine engine;
+        const QJSValue result = engine.evaluate(fixture);
+        QVERIFY2(!result.isError(), qPrintable(result.toString()));
+        const QVariantList calls = result.toVariant().toList();
+        QCOMPARE(calls.size(), 2);
+        const QVariantMap value = calls.at(0).toMap(), ratio = calls.at(1).toMap();
+        QCOMPARE(value.value(QStringLiteral("left")).toInt(), 30);
+        QCOMPARE(value.value(QStringLiteral("top")).toInt(), 40);
+        QCOMPARE(ratio.value(QStringLiteral("left")).toInt(), 500);
+        QCOMPARE(ratio.value(QStringLiteral("top")).toInt(), 1000);
+        for(const QVariant &call : calls)
+            QCOMPARE(call.toMap().value(QStringLiteral("behavior")).toString(),
+                     QStringLiteral("instant"));
+    }
+
     void noPlaceholderSurvives(){
         static const QRegularExpression placeholder
             (QStringLiteral("%[1-9][0-9]*"));

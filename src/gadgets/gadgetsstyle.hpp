@@ -57,6 +57,15 @@ public:
     virtual int NodeTitleHeight(GraphicsTableView *gtv) const = 0;
     virtual int InPlaceNotifierWidth() const = 0;
     virtual int InPlaceNotifierHeight() const = 0;
+
+protected:
+    struct AccessKeyColors {
+        QBrush chip;
+        QPen chipText;
+        QBrush info;
+        QPen infoText;
+    };
+    static void RenderAccessKey(AccessibleWebElement *awe, QPainter *painter, const AccessKeyColors &colors);
 };
 
 class GlassStyle : public GadgetsStyle {

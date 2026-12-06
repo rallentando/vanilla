@@ -59,7 +59,7 @@ private slots:
 };
 
 void tst_menuschema::everyDefaultNameIsKnown(){
-    QCOMPARE(MenuSchema::Tables().size(), 16);
+    QCOMPARE(MenuSchema::Tables().size(), 20);
     for(const MenuSchema::Table &table : MenuSchema::Tables()){
         QCOMPARE(MenuSchema::Key(table), QStringLiteral("webview/menu/") + QString::fromLatin1(table.name));
         for(const QString &name : Split(table.defaults))
@@ -70,6 +70,8 @@ void tst_menuschema::everyDefaultNameIsKnown(){
     }
     QVERIFY(!MenuSchema::IsKnown(TableOf("LinkMenu"), QStringLiteral("NoAction")));
     QVERIFY(!MenuSchema::IsKnown(TableOf("LinkMenu"), QStringLiteral("SearchMenu")));
+    QVERIFY(!MenuSchema::IsKnown(TableOf("RegularMenu"), QStringLiteral("OpenBookmarklet")));
+    QVERIFY(MenuSchema::IsKnown(TableOf("RegularMenu"), QStringLiteral("BookmarkletMenu")));
 }
 
 void tst_menuschema::theSpecialNamesAreTheOnesTheViewInterprets(){
@@ -100,6 +102,8 @@ void tst_menuschema::theSpecialNamesAreTheOnesTheViewInterprets(){
     const struct { const char *table; const char *file; const char *function; } tabs[] = {
         { "TreeBarNodeMenu", "ui/treebar.cpp",      "QMenu *NodeItem::NodeMenu()" },
         { "TableNodeMenu",   "gadgets/gadgets.cpp", "QMenu *Gadgets::CreateNodeMenu()" },
+        { "TableMenu",       "gadgets/gadgets.cpp", "QMenu *Gadgets::CreateNodeMenu()" },
+        { "TableSelectionMenu", "gadgets/gadgets.cpp", "QMenu *Gadgets::CreateNodeMenu()" },
     };
     for(const auto &tab : tabs){
         const QString text = Source(QString::fromLatin1(tab.file));
@@ -236,14 +240,16 @@ void tst_menuschema::thePageShowsEachMenuWithItsIconsFirst(){
         QVERIFY(!table[QStringLiteral("menuLabel")].toString().isEmpty());
     }
     QCOMPARE(order, QStringList()
+             << QStringLiteral("RegularMenu/icons/PageIcons") << QStringLiteral("RegularMenu/items/RegularMenu")
              << QStringLiteral("LinkMenu/icons/LinkIcons") << QStringLiteral("LinkMenu/items/LinkMenu")
              << QStringLiteral("ImageMenu/icons/ImageIcons") << QStringLiteral("ImageMenu/items/ImageMenu")
              << QStringLiteral("MediaMenu/icons/MediaIcons") << QStringLiteral("MediaMenu/items/MediaMenu")
              << QStringLiteral("TextMenu/icons/TextIcons") << QStringLiteral("TextMenu/items/TextMenu")
              << QStringLiteral("SelectionMenu/icons/SelectionIcons") << QStringLiteral("SelectionMenu/items/SelectionMenu")
-             << QStringLiteral("RegularMenu/icons/PageIcons") << QStringLiteral("RegularMenu/items/RegularMenu")
              << QStringLiteral("TreeBarNodeMenu/icons/TreeBarNodeIcons") << QStringLiteral("TreeBarNodeMenu/items/TreeBarNodeMenu")
-             << QStringLiteral("TableNodeMenu/icons/TableNodeIcons") << QStringLiteral("TableNodeMenu/items/TableNodeMenu"));
+             << QStringLiteral("TableMenu/icons/TableIcons") << QStringLiteral("TableMenu/items/TableMenu")
+             << QStringLiteral("TableNodeMenu/icons/TableNodeIcons") << QStringLiteral("TableNodeMenu/items/TableNodeMenu")
+             << QStringLiteral("TableSelectionMenu/icons/TableSelectionIcons") << QStringLiteral("TableSelectionMenu/items/TableSelectionMenu"));
     const QJsonObject strings = MenuSchema::Describe(settings)[QStringLiteral("strings")].toObject();
     QVERIFY(!strings[QStringLiteral("icons")].toString().isEmpty());
     QVERIFY(!strings[QStringLiteral("items")].toString().isEmpty());

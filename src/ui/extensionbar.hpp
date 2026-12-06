@@ -32,6 +32,7 @@ public:
     static QIcon PuzzleIcon();
 
     void ApplyTheme();
+    void SetOverflowAnchor(QWidget *anchor){ m_OverflowAnchor = anchor;}
 
 public slots:
     void ContextChanged();
@@ -74,6 +75,8 @@ private:
     QPointer<QScrollArea> m_Rows;
     QList<QToolButton*> m_Pins;
     QStringList m_PinKeys;
+    QPointer<QWidget> m_OverflowAnchor;
+    const QWidget *Anchor() const;
 };
 
 #endif

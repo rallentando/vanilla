@@ -1043,13 +1043,15 @@ function replaceMenu(described) {
     if (i >= 0) tables[i] = {...tables[i], ...described};
 }
 
-async function sendMenu(endpoint, body) {
+async function sendMenu(endpoint, bodies) {
     if (state.inputBusy) return;
     holdInputs();
     try {
-        const reply = await api(endpoint, body);
-        if (reply.error) throw new Error(reply.error);
-        replaceMenu(reply);
+        for (const body of bodies) {
+            const reply = await api(endpoint, body);
+            if (reply.error) throw new Error(reply.error);
+            replaceMenu(reply);
+        }
         toast(state.strings.saved);
     } catch (e) {
         toast(state.strings.failed);
@@ -1060,11 +1062,11 @@ async function sendMenu(endpoint, body) {
 }
 
 function writeMenu(table, names) {
-    return sendMenu('menu-set', {group: table.group, names});
+    return sendMenu('menu-set', [{group: table.group, names}]);
 }
 
-function resetMenu(table) {
-    return sendMenu('menu-reset', {group: table.group});
+function resetMenu(tables) {
+    return sendMenu('menu-reset', tables.map(table => ({group: table.group})));
 }
 
 function menuButton(className, text, title, onClick) {
@@ -1139,7 +1141,6 @@ function menuAddRow(table) {
 }
 
 function menuSection(table, query) {
-    const words = state.inputs.strings;
     const indexed = table.entries.map((entry, index) => ({entry, index}));
     const shown = indexed.filter(({entry}) => entry.name !== 'Separator' && menuMatches(table, entry, query));
     if (query && !shown.length) return null;
@@ -1152,21 +1153,7 @@ function menuSection(table, query) {
     head.className = 'input-head';
     const title = document.createElement('h4');
     title.textContent = state.menus.strings[table.part] || table.label;
-    if (table.changed) {
-        const badge = document.createElement('span');
-        badge.className = 'restart';
-        badge.textContent = words.changed;
-        title.appendChild(badge);
-    }
     head.appendChild(title);
-    if (state.inputEditing && table.changed) {
-        const reset = document.createElement('button');
-        reset.type = 'button';
-        reset.className = 'reset visible';
-        reset.textContent = words.resetTable;
-        reset.addEventListener('click', () => resetMenu(table));
-        head.appendChild(reset);
-    }
     section.appendChild(head);
 
     if (table.hint && table.part !== 'items') {
@@ -1198,7 +1185,23 @@ function menuGroup(first) {
     head.className = 'input-head';
     const title = document.createElement('h3');
     title.textContent = first.menuLabel;
+    const words = state.inputs.strings;
+    const changed = state.menus.tables.filter(table => table.menu === first.menu && table.changed);
+    if (changed.length) {
+        const badge = document.createElement('span');
+        badge.className = 'restart';
+        badge.textContent = words.changed;
+        title.appendChild(badge);
+    }
     head.appendChild(title);
+    if (state.inputEditing && changed.length) {
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'reset visible';
+        reset.textContent = words.resetTable;
+        reset.addEventListener('click', () => resetMenu(changed));
+        head.appendChild(reset);
+    }
     section.appendChild(head);
     if (first.menuHint) {
         const hint = document.createElement('p');
@@ -1235,7 +1238,10 @@ function renderMenus(query, searching, label) {
     const toolbar = inputToolbar(state.menus.strings.menus);
     el.main.appendChild(toolbar);
     if (sections.length > 1) el.main.appendChild(inputContents(sections));
-    for (const section of sections) el.main.appendChild(section);
+    const blocks = document.createElement('section');
+    blocks.className = 'menu-blocks';
+    blocks.append(...sections);
+    el.main.appendChild(blocks);
     watchFloatingToggle(toolbar);
     if (state.inputBusy) holdInputs();
     return Math.max(shown, 1);

@@ -20,6 +20,8 @@ class ExtensionBar;
 class SiteButton;
 class SiteInfoPanel;
 class DownloadBar;
+class QToolButton;
+class PanelWindow;
 
 class ToolBar : public QToolBar {
     Q_OBJECT
@@ -49,6 +51,7 @@ public:
     DownloadBar *GetDownloadBar() const { return m_DownloadBar;}
     SiteButton *GetSiteButton() const { return m_SiteButton;}
     LineEdit *Field() const;
+    QWidget *OverflowButton() const;
 
 public slots:
     void SetUrl(const QUrl&);
@@ -58,6 +61,7 @@ public slots:
 protected:
     void paintEvent(QPaintEvent *ev) override;
     void resizeEvent(QResizeEvent *ev) override;
+    void changeEvent(QEvent *ev) override;
 
     void timerEvent(QTimerEvent *ev) override;
     void showEvent(QShowEvent *ev) override;
@@ -71,6 +75,10 @@ protected:
 
 private:
     void SyncActions(bool loading);
+    void ReserveMenuRoom();
+    void PlaceMenuButton();
+    void ShowOverflow();
+    void PlaceOverflow();
 
     SharedView m_View;
     TreeBank *m_TreeBank;
@@ -79,6 +87,9 @@ private:
     QPointer<SiteInfoPanel> m_SitePanel;
     ExtensionBar *m_ExtensionBar;
     DownloadBar *m_DownloadBar;
+    QToolButton *m_MenuButton;
+    QToolButton *m_Overflow;
+    QPointer<PanelWindow> m_OverflowPanel;
 
 };
 

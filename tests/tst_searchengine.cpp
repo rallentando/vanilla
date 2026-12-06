@@ -16,6 +16,7 @@ private slots:
 
     void theOneMarkedPrimaryIsIt();
     void withoutAMarkGoogleIsItAndWithoutGoogleTheFirstIs();
+    void anEmptyOneIsNotRegistered();
     void choosingWritesNothingAndAsksTwiceTheSame();
     void withNoEngineNothingIsAnswered();
     void theAddressIsTheTemplateWithTheQueryEncodedIn();
@@ -34,6 +35,21 @@ void tst_searchengine::withoutAMarkGoogleIsItAndWithoutGoogleTheFirstIs(){
     QCOMPARE(Page::PrimarySearchEngine().at(0), QStringLiteral("https://www.google.com/search?q=%1"));
     Page::RemoveSearchEngine(QStringLiteral("google"));
     QCOMPARE(Page::PrimarySearchEngine().at(0), QStringLiteral("https://search.yahoo.com/search?p=%1"));
+}
+
+void tst_searchengine::anEmptyOneIsNotRegistered(){
+    const QString key = QStringLiteral("x");
+    Page::RegisterSearchEngine(key, SearchEngine() << QString());
+    Page::RegisterSearchEngine(key, SearchEngine());
+    QVERIFY(!Page::GetSearchEngineMap().contains(key));
+    QVERIFY(Page::GetSearchEngine(key).isEmpty());
+    QVERIFY(!Page::GetSearchEngineMap().contains(key));
+
+    Page::RegisterBookmarklet(key, Bookmarklet() << QString());
+    Page::RegisterBookmarklet(key, Bookmarklet());
+    QVERIFY(!Page::GetBookmarkletMap().contains(key));
+    QVERIFY(Page::GetBookmarklet(key).isEmpty());
+    QVERIFY(!Page::GetBookmarkletMap().contains(key));
 }
 
 void tst_searchengine::choosingWritesNothingAndAsksTwiceTheSame(){

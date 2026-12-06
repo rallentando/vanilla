@@ -2,6 +2,7 @@
 #include "const.hpp"
 #include "theme.hpp"
 #include "blurbehind.hpp"
+#include "menucards.hpp"
 #include "ownedraise.hpp"
 #include "devicescale.hpp"
 #include "settingsschema.hpp"
@@ -81,6 +82,7 @@
 #include "settingsio.hpp"
 #include "certificatepolicy.hpp"
 #include "notifier.hpp"
+#include "minimap.hpp"
 #include "saver.hpp"
 #include "transmitter.hpp"
 #include "translationorder.hpp"
@@ -146,6 +148,7 @@ bool        Application::m_TransparentWindowEffective = false;
 bool        Application::m_EnableTransparentWebPages = false;
 bool        Application::m_TransparentWebPagesEffective = false;
 bool        Application::m_EnableTranslucentPanels = false;
+bool        Application::m_ShowMiniMapTimings = false;
 QString     Application::m_ColorScheme = QStringLiteral("Auto");
 bool        Application::m_ReassertingColorScheme = false;
 bool        Application::m_EnableAutoSave    = false;
@@ -195,6 +198,12 @@ namespace {
             }
         }
 
+        int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget,
+                      QStyleHintReturn *returned) const override {
+            if(hint == SH_Menu_Scrollable && MenuCards::Marked(widget)) return 1;
+            return QProxyStyle::styleHint(hint, option, widget, returned);
+        }
+
         QSize sizeFromContents(ContentsType type, const QStyleOption *option,
                                const QSize &size, const QWidget *widget) const override {
             QSize contents = QProxyStyle::sizeFromContents(type, option, size, widget);
@@ -222,7 +231,7 @@ namespace {
 
         static void DrawSeparatorsAcross(const QWidget *widget, QPainter *painter){
             const QMenu *menu = qobject_cast<const QMenu*>(widget);
-            if(!menu) return;
+            if(!menu || MenuCards::Marked(menu)) return;
             for(QAction *action : menu->actions()){
                 if(!action->isSeparator()) continue;
                 const QRect rect = menu->actionGeometry(action);
@@ -246,8 +255,9 @@ namespace {
                     qstyleoption_cast<const QStyleOptionMenuItem*>(option);
                 if(item && item->menuItemType == QStyleOptionMenuItem::Separator){
                     const QMenu *menu = qobject_cast<const QMenu*>(widget);
-                    DrawSeparator(painter, menu ? menu->rect() : item->rect,
-                                  item->rect.center().y());
+                    if(!MenuCards::Marked(menu))
+                        DrawSeparator(painter, menu ? menu->rect() : item->rect,
+                                      item->rect.center().y());
                     return;
                 }
                 const qsizetype tab = item ? item->text.indexOf(QLatin1Char('\t')) : -1;
@@ -274,6 +284,7 @@ namespace {
                 const QRectF card = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
                 painter->drawRoundedRect(card, radius, radius);
                 painter->restore();
+                MenuCards::Draw(widget, painter);
                 return;
             }
             if(element == PE_PanelButtonTool && OnABar(widget) &&
@@ -294,6 +305,7 @@ namespace {
                 return;
             }
             QProxyStyle::drawPrimitive(element, option, painter, widget);
+            if(element == PE_PanelMenu) MenuCards::Draw(widget, painter);
             if(element == PE_FrameMenu) DrawSeparatorsAcross(widget, painter);
         }
 
@@ -882,7 +894,8 @@ void Application::SaveGlobalSettings(){
     s.setValue(QStringLiteral("application/@EnableTransparentWindow"),     m_EnableTransparentWindow);
     s.setValue(QStringLiteral("application/@EnableTransparentWebPages"), m_EnableTransparentWebPages);
     s.setValue(QStringLiteral("application/@EnableTranslucentPanels"),  m_EnableTranslucentPanels);
-    s.setValue(QStringLiteral("application/@ColorScheme"),              m_ColorScheme);
+    s.setValue(QStringLiteral("application/@ShowMiniMapTimings"),       m_ShowMiniMapTimings);
+    s.setValue(QStringLiteral("application/@ColorScheme"),             m_ColorScheme);
     s.setValue(QStringLiteral("application/@EnableAutoSave"),           m_EnableAutoSave);
     s.setValue(QStringLiteral("application/@EnableAutoLoad"),           m_EnableAutoLoad);
     s.setValue(QStringLiteral("application/@AutoSaveInterval"),         m_AutoSaveInterval);
@@ -931,6 +944,7 @@ void Application::LoadGlobalSettings(){
     m_EnableTransparentWindow     = s.value(QStringLiteral("application/@EnableTransparentWindow"), false).value<bool>();
     m_EnableTransparentWebPages = s.value(QStringLiteral("application/@EnableTransparentWebPages"), false).value<bool>();
     m_EnableTranslucentPanels  = s.value(QStringLiteral("application/@EnableTranslucentPanels"), false).value<bool>();
+    m_ShowMiniMapTimings       = s.value(QStringLiteral("application/@ShowMiniMapTimings"), false).value<bool>();
     m_ColorScheme              = s.value(QStringLiteral("application/@ColorScheme"), QStringLiteral("Auto")).value<QString>();
     m_EnableAutoSave           = s.value(QStringLiteral("application/@EnableAutoSave"), true).value<bool>();
     m_EnableAutoLoad           = s.value(QStringLiteral("application/@EnableAutoLoad"), true).value<bool>();
@@ -1194,7 +1208,7 @@ void Application::LoadIconDatabase(){
 void Application::RegisterIcon(QString host, QIcon icon, bool offTheRecord){
     if(offTheRecord) return;
     if(!host.isEmpty() && !icon.isNull()){
-        QSize size = icon.availableSizes().first();
+        QSize size = icon.availableSizes().value(0, QSize(32, 32));
         if(size.width() > 32) size = QSize(32, 32);
         icon = QIcon(icon.pixmap(size));
         m_IconTable[host] = QVariant::fromValue(icon);
@@ -1251,6 +1265,7 @@ void Application::Reconfigure(){
             notifier->ResizeNotify(tb->size());
             notifier->update();
         }
+        if(MiniMap *minimap = tb->GetMiniMap()) minimap->update();
     }
     if(schemeChanged) UpdateAllWidgets();
 }
@@ -1295,6 +1310,10 @@ void Application::TranslucentWindowUnsupported(){
 
 bool Application::EnableTranslucentPanels(){
     return m_EnableTranslucentPanels;
+}
+
+bool Application::ShowMiniMapTimings(){
+    return m_ShowMiniMapTimings;
 }
 
 QString Application::ColorScheme(){

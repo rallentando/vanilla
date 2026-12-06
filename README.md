@@ -17,14 +17,10 @@ it aims to keep large numbers of pages open while preserving their structure.
 - **Multiple rendering engines** — The default on Windows x64 is a view that **hosts Edge WebView2 directly** (`EdgeWebView`); on other operating systems it is Qt WebEngine. Either can be chosen per directory. There are also a QML WebEngine view and a Qt WebView-based view
 - **Chrome extensions** — Loads Manifest V3 extensions from unpacked folders (see [docs/EXTENSIONS.md](docs/EXTENSIONS.md) for what is supported)
 - **Command bar** — A command input in the style of Emacs's Anything/Helm. Narrow down and choose from commands, tabs, trash, settings, and web search suggestions. Clicking the address field opens it over the field, with the current address selected and the levels above it among the suggestions
-- **Site information** — A button left of the address field shows the connection, the permissions kept for the site, and a link to its settings. In Edge, Qt WebEngine, and Qt Quick WebEngine views it also counts the site's cookies and can delete its cookies and site data
 - **Title bar drawn by the application** — On Windows, the application can draw the title bar inside the window (off by default). The system still draws the window's edge, shadow, and rounded corners, and the window snaps as usual. Clicking the title turns it into the address field
 - **Start page** — A search box, cards for recently viewed tabs, and a tab history that includes closed tabs (`vanilla://start`)
 - **Keyboard and mouse gestures** — Most actions can be bound to keys and gestures. Bindings can be changed in the settings page (`vanilla://settings`)
-- **Password saving** — Offers to save passwords from login forms and fills in the account you choose. Qt WebEngine views keep passwords in the operating system's credential store
-- **Minimap** — A miniature scrollbar that shows the page's text lines, images, and controls as a diagram (VS Code style, `MiniMap`; off by default)
-- **Light / Dark colour schemes** — Follows the desktop theme automatically, or can be set to either scheme
-- **Japanese and English** — UI translations included
+- **Minimap** — A miniature scrollbar that shows the page's text lines, images, and controls as a diagram (VS Code style, `MiniMap`; off by default; right-click the strip to overlay the outlines of flex boxes, grids, and scroll areas)
 
 ## Requirements
 
@@ -87,40 +83,36 @@ BSD 3-Clause License. Copyright (c) 2016, rallentando. See [LICENSE](LICENSE) fo
 
 ### 主な特徴
 
-- **木構造のタブ管理** — ページをディレクトリの入れ子で整理し、構造を保ったまま開閉・移動・折りたたみができる
-- **タブは常に引き継がれる** — 起動のたびにタブのツリーを復元する。前回のタブを引き継がずに起動する設定はない
-- **タブ一覧** — 木構造をサムネイルのテーブルとして俯瞰し、そのまま整理できる（`Gadgets` / `GraphicsTableView`）
-- **ディレクトリ固有の設定** — ディレクトリ名にトークンを書くと、その配下だけプロファイル分離・JavaScript 無効・エンジン切り替えなどが効く。設定は下の階層へ継承される（設定画面の「ディレクトリ」）
-- **複数のレンダリングエンジン** — Windows x64 の既定は **Edge WebView2 を直接ホストするビュー**（`EdgeWebView`）、それ以外の OS の既定は Qt WebEngine。どちらもディレクトリ単位で選べる。ほかに QML 版 WebEngine と Qt WebView 経由の実装がある
-- **Chrome 拡張** — 展開済みのフォルダから Manifest V3 の拡張を読み込める（対応状況は [docs/EXTENSIONS.md](docs/EXTENSIONS.md)）
-- **コマンドバー** — Emacs の Anything/Helm ライクなコマンド入力欄。コマンド・タブ・ゴミ箱・設定・Web 検索の候補を絞り込んで選べる。アドレス欄を押すと欄の上に開き、今のアドレスを選んだ状態で、その上の階層も候補に出す
-- **サイト情報** — アドレス欄の左のボタンで、接続・そのサイトに保存した許可・サイトの設定へのリンクを出す。Edge・Qt WebEngine・Qt Quick WebEngine のビューでは、サイトの Cookie の件数も出し、Cookie とサイトデータを削除できる
-- **アプリケーションが描くタイトルバー** — Windows では、アプリケーションがタイトルバーをウィンドウの中に描ける（既定はオフ）。ウィンドウの縁・影・角丸はシステムが描き、スナップもふつうのウィンドウと同じ。タイトルをクリックするとその場でアドレス欄になる
-- **スタートページ** — 検索欄、最後に見た順のタブのカード、閉じたタブも含むタブ履歴（`vanilla://start`）
-- **キーボード操作とマウスジェスチャ** — 大半の操作にキーとジェスチャを割り当て可能。割り当ては設定画面（`vanilla://settings`）で変えられる
-- **パスワードの保存** — ログインフォームで保存するかを聞き、選んだアカウントを入力する。Qt WebEngine のビューでは OS の資格情報の保管庫に保存する
-- **ミニマップ** — ページの構造（テキスト行・画像・コントロール）を図式化した縮小スクロールバー（VSCode 方式、`MiniMap`。ウィンドウごとに「表示」メニューで出し入れする。既定はオフ）
-- **Light / Dark 配色** — デスクトップのテーマに自動追従（固定も可）
-- **日本語 / 英語** — UI 翻訳を同梱
+- 木構造のタブ管理：ページをディレクトリの入れ子で整理し、構造を保ったまま開閉・移動・折りたたみができる
+- 起動のたびにタブのツリーを復元し、タブは常に引き継がれる。前回のタブを引き継がずに起動する設定はない
+- タブ一覧：木構造をサムネイルのテーブルとして俯瞰し、そのまま整理できる（`Gadgets` / `GraphicsTableView`）
+- ディレクトリ固有の設定：ディレクトリ名にトークンを書くと、プロファイル分離・JavaScript 無効・エンジン切り替えなどがその配下だけに適用される。設定は下の階層へ継承される（設定画面の「ディレクトリ」）
+- 複数のレンダリングエンジン：Windows x64 の既定は Edge WebView2 を直接ホストするビュー（`EdgeWebView`）、それ以外の OS の既定は Qt WebEngine。どちらもディレクトリ単位で選べる。ほかに QML 版 WebEngine と Qt WebView 経由の実装がある
+- Chrome 拡張：展開済みのフォルダから Manifest V3 の拡張を読み込める（対応状況は [docs/EXTENSIONS.md](docs/EXTENSIONS.md)）
+- コマンドバー：Emacs の Anything/Helm ライクなコマンド入力欄。コマンド・タブ・ゴミ箱・設定・Web 検索の候補を絞り込んで選べる。アドレス欄を押すと、コマンドバーが今のアドレスを選んだ状態で欄の上に開き、そのアドレスの上の階層も候補に出す
+- アプリケーションが描くタイトルバー：Windows では、アプリケーションがタイトルバーをウィンドウの中に描ける（既定はオフ）。ウィンドウの縁・影・角丸はシステムが描き、スナップもふつうのウィンドウと同じ。タイトルをクリックするとその場でアドレス欄になる
+- スタートページ：検索欄、最後に見た順のタブのカード、閉じたタブも含むタブ履歴（`vanilla://start`）
+- キーボード操作とマウスジェスチャ：大半の操作にキーとジェスチャを割り当てられる。割り当ては設定画面（`vanilla://settings`）で変えられる
+- ミニマップ：ページの構造（テキスト行・画像・コントロール）を図式化した縮小スクロールバー（VSCode 方式、`MiniMap`）。既定はオフで、ウィンドウごとに「表示」メニューで出し入れする。帯の右クリックで、flex・grid・スクロール領域の枠を重ねられる
 
 ### 動作環境
 
 | 項目 | 内容 |
 |---|---|
-| Qt | **Qt 6.12.1 + Qt WebEngine 6.140.0（Windows）と Qt 6.10.2（Linux）で動作確認済み**（CMake の要求は Qt 6.5 以上）。Qt 5 では動かない |
-| コンパイラ | **MSVC 2022（Windows）** と **GCC 15（Linux）** で確認済み。macOS はまだビルドしていない |
+| Qt | Qt 6.12.1 + Qt WebEngine 6.140.0（Windows）と Qt 6.10.2（Linux）で動作確認済み（CMake の要求は Qt 6.5 以上）。Qt 5 では動かない |
+| コンパイラ | MSVC 2022（Windows）と GCC 15（Linux）で確認済み。macOS はまだビルドしていない |
 | 必須 Qt モジュール | Core, Gui, Widgets, Network, Xml, OpenGL(+Widgets), WebChannel, Multimedia(+Widgets), Qml, Quick(+Widgets)。ビルド時のみ LinguistTools |
-| 任意 Qt モジュール | **WebEngine**（Windows 以外の既定のビュー）, PrintSupport, WebView（`QuickNativeWebView` が有効になる） |
+| 任意 Qt モジュール | WebEngine（Windows 以外の既定のビュー）, PrintSupport, WebView（`QuickNativeWebView` が有効になる） |
 | 任意 SDK | `third_party/webview2` に WebView2 SDK があると、Windows x64 で `EdgeWebView` が有効になり、既定のビューになる（WebView2 ランタイムが無ければ WebEngine） |
 
 ビルドシステムは CMake。
-手順とテストの実行方法は [docs/BUILD.md](docs/BUILD.md) を参照。
+ビルドの手順とテストの実行方法は [docs/BUILD.md](docs/BUILD.md) を参照。
 
 ### ドキュメント
 
-- [docs/BUILD.md](docs/BUILD.md) — ビルド手順・テスト・配布物の作り方
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 主要クラスと責務、データの置き場
-- [docs/EXTENSIONS.md](docs/EXTENSIONS.md) — Chrome 拡張の対応状況（名前空間ごとの分類と、メソッド単位の表）
+- [docs/BUILD.md](docs/BUILD.md)：ビルド手順・テスト・配布物の作り方
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：主要クラスと責務、データの置き場
+- [docs/EXTENSIONS.md](docs/EXTENSIONS.md)：Chrome 拡張の対応状況（名前空間ごとの分類と、メソッド単位の表）
 
 ### 配布物について
 
@@ -130,17 +122,17 @@ BSD 3-Clause License. Copyright (c) 2016, rallentando. See [LICENSE](LICENSE) fo
 - 実行ファイルは**コード署名をしていない**。初回起動時に Windows の SmartScreen が
   警告を出すことがある（「詳細情報」→「実行」で起動できる）。
   配布 zip の SHA-256 をリリースノートで公開するので、照合のうえ実行してほしい
-- Qt WebEngine のビューでは、拡張の一部の機能（Vimium の vomnibar など）にパッチを当てた Qt WebEngine が必要で、配布物には入っていない。
-  Edge のビューでは不要。自分でビルドする場合は [docs/BUILD.md](docs/BUILD.md)「Qt WebEngine へのパッチ」を参照
+- Qt WebEngine のビューで拡張の一部の機能（Vimium の vomnibar など）を使うには、パッチを当てた Qt WebEngine が必要で、配布物には入っていない。
+  Edge のビューではパッチは不要。自分でビルドする場合は [docs/BUILD.md](docs/BUILD.md)「Qt WebEngine へのパッチ」を参照
 
 #### Qt WebEngine のビューが正常に表示されない場合
 
 Qt WebEngine のビューの描画 API は、設定画面（`vanilla://settings`）の「描画とエンジン」にある
-**「描画 API（WebEngineView）」** で選び、再起動すると反映される。既定は Windows で `OpenGL`、ほかの OS で `Auto` で、
-`Auto` は Qt に任せる（Windows は Direct3D 11、macOS は Metal）。
+「描画 API（WebEngineView）」で選び、再起動すると反映される。既定は Windows で `OpenGL`、ほかの OS で `Auto`。
+`Auto` では描画 API の選択を Qt に任せる（Windows は Direct3D 11、macOS は Metal）。
 
-- 画面が出ない、または遅いとき（Windows の `OpenGL`）：`Auto` に変える
-- ページに黒い小さなボックスが並ぶ、画面の半分が一瞬黒くなるとき（Direct3D 11 など）：`OpenGL` に変える
+- 画面が出ない、または遅いとき（Windows の `OpenGL`）は `Auto` に変える
+- ページに黒い小さなボックスが並ぶ、または画面の半分が一瞬黒くなるとき（Direct3D 11 など）は `OpenGL` に変える
 
 選べるのは `Auto` / `Software` / `OpenGL` / `Direct3D 11` / `Direct3D 12` / `Vulkan` / `Metal` で、
 その OS で動かないものを選んだときは `Auto` と同じになる。環境変数 `QSG_RHI_BACKEND` を設定して起動した場合はそちらが優先される。

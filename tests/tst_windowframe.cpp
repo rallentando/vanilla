@@ -22,8 +22,11 @@
 #include <QPropertyAnimation>
 #include <QStyle>
 #include <QMenuBar>
+#include <QWidgetAction>
+#include <QSet>
 #include <QMenu>
 #include <QToolButton>
+#include <QLayout>
 #include <QLineEdit>
 #include <QTimer>
 #include <QScreen>
@@ -1349,6 +1352,53 @@ private slots:
         QCOMPARE(treeBank->findChildren<QMenu*>().size(), before);
     }
 
+    void theMenuInCardsLosesNothingOfTheClassicOne(){
+        if(!m_Custom){
+            m_Custom = std::make_unique<MainWindow>(901, QPoint(100, 100));
+            m_Custom->setAnimated(false);
+            m_Custom->resize(1200, 800);
+        }
+        TreeBank *treeBank = m_Custom->GetTreeBank();
+        const auto name = [](const QAction *action){
+            return action->objectName().isEmpty() ? action->text() : action->objectName();
+        };
+        std::function<void(const QMenu*, QSet<QString>&)> collect =
+            [&collect, &name](const QMenu *menu, QSet<QString> &actions){
+                for(QAction *action : menu->actions()){
+                    if(action->isSeparator()) continue;
+                    if(QMenu *sub = action->menu()){ collect(sub, actions); continue; }
+                    if(QWidgetAction *row = qobject_cast<QWidgetAction*>(action)){
+                        if(QWidget *widget = row->defaultWidget())
+                            for(QAction *inner : widget->actions()) actions.insert(name(inner));
+                        continue;
+                    }
+                    actions.insert(name(action));
+                }
+            };
+        std::unique_ptr<QMenu> cards(treeBank->GlobalContextMenu());
+        std::unique_ptr<QMenu> classic(treeBank->ClassicMenu());
+        QSet<QString> inCards, inClassic;
+        collect(cards.get(), inCards);
+        collect(classic.get(), inClassic);
+        for(const QString &action : std::as_const(inClassic))
+            QVERIFY2(inCards.contains(action), qPrintable(action));
+        for(QAction *action : classic->actions())
+            QVERIFY(!qobject_cast<QWidgetAction*>(action));
+
+        const QList<QAction*> face = cards->actions();
+        const qsizetype seeker = face.indexOf(treeBank->Action(TreeBank::_OpenTextSeeker));
+        const qsizetype passwords = face.indexOf(treeBank->Action(TreeBank::_OpenPasswords));
+        QVERIFY(seeker >= 0 && passwords > seeker);
+        for(qsizetype i = seeker; i <= passwords; ++i){
+            QVERIFY(!face[i]->isSeparator());
+            QVERIFY(!qobject_cast<QWidgetAction*>(face[i]));
+        }
+        QVERIFY(!face.contains(treeBank->Action(TreeBank::_OpenDownloads)));
+        QWidgetAction *heading = qobject_cast<QWidgetAction*>(face.value(passwords + 1));
+        QVERIFY(heading && !heading->isEnabled());
+        QVERIFY(face.value(passwords + 2)->menu());
+    }
+
     void theDialogFrameIsOwnedByItsWindow(){
         if(!m_Custom){
             m_Custom = std::make_unique<MainWindow>(901, QPoint(100, 100));
@@ -1412,6 +1462,91 @@ private slots:
         Application::SetCurrentWindow(&window);
         choose([](){});
         QTRY_COMPARE(QApplication::activeWindow(), static_cast<QWidget*>(&window));
+
+        Receiver *line = window.GetTreeBank()->GetReceiver();
+        QVERIFY(line);
+        window.GetTreeBank()->DisplayViewTree();
+        QVERIFY(window.GetTreeBank()->GetGadgets()->IsActive());
+        choose([](){
+            QMenu *menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            QVERIFY(menu);
+            QAction *search = menu->findChild<QAction*>(QStringLiteral("SearchTabs"));
+            QVERIFY(search);
+            search->trigger();
+        });
+        for(int turn = 0; turn < 3; turn++) QCoreApplication::processEvents();
+        QVERIFY(line->isVisible());
+        line->Dismiss();
+        window.GetTreeBank()->GetGadgets()->Deactivate();
+
+        QVERIFY(!window.GetToolBar()->findChild<QToolButton*>(QStringLiteral("MenuButton")));
+    }
+
+    void theToolBarHasTheMenuWithoutTheTitleBar(){
+        Application::GlobalSettings().setValue("application/@EnableCustomTitleBar", false);
+        Application::LoadGlobalSettings();
+        const auto restore = qScopeGuard([]{
+            Application::GlobalSettings().setValue("application/@EnableCustomTitleBar", true);
+            Application::LoadGlobalSettings();
+        });
+        MainWindow window(908, QPoint(100, 100), false);
+        window.show();
+        window.setGeometry(10, 40, 760, 500);
+        QCoreApplication::processEvents();
+        const auto removeSettings = qScopeGuard([&]{ window.RemoveSettings(); });
+        ToolBar *bar = window.GetToolBar();
+        QToolButton *button = bar->findChild<QToolButton*>(QStringLiteral("MenuButton"));
+        QVERIFY(button);
+        QWidget *extension = bar->findChild<QWidget*>(QStringLiteral("qt_toolbar_ext_button"));
+        QVERIFY(extension && extension->isVisible());
+        QVERIFY(button->isVisible());
+        QVERIFY(extension->geometry().right() < button->geometry().left());
+        QVERIFY(button->geometry().right() < bar->width());
+        QVERIFY(button->geometry().right() > bar->width() - 2 * button->width());
+
+        {
+            const int height = bar->height();
+            int hidden = 0;
+            for(QAction *action : bar->actions()){
+                QWidget *widget = bar->widgetForAction(action);
+                if(action->isVisible() && widget && widget->isHidden() &&
+                   (!qobject_cast<QWidgetAction*>(action) || !widget->findChildren<QWidget*>().isEmpty()))
+                    hidden++;
+            }
+            QVERIFY(hidden > 0);
+            QTest::mousePress(extension, Qt::LeftButton);
+            QWidget *panel = QApplication::activePopupWidget();
+            QVERIFY(panel);
+            QCOMPARE(panel->objectName(), QStringLiteral("OverflowPanel"));
+            int rows = 0;
+            for(QToolButton *row : panel->findChildren<QToolButton*>()) if(!row->isHidden()) rows++;
+            QCOMPARE(rows, hidden);
+            QCOMPARE(bar->height(), height);
+            panel->close();
+            QCoreApplication::processEvents();
+            static_cast<QToolButton*>(extension)->click();
+            panel = QApplication::activePopupWidget();
+            QVERIFY(panel);
+            QCOMPARE(panel->objectName(), QStringLiteral("OverflowPanel"));
+            QCOMPARE(bar->height(), height);
+            QVERIFY(!static_cast<QToolButton*>(extension)->isChecked());
+            panel->close();
+            QCoreApplication::processEvents();
+        }
+        QRect menuAt;
+        QTimer poll;
+        poll.setInterval(10);
+        QObject::connect(&poll, &QTimer::timeout, [&](){
+            QWidget *popup = QApplication::activePopupWidget();
+            if(!popup) return;
+            poll.stop();
+            menuAt = popup->geometry();
+            popup->close();
+        });
+        poll.start();
+        button->click();
+        QVERIFY(menuAt.isValid());
+        QCOMPARE(menuAt.right(), button->mapToGlobal(button->rect().bottomRight()).x());
     }
 
     void aDialogBelongsToTheCurrentWindowOnScreen(){

@@ -543,6 +543,7 @@ void QuickWebEngineView::CallWithScroll(PointFCallBack callBack){
         (GetScrollRatioPointJsCode(), [callBack](QVariant var){
             if(!var.isValid()) return callBack(QPointF(0.5f, 0.5f));
             QVariantList list = var.toList();
+            if(list.length() < 2) return callBack(QPointF(0.5f, 0.5f));
             callBack(QPointF(list[0].toFloat(), list[1].toFloat()));
         });
 }

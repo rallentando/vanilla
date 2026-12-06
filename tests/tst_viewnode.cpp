@@ -1167,7 +1167,7 @@ void tst_viewnode::theTrashsNodeMenuOffersTheWayBackFirst(){
                                 QStringLiteral("if(!trash) menu->addAction(Action(_MakeDirectory));"),
                                 QStringLiteral("if(!trash && (hovered || selected)) menu->addAction(Action(_CutNode));"),
                                 QStringLiteral("if(!trash && (hovered || selected)) menu->addAction(Action(_CopyNode));"),
-                                QStringLiteral("if(hovered && !trash) menu->addAction(Action(_CloneNode));"),
+                                QStringLiteral("if((hovered || selected) && !trash) menu->addAction(Action(_CloneNode));"),
                                 QStringLiteral("if(!trash && hovered) menu->addAction(Action(_DeleteRightNode));"),
                                 QStringLiteral("if(trash || !hovered) continue;") })
         QVERIFY2(menu.contains(line), qPrintable(line));
@@ -1199,26 +1199,36 @@ void tst_viewnode::theTrashsNodeMenuOffersTheWayBackFirst(){
 }
 
 void tst_viewnode::theNodeMenuGoesFromTheNodeToLeaving(){
-    const QStringList order = MenuSchema::Default(QStringLiteral("TableNodeMenu")).split(QLatin1Char(','));
-    QStringList names = order;
-    names.removeAll(QStringLiteral("Separator"));
-    QCOMPARE(names, QStringList()
-             << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow")
-             << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("RenameNode")
-             << QStringLiteral("CopyNodeUrl")
-             << QStringLiteral("DirectorySettings")
-             << QStringLiteral("MakeDirectory") << QStringLiteral("CutNode")
-             << QStringLiteral("CopyNode") << QStringLiteral("PasteNode")
-             << QStringLiteral("MakeDirectoryWithSelectedNode") << QStringLiteral("MakeDirectoryWithSameDomainNode")
-             << QStringLiteral("DeleteNodesTogether")
-             << QStringLiteral("UpDirectory") << QStringLiteral("DownDirectory")
-             << QStringLiteral("ToggleTrash") << QStringLiteral("SortMenu")
-             << QStringLiteral("NodeCollectionTypeMenu") << QStringLiteral("Refresh")
+    const auto names = [](const char *table){
+        QStringList list = MenuSchema::Default(QString::fromLatin1(table)).split(QLatin1Char(','));
+        list.removeAll(QStringLiteral("Separator"));
+        return list;
+    };
+    QCOMPARE(names("TableNodeMenu"), QStringList()
+             << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow") << QStringLiteral("OpenNodeWithOtherBrowser")
+             << QStringLiteral("DownDirectory") << QStringLiteral("RenameNode") << QStringLiteral("CopyNodeUrl") << QStringLiteral("DirectorySettings")
+             << QStringLiteral("CutNode") << QStringLiteral("CopyNode")
+             << QStringLiteral("DeleteNodesTogether"));
+    QCOMPARE(names("TableSelectionMenu"), QStringList()
+             << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("MakeDirectoryWithSelectedNode"));
+    QCOMPARE(MenuSchema::Default(QStringLiteral("TableSelectionIcons")),
+             QStringLiteral("NewNode,CloneNode,DeleteNode,RestoreNode"));
+    QVERIFY(SourceFile(QStringLiteral("/gadgets/gadgets.cpp")).contains(QStringLiteral(
+        "row->AddCell(name, Action(_CloneNode), MenuIconRow::IconOf(name), hovered || selected);")));
+    QCOMPARE(names("TableMenu"), QStringList()
+             << QStringLiteral("MakeDirectory") << QStringLiteral("PasteNode") << QStringLiteral("MakeDirectoryWithSameDomainNode")
+             << QStringLiteral("UpDirectory") << QStringLiteral("ToggleTrash") << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu")
              << QStringLiteral("Deactivate"));
 
     const QString menu = BodyOf(SourceFile(QStringLiteral("/gadgets/gadgets.cpp")),
                                 QStringLiteral("QMenu *Gadgets::CreateNodeMenu()"));
     QVERIFY(!menu.isEmpty());
+    const int node = menu.indexOf(QStringLiteral("if(hovered)  parts << QStringLiteral(\"TableNodeMenu\");"));
+    const int selection = menu.indexOf(QStringLiteral("if(selected) parts << QStringLiteral(\"TableSelectionMenu\");"));
+    const int always = menu.indexOf(QStringLiteral("parts + QStringList(QStringLiteral(\"TableMenu\"))"));
+    QVERIFY(node >= 0 && selection > node && always > selection);
+    QVERIFY(menu.contains(QStringLiteral("if(name == QStringLiteral(\"Separator\") || !names.contains(name)) names << name;")));
+    QVERIFY(menu.contains(QStringLiteral("if(row->Holds(name)) continue;")));
     const int together = menu.indexOf(QStringLiteral("tr(\"DeleteNodesTogether\")"));
     const int added = menu.indexOf(QStringLiteral("menu->addMenu(m);"), together);
     for(const QString &item : { QStringLiteral("m->addAction(Action(_DeleteRightNode));"),

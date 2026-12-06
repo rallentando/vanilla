@@ -618,6 +618,12 @@ void BusyDialog::showEvent(QShowEvent *ev){
     BlurBehind::Apply(this);
 }
 
+bool ModalDialog::event(QEvent *ev){
+    if(ev->type() == QEvent::WindowBlocked || ev->type() == QEvent::WindowDeactivate)
+        m_Dragging = false;
+    return QWidget::event(ev);
+}
+
 void ModalDialog::mousePressEvent(QMouseEvent *ev){
     if(ev->button() == Qt::LeftButton){
         if(m_Appear){
@@ -625,19 +631,23 @@ void ModalDialog::mousePressEvent(QMouseEvent *ev){
             setWindowOpacity(1.0);
         }
         m_HotSpot = ev->pos();
+        m_Dragging = true;
         ev->setAccepted(true);
     }
 }
 
 void ModalDialog::mouseMoveEvent(QMouseEvent *ev){
-    if(ev->buttons() & Qt::LeftButton){
+    if(m_Dragging && (ev->buttons() & Qt::LeftButton)){
         setGeometry(QRect(mapToGlobal(ev->pos()) - m_HotSpot, size()));
         ev->setAccepted(true);
     }
 }
 
 void ModalDialog::mouseReleaseEvent(QMouseEvent *ev){
-    m_HotSpot = QPoint();
+    if(ev->button() == Qt::LeftButton){
+        m_HotSpot = QPoint();
+        m_Dragging = false;
+    }
     ev->setAccepted(true);
 }
 

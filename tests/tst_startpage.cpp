@@ -100,7 +100,7 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     make(QStringLiteral("start"), VanillaPage::StartUrl(), 0);
     make(QStringLiteral("blank"), BLANK_URL, 0);
     make(QStringLiteral("settings"), VanillaPage::SettingsUrl(), 0);
-    for(int i = 0; i < 13; i++)
+    for(int i = 0; i < 22; i++)
         make(QStringLiteral("older %1").arg(i), QUrl(QStringLiteral("https://example.com/%1").arg(i)), 10 + i);
     auto closed = [&](const QString &title, int secondsAgo){
         ViewNode *vn = TreeBank::GetTrashRoot()->MakeChild();
@@ -121,7 +121,7 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     };
 
     const QJsonArray recent = tabs("");
-    QCOMPARE(recent.size(), 12);
+    QCOMPARE(recent.size(), 14);
     QCOMPARE(recent.at(0).toObject().value(QStringLiteral("node")).toString(),
              QString::number(latest->GetSerial()));
     QCOMPARE(recent.at(0).toObject().value(QStringLiteral("host")).toString(), QStringLiteral("doc.qt.io"));
@@ -150,14 +150,14 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     };
     const QJsonObject first = page(12);
     QVERIFY(first.value(QStringLiteral("more")).toBool());
-    QCOMPARE(first.value(QStringLiteral("tabs")).toArray().size(), 12);
-    QCOMPARE(page(24).value(QStringLiteral("tabs")).toArray().size(), 12);
-    QCOMPARE(page(0).value(QStringLiteral("tabs")).toArray().size(), 12);
+    QCOMPARE(first.value(QStringLiteral("tabs")).toArray().size(), 14);
+    QCOMPARE(page(28).value(QStringLiteral("tabs")).toArray().size(), 14);
+    QCOMPARE(page(0).value(QStringLiteral("tabs")).toArray().size(), 14);
     QUrl history = Endpoint(QStringLiteral("tabs"));
     history.setQuery(QStringLiteral("view=history&offset=0&limit=50"));
     const QJsonObject whole = QJsonDocument::fromJson(Get(history, start).m_Body).object();
     const QJsonArray all = whole.value(QStringLiteral("tabs")).toArray();
-    QCOMPARE(all.size(), 18);
+    QCOMPARE(all.size(), 27);
     QVERIFY(!whole.value(QStringLiteral("more")).toBool());
     QCOMPARE(serialAt(all, 0), QString::number(closedLately->GetSerial()));
     QVERIFY(all.at(0).toObject().value(QStringLiteral("closed")).toBool());

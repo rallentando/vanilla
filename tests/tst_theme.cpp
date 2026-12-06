@@ -138,6 +138,7 @@ void tst_theme::lightColorsAreTheOnesTheCallSitesUsedToHold_data(){
     ROW(TitleBarCloseText,                    255, 255, 255, 255);
     ROW(WindowEdgeGhost,                      0,   0,   0,   1);
     ROW(WindowEdgeLine,                       0,   0,   0, 255);
+    ROW(MenuCard,                             0,   0,   0,  10);
 
     ROW(GlassOverlayBackground,               0,   0,   0, 170);
     ROW(GlassThumbLoaded,                   255, 255, 200,  44);
@@ -285,6 +286,7 @@ void tst_theme::darkColorsAreTheOnesTheDarkPaletteMeans_data(){
     ROW(TitleBarCloseText,                  255, 255, 255, 255);
     ROW(WindowEdgeGhost,                      0,   0,   0,   1);
     ROW(WindowEdgeLine,                     230, 230, 230, 255);
+    ROW(MenuCard,                           255, 255, 255,  14);
 
     ROW(GlassOverlayBackground,               0,   0,   0, 190);
     ROW(GlassThumbLoaded,                   255, 255, 200,  44);
@@ -407,7 +409,7 @@ void tst_theme::everyRoleHasAValue(){
                      qPrintable(QStringLiteral("role %1 is transparent black; a row is probably missing").arg(i)));
     }
 
-    QCOMPARE(static_cast<int>(Theme::RoleCount), 141);
+    QCOMPARE(static_cast<int>(Theme::RoleCount), 150);
 }
 
 void tst_theme::schemeSurvivesThePropertiesThatMatter(){
@@ -487,6 +489,48 @@ void tst_theme::schemeSurvivesThePropertiesThatMatter(){
         QVERIFY(positioned.alpha() > 0);
         QVERIFY(positioned.hsvHue() >= 90);
         QVERIFY(positioned.hsvHue() <= 170);
+        QCOMPARE(Theme::Color(Theme::MiniMapCode),
+                 Theme::Color(Theme::MiniMapTable));
+        const QList<QColor> backdrops{
+            Theme::Color(Theme::MiniMapTable),
+            Theme::Color(Theme::MiniMapQuote), positioned};
+        for(int i = 0; i < backdrops.size(); i++){
+            QVERIFY(backdrops[i].alpha() > 0);
+            QVERIFY(backdrops[i].alpha() < textAlpha);
+            for(int j = i + 1; j < backdrops.size(); j++){
+                const int apart = qAbs(backdrops[i].hsvHue() - backdrops[j].hsvHue());
+                QVERIFY2(qMin(apart, 360 - apart) >= 30,
+                         qPrintable(QStringLiteral("backdrops %1 and %2").arg(i).arg(j)));
+            }
+        }
+        QVERIFY(Theme::Color(Theme::MiniMapFieldEmpty).alpha() > 0);
+        QVERIFY(Theme::Color(Theme::MiniMapFieldEmpty).alpha() < controlAlpha);
+        const QColor error = Theme::Color(Theme::MiniMapError);
+        const QColor match = Theme::Color(Theme::MiniMapMatch);
+        QCOMPARE(error.alpha(), match.alpha());
+        const int errorHue = error.hsvHue();
+        QVERIFY(errorHue <= 10 || errorHue >= 350);
+        QVERIFY(qAbs(match.hsvHue() - (errorHue > 180 ? errorHue - 360 : errorHue)) >= 25);
+        const QList<QColor> lines{
+            Theme::Color(Theme::MiniMapFlex), Theme::Color(Theme::MiniMapGrid)};
+        const QList<QColor> others{
+            Theme::Color(Theme::MiniMapTable), Theme::Color(Theme::MiniMapQuote),
+            positioned, match, error, Theme::Color(Theme::MiniMapMedia)};
+        auto apart = [](const QColor &a, const QColor &b){
+            const int d = qAbs(a.hsvHue() - b.hsvHue());
+            return qMin(d, 360 - d);
+        };
+        QVERIFY(apart(lines[0], lines[1]) >= 60);
+        for(int i = 0; i < lines.size(); i++){
+            QVERIFY(lines[i].alpha() > textAlpha);
+            for(int j = 0; j < others.size(); j++)
+                QVERIFY2(apart(lines[i], others[j]) >= 30,
+                         qPrintable(QStringLiteral("line %1 and colour %2").arg(i).arg(j)));
+        }
+        const QColor scroll = Theme::Color(Theme::MiniMapScroll);
+        QCOMPARE(scroll.hsvSaturation(), 0);
+        QCOMPARE(scroll.rgb(), Theme::Color(Theme::MiniMapText).rgb());
+        QVERIFY(scroll.alpha() > textAlpha);
         const QColor opaque = Theme::Color(Theme::MiniMapBackground);
         const QColor translucent =
             Theme::Color(Theme::MiniMapBackgroundTranslucent);

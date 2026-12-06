@@ -505,7 +505,8 @@ QWidget *DownloadPanel::Anchor() const {
     ToolBar *bar = m_Window->GetToolBar();
     if(!bar || !bar->isVisible()) return nullptr;
     DownloadBar *downloads = bar->GetDownloadBar();
-    if(!downloads || !downloads->isVisible()) return nullptr;
+    if(!downloads) return nullptr;
+    if(!downloads->isVisible()) return bar->OverflowButton();
     return downloads->Button();
 }
 

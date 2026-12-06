@@ -77,8 +77,21 @@ const char *const IconsHint =
 
 const QList<Table> &Tables(){
     static const QList<Table> tables = {
+        { "RegularMenu", "webview/menu/RegularMenu",
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: always"),
+          "",
+          QStringList() << QStringLiteral("BookmarkletMenu") << QStringLiteral("OpenWithOtherBrowser")
+                        << QStringLiteral("ViewOrApplySource"),
+          QStringLiteral(
+              "NewViewNode,"
+              "CloneViewNode,"
+              "CopyUrl,"
+              "CopyPageAsLink,"
+              "OpenWithOtherBrowser,"
+              "ViewOrApplySource,"
+              "InspectElement") },
         { "LinkMenu", "webview/menu/LinkMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Link"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: link"),
           "",
           QStringList() << QStringLiteral("LinkUrl") << QStringLiteral("OpenLinkWithOtherBrowser"),
           QStringLiteral(
@@ -88,7 +101,7 @@ const QList<Table> &Tables(){
               "CopyLinkUrl,"
               "OpenLinkWithOtherBrowser") },
         { "ImageMenu", "webview/menu/ImageMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Image"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: image"),
           "",
           QStringList() << QStringLiteral("ImageUrl") << QStringLiteral("OpenImageWithOtherBrowser"),
           QStringLiteral(
@@ -99,7 +112,7 @@ const QList<Table> &Tables(){
               "CopyImageUrl,"
               "OpenImageWithOtherBrowser") },
         { "MediaMenu", "webview/menu/MediaMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Video and audio"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: video and audio"),
           "",
           QStringList() << QStringLiteral("MediaUrl") << QStringLiteral("OpenMediaWithOtherBrowser"),
           QStringLiteral(
@@ -113,7 +126,7 @@ const QList<Table> &Tables(){
               "CopyMediaUrl,"
               "OpenMediaWithOtherBrowser") },
         { "TextMenu", "webview/menu/TextMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Text field"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: text field"),
           QT_TRANSLATE_NOOP("MenuSchema", "The address bar, the command bar and the like follow it too."),
           QStringList(),
           QStringLiteral(
@@ -123,7 +136,7 @@ const QList<Table> &Tables(){
               "Paste,"
               "Cut") },
         { "SelectionMenu", "webview/menu/SelectionMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Selection"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: selection"),
           "",
           QStringList() << QStringLiteral("SearchMenu"),
           QStringLiteral(
@@ -131,19 +144,6 @@ const QList<Table> &Tables(){
               "CopySelectedHtml,"
               "Separator,"
               "SearchMenu") },
-        { "RegularMenu", "webview/menu/RegularMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Page"),
-          "",
-          QStringList() << QStringLiteral("BookmarkletMenu") << QStringLiteral("OpenWithOtherBrowser")
-                        << QStringLiteral("ViewOrApplySource"),
-          QStringLiteral(
-              "NewViewNode,"
-              "CloneViewNode,"
-              "CopyUrl,"
-              "CopyPageAsLink,"
-              "OpenWithOtherBrowser,"
-              "ViewOrApplySource,"
-              "InspectElement") },
         { "TreeBarNodeMenu", "webview/menu/TreeBarNodeMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Tab bar"),
           "",
@@ -169,8 +169,30 @@ const QList<Table> &Tables(){
               "Separator,"
               "TreeBarMenu"),
           NodeNames() },
+        { "TableMenu", "webview/menu/TableMenu",
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: always"),
+          "",
+          QStringList() << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu"),
+          QStringLiteral(
+              "MakeDirectory,"
+              "PasteNode,"
+              "MakeDirectoryWithSameDomainNode,"
+              "Separator,"
+              "UpDirectory,"
+              "ToggleTrash,"
+              "SortMenu,"
+              "NodeCollectionTypeMenu,"
+              "Separator,"
+              "Deactivate"),
+          QStringList() << QStringLiteral("NewNode") << QStringLiteral("MakeDirectory")
+                        << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("PasteNode")
+                        << QStringLiteral("MakeDirectoryWithSelectedNode")
+                        << QStringLiteral("MakeDirectoryWithSameDomainNode")
+                        << QStringLiteral("DeleteNode") << QStringLiteral("RestoreNode")
+                        << QStringLiteral("UpDirectory") << QStringLiteral("ToggleTrash")
+                        << QStringLiteral("Refresh") << QStringLiteral("Deactivate") },
         { "TableNodeMenu", "webview/menu/TableNodeMenu",
-          QT_TRANSLATE_NOOP("MenuSchema", "Tab list"),
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: node"),
           "",
           QStringList() << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("DirectorySettings")
                         << QStringLiteral("DeleteNodesTogether") << QStringLiteral("SortMenu")
@@ -179,57 +201,56 @@ const QList<Table> &Tables(){
               "OpenNode,"
               "OpenNodeOnNewWindow,"
               "OpenNodeWithOtherBrowser,"
+              "DownDirectory,"
               "Separator,"
               "RenameNode,"
               "CopyNodeUrl,"
               "DirectorySettings,"
               "Separator,"
-              "MakeDirectory,"
               "CutNode,"
               "CopyNode,"
-              "PasteNode,"
-              "MakeDirectoryWithSelectedNode,"
-              "MakeDirectoryWithSameDomainNode,"
               "Separator,"
-              "DeleteNodesTogether,"
-              "Separator,"
-              "UpDirectory,"
-              "DownDirectory,"
-              "ToggleTrash,"
-              "SortMenu,"
-              "NodeCollectionTypeMenu,"
-              "Separator,"
-              "Refresh,"
-              "Deactivate"),
+              "DeleteNodesTogether"),
           NodeNames() },
+        { "TableSelectionMenu", "webview/menu/TableSelectionMenu",
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: selection"),
+          "",
+          QStringList(),
+          QStringLiteral(
+              "CutNode,"
+              "CopyNode,"
+              "MakeDirectoryWithSelectedNode"),
+          QStringList() << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("PasteNode")
+                        << QStringLiteral("MakeDirectoryWithSelectedNode") << QStringLiteral("CloneNode")
+                        << QStringLiteral("DeleteNode") << QStringLiteral("RestoreNode") },
 
         { "PageIcons", "webview/menu/PageIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Page: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: always: icons"), IconsHint, QStringList(),
           QStringLiteral("Back,Forward,Reload"),
           QStringList() << QStringLiteral("Back") << QStringLiteral("Forward") << QStringLiteral("Rewind")
                         << QStringLiteral("FastForward") << QStringLiteral("Reload"), true },
         { "LinkIcons", "webview/menu/LinkIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Link: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: link: icons"), IconsHint, QStringList(),
           QStringLiteral("OpenLink,DownloadLink"),
           QStringList() << QStringLiteral("OpenLink") << QStringLiteral("DownloadLink")
                         << QStringLiteral("CopyLinkUrl"), true },
         { "ImageIcons", "webview/menu/ImageIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Image: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: image: icons"), IconsHint, QStringList(),
           QStringLiteral("OpenImage,DownloadImage"),
           QStringList() << QStringLiteral("OpenImage") << QStringLiteral("DownloadImage")
                         << QStringLiteral("CopyImage") << QStringLiteral("CopyImageUrl"), true },
         { "MediaIcons", "webview/menu/MediaIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Video and audio: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: video and audio: icons"), IconsHint, QStringList(),
           QStringLiteral("ToggleMediaPlayPause,ToggleMediaMute,ToggleMediaLoop"),
           QStringList() << QStringLiteral("ToggleMediaPlayPause") << QStringLiteral("ToggleMediaMute")
                         << QStringLiteral("ToggleMediaLoop") << QStringLiteral("OpenMedia")
                         << QStringLiteral("DownloadMedia") << QStringLiteral("CopyMediaUrl"), true },
         { "TextIcons", "webview/menu/TextIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Text field: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: text field: icons"), IconsHint, QStringList(),
           QStringLiteral("Cut,Copy,Paste"),
           QStringList() << QStringLiteral("Cut") << QStringLiteral("Copy") << QStringLiteral("Paste"), true },
         { "SelectionIcons", "webview/menu/SelectionIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Selection: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Page: selection: icons"), IconsHint, QStringList(),
           QStringLiteral("Copy"),
           QStringList() << QStringLiteral("Copy"), true },
         { "TreeBarNodeIcons", "webview/menu/TreeBarNodeIcons",
@@ -237,8 +258,18 @@ const QList<Table> &Tables(){
           QStringLiteral("NewNode,CloneNode,DeleteNode"),
           QStringList() << QStringLiteral("NewNode") << QStringLiteral("CloneNode")
                         << QStringLiteral("DeleteNode") << QStringLiteral("ReloadNode"), true },
+        { "TableIcons", "webview/menu/TableIcons",
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: always: icons"), IconsHint, QStringList(),
+          QStringLiteral("NewNode,DeleteNode,RestoreNode"),
+          QStringList() << QStringLiteral("NewNode") << QStringLiteral("DeleteNode")
+                        << QStringLiteral("RestoreNode"), true },
         { "TableNodeIcons", "webview/menu/TableNodeIcons",
-          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: icons"), IconsHint, QStringList(),
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: node: icons"), IconsHint, QStringList(),
+          QStringLiteral("NewNode,CloneNode,DeleteNode,RestoreNode"),
+          QStringList() << QStringLiteral("NewNode") << QStringLiteral("CloneNode")
+                        << QStringLiteral("DeleteNode") << QStringLiteral("RestoreNode"), true },
+        { "TableSelectionIcons", "webview/menu/TableSelectionIcons",
+          QT_TRANSLATE_NOOP("MenuSchema", "Tab list: selection: icons"), IconsHint, QStringList(),
           QStringLiteral("NewNode,CloneNode,DeleteNode,RestoreNode"),
           QStringList() << QStringLiteral("NewNode") << QStringLiteral("CloneNode")
                         << QStringLiteral("DeleteNode") << QStringLiteral("RestoreNode"), true },
@@ -256,6 +287,8 @@ const Table *IconsOf(const QString &lines){
         { QStringLiteral("SelectionMenu"),   QStringLiteral("SelectionIcons") },
         { QStringLiteral("TreeBarNodeMenu"), QStringLiteral("TreeBarNodeIcons") },
         { QStringLiteral("TableNodeMenu"),   QStringLiteral("TableNodeIcons") },
+        { QStringLiteral("TableMenu"),       QStringLiteral("TableIcons") },
+        { QStringLiteral("TableSelectionMenu"), QStringLiteral("TableSelectionIcons") },
     };
     return icons.contains(lines) ? Find(icons.value(lines)) : nullptr;
 }
@@ -284,6 +317,7 @@ bool IsKnown(const Table &table, const QString &name){
     if(name == SEPARATOR || table.specials.contains(name)) return true;
     if(!table.vocabulary.isEmpty()) return table.vocabulary.contains(name);
     return name != QStringLiteral("NoAction") && name != QStringLiteral("OpenCommand") &&
+        name != QStringLiteral("OpenBookmarklet") &&
         InputMapSchema::IsAction(InputMapSchema::PageActions, name);
 }
 

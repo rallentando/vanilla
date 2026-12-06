@@ -22,6 +22,12 @@
 #include "webengineview.hpp"
 
 namespace {
+
+bool IsNoIcon(const QIcon &icon){
+    if(icon.isNull()) return true;
+    const QList<QSize> sizes = icon.availableSizes();
+    return !sizes.isEmpty() && sizes.first().width() <= 2;
+}
     QBrush MakeBrush(qreal start, qreal stop, QColor beg, QColor end){
         QLinearGradient gradient;
         gradient.setStart(0, start);
@@ -582,10 +588,10 @@ namespace {
         if(view){
             icon = view->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = nd->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = lightInk
                 ? (!isDir ? (view ? pagew : blankw) : !foldable ? folderw : isFolded ? foldedw : unfoldedw)
                 : (!isDir ? (view ? page  : blank)  : !foldable ? folder  : isFolded ? folded  : unfolded);
@@ -792,10 +798,10 @@ void GlassStyle::Render(Thumbnail *thumb, QPainter *painter) const {
         if(view){
             icon = view->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = nd->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = !isDir ? (view ? page : blank) : !foldable ? folder : isFolded ? folded : unfolded;
         }
         QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
@@ -886,10 +892,10 @@ void GlassStyle::Render(NodeTitle *title, QPainter *painter) const {
         if(view){
             icon = view->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = nd->GetIcon();
         }
-        if(icon.isNull() || icon.availableSizes().first().width() <= 2){
+        if(IsNoIcon(icon)){
             icon = !isDir ? (view ? page : blank) : !foldable ? folder : isFolded ? folded : unfolded;
         }
         QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
@@ -1092,7 +1098,8 @@ void GlassStyle::Render(HeaderFilter *filter, QPainter *painter) const {
     DrawHeaderFilter(filter, painter, GlassHeaderColors);
 }
 
-void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
+void GadgetsStyle::RenderAccessKey(AccessibleWebElement *awe, QPainter *painter,
+                                   const AccessKeyColors &colors){
     if(awe->GetBoundingPos().isNull() || !awe->GetElement() || awe->GetElement()->IsNull()) return;
 
     QUrl url = awe->GetElement()->LinkUrl();
@@ -1103,13 +1110,11 @@ void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
     if(!awe->IsSelected()){
 
         painter->setPen(Qt::NoPen);
-        painter->setBrush(Theme::Brush(Theme::GlassAccessKeyChip,
-                                       awe->IsCurrentBlock() ? 100 : 50));
+        painter->setBrush(colors.chip);
         painter->drawRect(awe->CharChipRect());
 
         painter->setFont(awe->CharChipFont());
-        painter->setPen(Theme::Pen(Theme::GlassAccessKeyText,
-                                   awe->IsCurrentBlock() ? 200 : 100));
+        painter->setPen(colors.chipText);
         painter->setBrush(Qt::NoBrush);
         painter->drawText(AccessibleWebElement::CapCenteredRect(awe->CharChipRect(), awe->CharChipFont()),
                           Qt::AlignCenter, awe->GetGadgets()->IndexToString(awe->GetIndex()));
@@ -1127,7 +1132,7 @@ void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
 
         {
             painter->setPen(Qt::NoPen);
-            painter->setBrush(Theme::Brush(Theme::GlassAccessKeyInfoBackground));
+            painter->setBrush(colors.info);
             painter->drawRect(rect);
         }
 
@@ -1135,7 +1140,7 @@ void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
 
         {
             painter->setFont(AccessKeyInfoFont());
-            painter->setPen(Theme::Pen(Theme::GlassAccessKeyInfoText));
+            painter->setPen(colors.infoText);
             painter->setBrush(Qt::NoBrush);
             painter->drawText(rect, str);
         }
@@ -1159,11 +1164,11 @@ void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
             QRect exprect = exprectmap[action];
 
             painter->setPen(Qt::NoPen);
-            painter->setBrush(Theme::Brush(Theme::GlassAccessKeyInfoBackground));
+            painter->setBrush(colors.info);
             painter->drawRect(keyrect);
             painter->drawRect(exprect);
 
-            painter->setPen(Theme::Pen(Theme::GlassAccessKeyInfoText));
+            painter->setPen(colors.infoText);
             painter->setBrush(Qt::NoBrush);
 
             painter->setFont(AccessKeyChipSFont());
@@ -1174,6 +1179,15 @@ void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
         }
     }
     painter->restore();
+}
+
+void GlassStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
+    AccessKeyColors colors;
+    colors.chip     = Theme::Brush(Theme::GlassAccessKeyChip, awe->IsCurrentBlock() ? 100 : 50);
+    colors.chipText = Theme::Pen(Theme::GlassAccessKeyText, awe->IsCurrentBlock() ? 200 : 100);
+    colors.info     = Theme::Brush(Theme::GlassAccessKeyInfoBackground);
+    colors.infoText = Theme::Pen(Theme::GlassAccessKeyInfoText);
+    RenderAccessKey(awe, painter, colors);
 }
 
 void GlassStyle::OnSetNest(Thumbnail *thumb, int nest) const {
@@ -1517,86 +1531,12 @@ void FlatStyle::Render(HeaderFilter *filter, QPainter *painter) const {
 }
 
 void FlatStyle::Render(AccessibleWebElement *awe, QPainter *painter) const {
-    if(awe->GetBoundingPos().isNull() || !awe->GetElement() || awe->GetElement()->IsNull()) return;
-
-    QUrl url = awe->GetElement()->LinkUrl();
-    QString str = url.isEmpty() ? QStringLiteral("Blank Entry") : url.toString();
-
-    painter->save();
-
-    if(!awe->IsSelected()){
-
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(Theme::Brush(Theme::FlatAccessKeyChip));
-        painter->drawRect(awe->CharChipRect());
-
-        painter->setFont(awe->CharChipFont());
-        painter->setPen(Theme::Pen(Theme::FlatText,
-                                   awe->IsCurrentBlock() ? 255 : 127));
-        painter->setBrush(Qt::NoBrush);
-        painter->drawText(AccessibleWebElement::CapCenteredRect(awe->CharChipRect(), awe->CharChipFont()),
-                          Qt::AlignCenter, awe->GetGadgets()->IndexToString(awe->GetIndex()));
-
-    } else {
-        int width = AccessibleWebElement::GetInfoMetrics().boundingRect(str).width();
-        width = width + ScaleByDevice(15) - str.length()*0.4;
-
-        if(width > ScaleByDevice(ACCESSKEY_INFO_MAX_WIDTH))
-            width = ScaleByDevice(ACCESSKEY_INFO_MAX_WIDTH);
-
-        const int infoHeight = ScaleByDevice(ACCESSKEY_INFO_HEIGHT);
-        QPoint base(awe->GetBoundingPos() - QPoint(width/2, infoHeight/2));
-        QRect rect = QRect(base, QSize(width, infoHeight));
-
-        {
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(Theme::Brush(Theme::FlatAccessKeyChip));
-            painter->drawRect(rect);
-        }
-
-        rect = QRect(QPoint(base.x()+2, base.y()), QSize(width-2, infoHeight));
-
-        {
-            painter->setFont(AccessKeyInfoFont());
-            painter->setPen(Theme::Pen(Theme::FlatText));
-            painter->setBrush(Qt::NoBrush);
-            painter->drawText(rect, str);
-        }
-
-        QMap<QString, QRect> keyrectmap = awe->KeyRects();
-        QMap<QString, QRect> exprectmap = awe->ExpRects();
-
-        QStringList actions = awe->GetGadgets()->GetAccessKeyKeyMap().values();
-        actions.removeDuplicates();
-        for(QString action : std::as_const(actions)){
-
-            QStringList list;
-
-            for(QKeySequence seq : awe->GetGadgets()->GetAccessKeyKeyMap().keys(action)){
-                list << seq.toString();
-            }
-
-            QString key = list.join(QStringLiteral(" or "));
-            QString exp = action;
-            QRect keyrect = keyrectmap[action];
-            QRect exprect = exprectmap[action];
-
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(Theme::Brush(Theme::FlatAccessKeyChip));
-            painter->drawRect(keyrect);
-            painter->drawRect(exprect);
-
-            painter->setPen(Theme::Pen(Theme::FlatText));
-            painter->setBrush(Qt::NoBrush);
-
-            painter->setFont(AccessKeyChipSFont());
-            painter->drawText(keyrect, Qt::AlignCenter, key);
-
-            painter->setFont(AccessKeyInfoFont());
-            painter->drawText(exprect.translated(QPoint(0,-1)), Qt::AlignCenter, exp);
-        }
-    }
-    painter->restore();
+    AccessKeyColors colors;
+    colors.chip     = Theme::Brush(Theme::FlatAccessKeyChip);
+    colors.chipText = Theme::Pen(Theme::FlatText, awe->IsCurrentBlock() ? 255 : 127);
+    colors.info     = Theme::Brush(Theme::FlatAccessKeyChip);
+    colors.infoText = Theme::Pen(Theme::FlatText);
+    RenderAccessKey(awe, painter, colors);
 }
 
 void FlatStyle::OnSetNest(Thumbnail *thumb, int nest) const {

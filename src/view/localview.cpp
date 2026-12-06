@@ -529,52 +529,13 @@ void LocalView::Disconnect(TreeBank *tb){
 void LocalView::UpdateThumbnail(){
     if(GetViewNode()){
         MainWindow *win = Application::GetCurrentWindow();
-        QSize parentsize =
+        const QSize parentsize =
             GetTreeBank() ? GetTreeBank()->size() :
             win ? win->GetTreeBank()->size() :
             !size().isEmpty() ? size() :
             DEFAULT_WINDOW_SIZE;
-
-        QImage image(parentsize, QImage::Format_ARGB32);
-        QPainter painter(&image);
-        paint(&painter);
-
-        int count = 0;
-        foreach(QGraphicsItem *item, childItems()){
-            if(item->isVisible()){
-                if(item->zValue() > 20.0) break;
-
-                item->paint(&painter, 0);
-                count++;
-            }
-        }
-
-        painter.end();
-
-        if(!count) return;
-
-        parentsize.scale(SAVING_THUMBNAIL_SIZE,
-                         Qt::KeepAspectRatioByExpanding);
-
-        int width_diff  = parentsize.width()  - SAVING_THUMBNAIL_SIZE.width();
-        int height_diff = parentsize.height() - SAVING_THUMBNAIL_SIZE.height();
-
-        if(width_diff == 0 && height_diff == 0){
-            GetViewNode()->SetImage(
-                image.
-                scaled(SAVING_THUMBNAIL_SIZE,
-                       Qt::KeepAspectRatioByExpanding,
-                       Qt::SmoothTransformation), KeepsOffDisk());
-        } else {
-            GetViewNode()->SetImage(
-                image.
-                scaled(parentsize,
-                       Qt::KeepAspectRatio,
-                       Qt::SmoothTransformation).
-                copy(width_diff / 2, height_diff / 2,
-                     SAVING_THUMBNAIL_SIZE.width(),
-                     SAVING_THUMBNAIL_SIZE.height()), KeepsOffDisk());
-        }
+        const std::optional<QImage> image = RenderedImage(parentsize);
+        if(image) SetThumbnailFrom(*image);
     }
 }
 

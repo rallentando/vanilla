@@ -1430,6 +1430,7 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
     foreach(Thumbnail *t, selected){
         reg << t->GetNode();
     }
+    if(reg.isEmpty()) return false;
 
     if(!children2.isEmpty())
         parent = children2.first()->GetParent();
@@ -1483,6 +1484,27 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
 
     SetSelectionRange(from, to);
     return true;
+}
+
+std::optional<QImage> GraphicsTableView::RenderedImage(QSize size){
+    QImage image(size, QImage::Format_ARGB32);
+    QPainter painter(&image);
+    paint(&painter);
+
+    int count = 0;
+    foreach(QGraphicsItem *item, childItems()){
+        if(item->isVisible()){
+            if(item->zValue() > SPOT_LIGHT_LAYER) break;
+
+            item->paint(&painter, nullptr);
+            count++;
+        }
+    }
+
+    painter.end();
+
+    if(!count) return std::nullopt;
+    return image;
 }
 
 void GraphicsTableView::RenderBackground(QPainter *painter){

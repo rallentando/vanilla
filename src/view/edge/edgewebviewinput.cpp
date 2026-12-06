@@ -405,6 +405,11 @@ void EdgeWebView::TakeKeyboardBack(){
         ::SetFocus(reinterpret_cast<HWND>(top->winId()));
 }
 
+void EdgeWebView::HoldKeyboardForMenu(bool hold){
+    m_Impl->m_MenuHoldsKeyboard = hold;
+    if(hold) TakeKeyboardBack();
+}
+
 bool EdgeWebView::InspectorHoldsKeyboard() const {
     const HWND hwnd = reinterpret_cast<HWND>(m_Impl->m_InspectorWinId);
     if(!hwnd || !::IsWindow(hwnd)) return false;

@@ -98,6 +98,7 @@ public slots:
     void SetMenuBar(bool on);
     void SetFullScreen(bool on);
     void SetFocus();
+    void ExecApplicationMenu(QWidget *opener, const QRect &area, bool alignRight);
     void raise();
 
 public:

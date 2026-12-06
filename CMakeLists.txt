@@ -212,6 +212,7 @@ set(VANILLA_SOURCES
     src/ui/editmenu.cpp
     src/ui/menukeys.cpp
     src/ui/menuiconrow.cpp
+    src/ui/menucards.cpp
     src/view/view.cpp
     src/view/viewjscode.cpp
     src/view/page.cpp

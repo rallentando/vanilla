@@ -197,6 +197,9 @@ static const int SCROLL_AREA_WIDTH = 30;
 static const int SCROLL_AREA_HEIGHT = 40;
 
 static const int MINIMAP_WIDTH = 80;
+static const int MINIMAP_MIN_WIDTH = 40;
+static const int MINIMAP_GRIP_WIDTH = 4;
+static const int MINIMAP_LAYOUT_DETAIL_WIDTH = 160;
 
 inline const QFont &DialogTitleFont(){
     static const QFont font = ScaledFont(1.0, 2);
@@ -310,6 +313,22 @@ static const int DEFAULT_LOCALVIEW_MAX_FILEIMAGE = 100;
 static const int MAXIMUM_LOCALVIEW_MAX_FILEIMAGE = 512;
 
 static const int MAX_SAME_ACTION_COUNT = 100;
+
+template <typename Action>
+inline Action LimitRepeat(Action a, const QList<Action> &exclude, Action none,
+                          Action &previous, int &count){
+    if(exclude.contains(a)){
+        count = 0;
+        previous = none;
+    } else if(a == previous){
+        if(++count > MAX_SAME_ACTION_COUNT)
+            a = none;
+    } else {
+        count = 0;
+        previous = a;
+    }
+    return a;
+}
 
 inline bool NearlyEqual(const qreal a, const qreal b){
     return qFabs(a - b) < 0.001;

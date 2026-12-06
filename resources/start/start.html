@@ -128,9 +128,11 @@
 
       /* the recent tabs, or the tabs the field finds: cards of as many to
          a row as the width takes, two rows of them, each its saved
-         thumbnail (4:3, as the application keeps it). */
+         thumbnail (4:3, as the application keeps it). The frame is 1440 px, or four fifths of a
+         wider view up to seven columns: 6 columns at 125% on a 2560 px
+         screen as before, 7 larger ones at 100% (D-558 追記 17). */
       #tabs {
-        width: min(1440px, calc(100% - 32px));
+        width: min(1880px, calc(100% - 32px), max(80%, 1440px));
         min-height: 0;
       }
       #tabs h2 {
@@ -142,7 +144,7 @@
       #tabs .empty { margin: 0 0 0 4px; color: var(--fg-dim); }
       #grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
         gap: 16px;
       }
       #grid a {
