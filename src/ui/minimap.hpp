@@ -134,7 +134,7 @@ private slots:
 
 private:
     static QString CollectBlocksJsCode(const QString &term = QString(),
-                                       int layout = 0);
+                                       int layout = 0, bool timed = false);
     static QString ScrollerJsPrelude();
     static QString PollScrollerJsCode(bool scroller = true);
     static QString FieldsJsPrelude();
@@ -212,9 +212,16 @@ private:
         int blocks = -1;
         int visited = -1;
     };
-    static QStringList TimingLines(const Timings &timings);
-    static QStringList FitTimingLines(const QStringList &lines,
-                                      const QFontMetrics &metrics, int room);
+    struct TimingRow {
+        QString name;
+        QString value;
+        bool operator==(const TimingRow &other) const {
+            return name == other.name && value == other.value;
+        }
+    };
+    static QList<TimingRow> TimingRows(const Timings &timings);
+    static bool TimingRowsSideBySide(const QList<TimingRow> &rows,
+                                     const QFontMetrics &metrics, int room);
     void PaintTimings(QPainter *painter);
     Timings m_Timings;
 

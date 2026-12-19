@@ -49,7 +49,8 @@ class StampReader {
 
 public:
     explicit StampReader(const QTimeZone &zone);
-    QDateTime Stamp(const QString &str);
+    QDateTime Stamp(const QString &str, qint64 *raw = nullptr);
+    const QTimeZone &Zone() const { return m_Zone; }
     bool PlainDay(const QDate &day);
 
 private:
@@ -67,10 +68,6 @@ private:
 
 void WriteNode(ViewNode *nd, QTextStream &out, int depth, const Hooks &hooks = Hooks());
 QString JsonEscape(QString str);
-
-int ReadNodeCount();
-int ReadViewCount();
-void ResetReadCounters();
 
 }
 

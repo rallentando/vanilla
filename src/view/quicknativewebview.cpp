@@ -1030,7 +1030,8 @@ void QuickNativeWebView::dragLeaveEvent(QDragLeaveEvent *ev){
 void QuickNativeWebView::wheelEvent(QWheelEvent *ev){
     if(!visible()) return;
 
-    if(ev->source() != Qt::MouseEventSynthesizedBySystem){
+    if(ev->source() != Qt::MouseEventSynthesizedBySystem &&
+       Application::WheelIsVertical(ev)){
         QString wheel;
         bool up = Application::WheelWentUp(ev);
 

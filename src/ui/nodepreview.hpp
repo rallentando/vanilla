@@ -8,6 +8,7 @@
 #include <QString>
 #include <QRect>
 #include <QPoint>
+#include <QPointer>
 #include <QTimer>
 #include <QElapsedTimer>
 
@@ -22,7 +23,7 @@ public:
     void Request(const QImage &image, const QString &title,
                  const QString &host,
                  const QRect &itemRect, const QRect &barRect, Qt::Edge side,
-                 const QPoint &pointer);
+                 const QPoint &pointer, QObject *owner);
     void LeaveItem();
     void Dismiss();
     void HoldUntilPointerMoves(const QPoint &pointer);
@@ -32,6 +33,9 @@ public:
                        const QSize &size, const QRect &screen, int gap);
 
     static QSize SizeFor(bool hasImage, bool hasHost);
+
+signals:
+    void Taken(QObject *from);
 
 protected:
     void paintEvent(QPaintEvent *ev) override;
@@ -47,6 +51,7 @@ private:
     QRect m_ItemRect;
     QRect m_BarRect;
     Qt::Edge m_Side = Qt::BottomEdge;
+    QPointer<QObject> m_Owner;
     QTimer m_Timer;
     QPropertyAnimation *m_Slide;
     bool m_Held = false;

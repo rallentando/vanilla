@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QFuture>
 
+#include <algorithm>
 #include <atomic>
 
 class QString;
@@ -89,6 +90,7 @@ public:
     virtual bool IsViewNode() const { return false;}
     virtual bool IsDummy()    const { return false;}
     virtual bool HoldsView()  const { return false;}
+    virtual bool IsPinned()   const { return false;}
     virtual bool TitleEditable(){ return false;}
     virtual Node *MakeChild() { return nullptr;}
     virtual Node *MakeParent(){ return nullptr;}
@@ -185,8 +187,36 @@ public:
     void SetParent(Node *nd) { m_Parent  = nd;}
     void SetPrimary(Node *nd);
     void ResetPrimaryPath();
+    static int PinnedIndex(const NodeList &siblings, int index, bool pinned){
+        if(!pinned && index >= siblings.length()) return siblings.length();
+        int run = 0;
+        while(run < siblings.length() && siblings[run]->IsPinned()) run++;
+        return pinned ? qBound(0, index, run) : qBound(run, index, static_cast<int>(siblings.length()));
+    }
+    static NodeList DropPinned(const NodeList &list){
+        NodeList rest;
+        foreach(Node *nd, list)
+            if(!nd->HoldsPinned()) rest << nd;
+        return rest;
+    }
+    static NodeList SiblingsToClose(const Node *nd, int side){
+        const NodeList siblings = nd->GetSiblings();
+        const int index = siblings.indexOf(const_cast<Node*>(nd));
+        NodeList list;
+        for(int i = 0; i < siblings.length(); i++)
+            if(side > 0 ? i > index : side < 0 ? i < index : i != index)
+                list << siblings[i];
+        return DropPinned(list);
+    }
+    bool HoldsPinned() const {
+        if(IsPinned()) return true;
+        foreach(Node *child, GetChildren())
+            if(child->HoldsPinned()) return true;
+        return false;
+    }
     void SetChildren(NodeList c){
         QMutexLocker locker(&m_DataMutex);
+        std::stable_partition(c.begin(), c.end(), [](Node *nd){ return nd->IsPinned();});
         m_Children = c;
     }
     void ClearChildren(){
@@ -204,11 +234,11 @@ public:
     }
     void AppendChild(Node *nd){
         QMutexLocker locker(&m_DataMutex);
-        m_Children.append(nd);
+        m_Children.insert(PinnedIndex(m_Children, m_Children.length(), nd->IsPinned()), nd);
     }
     void PrependChild(Node *nd){
         QMutexLocker locker(&m_DataMutex);
-        m_Children.prepend(nd);
+        m_Children.insert(PinnedIndex(m_Children, 0, nd->IsPinned()), nd);
     }
     void RemoveChild(Node *nd){
         QMutexLocker locker(&m_DataMutex);
@@ -216,11 +246,12 @@ public:
     }
     void InsertChild(int i, Node *nd){
         QMutexLocker locker(&m_DataMutex);
-        m_Children.insert(i, nd);
+        m_Children.insert(PinnedIndex(m_Children, i, nd->IsPinned()), nd);
     }
     void MoveChild(int from, int to){
         QMutexLocker locker(&m_DataMutex);
-        m_Children.move(from, to);
+        Node *nd = m_Children.takeAt(from);
+        m_Children.insert(PinnedIndex(m_Children, to, nd->IsPinned()), nd);
     }
     Node *GetChildAt(int i) const {
         return m_Children.at(i);
@@ -296,6 +327,7 @@ class ViewNode : public Node {
 
 private:
     std::atomic_bool m_HoldView;
+    std::atomic_bool m_Pinned;
 
     QUrl m_Url;
 
@@ -318,8 +350,14 @@ private:
     QDateTime m_CreateDate;
     QDateTime m_LastUpdateDate;
     QDateTime m_LastAccessDate;
+    qint64 m_RawDate[3] = {0, 0, 0};
+    QTimeZone m_RawDateZone;
+
+    QDateTime ResolvedDate(QDateTime &date, qint64 &raw);
 
 public:
+    enum DateField { CreateDate, LastUpdateDate, LastAccessDate };
+
     ViewNode();
     virtual ~ViewNode() override;
 
@@ -327,9 +365,11 @@ public:
     bool IsDirectory() override;
     bool IsViewNode() const override;
     bool HoldsView() const override;
+    bool IsPinned() const override;
     bool TitleEditable() override;
 
     void SetHoldView(bool b);
+    void SetPinned(bool b);
 
     ViewNode *MakeChild(int);
     ViewNode *MakeChild() override;
@@ -359,6 +399,9 @@ public:
     void SetCreateDate(QDateTime) override;
     void SetLastUpdateDate(QDateTime) override;
     void SetLastAccessDate(QDateTime) override;
+    void SetRawDate(DateField field, qint64 raw, const QTimeZone &zone);
+    void DateStamps(QString &create, QString &lastUpdate, QString &lastAccess);
+    bool IsDateUnresolved(DateField field);
 
     void SetLastAccessDateToCurrent() override;
 

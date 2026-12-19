@@ -916,6 +916,10 @@ void Page::CloneViewNode(){
     View::SetSwitchingState(false);
 }
 
+void Page::TogglePinViewNode(){
+    GetTB()->TogglePinViewNode(m_View->GetViewNode());
+}
+
 void Page::DisplayAccessKey(){
     GetTB()->DisplayAccessKey();
 }
@@ -1111,63 +1115,63 @@ void Page::AddSearchEngineAt(QPoint pos){
     m_View->CallWithGotCurrentBaseUrl([this, pos](QUrl base){
 
     m_View->CallWithEvaluatedJavaScriptResult((QStringLiteral(
-"(function(){\n"
-"    var x = %1;\n"
-"    var y = %2;\n")
-+ View::ElementAtPointJsCode() +
-QStringLiteral(
-"    if(!elem) return {};\n"
-"    var name = elem.name;\n"
-"    var form = elem;\n"
-"    while(form && form.tagName != \"FORM\"){\n"
-"        form = form.parentNode;\n"
-"    }\n"
-"    if(!form) return {};\n"
-"    var encode = form.getAttribute(\"accept-charset\") || form.ownerDocument.charset || \"UTF-8\";\n"
-"    var method = form.method || \"get\";\n"
-"    if(method.toLowerCase() != \"get\") return {};\n"
-"    var result = {};\n"
-"    var queries = {};\n"
-"    var engines = {};\n"
-"    var inputs = form.getElementsByTagName(\"input\");\n"
-"    var buttons = form.getElementsByTagName(\"button\");\n"
-"    var selects = form.getElementsByTagName(\"select\");\n"
-"    for(var i = 0; i < inputs.length; i++){\n"
-"        var field = inputs[i];\n"
-"        var type = (field.type || \"text\").toLowerCase();\n"
-"        var name = field.name;\n"
-"        var val = field.value;\n"
-"        if(type == \"submit\"){\n"
-"            engines[name] = val; continue;\n"
-"        } else if(type == \"text\" || type == \"search\"){\n"
-"            if(field == elem) val = \"{query}\";\n"
-"        } else if(type == \"checkbox\" || type == \"radio\"){\n"
-"            if(!field.checked) continue;\n"
-"        } else if(type != \"hidden\") continue;\n"
-"        queries[name] = val;\n"
-"    }\n"
-"    for(var i = 0; i < buttons.length; i++){\n"
-"        var button = buttons[i];\n"
-"        engines[button.name] = button.getAttribute(\"aria-label\");\n"
-"    }\n"
-"    for(var i = 0; i < selects.length; i++){\n"
-"        var select = selects[i];\n"
-"        var index = select.selectedIndex;\n"
-"        if(index != -1){\n"
-"            var options = select.getElementsByTagName(\"option\");\n"
-"            queries[select.name] = options[index].textContent;\n"
-"        }\n"
-"    }\n"
-"    var labels = form.querySelectorAll(\"label[for=\\\"\"+name+\"\\\"]\");\n"
-"    var tag = labels.length ? labels[0].innerText : \"\";\n"
-"    result[0] = encode;\n"
-"    result[1] = method;\n"
-"    result[2] = form.action;\n"
-"    result[3] = queries;\n"
-"    result[4] = engines;\n"
-"    result[5] = tag;\n"
-"    return result;\n"
-"})();")).arg(pos.x()).arg(pos.y()),
+        "(function(){\n"
+        "    var x = %1;\n"
+        "    var y = %2;\n")
+        + View::ElementAtPointJsCode()
+        + QString::fromLatin1(
+            "    if(!elem) return {};\n"
+            "    var name = elem.name;\n"
+            "    var form = elem;\n"
+            "    while(form && form.tagName != \"FORM\"){\n"
+            "        form = form.parentNode;\n"
+            "    }\n"
+            "    if(!form) return {};\n"
+            "    var encode = form.getAttribute(\"accept-charset\") || form.ownerDocument.charset || \"UTF-8\";\n"
+            "    var method = form.method || \"get\";\n"
+            "    if(method.toLowerCase() != \"get\") return {};\n"
+            "    var result = {};\n"
+            "    var queries = {};\n"
+            "    var engines = {};\n"
+            "    var inputs = form.getElementsByTagName(\"input\");\n"
+            "    var buttons = form.getElementsByTagName(\"button\");\n"
+            "    var selects = form.getElementsByTagName(\"select\");\n"
+            "    for(var i = 0; i < inputs.length; i++){\n"
+            "        var field = inputs[i];\n"
+            "        var type = (field.type || \"text\").toLowerCase();\n"
+            "        var name = field.name;\n"
+            "        var val = field.value;\n"
+            "        if(type == \"submit\"){\n"
+            "            engines[name] = val; continue;\n"
+            "        } else if(type == \"text\" || type == \"search\"){\n"
+            "            if(field == elem) val = \"{query}\";\n"
+            "        } else if(type == \"checkbox\" || type == \"radio\"){\n"
+            "            if(!field.checked) continue;\n"
+            "        } else if(type != \"hidden\") continue;\n"
+            "        queries[name] = val;\n"
+            "    }\n"
+            "    for(var i = 0; i < buttons.length; i++){\n"
+            "        var button = buttons[i];\n"
+            "        engines[button.name] = button.getAttribute(\"aria-label\");\n"
+            "    }\n"
+            "    for(var i = 0; i < selects.length; i++){\n"
+            "        var select = selects[i];\n"
+            "        var index = select.selectedIndex;\n"
+            "        if(index != -1){\n"
+            "            var options = select.getElementsByTagName(\"option\");\n"
+            "            queries[select.name] = options[index].textContent;\n"
+            "        }\n"
+            "    }\n"
+            "    var labels = form.querySelectorAll(\"label[for=\\\"\"+name+\"\\\"]\");\n"
+            "    var tag = labels.length ? labels[0].innerText : \"\";\n"
+            "    result[0] = encode;\n"
+            "    result[1] = method;\n"
+            "    result[2] = form.action;\n"
+            "    result[3] = queries;\n"
+            "    result[4] = engines;\n"
+            "    result[5] = tag;\n"
+            "    return result;\n"
+            "})();")).arg(pos.x()).arg(pos.y()),
 [this, base](QVariant var){
 
     if(!var.isValid()) return;

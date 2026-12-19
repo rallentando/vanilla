@@ -232,8 +232,9 @@ void DevToolsSiteDataLink::Send(const Pending &pending){
     const QString message = QString::fromUtf8(QJsonDocument(command).toJson(QJsonDocument::Compact));
     m_Waiting.insert(id, pending);
     const double deadline = m_PageClock + m_Clock.elapsed() + (SEND_CUTOFF_MSEC - pending.asked.elapsed());
-    Evaluate(QStringLiteral("(function(){ var hub = window.__vanillaSiteData;"
-                            " if(hub) hub.send(%1, %2, %3); })()")
+    Evaluate(QStringLiteral(
+        "(function(){ var hub = window.__vanillaSiteData;"
+        " if(hub) hub.send(%1, %2, %3); })()")
              .arg(Literal(m_Key), Literal(message)).arg(deadline, 0, 'f', 0),
              Evaluated());
     if(!m_Poll.isActive()) m_Poll.start();
@@ -265,8 +266,9 @@ void DevToolsSiteDataLink::Poll(){
     }
     QPointer<DevToolsSiteDataLink> self(this);
     Evaluate(
-        QStringLiteral("(function(){ var hub = window.__vanillaSiteData, link = hub && hub.links[%1];"
-                       " if(!link) return 'gone'; var taken = JSON.stringify(link.queue); link.queue.length = 0; return taken; })()")
+        QStringLiteral(
+            "(function(){ var hub = window.__vanillaSiteData, link = hub && hub.links[%1];"
+            " if(!link) return 'gone'; var taken = JSON.stringify(link.queue); link.queue.length = 0; return taken; })()")
         .arg(Literal(m_Key)),
         [self](const QVariant &taken){
             if(!self || !taken.isValid()) return;

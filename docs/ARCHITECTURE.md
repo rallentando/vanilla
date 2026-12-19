@@ -86,6 +86,7 @@ main.cpp
 | `<日時>-*.json` | 上の起動ごとのバックアップ（`Application::CreateBackUpFiles`） |
 | `image/` / `history/` | ノードのサムネイルと履歴。プライベートのノードの分は置かない（D-581） |
 | `extension-*.json`、`extension-copies/`、`serial-base` | 拡張の状態（「拡張機能」の節） |
+| `start-hint.json` | 次の起動で Edge が要るかのヒント。保存のたびに書く。Edge を指す起動では、木の読みと並べて WebView2 のブラウザを専用のプロファイル `vanilla-warm` で先に立てる（D-762）。速さのためだけで、無くても壊れていても起動の結果は変わらない（D-761） |
 | `password.json` | 旧版の残り。読み書きしない |
 
 - Windows では `AppDataLocation` は Roaming、`AppLocalDataLocation` は Local。インストール版の状態は
@@ -134,13 +135,14 @@ main.cpp
 "primary": false, "holdview": false, "folded": true, "title": "folder",
 "children": [{
   "primary": true, "holdview": true, "title": "Google",
-  "index": 1, "url": "https://www.google.com/", "scrollx": 0, "scrolly": 0, "zoom": 1,
+  "index": 1, "url": "https://www.google.com/", "scrolly": 120,
   "history": "{uuid}.dat", "thumb": "{uuid}.jpg"
   }]
 }]
 }
 ```
 
+- `scrollx` / `scrolly` / `zoom` / `mediatime` は既定値（0 / 0 / 1 / 0）なら書かない。読むときは無ければ既定値
 - `index` は保存時にそのノードを表示していたウィンドウの id（0 = どこにも表示していない）
 - 読み書きは [treeserializer.cpp](../src/core/treeserializer.cpp) が行う。木を丸ごと `QJsonDocument` に持たず、ストリームで直接読み書きする
 - `TreeSerializer` が依存するのは `ViewNode` だけ。ウィンドウの操作は `TreeSerializer::Hooks`（実体は `treebank.cpp` の `TreeHooks()`）で受け取る
@@ -191,7 +193,7 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
   編集はコマンドバーが欄の上にある間だけ続き（`Receiver::AnchorReleased` で終わる）、タイトルバーが隠れると欄ごとコマンドバーも閉じる。詳細: D-659・D-667。
   最大化中は帯の左の「<」で帯を窓の幅に広げ、題名とアドレス欄を使える。詳細: D-662
 - 前回の窓（設定の `mainwindow/<名前><id>`）は、最初の WebEngine プロファイルと木の読み込みより前に、空の殻として作って見せる。
-  木の読み込みでは同じ id の殻に current を付け、木に無い id の殻は読み込みのあとで消す。殻の間（`Application::IsRestoringWindows()`）は、主窓への入力と閉じる操作を受けない。詳細: D-514
+  木の読み込みでは同じ id の殻に current を付け、木に無い id の殻は読み込みのあとで消す。殻の間（`Application::IsRestoringWindows()`）は、主窓への入力と閉じる操作を受けない。保存もせず、頼まれた終了は読み込みのあとへ持ち越す。詳細: D-514、D-763
 - 殻が出るまでに最低限かかる時間（Windows）は「DirectWrite の全ファミリーの一覧構築（殻の文字の fallback 照会に要る）→ 殻の生成」で決まる。
   構築を別スレッドへ出しても、WebEngine の全体設定を殻の後へ回しても縮まない（どちらも測って採用しなかった）。詳細: D-516・D-530・D-531
 
@@ -222,6 +224,15 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
 サムネイルと履歴は保存時に遅れて書き出し（`SaveImageIfNeed()` / `SaveHistoryIfNeed()`）、
 必要になったときに読み戻す。履歴の中身は書いたビューの種類によって違う（先頭 4 バイトで見分ける）。
 ツリーの形は `lightnode.hpp` の冒頭コメントに図がある。
+ピン留めしたタブ（`IsPinned()`）は兄弟の先頭に連続して並ぶ。並びは呼び出し側ではなく `Node` の子の一覧を変える操作
+（`InsertChild` など）が `Node::PinnedIndex` で寄せて守る。固定と解除は `TreeBank::TogglePinned` で、選んだタブにはノードのメニューの `TogglePinNode`、
+表示中のタブにはキー・ページのメニュー・コマンドバーの `TogglePinViewNode` が効く。
+`TogglePinned` は何件を動かしても `TreeStructureChanged` を各窓へ 1 回だけ出す（拡張への `SomethingChanged` は件ごと）。詳細: D-748、D-757
+TreeBar と俯瞰は、続いて並ぶ固定のタブをアイコンだけのタイルにし、タブ（カード）1 枚ぶんの枠に `Theme::TileGrid` の格子で詰める（1 行に満たない群れは枠の幅を等分する）。
+位置は TreeBar が `LayerItem::PlaceItems`、俯瞰が `GraphicsTableView::LayoutCardSlots` で並びから出し、スクロールは枠（セル）で数える。詳細: D-750、D-751
+設定 `application/@KeepPinnedViews` がオンなら、固定のタブのビューは `MaxViewCount` に数えず、追い出し・「表示中以外を解放」・凍結と破棄の対象にしない（判定は `TreeBank::HeldByPin`）。
+追い出しのループは `TreeBank::Evict`。詳細: D-752
+拡張には `tabs` の `pinned` として見せ、`tabs.update` と `tabs.create` で固定させる（`ExtensionHost::Pin` が `TreeBank::SetPinned` を通す）。詳細: D-753
 
 ### `View`（[view.hpp](../src/view/view.hpp)）
 
@@ -397,7 +408,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 | [keymap.hpp](../src/input/keymap.hpp) | キー → アクション名の既定（`constexpr` の表。写像にするのは `InputMapSchema::DefaultKeyMap` だけ。D-708）。修飾キーの無い単独キーは、設定 `webview/@EnableSingleKeyShortcut`（既定オフ）がオンのときだけ使える |
 | [mousemap.hpp](../src/input/mousemap.hpp) | マウスジェスチャ → アクション名の既定（表。写像にするのは `InputMapSchema::DefaultGestureMap`） |
 | [commandmap.hpp](../src/core/commandmap.hpp) | コマンドの綴り → アクション名。綴りの揺れはここにだけある |
-| [receiver.hpp](../src/app/receiver.hpp) | 入力欄のカード。Command / Query / UrlEdit / Search / Target の5モードがある。中央に浮かび、ページ内検索（`search <語>` を含む）では右上に出る。ツールバー・タイトルバーの欄から開くと欄の上に重なり、`search <語>` もそこで探す（D-667、D-697）。<br>Target は、右クリックメニューの「コマンド」（操作 OpenCommand に要素を持たせたもの。メニューの先頭のアイコンの列 `MenuIconRow` の右端の「⋯」。列の中身はメニューごとの表にあり、設定画面から編集する。D-706）かアクセスキーから開く。要素と選択を値で持って開き、その部分を取るアクションを表の並びのまま先に出す（D-705）。タブバーとタブ一覧のメニューの「コマンド」からは、タブを持って開く（D-706）。<br>コマンドバーの候補は、コマンド（検索エンジンとブックマークレットの名前を含む）・タブ・ゴミ箱・設定・Web のソース別で、行の操作は Tab か右クリックの一覧から選ぶ（D-622、D-625、D-633）。タブとゴミ箱の行を選ぶと、カードの脇にタブのプレビューが出る（D-692）。入力行の右端の × は Esc と同じくカードを閉じる（D-712） |
+| [receiver.hpp](../src/app/receiver.hpp) | 入力欄のカード。Command / Query / UrlEdit / Search / Target の5モードがある。中央に浮かび、ページ内検索（`search <語>` を含む）では右上に出る。ツールバー・タイトルバーの欄から開くと欄の上に重なり、`search <語>` もそこで探す（D-667、D-697）。<br>Target は、右クリックメニューの「コマンド」（操作 OpenCommand に要素を持たせたもの。メニューの先頭のアイコンの列 `MenuIconRow` の右端の「⋯」。列の中身はメニューごとの表にあり、設定画面から編集する。D-706）かアクセスキーから開く。要素と選択を値で持って開き、その部分を取るアクションを表の並びのまま先に出す（D-705）。タブバーとタブ一覧のメニューの「コマンド」からは、タブを持って開く（D-706）。<br>コマンドバーの候補は、コマンド（検索エンジンとブックマークレットの名前を含む）・タブ・ゴミ箱・設定・Web のソース別で、行の操作は Tab か右クリックの一覧から選ぶ（D-622、D-625、D-633）。タブとゴミ箱の行を選ぶと、カードの脇にタブのプレビューが出る（D-692）。入力行の右端の × は Esc と同じくカードを閉じる（D-712）。<br>実装は 3 つに分かれる: receiver.cpp（窓・キー・描画・実行）、receiversuggest.cpp（ソースごとの行）、receivertarget.cpp（要素とタブのカード。D-746） |
 | [searchsuggest.hpp](../src/core/searchsuggest.hpp) | 検索の候補を問い合わせる URL と答えの読み取り（Google / Bing / DuckDuckGo。D-622） |
 
 アクション名と入力の綴りの2系統は、互換性のために残っている。綴りの表の全体は `tst_commandmap` が固定する。ページから呼べる JavaScript の API は無い。
@@ -420,7 +431,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 | `Dialog`（[dialog.hpp](../src/ui/dialog.hpp)） | 自前で描くダイアログ。モードレスは窓の右に積む別窓 |
 | `EditMenu`（[editmenu.hpp](../src/ui/editmenu.hpp)） | 入力欄（アドレス欄・コマンドバー・ダイアログ）のコンテキストメニュー。ページの文字メニューと同じ項目と言葉（D-522） |
 | `MenuKeys`（[menukeys.hpp](../src/ui/menukeys.hpp)） | メニューの右に出すキー。開いた場所で押せば使えるキーを項目ごとに 1 つ出す（D-548） |
-| `MiniMap`（[minimap.hpp](../src/ui/minimap.hpp)） | ページの脇の帯。注入した JS が集めた要素の矩形を図にする。文書が動かず中の要素がスクロールするページではその要素を描き、要素の外（ヘッダ・サイドバー）は窓に付けて描く（D-485、D-725）。祖先の overflow が切り取る部分は描かない（D-730）。コードブロック・表・引用は文字の下に色の下地を敷く（D-726）。ページ内検索の語の一致を橙で重ねる（D-676）。<br>フォームの欄は未入力・入力済みで描き分け、不正な欄（未入力は赤の枠、入力済みは赤の塗り）とその理由の文を赤で重ねる。打っても寸法は変わらないので、欄の状態の要約をポーリングで取り直す（D-728）。<br>窓ごとに `ToggleMiniMap`（「表示」メニュー）で作り・消し、`mainwindow/minimap<n>` に残す（既定オフ。D-689）。幅は左端のドラッグで変え、TreeBank が持って `mainwindow/minimapwidth<n>` に残す（D-727）。<br>右クリックのメニュー（表示の項目のあと）で、flex（向きの矢印付き）・grid・スクロール領域の枠を別々に重ね、`mainwindow/minimaplayout<n>` に残す。容器は描いた大きさで、item・track は帯の幅で選んで描き、本文とは別の上限で数える（D-729）。同じメニューで、ページ全体の幅に合わせて窓を左右に動かすか、表示幅に合わせて絵を滑らせるかを選び、`mainwindow/minimapwhole<n>` に残す（D-735）。<br>帯のドラッグは、横に 8 px 離れたあとは横にもスクロールする（D-736）。「その他の設定」の `application/@ShowMiniMapTimings` をオンにすると、収集・往復・解析・描画の時間を下端に出す（D-733） |
+| `MiniMap`（[minimap.hpp](../src/ui/minimap.hpp)） | ページの脇の帯。注入した JS が集めた要素の矩形を図にする。文書が動かず中の要素がスクロールするページではその要素を描き、要素の外（ヘッダ・サイドバー）は窓に付けて描く（D-485、D-725）。祖先の overflow が切り取る部分は描かない（D-730）。コードブロック・表・引用は文字の下に色の下地を敷く（D-726）。ページ内検索の語の一致を橙で重ねる（D-676）。<br>フォームの欄は未入力・入力済みで描き分け、不正な欄（未入力は赤の枠、入力済みは赤の塗り）とその理由の文を赤で重ねる。打っても寸法は変わらないので、欄の状態の要約をポーリングで取り直す（D-728）。<br>窓ごとに `ToggleMiniMap`（「表示」メニュー）で作り・消し、`mainwindow/minimap<n>` に残す（既定オフ。D-689）。幅は左端のドラッグで変え、TreeBank が持って `mainwindow/minimapwidth<n>` に残す（D-727）。<br>右クリックのメニュー（表示の項目のあと）で、flex（向きの矢印付き）・grid・スクロール領域の枠を別々に重ね、`mainwindow/minimaplayout<n>` に残す。容器は描いた大きさで、item・track は帯の幅で選んで描き、本文とは別の上限で数える（D-729）。同じメニューで、ページ全体の幅に合わせて窓を左右に動かすか、表示幅に合わせて絵を滑らせるかを選び、`mainwindow/minimapwhole<n>` に残す（D-735）。<br>帯のドラッグは、横に 8 px 離れたあとは横にもスクロールする（D-736）。「その他の設定」の `application/@ShowMiniMapTimings` をオンにすると、収集・往復・解析・描画の時間を下端に出す。オフのときは測らない（D-733） |
 
 パイプのコマンドを受け取る `Receiver` のローカルサーバは、同じユーザーだけが接続でき、1フレームは 1 MiB まで。
 

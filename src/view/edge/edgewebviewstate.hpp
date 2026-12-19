@@ -140,7 +140,6 @@ public:
         None,
         StartCreation,
         NotifyReady,
-        NotifyFailed,
     };
 
     EdgeEnvironmentState();
@@ -152,12 +151,16 @@ public:
     Effect AddWaiter(int token);
     void RemoveWaiter(int token);
 
+    bool Prewarm();
+    bool RetryAfterPrewarm();
+
     QList<int> CreationSucceeded();
     QList<int> CreationFailed();
 
 private:
     State m_State;
     QList<int> m_Waiters;
+    bool m_ByPrewarm;
 };
 
 class EdgeInputLedger {
@@ -321,6 +324,20 @@ private:
 
 Qt::CursorShape EdgeCursorShape(unsigned int systemCursorId);
 
+inline int EdgeHorizontalWheelData(int qtAngleX){ return -qtAngleX;}
+
+enum EdgeMouseKey : unsigned int {
+    EdgeMouseKeyLeft     = 0x01,
+    EdgeMouseKeyRight    = 0x02,
+    EdgeMouseKeyShift    = 0x04,
+    EdgeMouseKeyControl  = 0x08,
+    EdgeMouseKeyMiddle   = 0x10,
+    EdgeMouseKeyXButton1 = 0x20,
+    EdgeMouseKeyXButton2 = 0x40,
+};
+unsigned int EdgeMouseVirtualKeys(Qt::KeyboardModifiers modifiers,
+                                  Qt::MouseButtons held, int heard);
+
 class EdgeGeneration {
 public:
     EdgeGeneration();
@@ -355,8 +372,8 @@ public:
         return true;
     }
 
-    static bool ShouldResumeAtOnce(bool nowSuspended, bool visible){
-        return nowSuspended && visible;
+    static bool ShouldResumeAtOnce(bool nowSuspended, bool visible, bool staysActive){
+        return nowSuspended && (visible || staysActive);
     }
 };
 

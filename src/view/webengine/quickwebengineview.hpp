@@ -53,7 +53,7 @@ public:
     void Disconnect(TreeBank *tb) override;
 
     void Suspend();
-    void WakeUp();
+    void WakeUp() override;
 
     bool ForbidToOverlap() override {
         return false;

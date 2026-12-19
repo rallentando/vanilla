@@ -269,6 +269,26 @@ private slots:
         QVERIFY(restored.isEmpty());
     }
 
+    void generationsSkipOtherFilesAndStopAtTheFirstGoodOne(){
+        const QString file = QStringLiteral("cookie.json");
+        const QStringList names = {QStringLiteral("cookie.json.prev"), QStringLiteral("4-cookie.xml"),
+                                   QStringLiteral("3-cookie.json"), QStringLiteral("2-cookie.json"),
+                                   QStringLiteral("1-cookie.json")};
+        for(const auto &name : names) WriteAll(Path(name), name);
+        QStringList tried;
+        const auto read = [&](const QString &path){
+            const QString name = QDir(Dir()).relativeFilePath(path);
+            tried << name;
+            return name == names[0] || name == names[3];
+        };
+        const QStringList filters = {QStringLiteral("*-*.json"), QStringLiteral("*-*.xml")};
+        QCOMPARE(FileExchange::LoadWithBackups(Dir(), file, filters, FileExchange::Previous::Skip, read), names[3]);
+        QCOMPARE(tried, QStringList() << file << names[2] << names[3]);
+        tried.clear();
+        QCOMPARE(FileExchange::LoadWithBackups(Dir(), file, filters, FileExchange::Previous::Try, read), names[0]);
+        QCOMPARE(tried, QStringList() << file << names[0]);
+    }
+
     void loadFallsBackToTheNewestBackupAndSaysSo(){
         WriteAll(Path(QStringLiteral("config.json")), QStringLiteral("{ truncated"));
         WriteAll(Path(QStringLiteral("20260101000000config.json")), QStringLiteral("{\"a/k\": \"old\"}"));

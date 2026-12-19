@@ -65,11 +65,24 @@ public:
     static QString UserDataFolder();
     static void PinExtensionCopies();
 
+    void Prewarm();
+    void DropWarm();
+    void DropWarmLater();
+    bool WarmRequested() const;
+    static QString WarmProfileName();
+
 private:
     EdgeEnvironment();
+    ~EdgeEnvironment() override;
 
     void StartCreation();
     void Finish(HRESULT result, ICoreWebView2Environment *environment);
+    void RequestWarmController();
+    static void DestroyWarmWindow(HWND window);
+
+    EdgeWarmControllerOf<ICoreWebView2Controller> m_Warm;
+    HWND m_WarmWindow = nullptr;
+    bool m_WarmWanted = false;
 
     EdgeEnvironmentState m_State;
     ComPtr<ICoreWebView2Environment> m_Environment;

@@ -113,6 +113,13 @@ namespace {
               "0 means no limit."),
           "", "10", false },
 
+        { "application/@KeepPinnedViews", SettingsSchema::Bool, "tabs",
+          QT_TRANSLATE_NOOP("SettingsSchema", "Keep pinned tabs' pages loaded"),
+          QT_TRANSLATE_NOOP("SettingsSchema",
+              "Pinned tabs do not count toward 'Pages kept loaded at once' and are "
+              "not released, frozen or discarded while hidden."),
+          "", "false", false },
+
         { "webview/@SuspendHiddenViews", SettingsSchema::Choice, "tabs",
           QT_TRANSLATE_NOOP("SettingsSchema", "Hidden tabs"),
 #ifdef EDGEWEBVIEW
@@ -1391,15 +1398,57 @@ QStringList UnlistedPrefixes(){
     return prefixes;
 }
 
+static constexpr struct {
+    const char *name;
+    WindowKey kind;
+} windowKeys[] = {
+    {"geometry",        WindowKey::Shell},
+    {"tableview",       WindowKey::Shell},
+    {"menubar",         WindowKey::Shell},
+    {"toolbar",         WindowKey::Shell},
+    {"treebar",         WindowKey::Shell},
+    {"status",          WindowKey::Shell},
+    {"notifier",        WindowKey::Legacy},
+    {"receiver",        WindowKey::Legacy},
+    {"inspectordock",   WindowKey::Dock},
+    {"sidepaneldock",   WindowKey::Dock},
+    {"titlebartoolbar", WindowKey::Auxiliary},
+    {"stripexpanded",   WindowKey::Auxiliary},
+    {"minimap",         WindowKey::Auxiliary},
+    {"minimapwidth",    WindowKey::Auxiliary},
+    {"minimaplayout",   WindowKey::Auxiliary},
+    {"minimapwhole",    WindowKey::Auxiliary},
+};
+
+WindowKey ClassifyWindowKey(const QString &key, int *id){
+    if(!key.startsWith(QLatin1String("mainwindow/"))) return WindowKey::Unknown;
+    static const QRegularExpression numbered(QStringLiteral("\\Amainwindow/([a-z]+)([0-9]+)\\z"));
+    const auto match = numbered.match(key);
+    if(!match.hasMatch()) return WindowKey::Unknown;
+    for(const auto &entry : windowKeys){
+        if(match.capturedView(1) != QLatin1String(entry.name)) continue;
+        if(id){
+            const QStringView suffix = match.capturedView(2);
+            *id = suffix.startsWith(QLatin1Char('0')) ? 0 : suffix.toInt();
+        }
+        return entry.kind;
+    }
+    return WindowKey::Unknown;
+}
+
+void RemoveWindowSettings(QMap<QString, QVariant> &map, int id){
+    const QString suffix = QString::number(id);
+    for(const auto &entry : windowKeys){
+        if(entry.kind != WindowKey::Legacy)
+            map.remove(QStringLiteral("mainwindow/") + QLatin1String(entry.name) + suffix);
+    }
+}
+
 bool IsKnownKey(const QString &key){
     if(Find(key) || UnlistedKeys().contains(key)) return true;
     for(const QString &prefix : UnlistedPrefixes())
         if(key.startsWith(prefix)) return true;
-    static const QRegularExpression window(QStringLiteral(
-        "\\Amainwindow/(?:geometry|tableview|notifier|receiver|menubar|toolbar"
-        "|inspectordock|sidepaneldock|treebar|status|titlebartoolbar"
-        "|stripexpanded|minimap|minimapwidth|minimaplayout|minimapwhole)\\d+\\z"));
-    return window.match(key).hasMatch();
+    return ClassifyWindowKey(key) != WindowKey::Unknown;
 }
 
 QStringList DropUnknownKeys(QMap<QString, QVariant> &map){

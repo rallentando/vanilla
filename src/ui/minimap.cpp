@@ -43,8 +43,8 @@ namespace {
     const int FlexArrowMinimumSize = 2;
     const int FlexArrowInset = 2;
 
-    const int TimingsFontSize = 9;
-    const int TimingsPadding = 2;
+    const int TimingsFontSize = 10;
+    const int TimingsPadding = 4;
     const int TimingsBoxAlpha = 192;
     const qreal NanosecondsPerMillisecond = 1e6;
 
@@ -93,113 +93,113 @@ namespace {
 }
 
 QString MiniMap::ScrollerJsPrelude(){
-    return QStringLiteral(
-            "    var KEY = '__vanillaMiniMapScroller';\n"
-            "    var ROUNDING = 1;\n"
-            "    function docRoom(){\n"
-            "        var de = document.documentElement, b = document.body;\n"
-            "        if(!de) return 0;\n"
-            "        var h = Math.max(de.scrollHeight, b ? b.scrollHeight : 0);\n"
-            "        return h - window.innerHeight;\n"
-            "    }\n"
-            "    function pick(){\n"
-            "        var de = document.documentElement;\n"
-            "        if(!de || !(docRoom() <= ROUNDING)) return null;\n"
-            "        var x = window.innerWidth / 2, y = window.innerHeight / 2;\n"
-            "        var el = document.elementFromPoint(x, y);\n"
-            "        while(el && el.shadowRoot){\n"
-            "            var inner = el.shadowRoot.elementFromPoint(x, y);\n"
-            "            if(!inner || inner === el) break;\n"
-            "            el = inner;\n"
-            "        }\n"
-            "        while(el && el !== de && el !== document.body){\n"
-            "            var oy = window.getComputedStyle(el).overflowY;\n"
-            "            if((oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&\n"
-            "               el.scrollHeight - el.clientHeight > ROUNDING &&\n"
-            "               el.clientHeight >= window.innerHeight / 2) return el;\n"
-            "            el = el.parentElement ||\n"
-            "                 (el.parentNode && el.parentNode.host) || null;\n"
-            "        }\n"
-            "        return null;\n"
-            "    }\n"
-            "    function held(){\n"
-            "        var s = window[KEY];\n"
-            "        return s && s.el && s.el.isConnected ? s : null;\n"
-            "    }\n"
-            "    function reversed(e){\n"
-            "        var c = window.getComputedStyle(e);\n"
-            "        return e.scrollTop < 0 ||\n"
-            "            (c.flexDirection === 'column-reverse' &&\n"
-            "             String(c.display).indexOf('flex') >= 0);\n"
-            "    }\n"
-            "    function topOf(e){\n"
-            "        return reversed(e) ? e.scrollTop + (e.scrollHeight - e.clientHeight)\n"
-            "                           : e.scrollTop;\n"
-            "    }\n"
-            "    function leftOf(e){\n"
-            "        return e.scrollLeft < 0 ? e.scrollLeft + (e.scrollWidth - e.clientWidth)\n"
-            "                                : e.scrollLeft;\n"
-            "    }\n");
+    return QString::fromLatin1(
+        "    var KEY = '__vanillaMiniMapScroller';\n"
+        "    var ROUNDING = 1;\n"
+        "    function docRoom(){\n"
+        "        var de = document.documentElement, b = document.body;\n"
+        "        if(!de) return 0;\n"
+        "        var h = Math.max(de.scrollHeight, b ? b.scrollHeight : 0);\n"
+        "        return h - window.innerHeight;\n"
+        "    }\n"
+        "    function pick(){\n"
+        "        var de = document.documentElement;\n"
+        "        if(!de || !(docRoom() <= ROUNDING)) return null;\n"
+        "        var x = window.innerWidth / 2, y = window.innerHeight / 2;\n"
+        "        var el = document.elementFromPoint(x, y);\n"
+        "        while(el && el.shadowRoot){\n"
+        "            var inner = el.shadowRoot.elementFromPoint(x, y);\n"
+        "            if(!inner || inner === el) break;\n"
+        "            el = inner;\n"
+        "        }\n"
+        "        while(el && el !== de && el !== document.body){\n"
+        "            var oy = window.getComputedStyle(el).overflowY;\n"
+        "            if((oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&\n"
+        "               el.scrollHeight - el.clientHeight > ROUNDING &&\n"
+        "               el.clientHeight >= window.innerHeight / 2) return el;\n"
+        "            el = el.parentElement ||\n"
+        "                 (el.parentNode && el.parentNode.host) || null;\n"
+        "        }\n"
+        "        return null;\n"
+        "    }\n"
+        "    function held(){\n"
+        "        var s = window[KEY];\n"
+        "        return s && s.el && s.el.isConnected ? s : null;\n"
+        "    }\n"
+        "    function reversed(e){\n"
+        "        var c = window.getComputedStyle(e);\n"
+        "        return e.scrollTop < 0 ||\n"
+        "            (c.flexDirection === 'column-reverse' &&\n"
+        "             String(c.display).indexOf('flex') >= 0);\n"
+        "    }\n"
+        "    function topOf(e){\n"
+        "        return reversed(e) ? e.scrollTop + (e.scrollHeight - e.clientHeight)\n"
+        "                           : e.scrollTop;\n"
+        "    }\n"
+        "    function leftOf(e){\n"
+        "        return e.scrollLeft < 0 ? e.scrollLeft + (e.scrollWidth - e.clientWidth)\n"
+        "                                : e.scrollLeft;\n"
+        "    }\n");
 }
 
 QString MiniMap::FieldsJsPrelude(){
-    return QStringLiteral(
-            "    var FIELDS = '__vanillaMiniMapFields', HOLD = 1000;\n"
-            "    var FNV_OFFSET = 2166136261, FNV_PRIME = 16777619;\n"
-            "    var ALIVE = 1, FILLED = 2, INVALID = 4;\n"
-            "    var NOT_FIELD = /^(button|submit|reset|image|hidden|range|color)$/;\n"
-            "    var ELEMENT = typeof Element !== 'undefined' ? Element.prototype : null;\n"
-            "    function attr(e, n){\n"
-            "        try{\n"
-            "            if(ELEMENT) return ELEMENT.getAttribute.call(e, n);\n"
-            "            return typeof e.getAttribute === 'function' ? e.getAttribute(n) : null;\n"
-            "        } catch(x){ return null;}\n"
-            "    }\n"
-            "    function matches(e, s){\n"
-            "        return ELEMENT ? ELEMENT.matches.call(e, s) : e.matches(s);\n"
-            "    }\n"
-            "    function nativeField(e){\n"
-            "        var t = e.tagName;\n"
-            "        if(t === 'TEXTAREA' || t === 'SELECT') return true;\n"
-            "        return t === 'INPUT' && !NOT_FIELD.test(String(e.type || '').toLowerCase());\n"
-            "    }\n"
-            "    function invalid(e){\n"
-            "        var a = attr(e, 'aria-invalid');\n"
-            "        if(a !== null && a !== undefined && a !== '' && a !== 'false') return true;\n"
-            "        try{ return !!matches(e, ':user-invalid');}\n"
-            "        catch(x){ return false;}\n"
-            "    }\n"
-            "    function filled(e){\n"
-            "        if(!nativeField(e)) return false;\n"
-            "        var t = String(e.type || '').toLowerCase();\n"
-            "        if(t === 'checkbox' || t === 'radio') return !!e.checked;\n"
-            "        if(t === 'file') return !!(e.files && e.files.length);\n"
-            "        return e.value !== undefined && e.value !== null && e.value !== '';\n"
-            "    }\n"
-            "    function alive(e){\n"
-            "        return !!(e.isConnected && e.ownerDocument && e.ownerDocument.defaultView);\n"
-            "    }\n"
-            "    function summary(list){\n"
-            "        var h = (FNV_OFFSET ^ list.length) >>> 0;\n"
-            "        for(var i = 0; i < list.length && i < HOLD; i++){\n"
-            "            var e = list[i];\n"
-            "            var bits = e ? (alive(e) ? ALIVE : 0) | (filled(e) ? FILLED : 0) |\n"
-            "                           (invalid(e) ? INVALID : 0) : 0;\n"
-            "            h = Math.imul(h ^ bits, FNV_PRIME);\n"
-            "        }\n"
-            "        return h >>> 0;\n"
-            "    }\n");
+    return QString::fromLatin1(
+        "    var FIELDS = '__vanillaMiniMapFields', HOLD = 1000;\n"
+        "    var FNV_OFFSET = 2166136261, FNV_PRIME = 16777619;\n"
+        "    var ALIVE = 1, FILLED = 2, INVALID = 4;\n"
+        "    var NOT_FIELD = /^(button|submit|reset|image|hidden|range|color)$/;\n"
+        "    var ELEMENT = typeof Element !== 'undefined' ? Element.prototype : null;\n"
+        "    function attr(e, n){\n"
+        "        try{\n"
+        "            if(ELEMENT) return ELEMENT.getAttribute.call(e, n);\n"
+        "            return typeof e.getAttribute === 'function' ? e.getAttribute(n) : null;\n"
+        "        } catch(x){ return null;}\n"
+        "    }\n"
+        "    function matches(e, s){\n"
+        "        return ELEMENT ? ELEMENT.matches.call(e, s) : e.matches(s);\n"
+        "    }\n"
+        "    function nativeField(e){\n"
+        "        var t = e.tagName;\n"
+        "        if(t === 'TEXTAREA' || t === 'SELECT') return true;\n"
+        "        return t === 'INPUT' && !NOT_FIELD.test(String(e.type || '').toLowerCase());\n"
+        "    }\n"
+        "    function invalid(e){\n"
+        "        var a = attr(e, 'aria-invalid');\n"
+        "        if(a !== null && a !== undefined && a !== '' && a !== 'false') return true;\n"
+        "        try{ return !!matches(e, ':user-invalid');}\n"
+        "        catch(x){ return false;}\n"
+        "    }\n"
+        "    function filled(e){\n"
+        "        if(!nativeField(e)) return false;\n"
+        "        var t = String(e.type || '').toLowerCase();\n"
+        "        if(t === 'checkbox' || t === 'radio') return !!e.checked;\n"
+        "        if(t === 'file') return !!(e.files && e.files.length);\n"
+        "        return e.value !== undefined && e.value !== null && e.value !== '';\n"
+        "    }\n"
+        "    function alive(e){\n"
+        "        return !!(e.isConnected && e.ownerDocument && e.ownerDocument.defaultView);\n"
+        "    }\n"
+        "    function summary(list){\n"
+        "        var h = (FNV_OFFSET ^ list.length) >>> 0;\n"
+        "        for(var i = 0; i < list.length && i < HOLD; i++){\n"
+        "            var e = list[i];\n"
+        "            var bits = e ? (alive(e) ? ALIVE : 0) | (filled(e) ? FILLED : 0) |\n"
+        "                           (invalid(e) ? INVALID : 0) : 0;\n"
+        "            h = Math.imul(h ^ bits, FNV_PRIME);\n"
+        "        }\n"
+        "        return h >>> 0;\n"
+        "    }\n");
 }
 
-QString MiniMap::CollectBlocksJsCode(const QString &term, int layout){
+QString MiniMap::CollectBlocksJsCode(const QString &term, int layout, bool timed){
     const QString literal = QString::fromUtf8
         (QJsonDocument(QJsonArray{term}).toJson(QJsonDocument::Compact));
-    return QStringLiteral(
-            "(function(){\n"
+    return QStringLiteral("(function(){\n")
+        + (timed ? QStringLiteral(
             "    var NOW = typeof performance !== 'undefined' && performance.now ?\n"
             "        function(){ return performance.now();} :\n"
             "        function(){ return Date.now();};\n"
-            "    var STARTED = NOW();\n")
+            "    var STARTED = NOW();\n") : QString())
         + BlockKindsJsPrelude()
         + ScrollerJsPrelude()
         + FieldsJsPrelude()
@@ -208,7 +208,7 @@ QString MiniMap::CollectBlocksJsCode(const QString &term, int layout){
               .arg(layout & LayoutFlex ? 1 : 0)
               .arg(layout & LayoutGrid ? 1 : 0)
               .arg(layout & LayoutScroll ? 1 : 0)
-        + QStringLiteral(
+        + QString::fromLatin1(
             "    var MAX = 100000, VISITS = 100000, LMAX = 30000, laid = 0;\n"
             "    var ELEMENT_NODE = 1, TEXT_NODE = 3, SHOW_TEXT = 4;\n"
             "    var LEAST = 2, LAYOUT_MIN_W = 24, LAYOUT_MIN_H = 16;\n"
@@ -280,7 +280,7 @@ QString MiniMap::CollectBlocksJsCode(const QString &term, int layout){
             "            }\n"
             "        }\n"
             "    }\n")
-        + QStringLiteral(
+        + QString::fromLatin1(
             "    function clipTo(p, box){\n"
             "        if(!box) return;\n"
             "        p.left = Math.max(p.left, box.left);\n"
@@ -597,16 +597,18 @@ QString MiniMap::CollectBlocksJsCode(const QString &term, int layout){
             "    } catch(x){}\n"
             "    var f = fields.length ? [fields.length, summary(fields)] : null;\n"
             "    return { w: w, h: h, over: over, blocks: blocks,\n"
-            "             fixed: fixed, s: scroller, t: NOW() - STARTED, n: visited,\n"
-            "             f: f };\n"
+            "             fixed: fixed, s: scroller, f: f")
+        + (timed ? QStringLiteral(", t: NOW() - STARTED, n: visited") : QString())
+        + QStringLiteral(
+            " };\n"
             "})()");
 }
 
 QString MiniMap::PollScrollerJsCode(bool scroller){
     static const QString fields = QStringLiteral(
-            "    var list = window[FIELDS];\n"
-            "    var f = Array.isArray(list) && list.length ?\n"
-            "        [list.length, summary(list)] : null;\n");
+        "    var list = window[FIELDS];\n"
+        "    var f = Array.isArray(list) && list.length ?\n"
+        "        [list.length, summary(list)] : null;\n");
     static const QString fieldsOnly = QStringLiteral("(function(){\n")
         + FieldsJsPrelude() + fields
         + QStringLiteral(
@@ -615,7 +617,7 @@ QString MiniMap::PollScrollerJsCode(bool scroller){
     static const QString withScroller = QStringLiteral("(function(){\n")
         + ScrollerJsPrelude()
         + FieldsJsPrelude() + fields
-        + QStringLiteral(
+        + QString::fromLatin1(
             "    var s = held(), sc = pick();\n"
             "    var e = s && s.el;\n"
             "    var vw = window.innerWidth, vh = window.innerHeight;\n"
@@ -632,7 +634,7 @@ QString MiniMap::PollScrollerJsCode(bool scroller){
 QString MiniMap::SetScrollerJsCode(qint64 id, qreal ratio, qreal across){
     return QStringLiteral("(function(){\n")
         + ScrollerJsPrelude()
-        + QStringLiteral(
+        + QString::fromLatin1(
             "    var s = held();\n"
             "    if(!s || s.id !== %1) return;\n"
             "    var room = s.el.scrollHeight - s.el.clientHeight;\n"
@@ -649,7 +651,7 @@ QString MiniMap::SetScrollerJsCode(qint64 id, qreal ratio, qreal across){
 }
 
 QString MiniMap::SetDocumentJsCode(qreal ratio, qreal across){
-    return QStringLiteral(
+    return QString::fromLatin1(
         "(function(){\n"
         "    var de = document.documentElement, body = document.body;\n"
         "    if(!de || !body) return;\n"
@@ -1078,16 +1080,17 @@ void MiniMap::RequestBlocks(){
     const quint64 generation = m_Generation;
     const quint64 request = ++m_Request;
     QPointer<MiniMap> self = this;
+    const bool timed = Application::ShowMiniMapTimings();
     QElapsedTimer trip;
-    trip.start();
+    if(timed) trip.start();
     m_View->CallWithEvaluatedJavaScriptResult
-        (CollectBlocksJsCode(m_SeekTerm, m_Layout),
-         [self, generation, request, trip](QVariant answer){
+        (CollectBlocksJsCode(m_SeekTerm, m_Layout, timed),
+         [self, generation, request, timed, trip](QVariant answer){
             if(!self || self->m_Generation != generation ||
                self->m_Request != request) return;
-            const qreal tripTime = trip.nsecsElapsed() / NanosecondsPerMillisecond;
+            const qreal tripTime = timed ? trip.nsecsElapsed() / NanosecondsPerMillisecond : -1;
             QElapsedTimer parse;
-            parse.start();
+            if(timed) parse.start();
             QSizeF pageSize;
             bool overflowed = false;
             const QList<Block> blocks =
@@ -1097,7 +1100,7 @@ void MiniMap::RequestBlocks(){
             const Scroller scroller = ParseScroller(answer);
             const QVariantMap map = answer.toMap();
             Timings &timings = self->m_Timings;
-            timings.parse = parse.nsecsElapsed() / NanosecondsPerMillisecond;
+            timings.parse = timed ? parse.nsecsElapsed() / NanosecondsPerMillisecond : -1;
             timings.trip = tripTime;
             timings.collect = map.value(QStringLiteral("t"), -1).toReal();
             timings.visited = map.value(QStringLiteral("n"), -1).toInt();
@@ -1412,16 +1415,17 @@ bool MiniMap::Place(Placement *p) const {
 
 void MiniMap::paintEvent(QPaintEvent *ev){
     Q_UNUSED(ev)
+    const bool timed = Application::ShowMiniMapTimings();
     QElapsedTimer clock;
-    clock.start();
+    if(timed) clock.start();
     QPainter painter(this);
     painter.fillRect(rect(), Theme::Brush(Application::EnableTransparentWindow()
                                           ? Theme::MiniMapBackgroundTranslucent
                                           : Theme::MiniMapBackground));
 
-    auto finish = [this, &painter, &clock](){
-        if(Application::ShowMiniMapTimings()) PaintTimings(&painter);
-        m_Timings.paint = clock.nsecsElapsed() / NanosecondsPerMillisecond;
+    auto finish = [this, &painter, &clock, timed](){
+        if(timed) PaintTimings(&painter);
+        m_Timings.paint = timed ? clock.nsecsElapsed() / NanosecondsPerMillisecond : -1;
     };
     Placement place;
     if(!Place(&place)){
@@ -1576,39 +1580,31 @@ void MiniMap::paintEvent(QPaintEvent *ev){
     finish();
 }
 
-QStringList MiniMap::TimingLines(const Timings &timings){
+QList<MiniMap::TimingRow> MiniMap::TimingRows(const Timings &timings){
     auto ms = [](qreal value){
-        return value < 0 ? QStringLiteral("-") : QString::number(value, 'f', 1);
+        return (value < 0 ? QStringLiteral("-") : QString::number(value, 'f', 1)) +
+            QStringLiteral(" ms");
     };
     auto count = [](int value){
         return value < 0 ? QStringLiteral("-") : QString::number(value);
     };
-    return QStringList{
-        tr("Collect %1 ms").arg(ms(timings.collect)),
-        tr("Trip %1 ms").arg(ms(timings.trip)),
-        tr("Parse %1 ms").arg(ms(timings.parse)),
-        tr("Paint %1 ms").arg(ms(timings.paint)),
-        tr("%1 blocks").arg(count(timings.blocks)),
-        tr("%1 nodes").arg(count(timings.visited)),
+    return QList<TimingRow>{
+        { tr("Collect"), ms(timings.collect) },
+        { tr("Trip"), ms(timings.trip) },
+        { tr("Parse"), ms(timings.parse) },
+        { tr("Paint"), ms(timings.paint) },
+        { tr("Blocks"), count(timings.blocks) },
+        { tr("Nodes"), count(timings.visited) },
     };
 }
 
-QStringList MiniMap::FitTimingLines(const QStringList &lines,
-                                    const QFontMetrics &metrics, int room){
-    auto widest = [&metrics](const QStringList &list){
-        int most = 0;
-        for(const QString &line : list)
-            most = qMax(most, metrics.horizontalAdvance(line));
-        return most;
-    };
-    if(widest(lines) <= room) return lines;
-    QStringList split;
-    for(const QString &line : lines){
-        const int at = line.indexOf(QLatin1Char(' '));
-        if(at < 0) split << line;
-        else split << line.left(at) << line.mid(at + 1);
-    }
-    return split;
+bool MiniMap::TimingRowsSideBySide(const QList<TimingRow> &rows,
+                                   const QFontMetrics &metrics, int room){
+    const int gap = metrics.horizontalAdvance(QLatin1Char(' '));
+    for(const TimingRow &row : rows)
+        if(metrics.horizontalAdvance(row.name) + gap +
+           metrics.horizontalAdvance(row.value) > room) return false;
+    return true;
 }
 
 void MiniMap::PaintTimings(QPainter *painter){
@@ -1616,15 +1612,20 @@ void MiniMap::PaintTimings(QPainter *painter){
     font.setPixelSize(ScaleByDevice(TimingsFontSize));
     const int pad = ScaleByDevice(TimingsPadding);
     const int room = qMax(1, width() - 2 * pad);
-    QStringList lines =
-        FitTimingLines(TimingLines(m_Timings), QFontMetrics(font), room);
-    int widest = 0;
-    for(const QString &line : std::as_const(lines))
-        widest = qMax(widest, QFontMetrics(font).horizontalAdvance(line));
-    if(widest > room)
-        font.setPixelSize(qMax(1, font.pixelSize() * room / widest));
+    const QList<TimingRow> rows = TimingRows(m_Timings);
+    const bool side = TimingRowsSideBySide(rows, QFontMetrics(font), room);
+    if(!side){
+        int widest = 0;
+        for(const TimingRow &row : rows){
+            widest = qMax(widest, QFontMetrics(font).horizontalAdvance(row.name));
+            widest = qMax(widest, QFontMetrics(font).horizontalAdvance(row.value));
+        }
+        if(widest > room)
+            font.setPixelSize(qMax(1, font.pixelSize() * room / widest));
+    }
     const QFontMetrics metrics(font);
-    const int boxHeight = metrics.lineSpacing() * lines.size() + 2 * pad;
+    const int lineCount = rows.size() * (side ? 1 : 2);
+    const int boxHeight = metrics.lineSpacing() * lineCount + 2 * pad;
     const QRect box(0, height() - boxHeight, width(), boxHeight);
     painter->save();
     painter->setClipping(false);
@@ -1633,9 +1634,12 @@ void MiniMap::PaintTimings(QPainter *painter){
     painter->fillRect(box, under);
     painter->setFont(font);
     painter->setPen(Theme::Pen(Theme::NotifierTextStrong));
+    const int right = width() - pad;
     int y = box.top() + pad + metrics.ascent();
-    for(const QString &line : lines){
-        painter->drawText(pad, y, line);
+    for(const TimingRow &row : rows){
+        painter->drawText(pad, y, row.name);
+        if(!side) y += metrics.lineSpacing();
+        painter->drawText(right - metrics.horizontalAdvance(row.value), y, row.value);
         y += metrics.lineSpacing();
     }
     painter->restore();

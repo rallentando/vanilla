@@ -112,6 +112,8 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     };
     ViewNode *closedLately = closed(QStringLiteral("closed lately"), 0);
     ViewNode *closedLongAgo = closed(QStringLiteral("closed long ago"), 60 * 15 + 30);
+    filed->SetPinned(true);
+    closedLately->SetPinned(true);
     const auto clear = qScopeGuard([&]{ TreeBank::Initialize(); });
 
     const QUrl start = VanillaPage::StartUrl();
@@ -133,6 +135,8 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     QCOMPARE(recent.at(1).toObject().value(QStringLiteral("path")).toArray(),
              QJsonArray() << QStringLiteral("a folder") << QStringLiteral("inner"));
     QVERIFY(!recent.at(0).toObject().value(QStringLiteral("thumb")).toBool());
+    QVERIFY(!recent.at(0).toObject().value(QStringLiteral("pinned")).toBool());
+    QVERIFY(recent.at(1).toObject().value(QStringLiteral("pinned")).toBool());
     for(const QJsonValue &tab : recent){
         const QString title = tab.toObject().value(QStringLiteral("title")).toString();
         QVERIFY(title != QStringLiteral("start") && title != QStringLiteral("blank"));
@@ -161,6 +165,8 @@ void tst_startpage::theTabsOfferedAreTheMainTreesPagesByLastLook(){
     QVERIFY(!whole.value(QStringLiteral("more")).toBool());
     QCOMPARE(serialAt(all, 0), QString::number(closedLately->GetSerial()));
     QVERIFY(all.at(0).toObject().value(QStringLiteral("closed")).toBool());
+    QVERIFY(!all.at(0).toObject().value(QStringLiteral("pinned")).toBool());
+    QVERIFY(all.at(2).toObject().value(QStringLiteral("pinned")).toBool());
     for(int i = 1; i < 10; i++) QCOMPARE(serialAt(all, i), serialAt(recent, i - 1));
     QCOMPARE(serialAt(all, 10), QString::number(closedLongAgo->GetSerial()));
     QCOMPARE(all.at(11).toObject().value(QStringLiteral("title")).toString(), QStringLiteral("older 6"));

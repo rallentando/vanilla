@@ -14,6 +14,7 @@
 #include <QMenu>
 #include <QFocusEvent>
 #include <QPaintEvent>
+#include <QPainterPath>
 #include <QResizeEvent>
 #include <QWheelEvent>
 #include <QTimerEvent>
@@ -69,9 +70,10 @@ void LineEdit::SetPill(bool on){
 void LineEdit::ApplyTheme(){
     if(m_Pill){
         const int height = ScaleByDevice(RECEIVER_FIELD_HEIGHT);
-        setStyleSheet(QStringLiteral("QLineEdit{ background: transparent; color: %1; placeholder-text-color: %2;"
-                                     " border: 1px solid transparent; border-radius: %3px; padding-left: %4px; padding-right: %4px;"
-                                     " %5}")
+        setStyleSheet(QStringLiteral(
+            "QLineEdit{ background: transparent; color: %1; placeholder-text-color: %2;"
+            " border: 1px solid transparent; border-radius: %3px; padding-left: %4px; padding-right: %4px;"
+            " %5}")
                       .arg(Theme::StyleSheetColor(Theme::VanillaPageText),
                            Theme::StyleSheetColor(Theme::VanillaPageTextDim))
                       .arg(height / 2)
@@ -92,10 +94,11 @@ void LineEdit::ApplyTheme(){
 #endif
 
     const bool grouped = property(AddressHoverProperty).toBool();
-    setStyleSheet(QStringLiteral("QLineEdit:!focus{ background: transparent; %1}"
-                                 "QLineEdit:focus{ background: %2; %3}"
-                                 "QLineEdit:hover{ background: %8; %3}"
-                                 "QLineEdit{ border-radius: %4px; padding: %5px %6px %5px %9px; %7}")
+    setStyleSheet(QStringLiteral(
+        "QLineEdit:!focus{ background: transparent; %1}"
+        "QLineEdit:hover{ background: %8; %3}"
+        "QLineEdit:focus{ background: %2; %3}"
+        "QLineEdit{ border-radius: %4px; padding: %5px %6px %5px %9px; %7}")
                   .arg(border, active, borderActive)
                   .arg(ScaleByDevice(FIELD_CORNER_RADIUS))
                   .arg(ScaleByDevice(FIELD_PADDING))
@@ -149,8 +152,7 @@ int LineEdit::CloseReserve() const {
 void LineEdit::SetCloseHovered(bool on){
     if(m_CloseHovered == on) return;
     m_CloseHovered = on;
-    if(on) setCursor(Qt::ArrowCursor);
-    else unsetCursor();
+    setCursor(on ? Qt::ArrowCursor : Qt::IBeamCursor);
     update(CloseRect());
 }
 
@@ -366,11 +368,7 @@ Receiver::Receiver(TreeBank *parent, bool purge)
 {
     m_TreeBank = parent;
 
-    if(purge){
-        setWindowFlags(Qt::FramelessWindowHint | Qt::Tool);
-        setAttribute(Qt::WA_TranslucentBackground);
-    }
-
+    if(purge) OwnedToolWindow::Prepare(*this);
     setMouseTracking(true);
     setFocusPolicy(Qt::ClickFocus);
 
@@ -407,6 +405,12 @@ Receiver::Receiver(TreeBank *parent, bool purge)
     connect(this, &Receiver::SeekText, this, [this](const QString &words){
         if(words.isEmpty()) m_LineEdit->SetCount(QString());
     });
+    connect(NodePreview::Instance(), &NodePreview::Taken, this, [this](QObject *from){
+        if(from != this || !m_Previewing) return;
+        m_Previewing = false;
+        m_CurrentSuggestIndex = -1;
+        update();
+    });
 }
 
 void Receiver::SetFindCount(int active, int total){
@@ -436,42 +440,24 @@ Receiver::~Receiver(){
 }
 
 bool Receiver::IsPurged() const {
-    return isWindow();
-}
-
-void Receiver::MakeOwnedWindow(){
-    const bool v = isVisible();
-
-    hide();
-    setAttribute(Qt::WA_TranslucentBackground);
-    setParent(m_TreeBank ? m_TreeBank->GetMainWindow() : nullptr,
-              Qt::FramelessWindowHint | Qt::Tool);
-
-    if(v) show();
-}
-
-void Receiver::TakeWindowOwnerIfNeed(){
-    if(!isWindow() || !m_TreeBank) return;
-    QWidget *win = m_TreeBank->GetMainWindow();
-    if(!win || !win->isVisible() || parentWidget() == win) return;
-    MakeOwnedWindow();
+    return m_ToolWindow.IsPurged(*this);
 }
 
 void Receiver::Purge(){
-    if(m_Anchor) return;
-    MakeOwnedWindow();
+    if(!m_Anchor) m_ToolWindow.Purge(*this, m_TreeBank);
+}
+
+void Receiver::setVisible(bool visible){
+    if(visible) m_ToolWindow.BeforeShow(*this, m_TreeBank);
+    QWidget::setVisible(visible);
 }
 
 void Receiver::Join(){
-    if(m_Anchor) return;
-    bool v = isVisible();
-    setParent(m_TreeBank);
-    if(v) show();
-    else hide();
+    if(!m_Anchor) m_ToolWindow.Join(*this, m_TreeBank);
 }
 
 void Receiver::ResizeNotify(QSize size){
-    TakeWindowOwnerIfNeed();
+    OwnedToolWindow::TakeOwner(*this, m_TreeBank);
 
     const Placement placement = CurrentPlacement();
     const bool center = placement == Center;
@@ -789,97 +775,11 @@ void Receiver::OpenTabSearch(){
     InitializeDisplay(Command, SuggestRow::Tabs + 1);
 }
 
-void Receiver::OpenTargetWhenFocused(const TargetArgs &target, QWidget *view){
-    const quint64 request = ++m_TargetRequest;
-    const QPointer<Receiver> self(this);
-    const QPointer<QWidget> base = view;
-    const auto connection = std::make_shared<QMetaObject::Connection>();
-    const auto open = [self, target, request, connection](){
-        QObject::disconnect(*connection);
-        if(!self || self->m_TargetRequest != request) return;
-        if(target.nodes.isEmpty() && !LiveTarget(target, self->m_TreeBank)) return;
-        self->OpenTarget(target);
-    };
-    *connection = connect(qApp, &QApplication::focusChanged, this,
-                          [base, open](QWidget*, QWidget *now){
-        if(base && now && (now == base || base->isAncestorOf(now)))
-            QTimer::singleShot(0, open);
-    });
-    QTimer::singleShot(500, this, open);
-}
-
-Receiver::TargetTables Receiver::CurrentTargetTables(const TargetArgs &target){
-    TargetTables tables;
-    tables.link = View::GetLinkMenu();
-    tables.image = View::GetImageMenu();
-    tables.selection = View::GetSelectionMenu();
-    tables.media = View::GetMediaMenu();
-    tables.field = View::GetTextMenu();
-    QStringList parts;
-    if(target.nodeTable.isEmpty() || target.nodeTable == QStringLiteral("TableNodeMenu"))
-        parts << QStringLiteral("TableNodeMenu") << QStringLiteral("TableSelectionMenu") << QStringLiteral("TableMenu");
-    else
-        parts << target.nodeTable;
-    QStringList names;
-    for(const QString &part : std::as_const(parts))
-        if(const MenuSchema::Table *table = MenuSchema::Find(part))
-            names << MenuSchema::Current(Application::GlobalSettings(), *table);
-    tables.node = names.join(QLatin1Char(','));
-    tables.engines = Page::GetSearchEngineMap().keys();
-    for(const auto &command : Application::ExternalCommands()) tables.commands << command.first;
-    return tables;
-}
-
-void Receiver::OpenTarget(const TargetArgs &target){
-    if(TargetRows(target, CurrentTargetTables(target), QString()).isEmpty()){
-        OpenCommand();
-        return;
-    }
-    if(isVisible()) Dismiss();
-    m_Target = target;
-    const quint64 request = ++m_TargetRequest;
-    InitializeDisplay(Target);
-    m_LineEdit->SetTag(m_Target.nodes.isEmpty() ? TargetTag(m_Target) : NodeTag(m_Target));
-
-    if(!m_Target.selection.isEmpty() && m_Target.selectionHtml.isEmpty()){
-        if(const SharedView view = LiveTarget(m_Target, m_TreeBank)){
-            const QPointer<Receiver> self(this);
-            view->CallWithSelectedHtml([self, request](QString html){
-                if(self) self->TakeSelectionHtml(request, html);
-            });
-        }
-    }
-}
-
-void Receiver::TakeSelectionHtml(quint64 request, const QString &html){
-    if(m_TargetRequest == request) m_Target.selectionHtml = html;
-}
-
-ViewNode *Receiver::HeldNode(quint64 serial){
-    if(!serial) return nullptr;
-    for(ViewNode *root : { TreeBank::GetViewRoot(), TreeBank::GetTrashRoot() }){
-        if(!root) continue;
-        foreach(Node *nd, root->GetDescendants())
-            if(nd->IsViewNode() && nd->GetSerial() == serial) return nd->ToViewNode();
-    }
-    return nullptr;
-}
-
-QString Receiver::NodeTag(const TargetArgs &target){
-    static const int length = 25;
-    ViewNode *first = target.nodes.isEmpty() ? nullptr : HeldNode(target.nodes.first());
-    QString title = first ? first->GetTitle().simplified() : QString();
-    if(title.length() > length) title = title.left(length) + QStringLiteral("...");
-    const QString part = TargetPartName(TargetNode);
-    if(target.nodes.length() > 1) return part + QStringLiteral(" ") + tr("%n tab(s)", nullptr, target.nodes.length());
-    return part + QStringLiteral(" ") + title;
-}
-
 void Receiver::OpenAtField(QWidget *field){
     if(isVisible()) Dismiss();
     if(field && field->isVisible() && m_TreeBank && m_TreeBank->GetMainWindow()){
         if(!IsPurged()){
-            MakeOwnedWindow();
+            OwnedToolWindow::MakeWindow(*this, m_TreeBank);
             m_RejoinAfterHide = true;
         }
         m_Anchor = field;
@@ -1042,635 +942,6 @@ void Receiver::SetString(QString str){
     if(CurrentPlacement() != before) ResizeNotify(m_TreeBank->size());
 }
 
-namespace {
-    bool MeansSomething(const QString &word){
-        return CommandMap::Resolve(word) != CommandMap::NotACommand ||
-            Page::GetSearchEngineMap().contains(word);
-    }
-
-    const QRegularExpression &LineSpace(){
-        static const QRegularExpression space(QStringLiteral("[\\n\\r\\t ]+"));
-        return space;
-    }
-}
-
-Receiver::SuggestRows Receiver::ComposeRows(const QVector<SuggestRows> &sources, int capacity){
-    QVector<int> taken(sources.length(), 0);
-    int total = 0;
-    for(bool any = true; any && total < capacity;){
-        any = false;
-        for(int i = 0; i < sources.length() && total < capacity; i++){
-            if(taken[i] < sources[i].length()){
-                taken[i]++;
-                total++;
-                any = true;
-            }
-        }
-    }
-    SuggestRows result;
-    for(int i = 0; i < sources.length(); i++) result += sources[i].mid(0, taken[i]);
-    return result;
-}
-
-int Receiver::RowCapacity(int sources) const {
-    const int height = m_TreeBank->height();
-    const int room = height - (height / 12) * 2
-        - ScaleByDevice(RECEIVER_PADDING) * 2 - ScaleByDevice(RECEIVER_FIELD_HEIGHT)
-        - ScaleByDevice(RECEIVER_LIST_GAP) - ScaleByDevice(RECEIVER_SOURCE_BAR_HEIGHT)
-        - sources * ScaleByDevice(RECEIVER_HEADING_HEIGHT);
-    return qMax(room / ScaleByDevice(SUGGEST_HEIGHT), sources);
-}
-
-void Receiver::Remember(const QString &line){
-    QString action;
-    if(CommandMap::Resolve(line.trimmed().split(LineSpace()).first(), &action) != CommandMap::NotACommand)
-        RememberAction(action);
-}
-
-void Receiver::RememberAction(const QString &action){
-    m_History.removeAll(action);
-    m_History.prepend(action);
-    while(m_History.length() > RECEIVER_HISTORY_LENGTH) m_History.removeLast();
-}
-
-namespace {
-    void OrderByHistory(QStringList &names, const QStringList &history){
-        const auto rank = [&history](const QString &name){
-            QString action;
-            if(CommandMap::Resolve(name.trimmed(), &action) == CommandMap::NotACommand) action = name.trimmed();
-            const int index = history.indexOf(action);
-            return index == -1 ? history.length() : index;
-        };
-        std::stable_sort(names.begin(), names.end(), [&rank](const QString &a, const QString &b){
-            return rank(a) < rank(b);
-        });
-    }
-
-    QStringList NamedCommands(){
-        const auto reachable = [](const QString &name){
-            return !name.contains(LineSpace()) && CommandMap::Resolve(name) == CommandMap::NotACommand;
-        };
-        QStringList names;
-        const QMap<QString, SearchEngine> engines = Page::GetSearchEngineMap();
-        for(auto it = engines.cbegin(); it != engines.cend(); ++it){
-            if(reachable(it.key())) names << it.key() + QLatin1Char(' ');
-        }
-        const QMap<QString, Bookmarklet> bookmarklets = Page::GetBookmarkletMap();
-        for(auto it = bookmarklets.cbegin(); it != bookmarklets.cend(); ++it){
-            if(reachable(it.key()) && !engines.contains(it.key())) names << it.key();
-        }
-        return names;
-    }
-}
-
-bool Receiver::AnswersHere(const QString &action, bool list, bool table){
-    const bool inList = InputMapSchema::IsAction(InputMapSchema::GadgetsActions, action);
-    const bool elsewhere = InputMapSchema::IsAction(InputMapSchema::PageActions, action) ||
-        InputMapSchema::IsAction(InputMapSchema::TreeBankActions, action);
-    if(!inList && !elsewhere) return true;
-    if(list) return inList;
-    return table || elsewhere;
-}
-
-Receiver::SuggestRows Receiver::CommandRows(const QString &typed, int limit, bool *exact) const {
-    QStringList names;
-    const QStringList named = NamedCommands();
-    Gadgets *gadgets = m_TreeBank->GetGadgets();
-    const bool list = gadgets && gadgets->IsActive();
-    if(typed.isEmpty()){
-        names = CommandMap::FirstCommands(list);
-        foreach(const QString &name, CommandMap::ArgumentCommands() + named + CommandMap::AllCommands()){
-            if(!names.contains(name)) names << name;
-        }
-        OrderByHistory(names, m_History);
-    } else {
-        names = CommandMap::Suggestions(typed, named.length() + CommandMap::AllCommands().length(),
-                                        &Receiver::CommandLabel, named);
-
-        const bool overview = m_TreeBank->IsDisplayingTableView();
-        const QStringList words = typed.split(LineSpace(), Qt::SkipEmptyParts);
-        bool longEnough = !words.isEmpty();
-        for(const QString &word : words) if(word.length() < 2) longEnough = false;
-        QStringList itself, held;
-        for(const InputMapSchema::Binding &binding : m_Bindings){
-            if(!overview && binding.vocabulary == InputMapSchema::GadgetsActions) continue;
-            if(binding.vocabulary == InputMapSchema::ReceiverActions) continue;
-            if(InputMapSchema::IsThisInput(binding, typed)){
-                if(!itself.contains(binding.action)) itself << binding.action;
-                continue;
-            }
-            if(!longEnough) continue;
-            bool all = true;
-            for(const QString &word : words){
-                if(!binding.shown.contains(word, Qt::CaseInsensitive) &&
-                   !binding.input.contains(word, Qt::CaseInsensitive)) all = false;
-            }
-            if(all && !held.contains(binding.action)) held << binding.action;
-        }
-        QString spelled;
-        if(CommandMap::Resolve(typed.trimmed(), &spelled) == CommandMap::Signal){
-            itself.removeAll(spelled);
-            itself.prepend(spelled);
-        }
-        if(exact) *exact = !itself.isEmpty();
-        for(const QString &action : held){
-            if(!names.contains(action)) names << action;
-        }
-        for(const QString &action : itself) names.removeAll(action);
-        OrderByHistory(names, m_History);
-        names = itself + names;
-    }
-    const bool table = m_TreeBank->IsDisplayingTableView();
-    for(int i = names.length() - 1; i >= 0; i--){
-        if(!AnswersHere(names[i].trimmed(), list, table)) names.removeAt(i);
-    }
-    SuggestRows rows;
-    foreach(const QString &name, names.mid(0, limit)){
-        const QString label = CommandLabel(name.trimmed());
-        const QStringList key = InputsOf(name);
-        const SuggestRow::Kind kind =
-            name.endsWith(QLatin1Char(' ')) ? SuggestRow::FillField :
-            CommandMap::Resolve(name) == CommandMap::NotACommand && !named.contains(name) ?
-            SuggestRow::RunAction : SuggestRow::RunCommand;
-        const QString title = named.contains(name) ? name : name.left(1).toUpper() + name.mid(1);
-        rows << SuggestRow{ SuggestRow::Commands, kind, title, label, name, 0,
-                            QIcon(), QString(), QString(), key };
-    }
-    return rows;
-}
-
-namespace {
-    QString HostOf(const QUrl &url){
-        return url.host().isEmpty() ? url.toString() : url.host();
-    }
-
-    QIcon TabIcon(const QIcon &given){
-        if(!given.isNull()){
-            const QList<QSize> sizes = given.availableSizes();
-            if(sizes.isEmpty() || sizes.first().width() > 2) return given;
-        }
-        static const QIcon blank  = Theme::Icon(QStringLiteral(":/resources/blank.png"));
-        static const QIcon blankw = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        return Theme::IsDark() ? blankw : blank;
-    }
-}
-
-Receiver::SuggestRows Receiver::TabRows(const QString &typed, int limit) const {
-    SuggestRows rows;
-    const ViewNode *current = m_TreeBank->GetCurrentViewNode();
-    foreach(ViewNode *tab, VanillaPage::FindTabs(typed, m_TreeBank, limit + 1)){
-        if(tab == current || rows.length() >= limit) continue;
-        const QString title = tab->GetTitle();
-        rows << SuggestRow{ SuggestRow::Tabs, SuggestRow::OpenTab,
-                            title.isEmpty() ? tab->GetUrl().toString() : title,
-                            HostOf(tab->GetUrl()), QString(), tab->GetSerial(),
-                            TabIcon(Application::GetIcon(tab->GetUrl())) };
-    }
-    return rows;
-}
-
-Receiver::SuggestRows Receiver::TrashRows(const QString &typed, int limit) const {
-    SuggestRows rows;
-    foreach(ViewNode *tab, VanillaPage::FindTrashedTabs(typed, m_TreeBank, limit)){
-        const QString title = tab->GetTitle();
-        rows << SuggestRow{ SuggestRow::Trash, SuggestRow::OpenTab,
-                            title.isEmpty() ? tab->GetUrl().toString() : title,
-                            HostOf(tab->GetUrl()), QString(), tab->GetSerial(),
-                            TabIcon(Application::GetIcon(tab->GetUrl())) };
-    }
-    return rows;
-}
-
-Receiver::SuggestRows Receiver::SettingRows(const QString &typed, int limit, bool unset) const {
-    static const QStringList first = QStringList()
-        << QStringLiteral("application/@ColorScheme")
-        << QStringLiteral("application/@EnableTranslucentPanels");
-    Settings &settings = Application::GlobalSettings();
-    const QStringList words = typed.split(QRegularExpression(QStringLiteral("\\s+"),
-                                                             QRegularExpression::UseUnicodePropertiesOption),
-                                          Qt::SkipEmptyParts);
-    const bool sectioned = m_ActiveTab != 0 && typed.isEmpty();
-    QHash<QString, QString> categories;
-    if(sectioned){
-        typedef QPair<QString, QString> Category;
-        for(const Category &category : SettingsSchema::Categories()) categories[category.first] = category.second;
-    }
-    SuggestRows firsts, rows;
-    foreach(const SettingsSchema::Item &item, SettingsSchema::Items()){
-        if(item.type == SettingsSchema::TextList) continue;
-        const QString key = QString::fromLatin1(item.key);
-        const QString label = QCoreApplication::translate("SettingsSchema", item.label);
-        bool all = true;
-        for(const QString &word : words){
-            if(!key.contains(word, Qt::CaseInsensitive) && !label.contains(word, Qt::CaseInsensitive)) all = false;
-        }
-        if(!all) continue;
-        if(unset && !settings.contains(key)) continue;
-        const QString value = settings.value(key, QString::fromLatin1(item.fallback)).toString();
-        const SuggestRow row{ SuggestRow::Settings, SuggestRow::FillField, label, value,
-                              SettingLine(key, value, unset), 0, QIcon(),
-                              categories.value(QString::fromLatin1(item.category)), key };
-        if(typed.isEmpty() && first.contains(key)) firsts << row;
-        else rows << row;
-    }
-    if(words.length() == 1){
-        QSet<QString> listed;
-        foreach(const SettingsSchema::Item &item, SettingsSchema::Items()) listed << QString::fromLatin1(item.key);
-        foreach(const QString &key, settings.allKeys(words.first())){
-            if(listed.contains(key)) continue;
-            const QString value = settings.value(key).toString();
-            rows << SuggestRow{ SuggestRow::Settings, SuggestRow::FillField, key, value,
-                                SettingLine(key, value, unset), 0, QIcon(), QString(), key };
-        }
-    }
-    if(unset) return (firsts + rows).mid(0, limit);
-    SuggestRows itself, bindings;
-    for(const InputMapSchema::Binding &binding : m_Bindings){
-        const QString haystack = binding.shown + QLatin1Char(' ') + binding.input + QLatin1Char(' ') +
-            binding.actionLabel + QLatin1Char(' ') + binding.action + QLatin1Char(' ') + binding.table;
-        bool all = true;
-        for(const QString &word : words){
-            if(!haystack.contains(word, Qt::CaseInsensitive)) all = false;
-        }
-        const bool is = InputMapSchema::IsThisInput(binding, typed);
-        if(!all && !is) continue;
-        const QString does = binding.actionLabel.isEmpty() ? binding.action : binding.actionLabel;
-        const SuggestRow row{ SuggestRow::Settings, SuggestRow::EditBinding, binding.shown,
-                              sectioned ? does : does + QStringLiteral("   ") + binding.table,
-                              BindingFind(binding), 0, QIcon(),
-                              sectioned ? binding.table : QString() };
-        if(is) itself << row;
-        else bindings << row;
-    }
-    return (itself + firsts + rows + bindings).mid(0, limit);
-}
-
-Receiver::SuggestRows Receiver::ValueRows(const QString &rest, bool *matched){
-    const QStringList words = rest.trimmed().split(LineSpace());
-    const QString key = words.first();
-    const QString typed = words.mid(1).join(QLatin1Char(' '));
-    if(matched) *matched = false;
-    const SettingsSchema::Item *item = SettingsSchema::Find(key);
-    const QList<QPair<QString, QString> > values =
-        item ? SettingsSchema::Values(*item) : QList<QPair<QString, QString> >();
-    if(!values.isEmpty()){
-        SuggestRows exact, like, others;
-        for(const auto &value : values){
-            const bool any = !typed.isEmpty();
-            const SuggestRow row{ SuggestRow::Settings, SuggestRow::RunCommand, value.second,
-                                  value.first == value.second ? QString() : value.first,
-                                  SettingLine(key, value.first, false), 0, QIcon(), QString(), key };
-            if(any && (value.first.compare(typed, Qt::CaseInsensitive) == 0 ||
-                       value.second.compare(typed, Qt::CaseInsensitive) == 0)) exact << row;
-            else if(any && (value.first.contains(typed, Qt::CaseInsensitive) ||
-                            value.second.contains(typed, Qt::CaseInsensitive))) like << row;
-            else if(!any) others << row;
-        }
-        if(matched) *matched = !exact.isEmpty() || !like.isEmpty();
-        return exact + like + others;
-    }
-    if(!SettingsSchema::FromText(key, typed).isValid()) return SuggestRows();
-    if(matched) *matched = true;
-    const QString label = item ? QCoreApplication::translate("SettingsSchema", item->label) : key;
-    return SuggestRows{ SuggestRow{ SuggestRow::Settings, SuggestRow::RunCommand, typed, label,
-                                    SettingLine(key, typed, false), 0, QIcon(), QString(), key } };
-}
-
-QString Receiver::SettingNote(const QString &line){
-    SuggestRow::Source source = SuggestRow::SourceCount;
-    QString rest;
-    bool unset = false;
-    if(!SourceWord(line, &source, &rest, &unset) || source != SuggestRow::Settings || unset)
-        return QString();
-    const QStringList words = rest.trimmed().split(LineSpace());
-    if(words.length() < 2 || !words.first().contains(QLatin1Char('/'))) return QString();
-    const QString key = words.first();
-    if(!SettingsSchema::IsKnownKey(key)) return tr("No such setting");
-    if(SettingsSchema::FromText(key, words.mid(1).join(QLatin1Char(' '))).isValid()) return QString();
-    return tr("Not a value it takes");
-}
-
-QString Receiver::SettingRefusal(const QString &key, const QString &text){
-    if(SettingsSchema::FromText(key, text).isValid()) return QString();
-    if(!SettingsSchema::IsKnownKey(key)) return tr("There is no setting \"%1\".").arg(key);
-    const QString refused = tr("\"%1\" cannot be set to \"%2\".").arg(key, text);
-    const SettingsSchema::Item *item = SettingsSchema::Find(key);
-    if(!item) return refused;
-    QString takes;
-    switch(item->type){
-    case SettingsSchema::Bool:
-    case SettingsSchema::Choice: {
-        QStringList values;
-        for(const auto &value : SettingsSchema::Values(*item)) values << value.first;
-        takes = tr("It takes one of: %1").arg(values.join(QStringLiteral(", ")));
-        break;
-    }
-    case SettingsSchema::Int:      takes = tr("It takes a whole number."); break;
-    case SettingsSchema::Color:    takes = tr("It takes a colour as #rrggbb, or nothing."); break;
-    case SettingsSchema::TextList: takes = tr("It is a list: change it on the settings page."); break;
-    default: break;
-    }
-    return takes.isEmpty() ? refused : refused + QLatin1Char('\n') + takes;
-}
-
-QString Receiver::BindingFind(const InputMapSchema::Binding &binding){
-    return binding.input + QLatin1Char(' ') + binding.table;
-}
-
-QString Receiver::SourceName(SuggestRow::Source source){
-    switch(source){
-    case SuggestRow::Commands: return tr("Commands");
-    case SuggestRow::Tabs:     return tr("Tabs");
-    case SuggestRow::Trash:    return tr("Trash");
-    case SuggestRow::Settings: return tr("Settings");
-    case SuggestRow::Web:      return tr("Web");
-    default: break;
-    }
-    return QString();
-}
-
-QString Receiver::SettingLine(const QString &key, const QString &value, bool unset){
-    return unset ? QStringLiteral("unset %1").arg(key) : QStringLiteral("set %1 %2").arg(key, value);
-}
-
-bool Receiver::IsAssignment(const QString &rest, bool unset){
-    const QStringList words = rest.trimmed().split(LineSpace());
-    if(unset) return words.length() == 1 && Application::GlobalSettings().contains(words.first());
-    if(words.length() >= 2) return words.first().contains(QLatin1Char('/'));
-    const SettingsSchema::Item *item = SettingsSchema::Find(words.first());
-    return !rest.isEmpty() && rest.back().isSpace() && item && !SettingsSchema::Values(*item).isEmpty();
-}
-
-bool Receiver::SettingCommand(const QString &line, QString *rest, bool *unset){
-    static const QRegularExpression form(QStringLiteral("^(\\S+)[\\n\\r\\t ]+(.*)$"),
-                                         QRegularExpression::DotMatchesEverythingOption);
-    const QRegularExpressionMatch m = form.match(line);
-    if(!m.hasMatch()) return false;
-    const CommandMap::Kind kind = CommandMap::Resolve(m.captured(1));
-    if(kind != CommandMap::Set && kind != CommandMap::Unset) return false;
-    if(rest) *rest = m.captured(2);
-    if(unset) *unset = kind == CommandMap::Unset;
-    return true;
-}
-
-bool Receiver::SourceWord(const QString &line, SuggestRow::Source *source, QString *rest, bool *unset){
-    static const QRegularExpression form(QStringLiteral("^(\\S+)(?:[\\n\\r\\t ]+(.*))?$"),
-                                         QRegularExpression::DotMatchesEverythingOption);
-    const QRegularExpressionMatch m = form.match(line);
-    if(!m.hasMatch()) return false;
-    const QString word = m.captured(1);
-
-    if(Page::GetSearchEngineMap().contains(word)) return false;
-
-    static const struct { const char *name; SuggestRow::Source source; } names[] = {
-        { "commands", SuggestRow::Commands },
-        { "tabs",     SuggestRow::Tabs },
-        { "trash",    SuggestRow::Trash },
-        { "settings", SuggestRow::Settings },
-        { "web",      SuggestRow::Web },
-    };
-    int found = -1;
-    if(word.length() >= 3){
-        for(const auto &name : names){
-            if(QLatin1String(name.name).startsWith(word, Qt::CaseInsensitive)) found = name.source;
-        }
-    }
-    for(int i = 0; i < SuggestRow::SourceCount; i++){
-        if(word.compare(SourceName(static_cast<SuggestRow::Source>(i)), Qt::CaseInsensitive) == 0) found = i;
-    }
-    const bool resetting = CommandMap::Resolve(word) == CommandMap::Unset;
-    if(resetting) found = SuggestRow::Settings;
-    if(found == -1) return false;
-    if(unset) *unset = resetting;
-    if(source) *source = static_cast<SuggestRow::Source>(found);
-    if(rest) *rest = m.captured(2);
-    return true;
-}
-
-bool Receiver::ShowsSourceBar() const {
-    return m_Mode == Command && !IsSeeking() && (!m_Rows.isEmpty() || m_SuggestStrings.isEmpty());
-}
-
-QRect Receiver::SourceBarRect(int index) const {
-    const int pad = ScaleByDevice(RECEIVER_PADDING);
-    const int count = SuggestRow::SourceCount + 1;
-    const int width = (this->width() - pad * 2) / count;
-    const int bar = ScaleByDevice(RECEIVER_SOURCE_BAR_HEIGHT);
-    return QRect(pad + index * width, LineBelow() ? ListBottom() - bar : ListTop(), width, bar);
-}
-
-int Receiver::SourceBarAt(const QPoint &pos) const {
-    if(!ShowsSourceBar()) return -1;
-    for(int i = 0; i <= SuggestRow::SourceCount; i++){
-        if(SourceBarRect(i).contains(pos)) return i;
-    }
-    return -1;
-}
-
-void Receiver::RefillIfShown(){
-    if(!isVisible() || m_Mode != Command || m_ActiveTab != 0 || m_Rows.isEmpty()) return;
-    RefillKeepingChoice();
-}
-
-void Receiver::RefillKeepingChoice(){
-    const int chosen = m_CurrentSuggestIndex;
-    const QString title = chosen >= 0 && chosen < m_SuggestStrings.length() ? m_SuggestStrings[chosen] : QString();
-    SuggestFromSources(m_LineString);
-    if(!title.isEmpty() && m_SuggestStrings.contains(title)) m_CurrentSuggestIndex = m_SuggestStrings.indexOf(title);
-    KeepSelectionShown();
-    repaint();
-}
-
-void Receiver::AskForSuggestions(){
-    const bool web = m_Mode == Command && m_ActiveTab == SuggestRow::Web + 1;
-    const bool empty = m_LineString.trimmed().isEmpty();
-    const bool address = web && (!Page::ExtractUrlsFromText(m_LineString).isEmpty() || IsSeeking());
-    if(!web || empty || address) m_WebSuggests.clear();
-    if((m_Mode != Query && !web) || address) return;
-    if(empty){
-        if(m_Mode == Query && !m_SuggestStrings.isEmpty()) SetSuggest(QStringList());
-        return;
-    }
-    if(Application::EnableGoogleSuggest())
-        emit SuggestRequest(SearchSuggest::Url(Application::SuggestEngine(), m_LineString));
-}
-
-void Receiver::SelectTab(int index){
-    m_ActiveTab = index;
-    UpdatePlaceholder();
-    AskForSuggestions();
-    SuggestFromSources(m_LineString);
-    m_LineEdit->setFocus();
-}
-
-void Receiver::UpdatePlaceholder(){
-    switch(m_Mode){
-    case Command:
-        m_LineEdit->setPlaceholderText(m_ActiveTab == 0 ? tr("All")
-            : SourceName(static_cast<SuggestRow::Source>(m_ActiveTab - 1)));
-        break;
-    case Query:   m_LineEdit->setPlaceholderText(tr("Input Query.")); break;
-    case UrlEdit: m_LineEdit->setPlaceholderText(tr("Enter a URL.")); break;
-    case Search:  m_LineEdit->setPlaceholderText(tr("Incremental Search")); break;
-    case Target:  m_LineEdit->setPlaceholderText(tr("What to do with it")); break;
-    }
-}
-
-QUrl Receiver::CurrentAddress() const {
-    const SharedView view = m_TreeBank ? m_TreeBank->GetCurrentView() : SharedView();
-    if(!view || VanillaPage::IsStartUrl(view->url())) return QUrl();
-    return view->url();
-}
-
-Receiver::SuggestRows Receiver::WebRows(const QString &typed, const QUrl &here) const {
-    if(typed.isEmpty()){
-        return SuggestRows{ SuggestRow{ SuggestRow::Web, SuggestRow::FillField, tr("Search the web"),
-                                        QString(), QStringLiteral("query "), 0 } };
-    }
-    SuggestRows up;
-    for(const QString &url : UrlAncestors(typed, here))
-        up << SuggestRow{ SuggestRow::Web, SuggestRow::OpenAddress, url, QString(), url, 0 };
-    SuggestRows rows;
-    const bool address = !Page::ExtractUrlsFromText(typed).isEmpty();
-    if(address){
-        rows << SuggestRow{ SuggestRow::Web, SuggestRow::OpenAddress, typed, tr("Open addresses"), typed, 0 };
-        rows << up;
-    }
-    rows << SuggestRow{ SuggestRow::Web, SuggestRow::SearchWeb, typed, tr("Search the web"), typed, 0 };
-    if(!address) rows << up;
-    for(const QString &word : m_WebSuggests){
-        if(word != typed) rows << SuggestRow{ SuggestRow::Web, SuggestRow::SearchWeb, word, QString(), word, 0 };
-    }
-    return rows;
-}
-
-void Receiver::SuggestFromSources(const QString &typed){
-    const QStringList words = typed.split(LineSpace());
-    const bool oneWord = words.length() == 1;
-    const bool means = MeansSomething(words.first());
-
-    SuggestRows rows;
-    int selected = -1;
-    bool valued = true;
-    if(m_Mode == Target){
-        rows = TargetRows(m_Target, CurrentTargetTables(m_Target), typed);
-        if(!rows.isEmpty()) selected = 0;
-    } else if(TabSeeks() && SeekWords(typed)){
-    } else if(m_ActiveTab != 0){
-        const int limit = RECEIVER_SCROLL_ROWS;
-        const QString wanted = typed.trimmed();
-        switch(static_cast<SuggestRow::Source>(m_ActiveTab - 1)){
-        case SuggestRow::Commands:{
-            QString rest;
-            bool unset = false;
-            if(SettingCommand(typed, &rest, &unset)){
-                if(!IsAssignment(rest, unset)) rows = SettingRows(rest.trimmed(), limit, unset);
-                else if(!unset) rows = ValueRows(rest, &valued);
-            } else {
-                rows = CommandRows(wanted, limit);
-            }
-            break;
-        }
-        case SuggestRow::Tabs:     rows = TabRows(wanted, limit);     break;
-        case SuggestRow::Trash:    rows = TrashRows(wanted, limit);   break;
-        case SuggestRow::Settings: rows = SettingRows(wanted, limit); break;
-        case SuggestRow::Web:      rows = WebRows(wanted, CurrentAddress()); break;
-        default: break;
-        }
-        rows = rows.mid(0, limit);
-        if(!rows.isEmpty() && valued) selected = 0;
-    } else {
-        SuggestRow::Source named = SuggestRow::SourceCount;
-        QString rest;
-        bool unset = false;
-        const bool lifted = SourceWord(typed, &named, &rest, &unset);
-        const auto wanted = [&](SuggestRow::Source source){
-            return lifted && source == named ? rest.trimmed() : typed;
-        };
-        const bool assignment = lifted && named == SuggestRow::Settings && IsAssignment(rest, unset);
-
-        const int limit = RowCapacity(1);
-        const bool argument = !oneWord && means && !lifted;
-        const bool commandsToo = !argument;
-
-        SuggestRows commands, tabs, trash, settings, web;
-        bool exact = false;
-        if(!assignment){
-            commands = CommandRows(wanted(SuggestRow::Commands), limit, &exact);
-            if(!commandsToo && !exact){
-                const bool given = !typed.mid(words.first().length()).trimmed().isEmpty();
-                SuggestRows taker;
-                for(SuggestRow row : CommandRows(words.first(), INT_MAX)){
-                    if(row.kind != SuggestRow::FillField ||
-                       row.text.trimmed().compare(words.first(), Qt::CaseInsensitive) != 0) continue;
-                    if(given){
-                        row.kind = SuggestRow::RunCommand;
-                        row.text = typed;
-                    }
-                    taker << row;
-                }
-                commands = taker;
-            }
-            tabs = TabRows(wanted(SuggestRow::Tabs), limit);
-            trash = TrashRows(wanted(SuggestRow::Trash), limit);
-            settings = SettingRows(wanted(SuggestRow::Settings), limit, unset);
-            if(!argument) web = WebRows(wanted(SuggestRow::Web), CurrentAddress());
-        } else if(!unset){
-            settings = ValueRows(rest, &valued);
-        }
-
-        QVector<SuggestRow::Source> order{ SuggestRow::Commands, SuggestRow::Tabs,
-                                           SuggestRow::Trash, SuggestRow::Settings, SuggestRow::Web };
-        const bool address = !typed.isEmpty() && !Page::ExtractUrlsFromText(typed).isEmpty();
-        if(address){
-            order.removeAll(SuggestRow::Web);
-            order.prepend(SuggestRow::Web);
-        }
-        if(exact){
-            order.removeAll(SuggestRow::Commands);
-            order.prepend(SuggestRow::Commands);
-        }
-        if(lifted){
-            order.removeAll(named);
-            order.prepend(named);
-        }
-        QVector<SuggestRows> sources;
-        for(const SuggestRow::Source source : order){
-            switch(source){
-            case SuggestRow::Commands: sources << commands; break;
-            case SuggestRow::Tabs:     sources << tabs;     break;
-            case SuggestRow::Trash:    sources << trash;    break;
-            case SuggestRow::Settings: sources << settings; break;
-            default:                   sources << web;      break;
-            }
-        }
-        int present = 0;
-        for(const SuggestRows &source : sources) if(!source.isEmpty()) present++;
-        rows = ComposeRows(sources, RowCapacity(present));
-
-        const bool asked = lifted && !rest.trimmed().isEmpty() && !rows.isEmpty() && rows.first().source == named;
-        if(asked ||
-           (!rows.isEmpty() && !typed.isEmpty() && !means && !Page::GetBookmarkletMap().contains(typed)))
-            selected = 0;
-        if(!valued) selected = -1;
-    }
-
-    if(m_Anchor && m_ActiveTab == SuggestRow::Web + 1) selected = -1;
-
-    const QString note = rows.isEmpty() && m_Mode == Command ? SettingNote(typed) : QString();
-    if(!note.isEmpty() || m_SettingNoted) m_LineEdit->SetCount(note);
-    m_SettingNoted = !note.isEmpty();
-
-    m_Rows = rows;
-    m_SuggestStrings.clear();
-    for(const SuggestRow &row : rows) m_SuggestStrings << row.title;
-    m_CurrentSuggestIndex = selected;
-    m_SuggestScroll = 0;
-
-    ResizeNotify(m_TreeBank->size());
-    repaint();
-}
-
 void Receiver::TakeRow(SuggestRow row){
     switch(row.kind){
     case SuggestRow::RunCommand:
@@ -1725,456 +996,11 @@ void Receiver::TakeRow(SuggestRow row){
     }
 }
 
-namespace {
-    QStringList OpenVariants(const QString &what){
-        static const QStringList wheres = QStringList() << QStringLiteral("InNewViewNode")
-            << QStringLiteral("InNewDirectory") << QStringLiteral("OnRoot");
-        static const QStringList hows = QStringList() << QString() << QStringLiteral("Foreground")
-            << QStringLiteral("Background") << QStringLiteral("ThisWindow") << QStringLiteral("NewWindow");
-        QStringList names;
-        for(const QString &where : wheres)
-            for(const QString &how : hows)
-                names << QStringLiteral("Open") + what + where + how;
-        return names;
-    }
-    const QStringList &TargetLinkActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("LoadLink") << QStringLiteral("OpenLink")
-            << QStringLiteral("DownloadLink") << QStringLiteral("CopyLinkUrl")
-            << QStringLiteral("CopyLinkHtml") << QStringLiteral("OpenLinkWithDefault")
-            << OpenVariants(QString());
-        return names;
-    }
-    const QStringList &TargetImageActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("LoadImage") << QStringLiteral("OpenImage")
-            << QStringLiteral("DownloadImage") << QStringLiteral("CopyImage")
-            << QStringLiteral("CopyImageUrl") << QStringLiteral("CopyImageHtml")
-            << QStringLiteral("OpenImageWithDefault") << OpenVariants(QStringLiteral("Image"));
-        return names;
-    }
-    const QStringList &TargetMediaActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("ToggleMediaPlayPause") << QStringLiteral("ToggleMediaMute")
-            << QStringLiteral("ToggleMediaLoop") << QStringLiteral("ToggleMediaControls")
-            << QStringLiteral("LoadMedia") << QStringLiteral("OpenMedia")
-            << QStringLiteral("DownloadMedia") << QStringLiteral("CopyMediaUrl")
-            << QStringLiteral("CopyMediaHtml") << QStringLiteral("OpenMediaWithDefault")
-            << OpenVariants(QStringLiteral("Media"));
-        return names;
-    }
-    const QStringList &TargetElementActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("ClickElement") << QStringLiteral("FocusElement") << QStringLiteral("HoverElement");
-        return names;
-    }
-    const QStringList &TargetFieldActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("Undo") << QStringLiteral("Redo") << QStringLiteral("Cut")
-            << QStringLiteral("Paste") << QStringLiteral("SelectAll");
-        return names;
-    }
-    const QStringList &TargetSelectionActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("Copy") << QStringLiteral("CopySelectedHtml")
-            << QStringLiteral("OpenTextSeeker") << QStringLiteral("OpenAllUrl") << QStringLiteral("SaveAllUrl")
-            << QStringLiteral("OpenAllImage") << QStringLiteral("SaveAllImage")
-            << QStringLiteral("OpenTextAsUrl") << QStringLiteral("SaveTextAsUrl");
-        return names;
-    }
-    const QStringList &TargetNodeActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow")
-            << QStringLiteral("OpenNodeWithDefault") << QStringLiteral("RenameNode")
-            << QStringLiteral("CopyNodeUrl") << QStringLiteral("CopyNodeTitle")
-            << QStringLiteral("CopyNodeAsLink") << QStringLiteral("CloneNode")
-            << QStringLiteral("ReloadNode") << QStringLiteral("CutNode")
-            << QStringLiteral("CopyNode") << QStringLiteral("PasteNode") << QStringLiteral("NewNode")
-            << QStringLiteral("MakeDirectory") << QStringLiteral("MakeDirectoryWithSelectedNode")
-            << QStringLiteral("MakeDirectoryWithSameDomainNode") << QStringLiteral("DeleteNode")
-            << QStringLiteral("DeleteRightNode") << QStringLiteral("DeleteLeftNode")
-            << QStringLiteral("DeleteOtherNode");
-        return names;
-    }
-    const QStringList &TargetTrashActions(){
-        static const QStringList names = QStringList()
-            << QStringLiteral("RestoreNode") << QStringLiteral("OpenNode")
-            << QStringLiteral("OpenNodeWithDefault") << QStringLiteral("CopyNodeUrl")
-            << QStringLiteral("CopyNodeTitle") << QStringLiteral("CopyNodeAsLink")
-            << QStringLiteral("DeleteNode");
-        return names;
-    }
-
-    QString TargetFileName(const QUrl &url, bool query){
-        QStringList list = url.toString().split(QLatin1Char('/'));
-        QString name;
-        while(name.isEmpty() && !list.isEmpty()) name = list.takeLast();
-        if(query){
-            list = name.split(QLatin1Char('?'));
-            name.clear();
-            while(name.isEmpty() && !list.isEmpty()) name = list.takeFirst();
-        }
-        return name;
-    }
-}
-
-bool Receiver::TargetHits(const QString &action){
-    return action == QStringLiteral("CopyImage") || TargetElementActions().contains(action);
-}
-
-bool Receiver::IsSameTarget(const WebElement &held, const WebElement &found){
-    if(found.IsNull()) return false;
-    if(!held.XPath().isEmpty()) return found.XPath() == held.XPath();
-    if(held.LinkUrl().isEmpty() && held.ImageUrl().isEmpty()) return false;
-    return found.LinkUrl() == held.LinkUrl() && found.ImageUrl() == held.ImageUrl();
-}
-
-bool Receiver::IsSameField(const WebElement &held, const WebElement &found){
-    if(found.IsNull()) return false;
-    if(!held.XPath().isEmpty()) return found.XPath() == held.XPath();
-    return found.IsFocusedField();
-}
-
-QString Receiver::TargetPartName(TargetPart part){
-    switch(part){
-    case TargetLink:      return tr("Link");
-    case TargetImage:     return tr("Image");
-    case TargetMedia:     return tr("Video and audio");
-    case TargetSelection: return tr("Selection");
-    case TargetElement:   return tr("Element");
-    case TargetNode:      return tr("Tab");
-    case TargetField:     return tr("Text field");
-    }
-    return QString();
-}
-
-QString Receiver::TargetTag(const TargetArgs &target){
-    static const int length = 25;
-    const auto cut = [](QString text){
-        text = text.simplified();
-        return text.length() > length ? text.left(length) + QStringLiteral("...") : text;
-    };
-    const QUrl link = target.element ? target.element->LinkUrl() : QUrl();
-    const QUrl image = target.element ? target.element->ImageUrl() : QUrl();
-    if(!image.isEmpty())
-        return TargetPartName(target.playable ? TargetMedia : TargetImage) + QStringLiteral(" ") + cut(TargetFileName(image, true));
-    if(!link.isEmpty()) return TargetPartName(TargetLink) + QStringLiteral(" ") + cut(TargetFileName(link, false));
-    if(!target.selection.isEmpty())
-        return TargetPartName(TargetSelection) + QStringLiteral(" 「") + cut(target.selection) + QStringLiteral("」");
-    if(target.element && target.element->IsEditableElement())
-        return TargetPartName(TargetField);
-    if(target.element && !target.element->XPath().isEmpty())
-        return TargetPartName(TargetElement) + QStringLiteral(" ") + target.element->TagName().toLower();
-    return QString();
-}
-
-Receiver::SuggestRows Receiver::TargetRows(const TargetArgs &target, const TargetTables &tables,
-                                           const QString &typed){
-    const QString wanted = typed.trimmed();
-    SuggestRows rows;
-    const auto add = [&](TargetPart part, SuggestRow::Kind kind, const QString &name,
-                         const QString &title, const QString &key){
-        if(!wanted.isEmpty() && !title.contains(wanted, Qt::CaseInsensitive) &&
-           !name.contains(wanted, Qt::CaseInsensitive)) return;
-        for(const SuggestRow &row : std::as_const(rows))
-            if(row.kind == kind && row.serial == quint64(part) && row.text == name) return;
-        SuggestRow row{ SuggestRow::Commands, kind, title, QString(), name, quint64(part),
-                        QIcon(), TargetPartName(part), key, QStringList() };
-        rows << row;
-    };
-    const auto action = [&](TargetPart part, const QString &name){
-        add(part, SuggestRow::TargetAction, name, ActionText::MenuLabel(name), QString());
-    };
-    const auto commands = [&](TargetPart part, const QUrl &url){
-        for(const QString &command : tables.commands)
-            add(part, SuggestRow::TargetCommand, command, command, url.toString());
-    };
-    const auto engines = [&](){
-        for(const QString &engine : tables.engines)
-            add(TargetSelection, SuggestRow::TargetSearch, engine,
-                CommandLabel(engine).isEmpty() ? engine : CommandLabel(engine), QString());
-    };
-    const auto part = [&](TargetPart part, const QString &table, const QString &other,
-                          const QStringList &allowed, const QString &withDefault, const QUrl &url){
-        for(const QString &name : table.split(QLatin1Char(','), Qt::SkipEmptyParts)){
-            if(name == other){
-                action(part, withDefault);
-                commands(part, url);
-            } else if(allowed.contains(name)){
-                action(part, name);
-            }
-        }
-        for(const QString &name : allowed) action(part, name);
-        commands(part, url);
-    };
-
-    if(!target.nodes.isEmpty()){
-        const QStringList &allowed = target.trash ? TargetTrashActions() : TargetNodeActions();
-        const auto node = [&](const QString &name){
-            if(allowed.contains(name))
-                add(TargetNode, SuggestRow::TargetAction, name, MenuSchema::Label(name), QString());
-        };
-        const auto nodeCommands = [&](){
-            for(const QString &command : tables.commands)
-                add(TargetNode, SuggestRow::TargetCommand, command, command, QString());
-        };
-        for(const QString &name : tables.node.split(QLatin1Char(','), Qt::SkipEmptyParts)){
-            if(name == QStringLiteral("OpenNodeWithOtherBrowser")){
-                node(QStringLiteral("OpenNodeWithDefault"));
-                nodeCommands();
-            } else if(name == QStringLiteral("DeleteNodesTogether")){
-                node(QStringLiteral("DeleteRightNode"));
-                node(QStringLiteral("DeleteLeftNode"));
-                node(QStringLiteral("DeleteOtherNode"));
-            } else {
-                node(name);
-            }
-        }
-        for(const QString &name : allowed) node(name);
-        nodeCommands();
-        return rows;
-    }
-
-    const QUrl link = target.element ? target.element->LinkUrl() : QUrl();
-    const QUrl image = target.element ? target.element->ImageUrl() : QUrl();
-    if(!link.isEmpty())
-        part(TargetLink, tables.link, QStringLiteral("OpenLinkWithOtherBrowser"),
-             TargetLinkActions(), QStringLiteral("OpenLinkWithDefault"), link);
-    if(!image.isEmpty() && !target.playable)
-        part(TargetImage, tables.image, QStringLiteral("OpenImageWithOtherBrowser"),
-             TargetImageActions(), QStringLiteral("OpenImageWithDefault"), image);
-    if(!image.isEmpty() && target.playable)
-        part(TargetMedia, tables.media, QStringLiteral("OpenMediaWithOtherBrowser"),
-             TargetMediaActions(), QStringLiteral("OpenMediaWithDefault"), image);
-    if(target.element && target.element->IsEditableElement()){
-        for(const QString &name : tables.field.split(QLatin1Char(','), Qt::SkipEmptyParts))
-            if(TargetFieldActions().contains(name)) action(TargetField, name);
-        for(const QString &name : TargetFieldActions()) action(TargetField, name);
-    }
-    if(!target.selection.isEmpty()){
-        for(const QString &name : tables.selection.split(QLatin1Char(','), Qt::SkipEmptyParts)){
-            if(name == QStringLiteral("SearchMenu")) engines();
-            else if(TargetSelectionActions().contains(name)) action(TargetSelection, name);
-        }
-        for(const QString &name : TargetSelectionActions()) action(TargetSelection, name);
-        engines();
-    }
-    if(target.element && (!target.element->XPath().isEmpty() || !link.isEmpty() || !image.isEmpty())){
-        for(const QString &name : TargetElementActions()) action(TargetElement, name);
-        action(TargetElement, QStringLiteral("InspectElement"));
-    }
-    return rows;
-}
-
-bool Receiver::IsLiveTarget(const View *held, const View *nodeView, const View *current,
-                            quint64 heldLoad, quint64 loadNow){
-    return held && nodeView == held && current == held && loadNow == heldLoad;
-}
-
-SharedView Receiver::LiveTarget(const TargetArgs &target, TreeBank *bank){
-    const SharedView view = target.view.lock();
-    if(!view || !bank || !TreeBank::IsLive(bank)) return SharedView();
-    ViewNode *node = TreeBank::TabOfSerial(target.node);
-    return IsLiveTarget(view.get(), node ? node->GetView() : nullptr, bank->GetCurrentView().get(),
-                        target.loadSerial, view->LoadSerial())
-        ? view : SharedView();
-}
-
-void Receiver::RunTargetRow(const SuggestRow &row){
-    const TargetArgs target = m_Target;
-    const QPointer<TreeBank> bank = m_TreeBank;
-    hide();
-    const quint64 request = m_TargetRequest;
-    if(!target.nodes.isEmpty()){
-        RunNodeRow(row, target, request);
-        return;
-    }
-    const SharedView view = LiveTarget(target, bank);
-    if(!view) return;
-
-    switch(row.kind){
-    case SuggestRow::TargetCommand:
-        Application::RunExternalCommand(row.text, QUrl(row.key));
-        return;
-    case SuggestRow::TargetSearch:
-        if(QObject *page = view->page())
-            QMetaObject::invokeMethod(page, "OpenInNew", Q_ARG(QString, row.text), Q_ARG(QString, target.selection));
-        return;
-    case SuggestRow::TargetAction:
-        break;
-    default:
-        return;
-    }
-
-    if(row.serial == quint64(TargetField) && target.element){
-        const QPointer<Receiver> self(this);
-        const QString name = row.text;
-        view->CallWithHitElement(target.hitPos, [self, bank, target, request, name](SharedWebElement found){
-            if(!self || self->m_TargetRequest != request) return;
-            const SharedView again = LiveTarget(target, bank);
-            if(!again || !found || !IsSameField(*target.element, *found)) return;
-            again->setFocus();
-            if(!target.element->XPath().isEmpty()) found->SetFocus();
-            again->TriggerAction(name);
-        });
-        return;
-    }
-    if(row.serial == quint64(TargetSelection)){
-        Page *page = view->base() ? view->base()->findChild<Page*>() : nullptr;
-        const auto still = [target, bank](){ return LiveTarget(target, bank) != nullptr;};
-        const QString &text = target.selection;
-        const QString &html = target.selectionHtml;
-        if(row.text == QStringLiteral("Copy")){
-            QApplication::clipboard()->setText(text);
-        } else if(row.text == QStringLiteral("CopySelectedHtml")){
-            if(!html.isEmpty()) QApplication::clipboard()->setText(html);
-        } else if(row.text == QStringLiteral("OpenTextSeeker")){
-            OpenTextSeeker(nullptr, text);
-        } else if(!page){
-            return;
-        } else if(row.text == QStringLiteral("OpenTextAsUrl")){
-            page->OpenHeldUrls(Page::AddressesOfText, text, target.base, still);
-        } else if(row.text == QStringLiteral("SaveTextAsUrl")){
-            page->SaveHeldUrls(Page::AddressesOfText, text, target.base);
-        } else if(html.isEmpty()){
-            return;
-        } else if(row.text == QStringLiteral("OpenAllUrl")){
-            page->OpenHeldUrls(Page::LinksOfHtml, html, target.base, still);
-        } else if(row.text == QStringLiteral("OpenAllImage")){
-            page->OpenHeldUrls(Page::ImagesOfHtml, html, target.base, still);
-        } else if(row.text == QStringLiteral("SaveAllUrl")){
-            page->SaveHeldUrls(Page::LinksOfHtml, html, target.base);
-        } else if(row.text == QStringLiteral("SaveAllImage")){
-            page->SaveHeldUrls(Page::ImagesOfHtml, html, target.base);
-        }
-        return;
-    }
-    if(!target.element) return;
-
-    if(TargetHits(row.text)){
-        const QPointer<Receiver> self(this);
-        const QString name = row.text;
-        view->CallWithHitElement(target.hitPos, [self, bank, target, request, name](SharedWebElement found){
-            if(!self || self->m_TargetRequest != request) return;
-            const SharedView again = LiveTarget(target, bank);
-            if(!again || !found || !IsSameTarget(*target.element, *found)) return;
-            if(name == QStringLiteral("FocusElement")){
-                again->setFocus();
-                found->SetFocus();
-                return;
-            }
-            again->TriggerAction(name, QVariant::fromValue(found));
-        });
-        return;
-    }
-    view->TriggerAction(row.text, QVariant::fromValue(target.element));
-}
-
-void Receiver::RunNodeRow(const SuggestRow &row, const TargetArgs &target, quint64 request){
-    const QPointer<Receiver> self(this);
-    const QPointer<TreeBank> bank = m_TreeBank;
-    const QList<quint64> serials = target.nodes;
-    const bool trash = target.trash;
-    const QString name = row.text;
-    const bool command = row.kind == SuggestRow::TargetCommand;
-    TreeBank::WhenItMayChange([self, request, bank, serials, trash, name, command](){
-        if(!self || self->m_TargetRequest != request) return;
-        if(!bank || !TreeBank::IsLive(bank)) return;
-        QList<ViewNode*> nodes;
-        for(const quint64 serial : serials){
-            ViewNode *vn = HeldNode(serial);
-            if(vn && TreeBank::IsTrash(vn) == trash) nodes << vn;
-        }
-        if(nodes.isEmpty()) return;
-        ViewNode *first = nodes.first();
-        NodeList all;
-        QList<quint64> held;
-        for(ViewNode *vn : std::as_const(nodes)){ all << vn; held << vn->GetSerial();}
-        QList<ViewNode*> pages;
-        for(ViewNode *vn : std::as_const(nodes)) if(!vn->IsDirectory()) pages << vn;
-
-        if(command){
-            for(ViewNode *vn : std::as_const(pages)) Application::RunExternalCommand(name, vn->GetUrl());
-        } else if(name == QStringLiteral("OpenNode")){
-            if(pages.isEmpty()) return;
-            if(trash) TreeBank::RestoreBeside(pages.first(), bank->GetCurrentViewNode());
-            bank->SetCurrent(pages.first());
-        } else if(name == QStringLiteral("OpenNodeOnNewWindow")){
-            if(pages.isEmpty()) return;
-            bank->NewWindow()->GetTreeBank()->SetCurrent(pages.first());
-        } else if(name == QStringLiteral("OpenNodeWithDefault")){
-            for(ViewNode *vn : std::as_const(pages)) Application::OpenUrlWithDefaultBrowser(vn->GetUrl());
-        } else if(name == QStringLiteral("CopyNodeUrl")){
-            QStringList urls;
-            for(ViewNode *vn : std::as_const(pages)) urls << vn->GetUrl().toString();
-            if(urls.isEmpty()) return;
-            QApplication::clipboard()->setText(urls.join(QLatin1Char('\n')));
-        } else if(name == QStringLiteral("CopyNodeTitle")){
-            QStringList titles;
-            for(ViewNode *vn : std::as_const(nodes)) titles << vn->GetTitle();
-            QApplication::clipboard()->setText(titles.join(QLatin1Char('\n')));
-        } else if(name == QStringLiteral("CopyNodeAsLink")){
-            QString html;
-            for(ViewNode *vn : std::as_const(pages))
-                html += QStringLiteral("<a href=\"%1\">%2</a>\n")
-                    .arg(QString::fromUtf8(vn->GetUrl().toEncoded()), vn->GetTitle());
-            if(html.isEmpty()) return;
-            QApplication::clipboard()->setText(html);
-        } else if(name == QStringLiteral("CutNode") || name == QStringLiteral("CopyNode")){
-            TreeBank::SetClipboardNodes(all, name == QStringLiteral("CutNode"));
-        } else if(name == QStringLiteral("PasteNode")){
-            TreeBank::PasteClipboardNodes(first->GetParent(), first);
-        } else if(name == QStringLiteral("RenameNode")){
-            bank->RenameNode(first);
-        } else if(name == QStringLiteral("CloneNode")){
-            for(ViewNode *vn : std::as_const(nodes)) bank->CloneViewNode(vn);
-        } else if(name == QStringLiteral("ReloadNode")){
-            for(ViewNode *vn : std::as_const(pages))
-                if(View *view = vn->GetView()) view->TriggerAction(Page::_Reload);
-        } else if(name == QStringLiteral("NewNode")){
-            bank->NewViewNode(first);
-        } else if(name == QStringLiteral("MakeDirectory")){
-            bank->MakeSiblingDirectory(first);
-        } else if(name == QStringLiteral("MakeDirectoryWithSelectedNode")){
-            Node *parent = bank->MakeSiblingDirectory(first);
-            TreeBank::SetChildrenOrder(parent, all);
-        } else if(name == QStringLiteral("MakeDirectoryWithSameDomainNode")){
-            ViewNode *parent = first->GetParent() ? first->GetParent()->ToViewNode() : nullptr;
-            if(!parent) return;
-            QMap<QString, NodeList> groups;
-            for(Node *nd : first->GetSiblings())
-                if(!nd->IsDirectory()) groups[nd->GetUrl().host()] << nd;
-            if(groups.count() <= 1) return;
-            for(const QString &domain : groups.keys()){
-                Node *directory = parent->MakeChild();
-                directory->SetTitle(domain);
-                TreeBank::SetChildrenOrder(directory, groups[domain]);
-            }
-        } else if(name == QStringLiteral("DeleteNode")){
-            if(trash) TreeBank::DiscardFromTrashAsked(held, held.length(), TargetPartName(TargetNode));
-            else bank->DeleteNode(all);
-        } else if(name == QStringLiteral("DeleteRightNode") || name == QStringLiteral("DeleteLeftNode") ||
-                  name == QStringLiteral("DeleteOtherNode")){
-            const NodeList siblings = first->GetSiblings();
-            const int index = siblings.indexOf(first);
-            NodeList list;
-            for(int i = 0; i < siblings.length(); i++){
-                if(name == QStringLiteral("DeleteRightNode") ? i > index
-                   : name == QStringLiteral("DeleteLeftNode") ? i < index : i != index)
-                    list << siblings[i];
-            }
-            bank->DeleteNode(list);
-        } else if(name == QStringLiteral("RestoreNode")){
-            for(ViewNode *vn : std::as_const(nodes)) TreeBank::RestoreBeside(vn, bank->GetCurrentViewNode());
-        }
-    });
-}
-
 QVector<Receiver::RowAction> Receiver::RowActions(const SuggestRow &row){
     QVector<RowAction> actions{ RowAction::Take };
     switch(row.source){
     case SuggestRow::Tabs:
-        actions << RowAction::CloseTab << RowAction::CopyAddress << RowAction::OpenCard;
+        actions << RowAction::CloseTab << RowAction::CopyAddress << RowAction::TogglePin << RowAction::OpenCard;
         break;
     case SuggestRow::Trash:
         actions << RowAction::DiscardTab << RowAction::CopyAddress << RowAction::OpenCard;
@@ -2219,6 +1045,7 @@ QString Receiver::RowActionLabel(const SuggestRow &row, RowAction action){
     case RowAction::CloseTab:         return tr("Close the tab");
     case RowAction::DiscardTab:       return tr("Delete for good");
     case RowAction::CopyAddress:      return tr("Copy the address");
+    case RowAction::TogglePin:        return row.pinned ? QObject::tr("UnpinNode") : QObject::tr("PinNode");
     case RowAction::CopyWords:        return tr("Copy the words");
     case RowAction::ChangeAssignment: return tr("Change the assignment");
     case RowAction::OpenInSettings:   return tr("Open in the settings");
@@ -2249,6 +1076,20 @@ void Receiver::RunRowAction(const SuggestRow &row, RowAction action){
                 self->KeepSelectionShown();
                 self->repaint();
             }
+        });
+        return;
+    }
+    case RowAction::TogglePin:{
+        const QPointer<Receiver> self(this);
+        const QPointer<TreeBank> bank = m_TreeBank;
+        const quint64 serial = row.serial;
+        TreeBank::WhenItMayChange([self, bank, serial](){
+            ViewNode *target = VanillaPage::TabOfSerial(serial);
+            if(!bank || !TreeBank::IsLive(bank) || !target) return;
+            TreeBank::TogglePinned(NodeList() << target);
+            if(!self || !self->isVisible() || self->m_Mode != Command) return;
+            self->RefillKeepingChoice();
+            self->repaint();
         });
         return;
     }
@@ -2488,7 +1329,7 @@ void Receiver::SuitableAction(){
             hide();
             Remember(line);
             ReceiveCommand(line);
-        } else if(m_ActiveTab != 0 && !MeansSomething(m_LineString.split(LineSpace()).first())){
+        } else if(m_ActiveTab != 0 && !LeadsWithMeaning(m_LineString)){
         } else if(!SettingNote(m_LineString).isEmpty()){
         } else {
             hide();
@@ -2786,6 +1627,14 @@ void Receiver::paintEvent(QPaintEvent *ev){
         if(!m_Rows.isEmpty() && m_Rows[i].kind == SuggestRow::OpenTab){
             const int size = ScaleByDevice(16);
             m_Rows[i].icon.paint(&painter, QRect(text.left(), text.top() + (text.height() - size) / 2, size, size));
+            if(m_Rows[i].pinned){
+                painter.save();
+                QPainterPath rounded;
+                rounded.addRoundedRect(row, radius, radius);
+                painter.setClipPath(rounded);
+                Theme::DrawPinnedMark(&painter, row, ScaleByDevice(RECEIVER_PINNED_MARK));
+                painter.restore();
+            }
             text.setLeft(text.left() + size + ScaleByDevice(RECEIVER_PADDING));
         }
         painter.setPen(Theme::Pen(selected ? Theme::ReceiverTextContrast : Theme::ReceiverText));
@@ -2817,7 +1666,7 @@ void Receiver::PreviewChosenTab(){
     preview->Request(node ? node->VisibleLargeImage() : QImage(),
                      row.title, row.hint, rect,
                      QRect(mapToGlobal(QPoint(0, 0)), size()), Qt::RightEdge,
-                     QPoint());
+                     QPoint(), this);
 }
 
 void Receiver::hideEvent(QHideEvent *ev){

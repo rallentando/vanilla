@@ -222,35 +222,35 @@ QMenu *LocalView::CreateNodeMenu(){
     QMenu *menu = new QMenu(GetTreeBank());
     menu->setToolTipsVisible(true);
 
-    if(GetMaster().lock()) menu->addAction(Action(Gadgets::_Deactivate));
-    menu->addAction(Action(Gadgets::_Refresh));
-    menu->addSeparator();
-
-    if(m_HoveredItemIndex != -1 &&
-       m_HoveredItemIndex < m_DisplayThumbnails.length()){
-
+    const bool hovered = m_HoveredItemIndex != -1 &&
+        m_HoveredItemIndex < m_DisplayThumbnails.length();
+    if(hovered){
         menu->addAction(Action(Gadgets::_OpenNode));
         menu->addAction(Action(Gadgets::_OpenNodeOnNewWindow));
-        menu->addAction(Action(Gadgets::_RenameNode));
         if(GetHoveredNode()->IsDirectory())
             menu->addAction(Action(Gadgets::_DownDirectory));
+        menu->addSeparator();
+        menu->addAction(Action(Gadgets::_RenameNode));
     }
-    if(m_ParentNode &&
-       m_ParentNode->GetUrl().toString() != QStringLiteral("file:///")){
-
-        menu->addAction(Action(Gadgets::_UpDirectory));
-    }
-    if((m_HoveredItemIndex != -1 &&
-        m_HoveredItemIndex < m_DisplayThumbnails.length()) ||
-       !m_NodesRegister.isEmpty()){
-
+    if(hovered || !m_NodesRegister.isEmpty()){
+        menu->addSeparator();
         menu->addAction(Action(Gadgets::_DeleteNode));
         menu->addAction(Action(Gadgets::_DeleteRightNode));
         menu->addAction(Action(Gadgets::_DeleteLeftNode));
         menu->addAction(Action(Gadgets::_DeleteOtherNode));
     }
     menu->addSeparator();
+    if(m_ParentNode &&
+       m_ParentNode->GetUrl().toString() != QStringLiteral("file:///")){
+
+        menu->addAction(Action(Gadgets::_UpDirectory));
+    }
     menu->addMenu(CreateSortMenu(menu));
+    menu->addAction(Action(Gadgets::_Refresh));
+    if(GetMaster().lock()){
+        menu->addSeparator();
+        menu->addAction(Action(Gadgets::_Deactivate));
+    }
     MenuKeys::Show(menu, InputMap::ShownKeys(View::KeyLayers()));
     return menu;
 }
@@ -626,6 +626,7 @@ QAction *LocalView::Action(Gadgets::GadgetsAction a){
         case Gadgets::_LastView:
         case Gadgets::_NewViewNode:
         case Gadgets::_CloneViewNode:
+        case Gadgets::_TogglePinViewNode:
         case Gadgets::_DisplayViewTree:
         case Gadgets::_DisplayAccessKey:
         case Gadgets::_DisplayTrashTree:

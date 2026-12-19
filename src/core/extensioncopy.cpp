@@ -569,6 +569,15 @@ static QStringList PermissionsOf(const QJsonObject &manifest){
     return permissions;
 }
 
+static bool NothingToShim(const QJsonObject &manifest, const QString &folder){
+    if(manifest.value(QStringLiteral("manifest_version")).toInt() != 3) return false;
+    if(!manifest.value(QStringLiteral("background")).toObject().value(QStringLiteral("service_worker")).toString().isEmpty()) return false;
+    for(const QJsonValue &entry : manifest.value(QStringLiteral("content_scripts")).toArray())
+        if(!entry.toObject().value(QStringLiteral("js")).toArray().isEmpty()) return false;
+    return !QDirIterator(folder, QStringList() << QStringLiteral("*.html") << QStringLiteral("*.htm"),
+                         QDir::Files | QDir::Hidden, QDirIterator::Subdirectories).hasNext();
+}
+
 Made Make(const QString &source, const QString &root, const QString &id, const QByteArray &key, const QString &locale){
     const QString from = QDir(source).absolutePath();
     QMutexLocker lock(&g_Mutex);
@@ -587,6 +596,7 @@ Made Make(const QString &source, const QString &root, const QString &id, const Q
     const QByteArray bytes = file.readAll();
     const QJsonObject manifest = QJsonDocument::fromJson(bytes.startsWith("\xEF\xBB\xBF") ? bytes.mid(3) : bytes).object();
     if(manifest.isEmpty()) return answer(QT_TRANSLATE_NOOP("ExtensionCopy", "its manifest could not be read"));
+    if(NothingToShim(manifest, from)) return made;
     if(id.isEmpty() || id.contains(QLatin1Char('/')) || id.contains(QLatin1Char('\\')) || id.contains(QLatin1Char('.')))
         return answer(QT_TRANSLATE_NOOP("ExtensionCopy", "it has no usable id"));
     const QString fromKey = Key(from) + QLatin1Char('/'), rootKey = Key(root) + QLatin1Char('/');

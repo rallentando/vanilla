@@ -12,6 +12,7 @@
 #include <QDebug>
 #include <QCursor>
 #include <QPixmap>
+#include <QBitmap>
 #include <QThread>
 #include <QSslCertificate>
 #include <QElapsedTimer>
@@ -1296,6 +1297,75 @@ void EdgeWebView::RegisterAskingHandlers(){
     }
 }
 
+namespace {
+
+QCursor EdgeColourCursor(const ICONINFO &info, const BITMAP &bitmap, qreal ratio){
+    ICONINFO centred = info;
+    centred.fIcon = TRUE;
+    centred.xHotspot = DWORD(bitmap.bmWidth / 2);
+    centred.yHotspot = DWORD(bitmap.bmHeight / 2);
+    const HICON icon = CreateIconIndirect(&centred);
+    if(!icon) return QCursor(Qt::ArrowCursor);
+    const QImage image = QImage::fromHICON(icon);
+    DestroyIcon(icon);
+    if(image.isNull()) return QCursor(Qt::ArrowCursor);
+    QPixmap pixmap = QPixmap::fromImage(image);
+    pixmap.setDevicePixelRatio(ratio);
+    return QCursor(pixmap,
+                   qRound(info.xHotspot / ratio),
+                   qRound(info.yHotspot / ratio));
+}
+
+QCursor EdgeMonochromeCursor(const ICONINFO &info, const BITMAP &bitmap, qreal ratio){
+    const int width = bitmap.bmWidth;
+    const int height = bitmap.bmHeight / 2;
+    const int stride = bitmap.bmWidthBytes;
+    if(width <= 0 || height <= 0) return QCursor(Qt::ArrowCursor);
+    QByteArray bits(stride * bitmap.bmHeight, 0);
+    if(GetBitmapBits(info.hbmMask, bits.size(), bits.data()) != bits.size())
+        return QCursor(Qt::ArrowCursor);
+    const QList<QRgb> colours = { qRgb(255, 255, 255), qRgb(0, 0, 0) };
+    QImage pattern(width, height, QImage::Format_Mono);
+    QImage mask(width, height, QImage::Format_Mono);
+    pattern.setColorTable(colours);
+    mask.setColorTable(colours);
+    const uchar *data = reinterpret_cast<const uchar*>(bits.constData());
+    for(int y = 0; y < height; ++y){
+        const uchar *andRow = data + y * stride;
+        const uchar *xorRow = data + (y + height) * stride;
+        uchar *patternRow = pattern.scanLine(y);
+        uchar *maskRow = mask.scanLine(y);
+        for(int i = 0; i < (width + 7) / 8; ++i){
+            maskRow[i] = uchar(~andRow[i]);
+            patternRow[i] = uchar(xorRow[i] ^ maskRow[i]);
+        }
+    }
+    QBitmap patternBitmap = QBitmap::fromImage(pattern);
+    QBitmap maskBitmap = QBitmap::fromImage(mask);
+    patternBitmap.setDevicePixelRatio(ratio);
+    maskBitmap.setDevicePixelRatio(ratio);
+    return QCursor(patternBitmap, maskBitmap, int(info.xHotspot), int(info.yHotspot));
+}
+
+QCursor EdgeCustomCursor(ICoreWebView2CompositionController *sender, qreal ratio){
+    HCURSOR handle = nullptr;
+    if(FAILED(sender->get_Cursor(&handle)) || !handle || ratio <= 0)
+        return QCursor(Qt::ArrowCursor);
+    ICONINFO info = {};
+    if(!GetIconInfo(handle, &info)) return QCursor(Qt::ArrowCursor);
+    QCursor cursor(Qt::ArrowCursor);
+    BITMAP bitmap = {};
+    if(GetObject(info.hbmColor ? info.hbmColor : info.hbmMask, sizeof(bitmap), &bitmap))
+        cursor = info.hbmColor
+            ? EdgeColourCursor(info, bitmap, ratio)
+            : EdgeMonochromeCursor(info, bitmap, ratio);
+    if(info.hbmMask) DeleteObject(info.hbmMask);
+    if(info.hbmColor) DeleteObject(info.hbmColor);
+    return cursor;
+}
+
+}
+
 void EdgeWebView::RegisterInputHandlers(){
     if(!m_Impl->m_WebView || m_Impl->m_State.IsRetired()) return;
 
@@ -1386,7 +1456,14 @@ void EdgeWebView::RegisterInputHandlers(){
              ([this](ICoreWebView2CompositionController *sender, IUnknown*) -> HRESULT {
                  UINT32 id = 0;
                  if(!sender || FAILED(sender->get_SystemCursorId(&id))) return S_OK;
-                 ApplyCursor(id);
+                 EdgeInputTrace("cursor id=%u", id);
+                 if(id){
+                     ApplyCursor(QCursor(EdgeCursorShape(id)));
+                     return S_OK;
+                 }
+                 const qreal ratio =
+                     m_Impl->m_HostWindow ? m_Impl->m_HostWindow->devicePixelRatio() : 1.0;
+                 ApplyCursor(EdgeCustomCursor(sender, ratio));
                  return S_OK;
              }).Get(), &token)))
             VANILLA_KEEP_COMPOSITION_EVENT

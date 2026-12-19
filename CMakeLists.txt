@@ -103,6 +103,7 @@ set(VANILLA_HEADERS
     src/ui/theme.hpp
     src/ui/blurbehind.hpp
     src/ui/ownedraise.hpp
+    src/ui/ownedtoolwindow.hpp
     src/core/settingsschema.hpp
     src/app/settingspage.hpp
     src/app/directorypage.hpp
@@ -203,10 +204,13 @@ set(VANILLA_SOURCES
     src/ui/theme.cpp
     src/ui/blurbehind.cpp
     src/ui/ownedraise.cpp
+    src/ui/ownedtoolwindow.cpp
     src/core/settingsschema.cpp
     src/app/settingspage.cpp
     src/app/directorypage.cpp
     src/app/receiver.cpp
+    src/app/receiversuggest.cpp
+    src/app/receivertarget.cpp
     src/app/transmitter.cpp
     src/ui/dialog.cpp
     src/ui/editmenu.cpp

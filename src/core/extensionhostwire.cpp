@@ -43,7 +43,7 @@ QJsonObject Describe(const Tab &tab, int index, const Sight &sight){
     out[QStringLiteral("windowId")] = WINDOW;
     out[QStringLiteral("active")] = tab.active;
     out[QStringLiteral("highlighted")] = tab.active;
-    out[QStringLiteral("pinned")] = false;
+    out[QStringLiteral("pinned")] = tab.pinned;
     out[QStringLiteral("incognito")] = false;
     out[QStringLiteral("discarded")] = tab.discarded;
     out[QStringLiteral("autoDiscardable")] = true;
@@ -135,7 +135,7 @@ QJsonObject Query(const QJsonArray &args, const QList<Tab> &tabs, const Sight &s
     for(int index = 0; window && index < tabs.size(); index++){
         const Tab &tab = tabs.at(index);
         if(!says("active", tab.active) || !says("highlighted", tab.active)) continue;
-        if(!says("pinned", false) || !says("autoDiscardable", true)) continue;
+        if(!says("pinned", tab.pinned) || !says("autoDiscardable", true)) continue;
         if(!says("audible", tab.audible) || !says("muted", tab.muted) || !says("discarded", tab.discarded)) continue;
         if(!isNumber("index", index) || !isNumber("groupId", -1)) continue;
         if(filter.contains(QStringLiteral("status")) && filter.value(QStringLiteral("status")).toString() != StatusOf(tab)) continue;
@@ -468,9 +468,10 @@ bool IsAuthRedirect(const QString &id, const QUrl &url){
 
 Capture ParseCapture(const Call &call){
     Capture capture;
-    const QString shape = QStringLiteral("Error in invocation of tabs.captureVisibleTab(optional integer windowId,"
-                                         " optional extensionTypes.ImageDetails options, optional function callback):"
-                                         " No matching signature.");
+    const QString shape = QStringLiteral(
+        "Error in invocation of tabs.captureVisibleTab(optional integer windowId,"
+        " optional extensionTypes.ImageDetails options, optional function callback):"
+        " No matching signature.");
     if(!call.error.isEmpty() || call.api != QStringLiteral("tabs.captureVisibleTab") || call.args.size() > 2){
         capture.error = shape;
         return capture;
@@ -706,6 +707,7 @@ QJsonArray Diff(const QList<Tab> &leavesBefore, const QList<Tab> &leavesAfter,
         if(then.discarded != now.discarded) change[QStringLiteral("discarded")] = now.discarded;
         if(moved && !urlSaid) change[QStringLiteral("url")] = now.url.toString(QUrl::FullyEncoded);
         if(seen && (!saw || then.title != now.title)) change[QStringLiteral("title")] = now.title;
+        if(then.pinned != now.pinned) change[QStringLiteral("pinned")] = now.pinned;
         if(then.audible != now.audible) change[QStringLiteral("audible")] = now.audible;
         if(then.muted != now.muted){
             QJsonObject muted;
@@ -1118,8 +1120,7 @@ Act ParseAct(const Call &call, const QString &extensionId){
             const qint64 window = Whole(asked.value(QStringLiteral("windowId")), &ok);
             if(window != WINDOW && window != WINDOW_ID_CURRENT) return refuse(QStringLiteral("No window with id: %1.").arg(window));
         }
-        if(asked.value(QStringLiteral("pinned")).toBool())
-            return refuse(QStringLiteral("tabs.create: 'pinned' is not supported by this browser"));
+        act.pinned = asked.value(QStringLiteral("pinned")).toBool();
         const QString address = ReadUrl(api, asked, extensionId, &act);
         if(!address.isEmpty()) return refuse(address);
         if(!act.hasUrl){ act.hasUrl = true; act.url = QUrl(QStringLiteral("about:blank")); }
@@ -1159,9 +1160,10 @@ Act ParseAct(const Call &call, const QString &extensionId){
             act.kind = Act::Reload;
             return act;
         }
-        const QString wrong = KeysOf(api, asked, QStringList() << QStringLiteral("active") << QStringLiteral("highlighted") << QStringLiteral("muted"),
+        const QString wrong = KeysOf(api, asked, QStringList() << QStringLiteral("active") << QStringLiteral("highlighted") << QStringLiteral("muted")
+                                                               << QStringLiteral("pinned"),
                                      QStringList(), QStringList() << QStringLiteral("url"),
-                                     QStringList() << QStringLiteral("selected") << QStringLiteral("pinned")
+                                     QStringList() << QStringLiteral("selected")
                                                    << QStringLiteral("autoDiscardable") << QStringLiteral("openerTabId"));
         if(!wrong.isEmpty()) return refuse(wrong);
         const QString address = ReadUrl(api, asked, extensionId, &act);
@@ -1169,6 +1171,8 @@ Act ParseAct(const Call &call, const QString &extensionId){
         act.activate = asked.value(QStringLiteral("active")).toBool() || asked.value(QStringLiteral("highlighted")).toBool();
         act.hasMuted = Given(asked, "muted");
         act.muted = asked.value(QStringLiteral("muted")).toBool();
+        act.hasPinned = Given(asked, "pinned");
+        act.pinned = asked.value(QStringLiteral("pinned")).toBool();
         act.kind = Act::Update;
         return act;
     }

@@ -80,6 +80,11 @@ private:
     ViewNode *m_Root;
 };
 
+static void Drop(ViewNode *vn){
+    if(vn->GetParent()) vn->GetParent()->RemoveChild(vn);
+    vn->Delete();
+}
+
 void tst_thumbnail::initTestCase(){
     TestSupport::SilenceDebugOutput();
     QDir().mkpath(Application::ThumbnailDirectory());
@@ -117,7 +122,7 @@ void tst_thumbnail::aPrivateNodesPictureStaysInMemory(){
 
     vn->SaveImageIfNeed();
     QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 0);
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::aPrivateNodesHistoryIsNeverSaved(){
@@ -128,7 +133,7 @@ void tst_thumbnail::aPrivateNodesHistoryIsNeverSaved(){
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 0);
     QVERIFY(vn->GetHistoryFileName().isEmpty());
     QCOMPARE(vn->GetHistoryData(), QByteArrayLiteral("history"));
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::anEmptyPictureOfAPrivateNodeKeepsItPrivate(){
@@ -139,7 +144,7 @@ void tst_thumbnail::anEmptyPictureOfAPrivateNodeKeepsItPrivate(){
     QVERIFY(vn->IsOffDisk());
     vn->SaveHistoryIfNeed();
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 0);
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::goingOffTheDiskTakesTheFilesAndKeepsWhatMemoryHolds(){
@@ -164,7 +169,7 @@ void tst_thumbnail::goingOffTheDiskTakesTheFilesAndKeepsWhatMemoryHolds(){
     vn->SaveHistoryIfNeed();
     QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 1);
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 1);
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::aCopyOfAPrivateNodeHasNoFiles(){
@@ -182,8 +187,8 @@ void tst_thumbnail::aCopyOfAPrivateNodeHasNoFiles(){
     copy->SaveHistoryIfNeed();
     QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 0);
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 0);
-    copy->Delete();
-    vn->Delete();
+    Drop(copy);
+    Drop(vn);
 }
 
 void tst_thumbnail::aCopyMadeOffTheDiskCopiesNoFile(){
@@ -203,8 +208,8 @@ void tst_thumbnail::aCopyMadeOffTheDiskCopiesNoFile(){
     QVERIFY(copy->GetHistoryFileName().isEmpty());
     QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 1);
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 1);
-    copy->Delete();
-    vn->Delete();
+    Drop(copy);
+    Drop(vn);
 }
 
 void tst_thumbnail::aCopyOfANodeJustBackFromPrivateWritesWhatMemoryHolds(){
@@ -220,8 +225,8 @@ void tst_thumbnail::aCopyOfANodeJustBackFromPrivateWritesWhatMemoryHolds(){
     copy->SaveHistoryIfNeed();
     QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 1);
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 1);
-    copy->Delete();
-    vn->Delete();
+    Drop(copy);
+    Drop(vn);
 }
 
 void tst_thumbnail::aNodeWaitsForItsPictureToBeReadBeforeItGoes(){
@@ -235,7 +240,7 @@ void tst_thumbnail::aNodeWaitsForItsPictureToBeReadBeforeItGoes(){
         vn->SetImageFileName(name);
         QVERIFY(vn->GetImage().isNull());
         QTRY_COMPARE(vn->GetImage().size(), RESIDENT_THUMBNAIL_SIZE);
-        vn->Delete();
+        Drop(vn);
     }
 
     for(int i = 0; i < 20; i++){
@@ -243,10 +248,10 @@ void tst_thumbnail::aNodeWaitsForItsPictureToBeReadBeforeItGoes(){
         vn->SetHoldView(true);
         vn->SetImageFileName(name);
         QVERIFY(vn->GetImage().isNull());
-        vn->Delete();
+        Drop(vn);
     }
     QThreadPool::globalInstance()->waitForDone();
-    source->Delete();
+    Drop(source);
 }
 
 void tst_thumbnail::setImageWritesTheFileStraightAway(){
@@ -260,7 +265,7 @@ void tst_thumbnail::setImageWritesTheFileStraightAway(){
     QVERIFY(!vn->GetImageFileName().isEmpty());
     QVERIFY(QFile::exists(ThumbnailPath(vn)));
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::setImageKeepsOnlyTheSmallCopyInMemory(){
@@ -273,7 +278,7 @@ void tst_thumbnail::setImageKeepsOnlyTheSmallCopyInMemory(){
     QVERIFY(RESIDENT_THUMBNAIL_SIZE.width()  < SAVING_THUMBNAIL_SIZE.width());
     QVERIFY(RESIDENT_THUMBNAIL_SIZE.height() < SAVING_THUMBNAIL_SIZE.height());
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::theSavedFileKeepsTheCaptureSize(){
@@ -284,7 +289,7 @@ void tst_thumbnail::theSavedFileKeepsTheCaptureSize(){
 
     QCOMPARE(QImage(ThumbnailPath(vn)).size(), SAVING_THUMBNAIL_SIZE);
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::largeImageComesFromTheFile(){
@@ -296,7 +301,7 @@ void tst_thumbnail::largeImageComesFromTheFile(){
     QCOMPARE(vn->GetLargeImage().size(), SAVING_THUMBNAIL_SIZE);
     QVERIFY(vn->GetLargeImage().size() != vn->GetImage().size());
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::largeImageFallsBackToTheResidentCopy(){
@@ -308,7 +313,7 @@ void tst_thumbnail::largeImageFallsBackToTheResidentCopy(){
 
     QCOMPARE(vn->GetLargeImage().size(), RESIDENT_THUMBNAIL_SIZE);
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::setImageAgainOverwritesTheSameFile(){
@@ -323,7 +328,7 @@ void tst_thumbnail::setImageAgainOverwritesTheSameFile(){
     QCOMPARE(vn->GetImageFileName(), first);
     QCOMPARE(QDir(Application::ThumbnailDirectory()).entryList(QDir::Files).length(), 1);
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::clearingTheImageRemovesTheFile(){
@@ -339,7 +344,7 @@ void tst_thumbnail::clearingTheImageRemovesTheFile(){
     QVERIFY(vn->GetImage().isNull());
     QVERIFY(!QFile::exists(path));
 
-    vn->Delete();
+    Drop(vn);
 }
 
 void tst_thumbnail::aFolderBorrowsThePictureOfTheTabItWouldOpen(){
@@ -363,7 +368,7 @@ void tst_thumbnail::aFolderBorrowsThePictureOfTheTabItWouldOpen(){
     QCOMPARE(folder->VisibleImage().size(), RESIDENT_THUMBNAIL_SIZE);
     QCOMPARE(folder->VisibleLargeImage().size(), SAVING_THUMBNAIL_SIZE);
 
-    folder->Delete();
+    Drop(folder);
 }
 
 void tst_thumbnail::nothingToBorrowLeavesTheFolderWithoutAPicture(){
@@ -375,7 +380,7 @@ void tst_thumbnail::nothingToBorrowLeavesTheFolderWithoutAPicture(){
     QVERIFY(folder->VisibleImage().isNull());
     QVERIFY(folder->VisibleLargeImage().isNull());
 
-    folder->Delete();
+    Drop(folder);
 }
 
 void tst_thumbnail::thePreviewGoesUnderTheTab(){
@@ -454,7 +459,7 @@ void tst_thumbnail::thePreviewLeavesOutWhatIsNotThere(){
     const QRect tab(100, 30, 150, 28);
     const QPoint pointer = QCursor::pos() + QPoint(2, 2);
     preview->Dismiss();
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, pointer, nullptr);
     QTRY_VERIFY(preview->isVisible());
     QTRY_COMPARE(preview->size(), words);
     preview->Dismiss();
@@ -467,7 +472,7 @@ void tst_thumbnail::thePreviewKnowsWhichTabItIsWaitingFor(){
     preview->Dismiss();
     QVERIFY(!preview->IsAbout(QStringLiteral("t"), tab));
 
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QPoint(120, 40));
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QPoint(120, 40), nullptr);
     QVERIFY(preview->IsAbout(QStringLiteral("t"), tab));
     QVERIFY(!preview->IsAbout(QStringLiteral("u"), tab));
     QVERIFY(!preview->IsAbout(QStringLiteral("t"), tab.translated(150, 0)));
@@ -482,14 +487,14 @@ void tst_thumbnail::thePreviewHeldStaysAwayUntilThePointerMoves(){
     const QPoint held(120, 40);
 
     preview->HoldUntilPointerMoves(held);
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held);
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held, nullptr);
     QVERIFY(!preview->IsAbout(QStringLiteral("t"), tab));
 
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held + QPoint(1, 0));
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held + QPoint(1, 0), nullptr);
     QVERIFY(preview->IsAbout(QStringLiteral("t"), tab));
 
     preview->Dismiss();
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held);
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, held, nullptr);
     QVERIFY(preview->IsAbout(QStringLiteral("t"), tab));
     preview->Dismiss();
 }
@@ -499,15 +504,15 @@ void tst_thumbnail::thePreviewGoesWhenTheFocusWindowChanges(){
     const QRect tab(100, 30, 150, 28);
     const QPoint pointer(120, 40);
 
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, pointer, nullptr);
     QVERIFY(preview->IsAbout(QStringLiteral("t"), tab));
 
     emit qGuiApp->focusWindowChanged(nullptr);
     QVERIFY(!preview->IsAbout(QStringLiteral("t"), tab));
 
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QCursor::pos());
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QCursor::pos(), nullptr);
     QVERIFY(!preview->IsAbout(QStringLiteral("t"), tab));
-    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QCursor::pos() + QPoint(1, 0));
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, QCursor::pos() + QPoint(1, 0), nullptr);
     QVERIFY(preview->IsAbout(QStringLiteral("t"), tab));
     preview->Dismiss();
 }
@@ -555,18 +560,18 @@ void tst_thumbnail::thePreviewStaysUpFromOneTabToTheNext(){
     const QPoint pointer = QCursor::pos() + QPoint(1, 1);
 
     preview->HoldUntilPointerMoves(QPoint(-10000, -10000));
-    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer, nullptr);
     preview->LeaveItem();
     QVERIFY(!preview->IsAbout(QStringLiteral("a"), first));
     QTest::qWait(700);
     QVERIFY(!preview->isVisible());
 
-    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer, nullptr);
     QTRY_VERIFY(preview->isVisible());
     preview->LeaveItem();
     QVERIFY(preview->isVisible());
 
-    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer, nullptr);
     QVERIFY(preview->isVisible());
     QVERIFY(preview->IsAbout(QStringLiteral("b"), second));
 
@@ -582,21 +587,21 @@ void tst_thumbnail::thePreviewComesBackAtOnceSoonAfterItWent(){
     const QPoint pointer = QCursor::pos() + QPoint(3, 3);
 
     preview->HoldUntilPointerMoves(QPoint(-10000, -10000));
-    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer, nullptr);
     QTRY_VERIFY(preview->isVisible());
     preview->Dismiss();
     QVERIFY(!preview->isVisible());
 
-    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer, nullptr);
     QVERIFY(preview->isVisible());
 
     preview->HoldUntilPointerMoves(pointer);
-    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer + QPoint(1, 0));
+    preview->Request(QImage(), QStringLiteral("a"), QString(), first, bar, Qt::BottomEdge, pointer + QPoint(1, 0), nullptr);
     QVERIFY(!preview->isVisible());
     QVERIFY(preview->IsAbout(QStringLiteral("a"), first));
 
     preview->Dismiss();
-    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("b"), QString(), second, bar, Qt::BottomEdge, pointer, nullptr);
     QVERIFY(!preview->isVisible());
     preview->Dismiss();
 }

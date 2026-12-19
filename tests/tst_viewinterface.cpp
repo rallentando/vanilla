@@ -660,6 +660,19 @@ private slots:
                           Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
         view.WheelWithMap(&plain, view.wheel());
         QCOMPARE(view.wheeled, 2);
+        QString down;
+        Application::AddMouseButtonsToString(down, Qt::RightButton);
+        Application::AddWheelDirectionToString(down, false);
+        view.map(down, QStringLiteral("NextView"));
+        auto unmapDown = qScopeGuard([&view, &down](){ view.unmap(down);});
+        view.triggered.clear();
+        for(const QPoint tilt : { QPoint(120, 0), QPoint(-120, 0), QPoint() }){
+            QWheelEvent side(QPointF(30, 30), QPointF(30, 30), QPoint(), tilt,
+                             Qt::RightButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            view.WheelWithMap(&side, view.wheel());
+        }
+        QVERIFY(view.triggered.isEmpty());
+        QCOMPARE(view.wheeled, 5);
 
     }
 

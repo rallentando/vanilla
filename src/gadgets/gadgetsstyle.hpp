@@ -34,6 +34,7 @@ public:
     virtual void Render(HeaderFilter *filter, QPainter *painter) const = 0;
     virtual void Render(AccessibleWebElement *awe, QPainter *painter) const = 0;
     virtual void Render(ScrollIndicator *indicator, QPainter *painter) const;
+    virtual void RenderTile(Thumbnail *thumb, QPainter *painter) const;
     virtual void OnSetNest(Thumbnail *thumb, int nest) const = 0;
     virtual void OnSetNest(NodeTitle *title, int nest) const = 0;
     virtual void OnSetPrimary(Thumbnail *thumb, bool primary) const = 0;

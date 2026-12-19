@@ -145,7 +145,16 @@ public:
     inline Thumbnail *GetPrimaryThumbnail() const { return m_DisplayThumbnails.value(m_PrimaryItemIndex);}
     inline NodeTitle *GetPrimaryNodeTitle() const { return m_DisplayNodeTitles.value(m_PrimaryItemIndex);}
 
-    inline Thumbnail *GetScrolledThumbnail() const { return m_DisplayThumbnails.value(m_TargetScroll);}
+    inline Thumbnail *GetScrolledThumbnail() const { return m_DisplayThumbnails.value(CardOfSlot(static_cast<int>(m_TargetScroll)));}
+
+    void LayoutCardSlots();
+    bool IsTileCard(int index) const { return m_CardTile.value(index, -1) >= 0;}
+    int CardSlotCount() const;
+    int SlotOfCard(int index) const;
+    int CardOfSlot(int slot) const;
+    qreal TitleScroll(qreal scroll) const;
+    qreal ScrollOfTitle(qreal item) const;
+    QRectF CellRect(int slot) const;
 
     inline bool IsHovered(Thumbnail *thumb) const { return thumb && thumb == GetHoveredThumbnail();}
     inline bool IsHovered(NodeTitle *title) const { return title && title == GetHoveredNodeTitle();}
@@ -175,13 +184,12 @@ public:
     std::optional<QPointF> m_MenuPos;
     void RemoveFromSelection(Node*);
     void SetSelectedByIndex(int);
-    void SetSelectionRange(Node*, Node*);
     void SetSelectionRange(Thumbnail*);
     void SetSelectionRange(NodeTitle*);
 
     bool MoveTo(bool, std::function<int(int, int)>);
     bool SelectTo(std::function<void()>);
-    bool TransferTo(bool, bool, std::function<int(Thumbnail*, int, int)>);
+    bool TransferTo(bool, bool, std::function<int(Thumbnail*, int, int)>, bool byLine = false);
     bool TransferToDirectory(bool up);
 
     virtual QMenu *CreateNodeMenu(){ return 0;}
@@ -235,11 +243,14 @@ public:
 
 private:
     bool DeleteNodes(NodeList list);
+    bool DeleteNodesTogether(NodeList list);
     void Close(bool showCurrentView);
 
     SortFlags m_SortFlags;
 
 protected:
+    NodeList PinTargets();
+    void RefreshSliding(const std::function<void()> &change);
     QMenu *CreateSortMenu(QWidget *parent = nullptr);
     QMenu *CreateNodeCollectionTypeMenu(QWidget *parent = nullptr);
     void SetSortPredicate();
@@ -286,7 +297,7 @@ public:
     qreal GetScroll() const;
     void Scroll(qreal delta);
     qreal ScrollForItem(qreal target) const;
-    void ScrollToItem(qreal target);
+    qreal ScrollForCard(int index) const;
     void ResetTargetScroll();
 
 public slots:
@@ -350,6 +361,7 @@ public slots:
     virtual bool ThumbList_RenameNode();
     virtual bool ThumbList_CopyNodeUrl();
     virtual bool ThumbList_CopyNodeTitle();
+    virtual bool ThumbList_TogglePinNode();
     virtual bool ThumbList_CopyNodeAsLink();
     virtual bool ThumbList_OpenNodeWithDefault();
     virtual bool ThumbList_OpenNodeWithCommand(QString name = QString());
@@ -456,6 +468,12 @@ protected:
     QVariantAnimation *m_FoldAnimation;
     qreal m_CurrentScroll;
     qreal m_TargetScroll;
+    QVector<int> m_CardSlot;
+    QVector<int> m_CardTile;
+    QVector<int> m_SlotFirstCard;
+    QVector<int> m_SlotTileCount;
+    int m_TileColumns = 2;
+    int m_TileLines = 2;
     int m_CurrentThumbnailLineCount;
     int m_CurrentThumbnailColumnCount;
     int m_CurrentThumbnailWidth;

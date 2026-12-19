@@ -127,6 +127,7 @@ private slots:
 
     void stampsWithTheZoneAgreeWithThePlainForm();
     void theStampReaderAgreesWithTheZoneForm();
+    void aDateNotAskedForKeepsTheFileDigits();
 
 };
 
@@ -186,6 +187,10 @@ void tst_treeserializer::roundTripKeepsTheTree(){
     QVERIFY(text.contains(QStringLiteral("\"scrolly\": 345")));
     QVERIFY(text.contains(QStringLiteral("\"zoom\": 1.25")));
     QVERIFY(text.contains(QStringLiteral("\"mediatime\": 78.5")));
+    QCOMPARE(text.count(QStringLiteral("\"scrollx\"")), 1);
+    QCOMPARE(text.count(QStringLiteral("\"scrolly\"")), 1);
+    QCOMPARE(text.count(QStringLiteral("\"zoom\"")), 1);
+    QCOMPARE(text.count(QStringLiteral("\"mediatime\"")), 1);
     QVERIFY(text.contains(QStringLiteral("\"title\": \"nested\"")));
     QVERIFY(text.contains(QStringLiteral("\"create\": \"") + BASE_DATE + QStringLiteral("\"")));
     QVERIFY(text.contains(QStringLiteral("\"children\": []")));
@@ -576,11 +581,147 @@ void tst_treeserializer::theStampReaderAgreesWithTheZoneForm(){
             QStringLiteral("2024010112000"), QStringLiteral("202401011200000"), QStringLiteral("2024010112000a"),
             QStringLiteral("20240230120000"), QStringLiteral("20240101250000"), QString() };
         for(const QString &stamp : bad){
-            QVERIFY2(!reader.Stamp(stamp).isValid(), qPrintable(stamp));
+            qint64 raw = -1;
+            QVERIFY2(!reader.Stamp(stamp, &raw).isValid(), qPrintable(stamp));
+            QCOMPARE(raw, 0LL);
             QVERIFY2(!NodeDateTimeFromString(stamp, zone).isValid(), qPrintable(stamp));
         }
         TreeSerializer::StampReader bare((QTimeZone()));
         QCOMPARE(bare.Stamp(BASE_DATE).toMSecsSinceEpoch(), NodeDateTimeFromString(BASE_DATE, QTimeZone()).toMSecsSinceEpoch());
+    }
+}
+
+void tst_treeserializer::aDateNotAskedForKeepsTheFileDigits(){
+    const QLocale locale;
+    auto same = [&](const QDateTime &lazy, const QDateTime &eager, const QString &what){
+        QVERIFY2(lazy.isValid() && eager.isValid(), qPrintable(what));
+        QVERIFY2(lazy.toMSecsSinceEpoch() == eager.toMSecsSinceEpoch(), qPrintable(what));
+        QCOMPARE(lazy.date(), eager.date());
+        QCOMPARE(lazy.time(), eager.time());
+        QCOMPARE(lazy.offsetFromUtc(), eager.offsetFromUtc());
+        QCOMPARE(locale.toString(lazy, QLocale::LongFormat), locale.toString(eager, QLocale::LongFormat));
+    };
+    const QTime times[] = { QTime(0, 0), QTime(0, 30), QTime(2, 30), QTime(12, 0), QTime(23, 59, 59) };
+
+    struct Case { const char *zone; QDate day; };
+    const Case cases[] = {
+        { "",                 QDate(2024, 6, 1) },
+        { "Europe/Berlin",    QDate(2024, 3, 31) },
+        { "Europe/Berlin",    QDate(2024, 10, 27) },
+        { "America/Santiago", QDate(2024, 9, 8) },
+        { "America/Santiago", QDate(2024, 4, 6) },
+    };
+    int unresolved = 0;
+    for(const Case &c : cases){
+        const QTimeZone zone = *c.zone ? QTimeZone(QByteArray(c.zone)) : QTimeZone::systemTimeZone();
+        if(!zone.isValid()) continue;
+        TreeSerializer::StampReader reader(zone);
+        for(int offset = -1; offset <= 1; offset++){
+            for(const QTime &time : times){
+                const QString stamp = QDateTime(c.day.addDays(offset), time).toString(NODE_DATETIME_FORMAT);
+                qint64 raw = -1;
+                const QDateTime date = reader.Stamp(stamp, &raw);
+                if(!raw){
+                    QCOMPARE(date, NodeDateTimeFromString(stamp, zone));
+                    continue;
+                }
+                QVERIFY(!date.isValid());
+                unresolved++;
+                ViewNode node;
+                node.SetRawDate(ViewNode::LastUpdateDate, raw, reader.Zone());
+                QString create, lastUpdate, lastAccess;
+                node.DateStamps(create, lastUpdate, lastAccess);
+                QCOMPARE(lastUpdate, stamp);
+                same(node.GetLastUpdateDate(), reader.Stamp(stamp), QString::fromLatin1(c.zone) + QLatin1Char(' ') + stamp);
+                node.DateStamps(create, lastUpdate, lastAccess);
+                QCOMPARE(lastUpdate, stamp);
+            }
+        }
+        if(*c.zone){
+            qint64 raw = -1;
+            reader.Stamp(QDateTime(c.day, QTime(12, 0)).toString(NODE_DATETIME_FORMAT), &raw);
+            QVERIFY2(!raw, c.zone);
+        }
+    }
+    QVERIFY(unresolved >= 15);
+
+    {
+        const QTimeZone berlin(QByteArrayLiteral("Europe/Berlin")), tokyo(QByteArrayLiteral("Asia/Tokyo"));
+        if(berlin.isValid() && tokyo.isValid()){
+            const qint64 raw = PackNodeDateTime(QDate(2024, 6, 1), QTime(12, 0));
+            ViewNode a, b;
+            a.SetRawDate(ViewNode::CreateDate, raw, berlin);
+            b.SetRawDate(ViewNode::CreateDate, raw, tokyo);
+            QCOMPARE(a.GetCreateDate().offsetFromUtc(), 2 * 3600);
+            QCOMPARE(b.GetCreateDate().offsetFromUtc(), 9 * 3600);
+        }
+    }
+    {
+        const QTimeZone zone = QTimeZone::systemTimeZone();
+        const qint64 raw = PackNodeDateTime(QDate(2024, 6, 1), QTime(12, 0));
+        const QDateTime later(QDate(2025, 1, 2), QTime(3, 4, 5));
+        ViewNode node;
+        node.SetRawDate(ViewNode::LastAccessDate, raw, zone);
+        node.SetLastAccessDate(later);
+        QCOMPARE(node.GetLastAccessDate(), later);
+        QString create, lastUpdate, lastAccess;
+        node.DateStamps(create, lastUpdate, lastAccess);
+        QCOMPARE(lastAccess, QStringLiteral("20250102030405"));
+    }
+    {
+        const qint64 raw = PackNodeDateTime(QDate(999, 1, 2), QTime(3, 4, 5));
+        QCOMPARE(PackedNodeDateTimeString(raw), QStringLiteral("09990102030405"));
+        QDate date;
+        QTime time;
+        UnpackNodeDateTime(raw, date, time);
+        QCOMPARE(date, QDate(999, 1, 2));
+        QCOMPARE(time, QTime(3, 4, 5));
+    }
+    {
+        const QString path = Path(QStringLiteral("unasked.json"));
+        WriteAll(path, QStringLiteral(R"json({
+    "children": [
+        {"holdview": true, "title": "a", "url": "https://example.com/",
+         "create": "20240601120000", "lastupdate": "20240601130000", "lastaccess": "20240601140000"},
+        {"holdview": true, "title": "b", "url": "https://example.com/b",
+         "create": "20240601235959", "lastupdate": "20240601235959", "lastaccess": "20240601235959"}
+    ]
+}
+)json"));
+        ViewNode *root = new ViewNode();
+        {
+            Booting booting;
+            QVERIFY(TreeSerializer::ReadJsonFile(path, root));
+        }
+        QCOMPARE(root->ChildrenLength(), 2);
+        ViewNode *tab = root->GetChildAt(0)->ToViewNode();
+        QVERIFY(tab->IsDateUnresolved(ViewNode::CreateDate));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::LastUpdateDate));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::LastAccessDate));
+        QVERIFY(TreeSerializer::WriteJsonFile(Path(QStringLiteral("unasked-out.json")), root));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::CreateDate));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::LastUpdateDate));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::LastAccessDate));
+        QString create, lastUpdate, lastAccess;
+        tab->DateStamps(create, lastUpdate, lastAccess);
+        QCOMPARE(create, QStringLiteral("20240601120000"));
+        QCOMPARE(lastUpdate, QStringLiteral("20240601130000"));
+        QCOMPARE(lastAccess, QStringLiteral("20240601140000"));
+        QCOMPARE(tab->GetLastUpdateDate(), NodeDateTimeFromString(QStringLiteral("20240601130000"), QTimeZone::systemTimeZone()));
+        QVERIFY(!tab->IsDateUnresolved(ViewNode::LastUpdateDate));
+        QVERIFY(tab->IsDateUnresolved(ViewNode::CreateDate));
+        const QDateTime later(QDate(2025, 1, 2), QTime(3, 4, 5));
+        tab->SetLastUpdateDate(later);
+        tab->SetCreateDate(later);
+        QVERIFY(!tab->IsDateUnresolved(ViewNode::CreateDate));
+        tab->DateStamps(create, lastUpdate, lastAccess);
+        QCOMPARE(create, QStringLiteral("20250102030405"));
+        QCOMPARE(lastUpdate, QStringLiteral("20250102030405"));
+        ViewNode *unread = root->GetChildAt(1)->ToViewNode();
+        QVERIFY(!unread->IsDateUnresolved(ViewNode::LastAccessDate));
+        QCOMPARE(unread->GetLastAccessDate(), NodeDateTimeFromString(QStringLiteral("20240601235959"), QTimeZone::systemTimeZone()).addSecs(1));
+        QCOMPARE(unread->GetLastAccessDate().date(), QDate(2024, 6, 2));
+        delete root;
     }
 }
 

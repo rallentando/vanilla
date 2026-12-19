@@ -205,6 +205,7 @@ public slots:
     void LastView();
     void NewViewNode();
     void CloneViewNode();
+    void TogglePinViewNode();
     void DisplayAccessKey();
     void DisplayViewTree();
     void DisplayTrashTree();

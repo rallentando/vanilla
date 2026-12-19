@@ -822,12 +822,13 @@ void QuickWebEngineView::HandleRenderProcessTermination(int status, int code){
 }
 
 void QuickWebEngineView::Suspend(){
-    if(HiddenViewsStayActive()) return;
+    if(StaysActiveWhenHidden()) return;
 
     QPointer<QuickWebEngineView> self = this;
     const QString state = SuspendHiddenViews();
     QTimer::singleShot(0, this, [self, state](){
         if(!self || !self->m_QmlWebEngineView) return;
+        if(self->StaysActiveWhenHidden()) return;
         if(self->visible()) return;
         if(self->RecentlyAudible()) return;
         if(self->IsLoading()) return;

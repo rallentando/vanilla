@@ -72,6 +72,8 @@ private slots:
     void whereTheEngineHasNoSecondRootNoneIsMade();
     void theNamesAStandInAnswersForAreChromesAndInIsWider();
     void theIndexOfASendersTabIsReadFromTheHostsAnswers();
+    void whetherASendersTabIsPinnedIsReadFromTheHostsAnswers();
+    void aPinTheEventsTellOfIsWhatASendersTabSays();
     void aTabOfAnswerOfAnotherShapeIsNoAnswer();
     void withoutAKeyNobodyIsAsked();
     void theTreeTheApplicationKeepsIsAskedOfIt();
@@ -3923,6 +3925,62 @@ void tst_cdpshims::theIndexOfASendersTabIsReadFromTheHostsAnswers(){
         "             { id: chrome.runtime.id, url: 'u' }, function(){});"));
     QCOMPARE(Value(&worker, QStringLiteral("senders[senders.length - 1].tab.id + ':' + senders[senders.length - 1].tab.index")),
              QStringLiteral("1342177280:0"));
+}
+
+void tst_cdpshims::whetherASendersTabIsPinnedIsReadFromTheHostsAnswers(){
+    QJSEngine worker;
+    MakeAsking(&worker, Fetching());
+    worker.evaluate(QStringLiteral(
+        "var senders = []; Math.random = function(){ return 0.25; };"
+        "chrome.runtime.onMessage.addListener(function(m, s){ senders.push(s); return false; });"
+        "answers.push({ ok: true, value: { id: 555, index: 0, pinned: true } });"
+        "listeners[0]({ __vanillaEnvelope: 1, from: { nonce: '11000000000000000000000000000000', frameId: 0, tabUrl: 'u' }, message: {} },"
+        "             { id: chrome.runtime.id, url: 'u' }, function(){});"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("senders.length")), QStringLiteral("1"));
+    QCOMPARE(Value(&worker, QStringLiteral("senders[0].tab.pinned")), QStringLiteral("true"));
+
+    worker.evaluate(QStringLiteral(
+        "var out = 'pending';"
+        "answers.push({ ok: true, value: [{ id: 111, index: 0, pinned: true }, { id: 555, index: 1, pinned: false }] });"
+        "chrome.tabs.query({}).then(function(){ out = 'query saw ' + senders[0].tab.pinned; });"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("out")), QStringLiteral("query saw false"));
+    QCOMPARE(Value(&worker, QStringLiteral("JSON.stringify(senders[0].tab).indexOf('\"pinned\":false') >= 0")), QStringLiteral("true"));
+
+    worker.evaluate(QStringLiteral(
+        "listeners[0]({ __vanillaEnvelope: 1, from: { nonce: null, frameId: 0, tabUrl: 'elsewhere' }, message: {} },"
+        "             { id: chrome.runtime.id, url: 'u' }, function(){});"));
+    QCOMPARE(Value(&worker, QStringLiteral("senders[senders.length - 1].tab.pinned")), QStringLiteral("false"));
+}
+
+void tst_cdpshims::aPinTheEventsTellOfIsWhatASendersTabSays(){
+    QJSEngine worker;
+    MakeAsking(&worker, Fetching(), Saying());
+    worker.evaluate(QStringLiteral(
+        "var senders = []; Math.random = function(){ return 0.25; };"
+        "chrome.runtime.onMessage.addListener(function(m, s){ senders.push(s); return false; });"
+        "answers.push({ ok: true, value: { id: 555, index: 0, pinned: true } });"
+        "listeners[0]({ __vanillaEnvelope: 1, from: { nonce: '11000000000000000000000000000000', frameId: 0, tabUrl: 'u' }, message: {} },"
+        "             { id: chrome.runtime.id, url: 'u' }, function(){});"));
+    QTRY_COMPARE(Value(&worker, QStringLiteral("senders.length")), QStringLiteral("1"));
+    QCOMPARE(Value(&worker, QStringLiteral("senders[0].tab.pinned")), QStringLiteral("true"));
+
+    worker.evaluate(QStringLiteral(
+        "answers.push('HELD');"
+        "chrome.tabs.onUpdated.addListener(function(){});"));
+    worker.evaluate(QStringLiteral(
+        "answers.push({ ok: true, value: { events: ["
+        "  { name: 'tabs.onUpdated', args: [555, { pinned: false }, { id: 555, index: 0, pinned: false }] }"
+        "], order: [555] } }, 'HELD');"
+        "held.pop()();"));
+    Settle(&worker);
+    QCOMPARE(Value(&worker, QStringLiteral("senders[0].tab.pinned")), QStringLiteral("false"));
+    worker.evaluate(QStringLiteral(
+        "answers.push({ ok: true, value: { events: ["
+        "  { name: 'tabs.onCreated', args: [{ id: 555, index: 0, pinned: true }] }"
+        "], order: [555] } }, 'HELD');"
+        "held.pop()();"));
+    Settle(&worker);
+    QCOMPARE(Value(&worker, QStringLiteral("senders[0].tab.pinned")), QStringLiteral("true"));
 }
 
 void tst_cdpshims::aTabOfAnswerOfAnotherShapeIsNoAnswer(){

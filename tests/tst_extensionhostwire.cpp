@@ -139,6 +139,7 @@ private:
         tabs[1].active = true;
         tabs[2].discarded = true;
         tabs[3].audible = true; tabs[3].muted = true;
+        tabs[0].pinned = true;
         return tabs;
     }
     static QString Ids(const QJsonObject &answer){
@@ -385,8 +386,8 @@ void tst_extensionhostwire::aQueryIsAnsweredOrRefusedWhole_data(){
     row("a normal window", "{\"windowType\":\"normal\"}", "11,12,15,20");
     row("a popup", "{\"windowType\":\"popup\"}", "");
     row("highlighted is active", "{\"highlighted\":true}", "12");
-    row("nothing is pinned", "{\"pinned\":true}", "");
-    row("everything is unpinned", "{\"pinned\":false}", "11,12,15,20");
+    row("what is pinned", "{\"pinned\":true}", "11");
+    row("what is not", "{\"pinned\":false}", "12,15,20");
     row("nothing is in a group", "{\"groupId\":3}", "");
     row("everything is in no group", "{\"groupId\":-1}", "11,12,15,20");
     row("by its place", "{\"index\":2}", "15");
@@ -435,6 +436,7 @@ void tst_extensionhostwire::aTabAsItIsTold(){
     QCOMPARE(active[QStringLiteral("highlighted")].toBool(), true);
     QCOMPARE(active[QStringLiteral("incognito")].toBool(true), false);
     QCOMPARE(active[QStringLiteral("pinned")].toBool(true), false);
+    QCOMPARE(Ask(QStringLiteral("tabs.query"), QStringLiteral("[{}]"), ExtensionHostWire::Sight())[QStringLiteral("value")].toArray().at(0).toObject()[QStringLiteral("pinned")].toBool(), true);
     QCOMPARE(active[QStringLiteral("mutedInfo")].toObject()[QStringLiteral("muted")].toBool(true), false);
 
     const QJsonArray all = Ask(QStringLiteral("tabs.query"), QStringLiteral("[{}]"))[QStringLiteral("value")].toArray();
@@ -710,7 +712,8 @@ void tst_extensionhostwire::whatChangesTheTreeIsReadAndNotDone_data(){
     row("create: the current window by its alias", "tabs.create", "[{\"windowId\":-2}]", "");
     row("create: nothing at all", "tabs.create", "[]", "");
     row("create: another window", "tabs.create", "[{\"windowId\":7}]", "No window with id: 7.");
-    row("create: pinned", "tabs.create", "[{\"pinned\":true}]", "tabs.create: 'pinned' is not supported by this browser");
+    row("create: pinned", "tabs.create", "[{\"pinned\":true}]", "");
+    row("create: pinned, the wrong kind", "tabs.create", "[{\"pinned\":1}]", "tabs.create: 'pinned' has a value of the wrong kind");
     row("create: selected", "tabs.create", "[{\"selected\":true}]", "tabs.create: 'selected' is not supported by this browser");
     row("create: a key of nobody's", "tabs.create", "[{\"colour\":\"red\"}]", "tabs.create: 'colour' is not a key of it");
     row("create: the wrong kind", "tabs.create", "[{\"active\":1}]", "tabs.create: 'active' has a value of the wrong kind");
@@ -726,7 +729,8 @@ void tst_extensionhostwire::whatChangesTheTreeIsReadAndNotDone_data(){
     row("update: the current tab elsewhere", "tabs.update", "[{\"url\":\"https://a.example/\"}]", "");
     row("update: the same, the id not given", "tabs.update", "[null, {\"url\":\"https://a.example/\"}]", "");
     row("update: nothing to do", "tabs.update", "[12, {}]", "");
-    row("update: pinned", "tabs.update", "[12, {\"pinned\":true}]", "tabs.update: 'pinned' is not supported by this browser");
+    row("update: pinned", "tabs.update", "[12, {\"pinned\":true}]", "");
+    row("update: pinned, the wrong kind", "tabs.update", "[12, {\"pinned\":\"yes\"}]", "tabs.update: 'pinned' has a value of the wrong kind");
     row("update: no object", "tabs.update", "[12]", "tabs.update takes an object");
     row("update: tab 0 is a tab somebody named", "tabs.update", "[0, {\"active\":true}]", "No tab with id: 0.");
     row("update: half a tab", "tabs.update", "[12.5, {}]", "tabs.update takes the id of a tab");
@@ -887,6 +891,14 @@ void tst_extensionhostwire::whatAnActHolds(){
     QCOMPARE(elsewhere.url, QUrl(QStringLiteral("https://b.example/")));
     QVERIFY(read("tabs.update", "[12, {\"muted\":false}]").hasMuted);
     QVERIFY(!read("tabs.update", "[12, {\"muted\":false}]").muted);
+    QVERIFY(!shown.hasPinned);
+    const Act pin = read("tabs.update", "[12, {\"pinned\":true}]");
+    QVERIFY(pin.hasPinned && pin.pinned);
+    const Act unpin = read("tabs.update", "[12, {\"pinned\":false}]");
+    QVERIFY(unpin.hasPinned && !unpin.pinned);
+    QVERIFY(!read("tabs.update", "[12, {\"pinned\":null}]").hasPinned);
+    QVERIFY(read("tabs.create", "[{\"pinned\":true}]").pinned);
+    QVERIFY(!bare.pinned && !read("tabs.create", "[{\"pinned\":false}]").pinned);
 
     QCOMPARE(read("tabs.remove", "[[15, 11, 15]]").tabs, QList<qint64>() << 15 << 11);
     QCOMPARE(read("tabs.remove", "[12]").tabs, QList<qint64>() << 12);
@@ -1179,6 +1191,16 @@ void tst_extensionhostwire::whatIsDifferentIsToldInOrder(){
     Tab loud = T(2); loud.audible = true; loud.muted = true;
     QCOMPARE(Said(Diff(QList<Tab>() << T(2), QList<Tab>() << loud, true, true, ExtensionHostWire::Sight::All())),
              QStringLiteral("tabs.onUpdated(2,audible+mutedInfo,#2@0)"));
+
+    Tab pinned = T(2); pinned.pinned = true;
+    const QJsonArray pin = Diff(QList<Tab>() << T(2), QList<Tab>() << pinned, true, true, ExtensionHostWire::Sight());
+    QCOMPARE(Said(pin), QStringLiteral("tabs.onUpdated(2,pinned,#2@0)"));
+    QCOMPARE(pin.at(0).toObject().value(QStringLiteral("args")).toArray().at(1).toObject().value(QStringLiteral("pinned")).toBool(), true);
+    QCOMPARE(Said(Diff(QList<Tab>() << pinned, QList<Tab>() << T(2), true, true, ExtensionHostWire::Sight::All())),
+             QStringLiteral("tabs.onUpdated(2,pinned,#2@0)"));
+    Tab front = T(2); front.pinned = true;
+    QCOMPARE(Said(Diff(QList<Tab>() << T(1) << T(2), QList<Tab>() << front << T(1), true, true, ExtensionHostWire::Sight::All())),
+             QStringLiteral("tabs.onMoved(1,fromIndex+toIndex+windowId) tabs.onUpdated(2,pinned,#2@0)"));
 }
 
 void tst_extensionhostwire::whereATabSitsIsNoChangeOfTheTab(){

@@ -107,6 +107,8 @@ private slots:
     void cardsAnswerTheMouseOnlyWhereTheyAreDrawn();
     void closeButtonKeepsTheCardItHangsOn_data();
     void closeButtonKeepsTheCardItHangsOn();
+    void pinningKeepsThePointerOnTheTab();
+    void pinningSlidesTheCardFromItsPlace();
     void recursivePrimaryTracksTheDisplayedPage_data();
     void recursivePrimaryTracksTheDisplayedPage();
     void upADirectoryFromWhereTheChosenTabsAre();
@@ -130,6 +132,12 @@ private slots:
     void plainStyleShowsWhatIsBehindAThroughATranslucentWindow();
     void plainStyleHoldsAsManyCardsAsFlatStyle();
     void plainStyleCoversThePageOnlyBehindNodes();
+    void pinnedCardsShareACellAndTheRestFollow();
+    void aRunPastOneCellGoesOnAtTheTopOfTheNext();
+    void aLoneTileCardTakesTheWholeWidth();
+    void theLastTitleCanBeScrolledToPastPinnedCells();
+    void aCardMovedToByKeyIsOnTheScreenWithItsTitle_data();
+    void aCardMovedToByKeyIsOnTheScreenWithItsTitle();
     void plainStyleFillsTheBoxAndRoundsItsCorners();
     void plainStyleCutsALongTitleOnceWithAnEllipsis();
     void plainStyleKeepsTheRingOnTheSmallestCard();
@@ -231,6 +239,176 @@ void tst_gadgetsframe::plainStyleHoldsAsManyCardsAsFlatStyle(){
         QCOMPARE(layout(QStringLiteral("PlainStyle"), zoom), flat);
     }
     table->m_CurrentThumbnailZoomFactor = 1.0f;
+    UseStyle(QStringLiteral("FlatStyle"));
+}
+
+void tst_gadgetsframe::pinnedCardsShareACellAndTheRestFollow(){
+    UseStyle(QStringLiteral("PlainStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    auto *root = MakeDirectory(24);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    for(int i = 0; i < 3; i++) folder->GetChildAt(i)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(5));
+    QVERIFY(table->m_TileColumns * table->m_TileLines >= 3);
+
+    for(int i = 0; i < 3; i++){
+        QVERIFY(table->IsTileCard(i));
+        QCOMPARE(table->SlotOfCard(i), 0);
+    }
+    QVERIFY(!table->IsTileCard(3));
+    QCOMPARE(table->SlotOfCard(3), 1);
+    QCOMPARE(table->CardSlotCount(), 22);
+    QCOMPARE(table->CardOfSlot(1), 3);
+
+    const auto rect = [table](int i){ return table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i);};
+    const qreal width = table->m_CurrentThumbnailWidth;
+    const qreal height = table->m_CurrentThumbnailHeight;
+    QVERIFY(table->m_CurrentThumbnailColumnCount > 1);
+    const QRectF cell(rect(3).topLeft() - QPointF(width, 0), QSizeF(width, height));
+    for(int i = 0; i < 3; i++) QVERIFY(cell.contains(rect(i)));
+    QCOMPARE(rect(1).top(), rect(0).top());
+    QVERIFY(rect(1).left() > rect(0).left());
+    if(table->m_TileLines > 1) QVERIFY(rect(0).top() > cell.top());
+
+    const int columns = table->m_CurrentThumbnailColumnCount;
+    QVERIFY(columns < table->CardSlotCount());
+    table->SetHoveredItem(0);
+    table->ThumbList_MoveToLowerItem();
+    QCOMPARE(table->m_HoveredItemIndex, table->CardOfSlot(columns));
+    table->Deactivate();
+    delete table;
+    delete root;
+}
+
+void tst_gadgetsframe::aRunPastOneCellGoesOnAtTheTopOfTheNext(){
+    UseStyle(QStringLiteral("PlainStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    auto *probe = MakeDirectory(2);
+    probe->GetChildAt(0)->ToViewNode()->GetChildAt(0)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(probe->GetChildAt(0)->ToViewNode()->GetChildAt(1));
+    const int room = table->m_TileColumns * table->m_TileLines;
+    table->Deactivate();
+
+    auto *root = MakeDirectory(room + 2);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    for(int i = 0; i <= room; i++) folder->GetChildAt(i)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(room + 1));
+    QCOMPARE(table->m_TileColumns * table->m_TileLines, room);
+    QCOMPARE(table->SlotOfCard(room - 1), 0);
+    QCOMPARE(table->SlotOfCard(room), 1);
+    QCOMPARE(table->SlotOfCard(room + 1), 2);
+    const auto rect = [table](int i){ return table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i);};
+    QVERIFY(table->m_CurrentThumbnailColumnCount > 2);
+    QCOMPARE(rect(room).top(), rect(0).top());
+    QCOMPARE(rect(room).size(), rect(0).size());
+    table->Deactivate();
+    delete table;
+    delete root;
+    delete probe;
+}
+
+void tst_gadgetsframe::aLoneTileCardTakesTheWholeWidth(){
+    UseStyle(QStringLiteral("PlainStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    auto *root = MakeDirectory(4);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    folder->GetChildAt(0)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(1));
+    QVERIFY(table->m_TileColumns > 1);
+    const auto rect = [table](int i){ return table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i);};
+    const QRectF cell = table->CellRect(0);
+    QCOMPARE(rect(0).left(), cell.left());
+    QCOMPARE(rect(0).width(), cell.width());
+    QCOMPARE(rect(0).height(), floor(cell.height() / table->m_TileLines));
+    table->Deactivate();
+    delete table;
+    delete root;
+}
+
+void tst_gadgetsframe::theLastTitleCanBeScrolledToPastPinnedCells(){
+    UseStyle(QStringLiteral("GlassStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    auto *root = MakeDirectory(160);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    for(int i = 0; i < 150; i++) folder->GetChildAt(i)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(155));
+    const int titles = table->NodeTitleCountInScreen();
+    const int count = table->m_DisplayThumbnails.length();
+    QVERIFY(titles > 0 && count > titles);
+    QVERIFY(table->TitleScroll(table->MaxScroll()) >= count - titles - 1e-6);
+    for(qreal item : {0.0, 7.5, 33.25, 150.0})
+        QVERIFY(qAbs(table->TitleScroll(table->ScrollOfTitle(item)) - item) < 1e-6);
+    table->Deactivate();
+    delete table;
+    delete root;
+    UseStyle(QStringLiteral("FlatStyle"));
+}
+
+void tst_gadgetsframe::aCardMovedToByKeyIsOnTheScreenWithItsTitle_data(){
+    QTest::addColumn<QSize>("screen");
+    QTest::newRow("short") << QSize(1280, 360);
+    QTest::newRow("tall") << QSize(900, 1080);
+}
+
+void tst_gadgetsframe::aCardMovedToByKeyIsOnTheScreenWithItsTitle(){
+    QFETCH(QSize, screen);
+    UseStyle(QStringLiteral("GlassStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(screen)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(screen));
+    auto *root = MakeDirectory(110);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    for(int i = 0; i < 100; i++) folder->GetChildAt(i)->ToViewNode()->SetPinned(true);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(105));
+    table->SetHoveredItem(0);
+    table->SetScroll(0.0);
+    QVERIFY(table->m_TileColumns * table->m_TileLines > 1);
+    const int titles = table->NodeTitleCountInScreen();
+    const int columns = table->m_CurrentThumbnailColumnCount;
+    int fitting = 0;
+    for(int step = 0; step < 8; step++){
+        table->ThumbList_MoveToLowerItem();
+        const int index = table->m_HoveredItemIndex;
+        const QRectF card = table->ComputeRect(static_cast<const Thumbnail*>(nullptr), index);
+        const QRectF title = table->ComputeRect(static_cast<const NodeTitle*>(nullptr), index);
+        QVERIFY2(card.top() >= 0 && card.bottom() <= screen.height() && title.top() >= 0,
+                 qPrintable(QStringLiteral("step %1 card %2-%3 title %4")
+                            .arg(step).arg(card.top()).arg(card.bottom()).arg(title.top())));
+        const int line = table->SlotOfCard(index) / columns * columns;
+        if(table->CardOfSlot(line + columns) - table->CardOfSlot(line) <= titles){
+            ++fitting;
+            QVERIFY2(title.bottom() <= screen.height(),
+                     qPrintable(QStringLiteral("step %1 title %2-%3").arg(step).arg(title.top()).arg(title.bottom())));
+        }
+    }
+    if(screen.height() > 1000) QVERIFY(fitting > 0);
+    table->Deactivate();
+    delete table;
+    delete root;
     UseStyle(QStringLiteral("FlatStyle"));
 }
 
@@ -2556,4 +2734,80 @@ void tst_gadgetsframe::aClockStartedTwiceCountsEachFrameOnce(){
 }
 
 QTEST_MAIN(tst_gadgetsframe)
+void tst_gadgetsframe::pinningKeepsThePointerOnTheTab(){
+    class PinTable : public GraphicsTableView {
+    public:
+        Node *hoveredNode() const { return GetHoveredNode(); }
+        void hover(Node *nd){
+            for(int i = 0; i < m_DisplayThumbnails.length(); i++)
+                if(m_DisplayThumbnails[i]->GetNode() == nd) SetHoveredItem(i);
+        }
+        Node *shownAt(int i) const { return m_DisplayThumbnails[i]->GetNode(); }
+    };
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new PinTable;
+    scene.addItem(table);
+    table->Resize(SCREEN);
+    auto *root = MakeDirectory(3);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    Node *last = folder->GetChildAt(2);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(0));
+
+    table->hover(last);
+    QCOMPARE(table->hoveredNode(), last);
+    QVERIFY(table->ThumbList_TogglePinNode());
+    QVERIFY(last->IsPinned());
+    QCOMPARE(table->shownAt(0), last);
+    QCOMPARE(table->hoveredNode(), last);
+
+    QVERIFY(table->ThumbList_TogglePinNode());
+    QVERIFY(!last->IsPinned());
+    QCOMPARE(table->hoveredNode(), last);
+    delete table;
+    delete root;
+}
+
+void tst_gadgetsframe::pinningSlidesTheCardFromItsPlace(){
+    class PinTable : public GraphicsTableView {
+    public:
+        void hover(Node *nd){
+            for(int i = 0; i < m_DisplayThumbnails.length(); i++)
+                if(m_DisplayThumbnails[i]->GetNode() == nd) SetHoveredItem(i);
+        }
+        Thumbnail *thumb(Node *nd) const {
+            for(auto *item : m_DisplayThumbnails) if(item->GetNode() == nd) return item;
+            return nullptr;
+        }
+    };
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new PinTable;
+    scene.addItem(table);
+    table->Resize(SCREEN);
+    auto *root = MakeDirectory(3);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    Node *last = folder->GetChildAt(2);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(0));
+    auto *animation = table->findChild<QVariantAnimation*>(QStringLiteral("foldAnimation"));
+    QVERIFY(animation);
+
+    for(bool pin : { true, false }){
+        const QRectF was = table->thumb(last)->boundingRect();
+        table->hover(last);
+        QVERIFY(table->ThumbList_TogglePinNode());
+        QCOMPARE(last->IsPinned(), pin);
+        QCOMPARE(animation->state(), QAbstractAnimation::Running);
+        animation->setCurrentTime(0);
+        QCOMPARE(table->thumb(last)->boundingRect(), was);
+        animation->setCurrentTime(animation->duration());
+        QVERIFY(animation->state() != QAbstractAnimation::Running);
+        QVERIFY(table->thumb(last)->boundingRect() != was);
+    }
+    delete table;
+    delete root;
+}
+
 #include "tst_gadgetsframe.moc"

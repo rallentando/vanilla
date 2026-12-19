@@ -861,6 +861,7 @@ namespace {
             const QString title = vn->GetTitle();
             tab[QStringLiteral("node")] = QString::number(vn->GetSerial());
             tab[QStringLiteral("closed")] = TreeBank::IsTrash(vn);
+            tab[QStringLiteral("pinned")] = vn->IsPinned() && !TreeBank::IsTrash(vn);
             tab[QStringLiteral("pending")] = PendingCloses.value(vn->GetSerial()) > 0;
             tab[QStringLiteral("seen")] = vn->GetLastAccessDate().toString(Qt::ISODate);
             tab[QStringLiteral("icon")] = !Application::GetIcon(url).isNull();

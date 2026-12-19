@@ -4,6 +4,8 @@
 
 #include "graphicstableview.hpp"
 
+#include <tuple>
+
 #include <QCursor>
 #include <QGraphicsView>
 
@@ -453,6 +455,8 @@ void GraphicsTableView::CollectNodes(Node *nd){
         }
     }
 
+    LayoutCardSlots();
+
     m_PrimaryItemIndex = -1;
     Node *primaryNode = nd;
     if((type == Recursive || type == Foldable) && m_DisplayType == ViewTree){
@@ -527,7 +531,7 @@ void GraphicsTableView::CollectNodes(Node *nd){
 
     if(m_HoveredItemIndex == -1){
         SetHoveredItem(m_PrimaryItemIndex);
-        SetScrollToItem(m_PrimaryItemIndex);
+        SetScroll(ScrollForCard(m_PrimaryItemIndex));
     } else if(m_CurrentNode != nd){
         SetScrollToItem(m_CurrentScroll);
     } else {
@@ -584,6 +588,7 @@ void GraphicsTableView::LetGoOf(const QSet<Node*> &going, Node *formerParent){
     const int shown = m_DisplayThumbnails.length() + m_DisplayNodeTitles.length();
     m_DisplayThumbnails.removeIf([&dead](Thumbnail *t){ return dead.contains(t);});
     m_DisplayNodeTitles.removeIf([&dead](NodeTitle *t){ return dead.contains(t);});
+    LayoutCardSlots();
     const bool displayed = shown != m_DisplayThumbnails.length() + m_DisplayNodeTitles.length();
 
     if(displayed || moved){
@@ -642,6 +647,7 @@ bool GraphicsTableView::DeleteNodes(NodeList list){
     }
     m_DisplayThumbnails.clear();
     m_DisplayNodeTitles.clear();
+    LayoutCardSlots();
 
     Node *backup = m_CurrentNode;
     m_CurrentNode = nullptr;
@@ -960,9 +966,15 @@ void GraphicsTableView::SetHoveredItem(int index){
 }
 
 void GraphicsTableView::SetHoveredItem(Thumbnail *thumb){
-    if(m_CloseButton) m_CloseButton->SetItem(thumb);
-    if(m_CloneButton) m_CloneButton->SetItem(thumb);
-    if(m_SoundButton) m_SoundButton->SetItem(thumb);
+    if(thumb && IsTileCard(m_DisplayThumbnails.indexOf(thumb))){
+        if(m_CloseButton) m_CloseButton->UnsetItem();
+        if(m_CloneButton) m_CloneButton->UnsetItem();
+        if(m_SoundButton) m_SoundButton->UnsetItem();
+    } else {
+        if(m_CloseButton) m_CloseButton->SetItem(thumb);
+        if(m_CloneButton) m_CloneButton->SetItem(thumb);
+        if(m_SoundButton) m_SoundButton->SetItem(thumb);
+    }
     SetHoveredItem(m_DisplayThumbnails.indexOf(thumb));
 }
 
@@ -1160,19 +1172,125 @@ QSizeF GraphicsTableView::Size(){
     return m_Size;
 }
 
-QRectF GraphicsTableView::ComputeRect(const Thumbnail *thumb, const int index) const {
-    Q_UNUSED(thumb)
-    if(index == -1) return QRectF();
+QRectF GraphicsTableView::CellRect(int slot) const {
     const int dpi = m_TreeBank ? m_TreeBank->logicalDpiY() : DeviceScale::BaseDpi;
-    return QRectF(DeviceScale::FromDpi(DISPLAY_PADDING_LEFT, dpi) + (index % m_CurrentThumbnailColumnCount) * m_CurrentThumbnailWidth,
+    return QRectF(DeviceScale::FromDpi(DISPLAY_PADDING_LEFT, dpi) + (slot % m_CurrentThumbnailColumnCount) * m_CurrentThumbnailWidth,
                   DeviceScale::FromDpi(DISPLAY_PADDING_Y, dpi)
                   + (HasHeader() ? DeviceScale::FromDpi(GADGETS_HEADER_HEIGHT, dpi) : 0)
-                  + (index / m_CurrentThumbnailColumnCount) * m_CurrentThumbnailHeight
+                  + (slot / m_CurrentThumbnailColumnCount) * m_CurrentThumbnailHeight
                   - round(m_CurrentScroll
                           / m_CurrentThumbnailColumnCount
                           * m_CurrentThumbnailHeight),
                   m_CurrentThumbnailWidth,
                   m_CurrentThumbnailHeight);
+}
+
+QRectF GraphicsTableView::ComputeRect(const Thumbnail *thumb, const int index) const {
+    Q_UNUSED(thumb)
+    if(index == -1) return QRectF();
+    const int slot = SlotOfCard(index);
+    const QRectF cell = CellRect(slot);
+    const int tile = m_CardTile.value(index, -1);
+    if(tile < 0) return cell;
+    return Theme::TileRect(cell, m_TileColumns, m_TileLines,
+                           m_SlotTileCount.value(slot, m_TileColumns * m_TileLines), tile);
+}
+
+static void CellTileGrid(const GraphicsTableView *gtv, int width, int height, int &columns, int &lines){
+    Theme::TileGrid(QSizeF(width, height),
+                    QSizeF(gtv->ScaleByDevice(PINNED_CARD_TILE_MIN_WIDTH),
+                           gtv->ScaleByDevice(PINNED_CARD_TILE_MIN_HEIGHT)),
+                    columns, lines);
+}
+
+static void CardCells(const QList<Thumbnail*> &cards, int capacity,
+                      QVector<int> &cardSlot, QVector<int> &cardTile, QVector<int> &slotFirst){
+    cardSlot.clear();
+    cardTile.clear();
+    slotFirst.clear();
+    const int len = cards.length();
+    bool any = false;
+    for(int i = 0; i < len && !any; i++)
+        any = cards[i]->GetNode()->IsPinned();
+    if(!any) return;
+
+    cardSlot.resize(len);
+    cardTile.resize(len);
+    int slot = -1;
+    int tile = -1;
+    Node *runParent = nullptr;
+    for(int i = 0; i < len; i++){
+        Node *nd = cards[i]->GetNode();
+        if(nd->IsPinned()){
+            if(tile >= 0 && tile < capacity - 1 && nd->GetParent() == runParent){
+                tile++;
+            } else {
+                slot++;
+                tile = 0;
+                slotFirst << i;
+            }
+            runParent = nd->GetParent();
+            cardTile[i] = tile;
+        } else {
+            slot++;
+            tile = -1;
+            runParent = nullptr;
+            slotFirst << i;
+            cardTile[i] = -1;
+        }
+        cardSlot[i] = slot;
+    }
+}
+
+void GraphicsTableView::LayoutCardSlots(){
+    CellTileGrid(this, m_CurrentThumbnailWidth, m_CurrentThumbnailHeight, m_TileColumns, m_TileLines);
+    CardCells(m_DisplayThumbnails, m_TileColumns * m_TileLines,
+              m_CardSlot, m_CardTile, m_SlotFirstCard);
+    m_SlotTileCount.clear();
+    if(m_CardSlot.isEmpty()) return;
+    m_SlotTileCount.fill(m_TileColumns * m_TileLines, m_SlotFirstCard.length());
+    for(int slot = 0; slot < m_SlotFirstCard.length(); slot++){
+        const int first = m_SlotFirstCard[slot];
+        if(m_CardTile[first] < 0) continue;
+        const bool continued = first > 0 && m_CardTile[first - 1] >= 0
+            && m_DisplayThumbnails[first - 1]->GetNode()->GetParent()
+               == m_DisplayThumbnails[first]->GetNode()->GetParent();
+        if(continued) continue;
+        m_SlotTileCount[slot] = CardOfSlot(slot + 1) - first;
+    }
+}
+
+int GraphicsTableView::CardSlotCount() const {
+    return m_CardSlot.isEmpty() ? m_DisplayThumbnails.length() : m_SlotFirstCard.length();
+}
+
+int GraphicsTableView::SlotOfCard(int index) const {
+    if(m_CardSlot.isEmpty() || index < 0) return index;
+    if(index >= m_CardSlot.length()) return CardSlotCount() + index - m_CardSlot.length();
+    return m_CardSlot[index];
+}
+
+int GraphicsTableView::CardOfSlot(int slot) const {
+    if(m_CardSlot.isEmpty() || slot < 0) return slot;
+    if(slot >= m_SlotFirstCard.length()) return m_CardSlot.length() + slot - m_SlotFirstCard.length();
+    return m_SlotFirstCard[slot];
+}
+
+qreal GraphicsTableView::ScrollOfTitle(qreal item) const {
+    if(m_CardSlot.isEmpty()) return item;
+    if(item <= 0) return 0.0;
+    const int whole = static_cast<int>(floor(item));
+    const int slot = SlotOfCard(whole);
+    const int from = CardOfSlot(slot);
+    const int to = CardOfSlot(slot + 1);
+    return slot + (to > from ? (item - from) / (to - from) : 0.0);
+}
+
+qreal GraphicsTableView::TitleScroll(qreal scroll) const {
+    if(m_CardSlot.isEmpty()) return scroll;
+    const int whole = static_cast<int>(floor(scroll));
+    const int from = CardOfSlot(whole);
+    return from + (scroll - whole) * (CardOfSlot(whole + 1) - from);
 }
 
 QRectF GraphicsTableView::ComputeRect(const NodeTitle *title, const int index) const {
@@ -1190,7 +1308,7 @@ QRectF GraphicsTableView::ComputeRect(const NodeTitle *title, const int index) c
                   DeviceScale::FromDpi(DISPLAY_PADDING_Y, dpi)
                   + (HasHeader() ? DeviceScale::FromDpi(GADGETS_HEADER_HEIGHT, dpi) : 0)
                   + height * index
-                  - round(m_CurrentScroll * height),
+                  - round(TitleScroll(m_CurrentScroll) * height),
 
                   m_Size.width()
                   - paddingLeft
@@ -1208,6 +1326,11 @@ void GraphicsTableView::RelocateContents(){
          m_CurrentThumbnailLineCount,
          m_CurrentThumbnailWidth,
          m_CurrentThumbnailHeight);
+    if(!m_CardSlot.isEmpty()){
+        int columns, lines;
+        CellTileGrid(this, m_CurrentThumbnailWidth, m_CurrentThumbnailHeight, columns, lines);
+        if(columns != m_TileColumns || lines != m_TileLines) LayoutCardSlots();
+    }
 }
 
 void GraphicsTableView::RelocateScrollBar(){
@@ -1258,15 +1381,6 @@ void GraphicsTableView::SetSelectedByIndex(int i){
 
     m_DisplayNodeTitles[i]->setSelected(true);
     AppendToSelection(m_DisplayNodeTitles[i]->GetNode());
-}
-
-void GraphicsTableView::SetSelectionRange(Node *from, Node *to){
-    bool inRange = false;
-    for(int i = 0; i < m_DisplayThumbnails.length(); i++){
-        if(m_DisplayThumbnails[i]->GetNode() == from) inRange = true;
-        if(inRange) SetSelectedByIndex(i);
-        if(m_DisplayThumbnails[i]->GetNode() == to) break;
-    }
 }
 
 void GraphicsTableView::SetSelectionRange(Thumbnail* thumb){
@@ -1343,9 +1457,9 @@ bool GraphicsTableView::MoveTo(bool basedOnScroll, std::function<int(int, int)> 
     ClearScrollIndicatorSelection();
 
     if(basedOnScroll)
-        Scroll(m_HoveredItemIndex - m_TargetScroll);
+        Scroll(SlotOfCard(m_HoveredItemIndex) - m_TargetScroll);
     else
-        ScrollToItem(m_HoveredItemIndex);
+        Scroll(ScrollForCard(m_HoveredItemIndex) - m_TargetScroll);
 
     return true;
 }
@@ -1360,7 +1474,8 @@ bool GraphicsTableView::SelectTo(std::function<void()> move){
 }
 
 bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
-                                   std::function<int(Thumbnail*, int, int)> compute){
+                                   std::function<int(Thumbnail*, int, int)> compute,
+                                   bool byLine){
     if(!m_CurrentNode ||
        !IsDisplayingViewNode() ||
        m_NodesRegister.isEmpty()){
@@ -1414,7 +1529,16 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
     int cur = thumbs.indexOf(neighbor);
     int len = thumbs.length();
 
-    int insertPoint = compute(neighbor, cur, len);
+    int insertPoint;
+    QVector<int> cardSlot, cardTile, slotFirst;
+    if(byLine) CardCells(thumbs, m_TileColumns * m_TileLines, cardSlot, cardTile, slotFirst);
+    if(!slotFirst.isEmpty()){
+        const int cells = slotFirst.length();
+        const int at = compute(neighbor, cur < 0 ? cur : cardSlot[cur], cells);
+        insertPoint = at < 0 ? 0 : at >= cells ? len : slotFirst[at];
+    } else {
+        insertPoint = compute(neighbor, cur, len);
+    }
 
     Node *parent = nullptr;
     NodeList children1;
@@ -1462,9 +1586,6 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
 
     bool success = m_TreeBank->SetChildrenOrder(parent, list);
 
-    Node *from = reg.first();
-    Node *to   = reg.last();
-
     bool hasSuspended = StatusBarMessageIsSuspended();
     if(!hasSuspended) SuspendStatusBarMessage();
 
@@ -1472,17 +1593,22 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
 
     if(!hasSuspended) ResumeStatusBarMessage();
 
+    const QSet<Node*> regSet(reg.begin(), reg.end());
+    QList<int> moved;
+    for(int i = 0; i < m_DisplayThumbnails.length(); i++)
+        if(regSet.contains(m_DisplayThumbnails[i]->GetNode())) moved << i;
+
     if(success){
-        SetHoveredItem(insertPoint);
+        SetHoveredItem(moved.isEmpty() ? insertPoint : moved.first());
         ClearScrollIndicatorSelection();
 
         if(basedOnScroll)
-            Scroll(m_HoveredItemIndex - m_TargetScroll);
+            Scroll(SlotOfCard(m_HoveredItemIndex) - m_TargetScroll);
         else
-            ScrollToItem(m_HoveredItemIndex);
+            Scroll(ScrollForCard(m_HoveredItemIndex) - m_TargetScroll);
     }
 
-    SetSelectionRange(from, to);
+    foreach(int i, moved) SetSelectedByIndex(i);
     return true;
 }
 
@@ -1991,7 +2117,7 @@ bool GraphicsTableView::ThumbList_RefreshNoScroll(){
     qreal scroll = m_CurrentScroll;
     bool hovered = m_HoveredItemIndex != -1;
 
-    if(!hovered) m_HoveredItemIndex = static_cast<int>(scroll);
+    if(!hovered) m_HoveredItemIndex = CardOfSlot(static_cast<int>(scroll));
 
     SetCurrent(m_CurrentNode);
 
@@ -2200,7 +2326,7 @@ bool GraphicsTableView::ThumbList_DeleteRightNode(){
         for(int i = m_HoveredItemIndex + 1; i < m_DisplayThumbnails.length(); i++){
             list << m_DisplayThumbnails[i]->GetNode();
         }
-        return DeleteNodes(list);
+        return DeleteNodesTogether(list);
     }
     return false;
 }
@@ -2216,7 +2342,7 @@ bool GraphicsTableView::ThumbList_DeleteLeftNode(){
             list << m_DisplayThumbnails[i]->GetNode();
         }
         SetInPlaceNotifierContent(nullptr);
-        return DeleteNodes(list);
+        return DeleteNodesTogether(list);
     }
     return false;
 }
@@ -2241,6 +2367,11 @@ bool GraphicsTableView::ThumbList_DeleteOtherNode(){
             if(nd != hovered) list << nd;
         }
     }
+    return DeleteNodesTogether(list);
+}
+
+bool GraphicsTableView::DeleteNodesTogether(NodeList list){
+    if(m_DisplayType != TrashTree) list = Node::DropPinned(list);
     if(list.isEmpty()) return false;
     return DeleteNodes(list);
 }
@@ -2606,6 +2737,68 @@ bool GraphicsTableView::ThumbList_CopyNodeTitle(){
     return false;
 }
 
+NodeList GraphicsTableView::PinTargets(){
+    NodeList list;
+    if(!m_CurrentNode || !IsDisplayingViewNode() || m_DisplayType == TrashTree) return list;
+    if(!m_NodesRegister.isEmpty()){
+        list = QSet<Node*>(m_NodesRegister.begin(), m_NodesRegister.end()).values();
+        SortNodesByDisplayOrder(list);
+    } else if(Node *nd = GetHoveredNode()){
+        list << nd;
+    }
+    list.removeIf([](Node *nd){ return !nd->HoldsView();});
+    return list;
+}
+
+void GraphicsTableView::RefreshSliding(const std::function<void()> &change){
+    FinishFoldAnimation();
+    QHash<QGraphicsItem*, QRectF> oldRects;
+    auto capture = [&](const auto &items){
+        for(auto *item : items)
+            oldRects.insert(item, item->boundingRect().translated(item->pos()));
+    };
+    capture(m_DisplayThumbnails);
+    capture(m_DisplayNodeTitles);
+
+    change();
+    ThumbList_RefreshNoScroll();
+    if(!isVisible()) return;
+
+    const QRectF viewport(QPointF(), Size());
+    auto slide = [&](const auto &items){
+        for(auto *item : items){
+            const auto it = oldRects.constFind(item);
+            if(it == oldRects.constEnd()) continue;
+            const QRectF from = it.value();
+            const QRectF to = item->boundingRect();
+            if(from != to && (from.intersects(viewport) || to.intersects(viewport)))
+                m_FoldTransitions.append({item, from, to, item->opacity(), false, false});
+        }
+    };
+    slide(m_DisplayThumbnails);
+    slide(m_DisplayNodeTitles);
+    if(m_FoldTransitions.isEmpty()) return;
+    for(const FoldTransition &entry : m_FoldTransitions)
+        static_cast<AbstractNodeItem*>(entry.item)->SetTransitionRect(entry.from);
+    m_FoldAnimation->start();
+    m_FoldAnimation->setCurrentTime(16);
+}
+
+bool GraphicsTableView::ThumbList_TogglePinNode(){
+    const NodeList list = PinTargets();
+    if(list.isEmpty()) return false;
+    const bool chosen = !m_NodesRegister.isEmpty();
+    Node *hovered = GetHoveredNode();
+    RefreshSliding([&list](){ TreeBank::TogglePinned(list);});
+    const QSet<Node*> chosenSet = chosen ? QSet<Node*>(list.begin(), list.end()) : QSet<Node*>();
+    for(int i = 0; i < m_DisplayThumbnails.length(); i++){
+        Node *nd = m_DisplayThumbnails[i]->GetNode();
+        if(nd == hovered) SetHoveredItem(i);
+        if(chosenSet.contains(nd)) SetSelectedByIndex(i);
+    }
+    return true;
+}
+
 bool GraphicsTableView::ThumbList_CopyNodeAsLink(){
     if(!m_CurrentNode || !IsDisplayingNode()) return false;
 
@@ -2715,8 +2908,19 @@ bool GraphicsTableView::ThumbList_ApplyChildrenOrder(DisplayArea area, QPointF b
     NodeList list;
     switch (area){
     case ThumbnailArea:{
+        const QPointF origin = CellRect(0).topLeft();
+        const auto cellKey = [this, origin](QPointF p){
+            const qreal w = m_CurrentThumbnailWidth, h = m_CurrentThumbnailHeight;
+            const int row = static_cast<int>(floor((p.y() - origin.y()) / h));
+            const int column = static_cast<int>(floor((p.x() - origin.x()) / w));
+            const qreal inX = p.x() - origin.x() - column * w;
+            const qreal inY = p.y() - origin.y() - row * h;
+            const int tileColumn = qBound(0, static_cast<int>(inX / (w / m_TileColumns)), m_TileColumns - 1);
+            const int tileLine = qBound(0, static_cast<int>(inY / (h / m_TileLines)), m_TileLines - 1);
+            return std::make_tuple(row, column, tileLine, tileColumn);
+        };
         std::function<bool(Thumbnail*, Thumbnail*)> lessThan =
-            [this, basepos, notOnlyOneNode]
+            [this, basepos, notOnlyOneNode, cellKey]
             (Thumbnail *t1, Thumbnail *t2) -> bool {
             QPointF p1 = t1->boundingRect().center() + t1->pos();
             QPointF p2 = t2->boundingRect().center() + t2->pos();
@@ -2724,6 +2928,12 @@ bool GraphicsTableView::ThumbList_ApplyChildrenOrder(DisplayArea area, QPointF b
             if((t1->isSelected() != t2->isSelected()) && notOnlyOneNode){
                 if(t1->isSelected()) p1 = basepos;
                 if(t2->isSelected()) p2 = basepos;
+            }
+
+            if(!m_CardSlot.isEmpty()){
+                const auto k1 = cellKey(p1), k2 = cellKey(p2);
+                if(k1 != k2) return k1 < k2;
+                return p1.x() < p2.x();
             }
 
             if(ceil((p1.y() - ContentsTop()) / m_CurrentThumbnailHeight) ==
@@ -2888,10 +3098,18 @@ int GraphicsTableView::NodeTitleCountInScreen() const {
 }
 
 qreal GraphicsTableView::MaxScroll() const {
-    return MaxScrollOf(m_DisplayThumbnails.length(),
-                       m_CurrentThumbnailColumnCount,
-                       m_CurrentThumbnailLineCount,
-                       NodeTitleCountInScreen());
+    if(m_CardSlot.isEmpty())
+        return MaxScrollOf(m_DisplayThumbnails.length(),
+                           m_CurrentThumbnailColumnCount,
+                           m_CurrentThumbnailLineCount,
+                           NodeTitleCountInScreen());
+    const int count = m_DisplayThumbnails.length();
+    const int titles = NodeTitleCountInScreen();
+    const qreal cards = MaxScrollOf(CardSlotCount(),
+                                    m_CurrentThumbnailColumnCount,
+                                    m_CurrentThumbnailLineCount, 0);
+    const qreal names = titles > 0 && count > titles ? ScrollOfTitle(count - titles) : 0.0;
+    return qMax(cards, names);
 }
 
 qreal GraphicsTableView::MinScroll() const {
@@ -3005,8 +3223,15 @@ qreal GraphicsTableView::ScrollForItem(qreal target) const {
     return target;
 }
 
-void GraphicsTableView::ScrollToItem(qreal target){
-    Scroll(ScrollForItem(target) - m_TargetScroll);
+qreal GraphicsTableView::ScrollForCard(int index) const {
+    if(m_CardSlot.isEmpty() || index < 0) return ScrollForItem(index);
+    const int columns = m_CurrentThumbnailColumnCount;
+    const qreal line = SlotOfCard(index) / columns * columns;
+    if(line <= m_CurrentScroll) return line;
+    const qreal cards = qMax(0.0, line - columns * (m_CurrentThumbnailLineCount - 1));
+    const int titles = NodeTitleCountInScreen();
+    const qreal names = titles > 0 ? qMax(0.0, ScrollOfTitle(index + 1 - titles)) : 0.0;
+    return qMax(m_CurrentScroll, qMin(line, qMax(cards, names)));
 }
 
 void GraphicsTableView::ResetTargetScroll(){
@@ -3040,8 +3265,10 @@ void GraphicsTableView::SetScroll(qreal target){
                 unit = static_cast<qreal>(m_CurrentThumbnailHeight)
                     / static_cast<qreal>(m_CurrentThumbnailColumnCount);
 
-            if(rect.left() >= GetStyle()->NodeTitleAreaRect(this).left())
+            if(rect.left() >= GetStyle()->NodeTitleAreaRect(this).left()){
                 unit = GetStyle()->NodeTitleHeight(this);
+                delta = TitleScroll(m_CurrentScroll) - TitleScroll(target);
+            }
 
             rect.setTop(rect.top() + delta * unit);
             m_SelectRect->setRect(rect);
@@ -3136,28 +3363,32 @@ bool GraphicsTableView::ThumbList_ZoomOut(){
 }
 
 bool GraphicsTableView::ThumbList_MoveToUpperItem(){
-    return MoveTo(false, [this](int cur, int len){
+    return MoveTo(false, [this](int item, int){
 
+        int cur = SlotOfCard(item);
+        int len = CardSlotCount();
         int col = m_CurrentThumbnailColumnCount;
         int index = cur - col;
         int base = (len / col * col) + cur;
 
-        if     (cur == -1)  return len - 1;
-        else if(index >= 0) return index;
-        else if((len % col) <= cur) return base - col;
-        else                return base;
+        if     (cur == -1)  return CardOfSlot(len - 1);
+        else if(index >= 0) return CardOfSlot(index);
+        else if((len % col) <= cur) return CardOfSlot(base - col);
+        else                return CardOfSlot(base);
     });
 }
 
 bool GraphicsTableView::ThumbList_MoveToLowerItem(){
-    return MoveTo(false, [this](int cur, int len){
+    return MoveTo(false, [this](int item, int){
 
+        int cur = SlotOfCard(item);
+        int len = CardSlotCount();
         int col = m_CurrentThumbnailColumnCount;
         int index = cur + col;
 
         if     (cur == -1)    return 0;
-        else if(index >= len) return cur % col;
-        else                  return index;
+        else if(index >= len) return CardOfSlot(cur % col);
+        else                  return CardOfSlot(index);
     });
 }
 
@@ -3190,7 +3421,7 @@ bool GraphicsTableView::ThumbList_MoveToPrevPage(){
         int index = cur - col * line;
 
         if(index < 0) return 0;
-        else          return index;
+        else          return CardOfSlot(index);
     });
 }
 
@@ -3201,8 +3432,8 @@ bool GraphicsTableView::ThumbList_MoveToNextPage(){
         int line = m_CurrentThumbnailLineCount;
         int index = cur + col * line;
 
-        if(index >= len) return len - 1;
-        else             return index;
+        if(index >= CardSlotCount()) return len - 1;
+        else                         return CardOfSlot(index);
     });
 }
 
@@ -3332,7 +3563,7 @@ bool GraphicsTableView::ThumbList_TransferToUpper(){
         else if(index == -1) return 0;
         else if((len % col) <= cur) return base - col + 1;
         else                 return base + 1;
-    });
+    }, true);
 }
 
 bool GraphicsTableView::ThumbList_TransferToLower(){
@@ -3346,7 +3577,7 @@ bool GraphicsTableView::ThumbList_TransferToLower(){
         else if(index == len) return index;
         else if(index >= len) return cur % col;
         else                  return index;
-    });
+    }, true);
 }
 
 bool GraphicsTableView::ThumbList_TransferToRight(){
@@ -3377,7 +3608,7 @@ bool GraphicsTableView::ThumbList_TransferToPrevPage(){
         if     (!neighbor) return 0;
         else if(index < 0) return 0;
         else               return index + 1;
-    });
+    }, true);
 }
 
 bool GraphicsTableView::ThumbList_TransferToNextPage(){
@@ -3390,7 +3621,7 @@ bool GraphicsTableView::ThumbList_TransferToNextPage(){
         if     (!neighbor)   return len;
         else if(index > len) return len;
         else                 return index;
-    });
+    }, true);
 }
 
 bool GraphicsTableView::ThumbList_TransferToFirst(){

@@ -152,8 +152,9 @@ QString FirefoxBookmarkBackup(){
         QDir bookmarksdir = bookmarklist;
         QStringList jsonlist =
             bookmarksdir.entryList(QStringList() <<
-                                   QStringLiteral("bookmarks-[0-9][0-9][0-9][0-9]-"
-                                                  "[0-9][0-9]-[0-9][0-9]_[0-9]*.json"),
+                                   QStringLiteral(
+                                       "bookmarks-[0-9][0-9][0-9][0-9]-"
+                                       "[0-9][0-9]-[0-9][0-9]_[0-9]*.json"),
                                    QDir::NoFilter, QDir::Name);
         if(!jsonlist.isEmpty())
             return bookmarklist + QStringLiteral("/") + jsonlist.takeLast();
@@ -620,9 +621,10 @@ QString WriteNetscapeHtml(ViewNode *root, int utcOffset){
 
         if(vn->HoldsView()){
             out <<
-                QStringLiteral("<DT><A HREF=\"%1\" ADD_DATE=\"%2\""
-                               " LAST_VISIT=\"%3\" LAST_MODIFIED=\"%4\">"
-                               "%5</A>\n").arg(HtmlEscape(QString::fromUtf8(vn->GetUrl().toEncoded())))
+                QStringLiteral(
+                    "<DT><A HREF=\"%1\" ADD_DATE=\"%2\""
+                    " LAST_VISIT=\"%3\" LAST_MODIFIED=\"%4\">"
+                    "%5</A>\n").arg(HtmlEscape(QString::fromUtf8(vn->GetUrl().toEncoded())))
                                           .arg(added.toSecsSinceEpoch())
                                           .arg(visited.toSecsSinceEpoch())
                                           .arg(modified.toSecsSinceEpoch())
@@ -630,9 +632,10 @@ QString WriteNetscapeHtml(ViewNode *root, int utcOffset){
         } else {
             QString folded = vn->GetFolded() ? QStringLiteral("true") : QStringLiteral("false");
             out <<
-                QStringLiteral("<DT><H3 ADD_DATE=\"%1\" LAST_VISIT=\"%2\""
-                               " LAST_MODIFIED=\"%3\" FOLDED=\"%4\">"
-                               "%5</H3>\n").arg(added.toSecsSinceEpoch())
+                QStringLiteral(
+                    "<DT><H3 ADD_DATE=\"%1\" LAST_VISIT=\"%2\""
+                    " LAST_MODIFIED=\"%3\" FOLDED=\"%4\">"
+                    "%5</H3>\n").arg(added.toSecsSinceEpoch())
                                            .arg(visited.toSecsSinceEpoch())
                                            .arg(modified.toSecsSinceEpoch())
                                            .arg(folded)

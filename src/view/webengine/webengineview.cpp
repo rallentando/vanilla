@@ -276,7 +276,7 @@ void WebEngineView::AddSpellCheckMenu(QMenu *menu){
 
 void WebEngineView::Suspend(){
     const QString setting = SuspendHiddenViews();
-    if(HiddenViewsStayActive()) return;
+    if(StaysActiveWhenHidden()) return;
     if(!page()) return;
 
     const QWebEnginePage::LifecycleState state =
@@ -287,6 +287,7 @@ void WebEngineView::Suspend(){
     QPointer<WebEngineView> self = this;
     QTimer::singleShot(0, this, [self, state](){
         if(!self || !self->page()) return;
+        if(self->StaysActiveWhenHidden()) return;
         if(self->visible()) return;
         if(self->RecentlyAudible()) return;
         if(self->IsLoading()) return;
@@ -687,7 +688,7 @@ void WebEngineView::InspectElement(){
         connect(m_Inspector->page(), &QWebEnginePage::loadFinished,
                 m_Inspector, [inspector = m_Inspector](bool ok){
                     if(!ok) return;
-                    inspector->page()->runJavaScript(QStringLiteral(
+                    inspector->page()->runJavaScript(QString::fromLatin1(
                         "(function(){\n"
                         "    var url = new URL(\"core/common/common.js\", location.href).href;\n"
                         "    var tries = 20;\n"

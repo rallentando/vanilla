@@ -221,6 +221,7 @@ ViewNode::ViewNode()
         SetLastAccessDate(current);
     }
     m_HoldView = false;
+    m_Pinned   = false;
     m_Url      = QUrl();
     m_Image    = QImage();
     m_ImageFileName = QString();
@@ -256,12 +257,20 @@ bool ViewNode::HoldsView() const {
     return m_HoldView;
 }
 
+bool ViewNode::IsPinned() const {
+    return m_HoldView && m_Pinned;
+}
+
 bool ViewNode::TitleEditable(){
     return IsDirectory();
 }
 
 void ViewNode::SetHoldView(bool b){
     m_HoldView = b;
+}
+
+void ViewNode::SetPinned(bool b){
+    m_Pinned = b;
 }
 
 ViewNode *ViewNode::MakeChild(int position){
@@ -556,19 +565,30 @@ float ViewNode::GetMediaTime(){
     return m_MediaTime;
 }
 
+QDateTime ViewNode::ResolvedDate(QDateTime &date, qint64 &raw){
+    if(raw){
+        QDate day;
+        QTime time;
+        UnpackNodeDateTime(raw, day, time);
+        date = QDateTime(day, time, m_RawDateZone);
+        raw = 0;
+    }
+    return date;
+}
+
 QDateTime ViewNode::GetCreateDate(){
     QMutexLocker locker(&m_DataMutex);
-    return m_CreateDate;
+    return ResolvedDate(m_CreateDate, m_RawDate[CreateDate]);
 }
 
 QDateTime ViewNode::GetLastUpdateDate(){
     QMutexLocker locker(&m_DataMutex);
-    return m_LastUpdateDate;
+    return ResolvedDate(m_LastUpdateDate, m_RawDate[LastUpdateDate]);
 }
 
 QDateTime ViewNode::GetLastAccessDate(){
     QMutexLocker locker(&m_DataMutex);
-    return m_LastAccessDate;
+    return ResolvedDate(m_LastAccessDate, m_RawDate[LastAccessDate]);
 }
 
 void ViewNode::SetTitle(const QString &title){
@@ -589,16 +609,49 @@ void ViewNode::SetUrl(const QUrl &u){
 void ViewNode::SetCreateDate(QDateTime dt){
     QMutexLocker locker(&m_DataMutex);
     m_CreateDate = dt;
+    m_RawDate[CreateDate] = 0;
 }
 
 void ViewNode::SetLastUpdateDate(QDateTime dt){
     QMutexLocker locker(&m_DataMutex);
     m_LastUpdateDate = dt;
+    m_RawDate[LastUpdateDate] = 0;
 }
 
 void ViewNode::SetLastAccessDate(QDateTime dt){
     QMutexLocker locker(&m_DataMutex);
     m_LastAccessDate = dt;
+    m_RawDate[LastAccessDate] = 0;
+}
+
+void ViewNode::SetRawDate(DateField field, qint64 raw, const QTimeZone &zone){
+    QMutexLocker locker(&m_DataMutex);
+    QDateTime &date = field == CreateDate ? m_CreateDate : field == LastUpdateDate ? m_LastUpdateDate : m_LastAccessDate;
+    date = QDateTime();
+    m_RawDate[field] = raw;
+    m_RawDateZone = zone;
+}
+
+bool ViewNode::IsDateUnresolved(DateField field){
+    QMutexLocker locker(&m_DataMutex);
+    return m_RawDate[field] != 0;
+}
+
+void ViewNode::DateStamps(QString &create, QString &lastUpdate, QString &lastAccess){
+    qint64 raw[3];
+    QDateTime date[3];
+    {   QMutexLocker locker(&m_DataMutex);
+        std::copy(m_RawDate, m_RawDate + 3, raw);
+        date[CreateDate] = m_CreateDate;
+        date[LastUpdateDate] = m_LastUpdateDate;
+        date[LastAccessDate] = m_LastAccessDate;
+    }
+    const auto stamp = [&](int i){
+        return raw[i] ? PackedNodeDateTimeString(raw[i]) : date[i].toString(NODE_DATETIME_FORMAT);
+    };
+    create = stamp(CreateDate);
+    lastUpdate = stamp(LastUpdateDate);
+    lastAccess = stamp(LastAccessDate);
 }
 
 void ViewNode::SetLastAccessDateToCurrent(){

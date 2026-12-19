@@ -1559,19 +1559,14 @@ QMap<QString, QList<QNetworkCookie>> NetworkController::m_HeldCookies = QMap<QSt
 QMap<QString, QList<QPointer<QObject>>> NetworkController::m_Releasing = QMap<QString, QList<QPointer<QObject>>>();
 QList<DownloadItem*> NetworkController::m_DownloadList = QList<DownloadItem*>();
 
-NetworkController::NetworkController()
-    : QObject(nullptr)
-{
+void NetworkController::Initialize(){
     LoadAllCookies();
 
     Application::ClearTemporaryDirectory();
-    QMap<QString, NetworkAccessManager*> nams = m_NetworkAccessManagerTable;
-    if(!nams.isEmpty()){
-        Download(nams.first(), BLANK_URL, EMPTY_URL, NetworkController::TemporaryDirectory, false);
+    if(!m_NetworkAccessManagerTable.isEmpty()){
+        Download(m_NetworkAccessManagerTable.first(), BLANK_URL, EMPTY_URL, NetworkController::TemporaryDirectory, false);
     }
 }
-
-NetworkController::~NetworkController(){}
 
 DownloadItem *NetworkController::Download(NetworkAccessManager *nam,
                                           const QUrl &url, const QUrl &referer,
@@ -2301,24 +2296,13 @@ bool NetworkController::LoadCookieFile(QString path){
 }
 
 void NetworkController::LoadAllCookies(){
-    QString datadir = Application::StateDirectory();
-    QString filename = Application::CookieFileName();
-    if(LoadCookieFile(datadir + filename)) return;
-
-    QDir dir = QDir(datadir);
-    QStringList list =
-        dir.entryList(Application::BackUpFileFilters(),
-                      QDir::NoFilter, QDir::Name | QDir::Reversed);
-
-    for(QString backup : std::as_const(list)){
-
-        if(!backup.endsWith(filename)) continue;
-        if(!LoadCookieFile(datadir + backup)) continue;
-
+    const QString backup = FileExchange::LoadWithBackups(
+        Application::StateDirectory(), Application::CookieFileName(),
+        Application::BackUpFileFilters(), FileExchange::Previous::Skip, LoadCookieFile);
+    if(!backup.isEmpty()){
         ModelessDialog::Information
             (tr("Restored from a backup file")+ QStringLiteral("\n[") + backup + QStringLiteral("]."),
              tr("Because of a failure to read the latest file, it was restored from a backup file."));
-        break;
     }
 }
 

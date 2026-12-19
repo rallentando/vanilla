@@ -85,6 +85,7 @@ public:
     void PinStrip();
     void UnpinStrip();
     void HoldStripReveal();
+    int TitleBarReach() const;
 public slots:
     void UpdateAllEdgeWidgets();
     void SetWindowTitle(const QString&);

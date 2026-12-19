@@ -17,13 +17,14 @@ vanilla で Chrome 拡張（Manifest V3）がどこまで動くかを、拡張�
 
 Qt WebEngine のビューのうち `QuickWebEngineView`（ディレクトリ名の `;qwev`）では、上の前提と下の表にある制限に加えて、次の制限がある。
 
-- 拡張の worker が受け取る `sender.tab.id` が本物のタブ id にならない（文書ごとの番号になる）。worker からそのタブへ送る操作（`tabs.sendMessage` など）は `No tab with id` で失敗する。Vimium では、スクロールなどページの中で済む操作は動くが、リンクのヒント（`f`）は出ない。Vimium のポップアップには「Vimium is not allowed to run on this page」と出る
+- 拡張の worker が受け取る `sender.tab.id` が本物のタブ id にならない（文書ごとの番号になる）。worker からそのタブへ送る操作（`tabs.sendMessage` など）は `No tab with id` で失敗する。Vimium では、スクロールなどページの中で済む操作は動くが、リンクのヒント（`f`）は出ない。Vimium のポップアップには「Vimium is not allowed to run on this page」と出る。Vimium の `<a-p>`（タブのピン留め）は、今のタブではなく別のタブをピン留めする
 - `sidePanel` は使えない。サイドパネルを開く拡張のボタンは、代わりにポップアップの窓を開く
 - `offscreen`・`downloads`・`identity` は使えない（`not available in this view`）。SingleFile は保存まで進まず、DeepL はログインできない
 - 休止中の worker を、ボタン・右クリックの項目・ショートカットのイベントでは起動しない。worker が休止している間は、これらのイベントはその場では届かない
 
 ## Chrome と動きが違うところ
 
+- ピン留めしたタブはフォルダごとにその中の先頭へ並ぶ。そのため、設定「拡張機能に見せるタブ」が「すべてのタブ」（既定）などのときは、`tabs.query` の一覧で `pinned: true` のタブが先頭にまとまるとは限らない
 - Qt WebEngine
   - `scripting.insertCSS` に `origin: 'USER'` を指定した CSS は、文書と、その拡張の content script が作った shadow root に適用される。ページ自身が作った shadow root の中には適用されない
   - `scripting.removeCSS` で外れるのは、入れたときと同じ `origin` を指定した CSS だけ
@@ -33,10 +34,6 @@ Qt WebEngine のビューのうち `QuickWebEngineView`（ディレクトリ名�
   - 拡張が `chrome.downloads` で保存するファイルは vanilla の保存先へ出る。「ダウンロードごとに尋ねる」の設定でも尋ねない。保存先を変えた直後は、新しくタブを開くまで前の保存先へ出ることがある
   - タブの中に埋め込まれた拡張のページ（Vimium の Vomnibar など）から worker へ送ったメッセージの `sender.tab.id` は、拡張に `scripting` の権限があるときだけ vanilla のタブの id になる。権限が無いときは WebView2 自身の id のままで、その id を `tabs` の操作に使うと `No tab with id` で失敗する
   - `window.close()` でポップアップは閉じるが、サイドパネルは閉じない
-
-## API を足す方針
-
-Chrome の仕様には追従しない。足りない API を仕様に合わせて補い続けることはしない。対応は下の表にある範囲で止めていて、残りは**実際に使う拡張で不具合が出たときに**、その拡張が要る分だけ足す（下の「足さない」に挙げたものは足さない）。
 
 ## 名前空間ごとの対応（Qt WebEngine）
 

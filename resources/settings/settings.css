@@ -33,8 +33,10 @@ body {
 }
 
 header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 1;
     height: 66px;
     flex-shrink: 0;
@@ -72,6 +74,7 @@ h1 {
 
 #layout {
     flex: 1;
+    margin-top: 66px;
     display: grid;
     grid-template-columns: minmax(200px, 1fr) minmax(0, 1100px) minmax(0, 1fr);
 }
@@ -80,12 +83,10 @@ body.wide #layout { grid-template-columns: 200px minmax(0, 1fr); }
 body.wide #main { max-width: none; }
 
 #nav {
-    position: sticky;
+    position: fixed;
     top: 66px;
-    align-self: start;
-    justify-self: start;
-    height: calc(100vh - 66px);
-    flex: none;
+    bottom: 0;
+    left: 0;
     width: 200px;
     padding: 16px 8px;
     border-right: 1px solid var(--line);
@@ -126,6 +127,7 @@ body.wide #main { max-width: none; }
 }
 
 #main {
+    grid-column: 2;
     flex: 1;
     padding: 8px 24px 48px;
     min-width: 0;
@@ -762,5 +764,6 @@ kbd {
 
 @media print {
     header, #nav, .input-toolbar, #input-toggle, #toast { display: none; }
+    #layout { margin-top: 0; }
     .binding { break-inside: avoid; }
 }

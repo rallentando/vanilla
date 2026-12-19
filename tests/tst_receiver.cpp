@@ -135,16 +135,16 @@ private slots:
         const QStringList all = Described(rows);
         QVERIFY(!all.contains(QStringLiteral("bad heading")));
         QCOMPARE(all.mid(0, 5), QStringList()
-                 << QStringLiteral("0:action:OpenLink") << QStringLiteral("0:action:DownloadLink")
-                 << QStringLiteral("0:action:CopyLinkUrl")
-                 << QStringLiteral("0:action:OpenLinkWithDefault") << QStringLiteral("0:command:Other"));
+                 << QStringLiteral("0:action:OpenLink")
+                 << QStringLiteral("0:action:OpenLinkWithDefault") << QStringLiteral("0:command:Other")
+                 << QStringLiteral("0:action:DownloadLink") << QStringLiteral("0:action:CopyLinkUrl"));
         const int imageAt = all.indexOf(QStringLiteral("1:action:OpenImage"));
         QVERIFY(imageAt > 5);
         QCOMPARE(all.mid(imageAt, 6), QStringList()
-                 << QStringLiteral("1:action:OpenImage") << QStringLiteral("1:action:DownloadImage")
-                 << QStringLiteral("1:action:CopyImage") << QStringLiteral("1:action:CopyImageUrl")
-                 << QStringLiteral("1:action:OpenImageWithDefault")
-                 << QStringLiteral("1:command:Other"));
+                 << QStringLiteral("1:action:OpenImage")
+                 << QStringLiteral("1:action:OpenImageWithDefault") << QStringLiteral("1:command:Other")
+                 << QStringLiteral("1:action:DownloadImage")
+                 << QStringLiteral("1:action:CopyImage") << QStringLiteral("1:action:CopyImageUrl"));
         QVERIFY(all.indexOf(QStringLiteral("0:action:CopyLinkHtml")) > 5);
         QVERIFY(all.indexOf(QStringLiteral("0:action:CopyLinkHtml")) < imageAt);
         QVERIFY(all.indexOf(QStringLiteral("1:action:CopyImageHtml")) > imageAt + 5);
@@ -196,9 +196,11 @@ private slots:
         media.media = MenuSchema::Default(QStringLiteral("MediaMenu"));
         const QStringList played = Described(Receiver::TargetRows(player, media, QString()));
         QVERIFY(played.filter(QRegularExpression(QStringLiteral("^1:"))).isEmpty());
-        QCOMPARE(played.mid(0, 4), QStringList()
+        QCOMPARE(played.mid(0, 8), QStringList()
                  << QStringLiteral("3:action:ToggleMediaPlayPause") << QStringLiteral("3:action:ToggleMediaMute")
-                 << QStringLiteral("3:action:ToggleMediaLoop") << QStringLiteral("3:action:OpenMedia"));
+                 << QStringLiteral("3:action:ToggleMediaLoop") << QStringLiteral("3:action:OpenMedia")
+                 << QStringLiteral("3:action:OpenMediaWithDefault") << QStringLiteral("3:command:Other")
+                 << QStringLiteral("3:action:DownloadMedia") << QStringLiteral("3:action:CopyMediaUrl"));
         QVERIFY(played.contains(QStringLiteral("3:action:OpenMediaOnRootBackground")));
         QVERIFY(played.contains(QStringLiteral("3:action:ToggleMediaMute")));
         QVERIFY(played.contains(QStringLiteral("3:action:ToggleMediaControls")));
@@ -244,7 +246,7 @@ private slots:
                  << QStringLiteral("5:action:OpenNode") << QStringLiteral("5:action:OpenNodeOnNewWindow")
                  << QStringLiteral("5:action:OpenNodeWithDefault") << QStringLiteral("5:command:Other")
                  << QStringLiteral("5:action:RenameNode") << QStringLiteral("5:action:CopyNodeUrl")
-                 << QStringLiteral("5:action:ReloadNode"));
+                 << QStringLiteral("5:action:TogglePinNode"));
         QVERIFY(all.contains(QStringLiteral("5:action:DeleteRightNode")));
         QVERIFY(all.indexOf(QStringLiteral("5:action:DeleteNode")) > all.indexOf(QStringLiteral("5:action:DeleteRightNode")));
         QVERIFY(all.contains(QStringLiteral("5:action:CopyNodeUrl")));
@@ -819,6 +821,76 @@ private slots:
         QCOMPARE(r->WebRows(QStringLiteral("reload"), page).length(), 1);
         QCOMPARE(r->WebRows(page.toString(), QUrl()).length(), 2);
         QCOMPARE(r->WebRows(QStringLiteral("about:blank"), QUrl(QStringLiteral("about:blank"))).length(), 2);
+    }
+
+    void aWaitingWindowIsMadeAtTheFirstShowOverTheField(){
+        MainWindow window(959, QPoint(0, 0));
+        window.resize(760, 560);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        TreeBank *bank = window.GetTreeBank();
+        Receiver *r = bank->GetReceiver();
+        QObject::disconnect(r, nullptr, bank, nullptr);
+        if(r->isWindow()) QSKIP("the receiver is a window by the settings");
+
+        r->Purge();
+        QVERIFY(!r->isWindow());
+        QVERIFY(r->IsPurged());
+
+        QWidget *bar = new QWidget(&window);
+        bar->setGeometry(0, 0, 760, 560);
+        bar->show();
+        QLineEdit *field = new QLineEdit(bar);
+        field->setGeometry(100, 40, 300, 26);
+        field->show();
+        struct FirstShow : QObject {
+            int seen = -1;
+            bool eventFilter(QObject *o, QEvent *e) override {
+                if(e->type() == QEvent::Show && seen < 0)
+                    seen = static_cast<QWidget*>(o)->isWindow() ? 1 : 0;
+                return false;
+            }
+        } first;
+        r->installEventFilter(&first);
+        r->OpenAtField(field);
+        r->removeEventFilter(&first);
+        QVERIFY(r->isVisible());
+        QCOMPARE(first.seen, 1);
+        QCOMPARE(r->parentWidget(), static_cast<QWidget*>(&window));
+        QVERIFY(!r->m_RejoinAfterHide);
+        const QRect line(r->m_LineEdit->mapToGlobal(QPoint(0, 0)), r->m_LineEdit->size());
+        const QRect at(field->mapToGlobal(QPoint(0, 0)), field->size());
+        QCOMPARE(line.topLeft(), at.topLeft());
+
+        r->hide();
+        QTest::qWait(50);
+        QVERIFY(r->isWindow());
+        QVERIFY(r->internalWinId());
+        struct WinIds : QObject {
+            int changed = 0;
+            bool eventFilter(QObject *, QEvent *e) override {
+                if(e->type() == QEvent::WinIdChange) changed++;
+                return false;
+            }
+        } ids;
+        r->installEventFilter(&ids);
+        r->Purge();
+        r->removeEventFilter(&ids);
+        QCOMPARE(ids.changed, 0);
+        QVERIFY(r->isWindow());
+        r->Join();
+        QVERIFY(!r->isWindow());
+
+        r->Purge();
+        QVERIFY(r->IsPurged());
+        QVERIFY(!r->isWindow());
+        r->Join();
+        QVERIFY(!r->IsPurged());
+        r->OpenCommand();
+        QVERIFY(r->isVisible());
+        QVERIFY(!r->isWindow());
+        QCOMPARE(r->parentWidget(), static_cast<QWidget*>(bank));
+        r->hide();
     }
 
     void overTheFieldItIsTheAddressBar(){
@@ -1947,7 +2019,7 @@ private slots:
             return Receiver::RowActions(Row{ source, kind, QString(), QString(), text, 0 });
         };
         const auto list = [](std::initializer_list<Action> actions){ return QVector<Action>(actions); };
-        QCOMPARE(of(Row::Tabs, Row::OpenTab, QString()), list({ Action::Take, Action::CloseTab, Action::CopyAddress, Action::OpenCard }));
+        QCOMPARE(of(Row::Tabs, Row::OpenTab, QString()), list({ Action::Take, Action::CloseTab, Action::CopyAddress, Action::TogglePin, Action::OpenCard }));
         QCOMPARE(of(Row::Trash, Row::OpenTab, QString()), list({ Action::Take, Action::DiscardTab, Action::CopyAddress, Action::OpenCard }));
         QCOMPARE(of(Row::Commands, Row::RunCommand, QStringLiteral("Reload")), list({ Action::Take, Action::ChangeAssignment }));
         QCOMPARE(of(Row::Commands, Row::FillField, QStringLiteral("open ")), list({ Action::Take }));
@@ -2124,6 +2196,67 @@ private slots:
         r->m_LineEdit->setText(QStringLiteral("trash zqTrashedTab"));
         QCOMPARE(r->m_Rows.first().source, Receiver::SuggestRow::Trash);
         QCOMPARE(r->m_CurrentSuggestIndex, 0);
+    }
+
+    void aPinnedTabsRowIsMarked(){
+        Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+        std::unique_ptr<MainWindow> window(Application::NewWindow(946));
+        Application::SetCurrentWindow(window.get());
+        auto forget = qScopeGuard([](){
+            Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+            Application::RemoveWindow(946);
+        });
+        window->show();
+        Receiver *r = window->GetTreeBank()->GetReceiver();
+        QList<ViewNode*> made;
+        auto drop = qScopeGuard([&made](){
+            for(ViewNode *vn : made){
+                vn->GetParent()->RemoveChild(vn);
+                vn->Delete();
+            }
+        });
+        const auto tab = [&made](ViewNode *parent, const QString &name, bool pinned){
+            ViewNode *vn = parent->MakeChild();
+            vn->SetHoldView(true);
+            vn->SetTitle(name);
+            vn->SetUrl(QUrl(QStringLiteral("https://example.invalid/") + name));
+            vn->SetPinned(pinned);
+            made << vn;
+            return vn;
+        };
+        tab(TreeBank::GetViewRoot(), QStringLiteral("zqPinMarked"), true);
+        tab(TreeBank::GetViewRoot(), QStringLiteral("zqPinPlain"), false);
+        tab(TreeBank::GetTrashRoot(), QStringLiteral("zqPinTrashed"), true);
+
+        r->OpenCommand();
+        r->m_LineEdit->setText(QStringLiteral("zqPin"));
+        QHash<QString, bool> seen;
+        for(const Receiver::SuggestRow &row : r->m_Rows){
+            if(row.kind == Receiver::SuggestRow::OpenTab) seen[row.title] = row.pinned;
+        }
+        QCOMPARE(seen.size(), 3);
+        QCOMPARE(seen.value(QStringLiteral("zqPinMarked")), true);
+        QCOMPARE(seen.value(QStringLiteral("zqPinPlain")), false);
+        QCOMPARE(seen.value(QStringLiteral("zqPinTrashed")), false);
+
+        using Action = Receiver::RowAction;
+        const auto rowOf = [r](const QString &title){
+            for(const Receiver::SuggestRow &row : r->m_Rows) if(row.title == title) return row;
+            return Receiver::SuggestRow{};
+        };
+        const Receiver::SuggestRow plain = rowOf(QStringLiteral("zqPinPlain"));
+        QCOMPARE(Receiver::RowActions(plain),
+                 (QVector<Action>{ Action::Take, Action::CloseTab, Action::CopyAddress, Action::TogglePin, Action::OpenCard }));
+        QCOMPARE(Receiver::RowActionLabel(plain, Action::TogglePin), QObject::tr("PinNode"));
+        QCOMPARE(Receiver::RowActionLabel(rowOf(QStringLiteral("zqPinMarked")), Action::TogglePin), QObject::tr("UnpinNode"));
+        QVERIFY(!Receiver::RowActions(rowOf(QStringLiteral("zqPinTrashed"))).contains(Action::TogglePin));
+        r->RunRowAction(plain, Action::TogglePin);
+        QTRY_VERIFY(made.at(1)->IsPinned());
+        QVERIFY(r->isVisible());
+        QCOMPARE(rowOf(QStringLiteral("zqPinPlain")).pinned, true);
+        r->RunRowAction(rowOf(QStringLiteral("zqPinPlain")), Action::TogglePin);
+        QTRY_VERIFY(!made.at(1)->IsPinned());
+        QCOMPARE(rowOf(QStringLiteral("zqPinPlain")).pinned, false);
     }
 
     void theCommandsRunLastComeFirst(){
@@ -2468,8 +2601,30 @@ private slots:
 
         r->SelectPrevSuggest();
         QVERIFY(preview->IsAbout(QStringLiteral("a closed tab"), rowRect(2)));
+
+        QObject bar;
+        const QRect tab(0, 0, 40, 20);
+        const auto hoverBar = [&](){
+            preview->Request(QImage(), QStringLiteral("a bar's tab"), QString(),
+                             tab, tab, Qt::BottomEdge, QPoint(1, 1), &bar);
+        };
+        hoverBar();
+        QCOMPARE(r->m_CurrentSuggestIndex, -1);
+        r->repaint();
+        QVERIFY(preview->IsAbout(QStringLiteral("a bar's tab"), tab));
+
+        r->SelectNextSuggest();
+        r->SelectNextSuggest();
+        QVERIFY(preview->IsAbout(QStringLiteral("a tab"), rowRect(1)));
+        r->SelectPrevSuggest();
+        QCOMPARE(r->m_CurrentSuggestIndex, 0);
+        hoverBar();
+        QCOMPARE(r->m_CurrentSuggestIndex, 0);
+        r->SelectNextSuggest();
+        QVERIFY(preview->IsAbout(QStringLiteral("a tab"), rowRect(1)));
+
         r->hide();
-        QVERIFY(!preview->IsAbout(QStringLiteral("a closed tab"), rowRect(2)));
+        QVERIFY(!preview->IsAbout(QStringLiteral("a tab"), rowRect(1)));
     }
 
     void aTabChosenScrollsWhenThereIsMoreThanFits(){

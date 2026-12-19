@@ -575,37 +575,6 @@ void tst_dialogbuttons::aDialogIsDraggedOnlyByItsOwnCard(){
     send(&combo, QEvent::MouseMove, QPoint(12, 11));
     combo.hidePopup();
     QCOMPARE(dialog.pos(), before);
-
-    send(&dialog, QEvent::MouseButtonPress, QPoint(50, 50));
-    send(&dialog, QEvent::MouseMove, QPoint(57, 54));
-    QCOMPARE(dialog.pos(), before + QPoint(7, 4));
-    QMouseEvent right(QEvent::MouseButtonRelease, QPointF(50, 50),
-                      QPointF(dialog.mapToGlobal(QPoint(50, 50))),
-                      Qt::RightButton, Qt::LeftButton, Qt::NoModifier);
-    QApplication::sendEvent(&dialog, &right);
-    send(&dialog, QEvent::MouseMove, QPoint(51, 50));
-    QCOMPARE(dialog.pos(), before + QPoint(8, 4));
-
-    const QPoint after = dialog.pos();
-    send(&dialog, QEvent::MouseButtonRelease, QPoint(50, 50));
-    send(&combo, QEvent::MouseMove, QPoint(12, 11));
-    QCOMPARE(dialog.pos(), after);
-
-    send(&dialog, QEvent::MouseButtonPress, QPoint(50, 50));
-    {
-        QWidget over;
-        over.setWindowModality(Qt::ApplicationModal);
-        over.show();
-        over.hide();
-    }
-    send(&combo, QEvent::MouseMove, QPoint(12, 11));
-    QCOMPARE(dialog.pos(), after);
-
-    send(&dialog, QEvent::MouseButtonPress, QPoint(50, 50));
-    QEvent deactivated(QEvent::WindowDeactivate);
-    QApplication::sendEvent(&dialog, &deactivated);
-    send(&combo, QEvent::MouseMove, QPoint(12, 11));
-    QCOMPARE(dialog.pos(), after);
 }
 
 QTEST_MAIN(tst_dialogbuttons)

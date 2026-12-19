@@ -5,6 +5,8 @@
 
 #include "devicescale.hpp"
 
+#include "ownedtoolwindow.hpp"
+
 #include <QWidget>
 
 class QMenu;
@@ -37,6 +39,7 @@ public:
     void Purge();
     void Join();
     void ResizeNotify(QSize size);
+    void setVisible(bool visible) override;
 
 public slots:
     void SetStatus(const QString str);
@@ -56,8 +59,7 @@ signals:
     void ScrollRequest(QPointF);
 
 private:
-    void MakeOwnedWindow();
-    void TakeWindowOwnerIfNeed();
+    OwnedToolWindow m_ToolWindow;
 
     TreeBank *m_TreeBank;
 

@@ -17,28 +17,21 @@
 
 namespace TreeSerializer {
 
-static int m_ReadNodeCount = 0;
-static int m_ReadViewCount = 0;
-
-int ReadNodeCount(){ return m_ReadNodeCount;}
-int ReadViewCount(){ return m_ReadViewCount;}
-
-void ResetReadCounters(){
-    m_ReadNodeCount = 0;
-    m_ReadViewCount = 0;
-}
-
 static void ReadDates(ViewNode *vn, QString create, QString lastUpdate, QString lastAccess,
                       StampReader &stamps){
-    vn->SetCreateDate    (create.isEmpty()     ? QDateTime::currentDateTime() : stamps.Stamp(create));
-    vn->SetLastUpdateDate(lastUpdate.isEmpty() ? QDateTime::currentDateTime() : stamps.Stamp(lastUpdate));
+    const auto read = [&](ViewNode::DateField field, const QString &str, void (ViewNode::*set)(QDateTime)){
+        qint64 raw = 0;
+        const QDateTime date = str.isEmpty() ? QDateTime::currentDateTime() : stamps.Stamp(str, &raw);
+        if(raw) vn->SetRawDate(field, raw, stamps.Zone());
+        else (vn->*set)(date);
+    };
+    read(ViewNode::CreateDate, create, &ViewNode::SetCreateDate);
+    read(ViewNode::LastUpdateDate, lastUpdate, &ViewNode::SetLastUpdateDate);
 
-    if(lastAccess.isEmpty())
-        vn->SetLastAccessDate(QDateTime::currentDateTime());
-    else if(create == lastAccess)
+    if(!lastAccess.isEmpty() && create == lastAccess)
         vn->SetLastAccessDate(stamps.Stamp(lastAccess).addSecs(1));
     else
-        vn->SetLastAccessDate(stamps.Stamp(lastAccess));
+        read(ViewNode::LastAccessDate, lastAccess, &ViewNode::SetLastAccessDate);
 }
 
 StampReader::StampReader(const QTimeZone &zone)
@@ -70,15 +63,17 @@ bool StampReader::PlainDay(const QDate &day){
     return day.isValid() && Resolve(day).plain;
 }
 
-QDateTime StampReader::Stamp(const QString &str){
+QDateTime StampReader::Stamp(const QString &str, qint64 *raw){
+    if(raw) *raw = 0;
     QDate date;
     QTime time;
     if(!NodeDateTimeFields(str, date, time)) return QDateTime();
-    if(m_Zone.isValid()){
-        const Day &day = Resolve(date);
-        if(day.plain) return day.midnight.addMSecs(time.msecsSinceStartOfDay());
-    }
-    return NodeDateTimeFromString(str, m_Zone);
+    if(!m_Zone.isValid()) return QDateTime(date, time);
+    const Day &day = Resolve(date);
+    if(!day.plain) return QDateTime(date, time, m_Zone);
+    if(!raw) return day.midnight.addMSecs(time.msecsSinceStartOfDay());
+    *raw = PackNodeDateTime(date, time);
+    return QDateTime();
 }
 
 namespace {
@@ -121,8 +116,7 @@ private:
 
     QIODevice *m_Device;
     const Hooks &m_Hooks;
-    const QTimeZone m_Zone = QTimeZone::systemTimeZone();
-    StampReader m_Stamps{m_Zone};
+    StampReader m_Stamps{QTimeZone::systemTimeZone()};
     QByteArray m_Buffer;
     QByteArray m_Utf8;
     int m_Pos = 0;
@@ -215,12 +209,12 @@ bool JsonTreeReader::ParseChildren(ViewNode *parent){
             if(c != ',') return false;
         }
     }
+    parent->SetChildren(parent->GetChildren());
     --m_Depth;
     return true;
 }
 
 bool JsonTreeReader::ParseNode(ViewNode *parent){
-    m_ReadNodeCount++;
 
     m_Hooks.Tock();
 
@@ -228,7 +222,7 @@ bool JsonTreeReader::ParseNode(ViewNode *parent){
 
     Scalar primary, folded, title, create, lastUpdate, lastAccess,
            holdView, url, scrollX, scrollY, zoom, history, thumb, index;
-    Scalar mediaTime;
+    Scalar mediaTime, pinned;
 
     const int restoreMark = m_Restores.length();
 
@@ -273,6 +267,8 @@ bool JsonTreeReader::ParseNode(ViewNode *parent){
                     ok = ParseScalar(&zoom);
                 } else if(key == "mediatime"){
                     ok = ParseScalar(&mediaTime);
+                } else if(key == "pinned"){
+                    ok = ParseScalar(&pinned);
                 } else if(key == "history"){
                     ok = ParseScalar(&history);
                 } else if(key == "thumb"){
@@ -306,7 +302,6 @@ bool JsonTreeReader::ParseNode(ViewNode *parent){
               m_Stamps);
 
     if(holdView.ToBool(false)){
-        m_ReadViewCount++;
 
         if(vn->ChildrenLength()){
             while(m_Restores.length() > restoreMark) m_Restores.removeLast();
@@ -327,6 +322,7 @@ bool JsonTreeReader::ParseNode(ViewNode *parent){
         else       vn->SetZoom(z);
 
         vn->SetMediaTime(static_cast<float>(mediaTime.ToDouble(0)));
+        vn->SetPinned(pinned.ToBool(false));
 
         if(!history.ToString().isEmpty())
             vn->SetHistoryFileName(history.ToString());
@@ -666,23 +662,27 @@ QString JsonEscape(QString str){
 
 void WriteNode(ViewNode *nd, QTextStream &out, int depth, const Hooks &hooks){
     QString pad = QString((depth - 1) * 2, QLatin1Char(' '));
+    QString create, lastUpdate, lastAccess;
+    nd->DateStamps(create, lastUpdate, lastAccess);
 
     out << pad << "\"primary\": "       << (nd->IsPrimaryOfParent() ? "true" : "false")
         <<        ", \"holdview\": "    << (nd->HoldsView()         ? "true" : "false")
         <<        ", \"folded\": "      << (nd->GetFolded()         ? "true" : "false")
         <<        ", \"title\": \""     << JsonEscape(nd->GetTitle())                              << "\",\n"
-        << pad << "\"create\": \""      << nd->GetCreateDate().toString(NODE_DATETIME_FORMAT)
-        <<        "\", \"lastupdate\": \"" << nd->GetLastUpdateDate().toString(NODE_DATETIME_FORMAT)
-        <<        "\", \"lastaccess\": \"" << nd->GetLastAccessDate().toString(NODE_DATETIME_FORMAT) << "\"";
+        << pad << "\"create\": \""      << create
+        <<        "\", \"lastupdate\": \"" << lastUpdate
+        <<        "\", \"lastaccess\": \"" << lastAccess << "\"";
 
     if(nd->HoldsView()){
         out << ",\n"
             << pad << "\"index\": "     << hooks.WindowIndex(nd)
             <<        ", \"url\": \""   << JsonEscape(QString::fromUtf8(nd->GetUrl().toEncoded()))
-            <<        "\", \"scrollx\": " << nd->GetScrollX()
-            <<        ", \"scrolly\": "   << nd->GetScrollY()
-            <<        ", \"zoom\": "      << nd->GetZoom();
-        out << ", \"mediatime\": " << nd->GetMediaTime();
+            <<        "\"";
+        if(nd->GetScrollX())         out << ", \"scrollx\": "   << nd->GetScrollX();
+        if(nd->GetScrollY())         out << ", \"scrolly\": "   << nd->GetScrollY();
+        if(nd->GetZoom() != 1.0f)    out << ", \"zoom\": "      << nd->GetZoom();
+        if(nd->GetMediaTime() != 0)  out << ", \"mediatime\": " << nd->GetMediaTime();
+        if(nd->IsPinned())           out << ", \"pinned\": true";
 
         if(hooks.KeepSideFiles(nd)){
             nd->SaveImageIfNeed();

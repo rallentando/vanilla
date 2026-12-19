@@ -21,6 +21,7 @@ struct SaveSnapshot {
     QByteArray cookies;
     QMap<ViewNode*, int> windowIndices;
     QSet<quint64> leftOut;
+    QByteArray startHint;
 };
 
 class AutoSaver : public QObject {

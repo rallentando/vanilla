@@ -13,8 +13,10 @@
 
 #include "lightnode.hpp"
 #include "treebank.hpp"
+#include "application.hpp"
 
 #include "testsupport.hpp"
+#include "sourcetext.hpp"
 
 namespace {
 
@@ -98,6 +100,8 @@ private slots:
 
     void theDownloadCarrierIsTakenApartInOneOrder();
     void aTabIsLeftOutOfTheSavesUntilItsLastRegistrationGoes();
+    void theStartHintSaysEdgeOnlyForAnEdgeTabTheSaveWrites();
+    void theStartHintReadsBackOnlyWhatItWrote();
     void nothingAboutADownloadCarrierGoesThroughTheTrash();
     void quarantineLetsGoOfAllThreePointers();
     void theClosedNodeIsStrippedBeforeTheTrashIsTrimmed();
@@ -132,29 +136,7 @@ std::function<bool(Node*)> Refuse(Node *nd = nullptr){
 }
 
 QString TreeBankSource(){
-    QFile file(QStringLiteral(VANILLA_SOURCE_DIR) + QStringLiteral("/ui/treebank.cpp"));
-    if(!file.open(QIODevice::ReadOnly | QIODevice::Text)) return QString();
-    return QString::fromUtf8(file.readAll());
-}
-
-QString SourceFile(const QString &relative){
-    QFile file(QStringLiteral(VANILLA_SOURCE_DIR) + relative);
-    if(!file.open(QIODevice::ReadOnly | QIODevice::Text)) return QString();
-    return QString::fromUtf8(file.readAll());
-}
-
-QString BodyOf(const QString &source, const QString &signature){
-    const int at = source.indexOf(signature);
-    if(at == -1) return QString();
-    int depth = 0;
-    for(int i = source.indexOf(QLatin1Char('{'), at); i < source.length(); i++){
-        if(source.at(i) == QLatin1Char('{')) depth++;
-        else if(source.at(i) == QLatin1Char('}')){
-            depth--;
-            if(!depth) return source.mid(at, i - at + 1);
-        }
-    }
-    return QString();
+    return SourceFile(QStringLiteral("/ui/treebank.cpp"));
 }
 
 }
@@ -1206,17 +1188,23 @@ void tst_viewnode::theNodeMenuGoesFromTheNodeToLeaving(){
     };
     QCOMPARE(names("TableNodeMenu"), QStringList()
              << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow") << QStringLiteral("OpenNodeWithOtherBrowser")
-             << QStringLiteral("DownDirectory") << QStringLiteral("RenameNode") << QStringLiteral("CopyNodeUrl") << QStringLiteral("DirectorySettings")
+             << QStringLiteral("DownDirectory") << QStringLiteral("RenameNode") << QStringLiteral("CopyNodeUrl") << QStringLiteral("TogglePinNode") << QStringLiteral("DirectorySettings")
              << QStringLiteral("CutNode") << QStringLiteral("CopyNode")
              << QStringLiteral("DeleteNodesTogether"));
     QCOMPARE(names("TableSelectionMenu"), QStringList()
-             << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("MakeDirectoryWithSelectedNode"));
+             << QStringLiteral("TogglePinNode") << QStringLiteral("CutNode") << QStringLiteral("CopyNode")
+             << QStringLiteral("MakeDirectoryWithSelectedNode"));
+    QCOMPARE(MenuSchema::Default(QStringLiteral("TableSelectionMenu")),
+             QStringLiteral("TogglePinNode,Separator,CutNode,CopyNode,Separator,MakeDirectoryWithSelectedNode"));
+    QCOMPARE(MenuSchema::Default(QStringLiteral("TableMenu")),
+             QStringLiteral("PasteNode,Separator,MakeDirectory,MakeDirectoryWithSameDomainNode,Separator,"
+                            "UpDirectory,ToggleTrash,SortMenu,NodeCollectionTypeMenu,Separator,Deactivate"));
     QCOMPARE(MenuSchema::Default(QStringLiteral("TableSelectionIcons")),
              QStringLiteral("NewNode,CloneNode,DeleteNode,RestoreNode"));
     QVERIFY(SourceFile(QStringLiteral("/gadgets/gadgets.cpp")).contains(QStringLiteral(
         "row->AddCell(name, Action(_CloneNode), MenuIconRow::IconOf(name), hovered || selected);")));
     QCOMPARE(names("TableMenu"), QStringList()
-             << QStringLiteral("MakeDirectory") << QStringLiteral("PasteNode") << QStringLiteral("MakeDirectoryWithSameDomainNode")
+             << QStringLiteral("PasteNode") << QStringLiteral("MakeDirectory") << QStringLiteral("MakeDirectoryWithSameDomainNode")
              << QStringLiteral("UpDirectory") << QStringLiteral("ToggleTrash") << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu")
              << QStringLiteral("Deactivate"));
 
@@ -1307,7 +1295,7 @@ void tst_viewnode::theTabMenuGoesInTheOverviewsOrder(){
     QCOMPARE(names, QStringList()
              << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow")
              << QStringLiteral("OpenNodeWithOtherBrowser") << QStringLiteral("RenameNode")
-             << QStringLiteral("CopyNodeUrl")
+             << QStringLiteral("CopyNodeUrl") << QStringLiteral("TogglePinNode")
              << QStringLiteral("DirectorySettings") << QStringLiteral("ReloadNode")
              << QStringLiteral("MakeDirectory") << QStringLiteral("MakeDirectoryWithSelectedNode")
              << QStringLiteral("MakeDirectoryWithSameDomainNode")
@@ -1454,7 +1442,8 @@ void tst_viewnode::treeLoadOnlyConsidersJsonGenerations(){
 
     const QString body = BodyOf(source, QStringLiteral("TreeBank::Restoration TreeBank::LoadTree"));
     QVERIFY(!body.isEmpty());
-    QVERIFY(body.contains(QStringLiteral("backup.endsWith(filename)")));
+    QVERIFY(body.contains(QStringLiteral("FileExchange::LoadWithBackups(")));
+    QVERIFY(body.contains(QStringLiteral("FileExchange::Previous::Try,")));
     QVERIFY(!body.contains(QStringLiteral("Legacy")));
     QVERIFY(!body.contains(QStringLiteral(".xml")));
 }
@@ -1827,6 +1816,48 @@ void tst_viewnode::aTabIsLeftOutOfTheSavesUntilItsLastRegistrationGoes(){
     QVERIFY(taken.contains(serial));
     TreeBank::LeaveOutOfSaves(0);
     QVERIFY(!TreeBank::LeftOutOfSaves().contains(0));
+}
+
+void tst_viewnode::theStartHintSaysEdgeOnlyForAnEdgeTabTheSaveWrites(){
+#if !defined(EDGEWEBVIEW) || !defined(WEBENGINEVIEW)
+    QSKIP("needs both Edge and the engine in this build");
+#else
+    ViewNode *root = new ViewNode();
+    ViewNode *edge = MakeFolder(root, QStringLiteral("a;edge"));
+    ViewNode *web  = MakeFolder(root, QStringLiteral("b;wev"));
+    ViewNode *e = MakeTab(edge, QStringLiteral("e"), QStringLiteral("about:blank"));
+    ViewNode *w = MakeTab(web,  QStringLiteral("w"), QStringLiteral("about:blank"));
+    ViewNode *bare = MakeFolder(edge, QStringLiteral("c"));
+    MakeTab(bare, QStringLiteral("d"));
+    QVERIFY(e->GetSerial() && edge->GetSerial());
+    const QSet<quint64> none;
+
+    TreeBank::WindowIndexMap currents;
+    currents[w] = 1;
+    QVERIFY(!TreeBank::EdgeAtNextStart(currents, none));
+    currents[bare] = 3;
+    QVERIFY(!TreeBank::EdgeAtNextStart(currents, none));
+    currents[e] = 2;
+    QVERIFY(TreeBank::EdgeAtNextStart(currents, none));
+    QVERIFY(!TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << e->GetSerial()));
+    QVERIFY(!TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << edge->GetSerial()));
+    QVERIFY(TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << w->GetSerial()));
+    QVERIFY(!TreeBank::EdgeAtNextStart(TreeBank::WindowIndexMap(), none));
+
+    delete root;
+#endif
+}
+
+void tst_viewnode::theStartHintReadsBackOnlyWhatItWrote(){
+    QVERIFY(Application::StartHintSaysEdge(Application::StartHintBytes(true)));
+    QVERIFY(!Application::StartHintSaysEdge(Application::StartHintBytes(false)));
+    QVERIFY(!Application::StartHintSaysEdge(QByteArray()));
+    QVERIFY(!Application::StartHintSaysEdge("{"));
+    QVERIFY(!Application::StartHintSaysEdge("[true]"));
+    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": 1}"));
+    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": \"true\"}"));
+    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": false}"));
+    QVERIFY(Application::StartHintSaysEdge("{\"edge\": true, \"more\": 1}"));
 }
 
 QTEST_MAIN(tst_viewnode)

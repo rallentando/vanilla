@@ -126,7 +126,7 @@ QRect NodePreview::Place(const QRect &itemRect, const QRect &barRect, Qt::Edge s
 void NodePreview::Request(const QImage &image, const QString &title,
                           const QString &host,
                           const QRect &itemRect, const QRect &barRect, Qt::Edge side,
-                          const QPoint &pointer){
+                          const QPoint &pointer, QObject *owner){
     if(m_Held && !pointer.isNull()){
         if(pointer == m_HeldAt) return;
         m_Held = false;
@@ -149,6 +149,10 @@ void NodePreview::Request(const QImage &image, const QString &title,
     } else if(!same || !m_Timer.isActive()){
         m_Timer.start();
     }
+
+    QObject *from = m_Owner;
+    m_Owner = owner;
+    if(from && from != owner) emit Taken(from);
 }
 
 bool NodePreview::IsAbout(const QString &title, const QRect &itemRect) const {

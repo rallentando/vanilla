@@ -1,6 +1,7 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "application.hpp"
+#include "settingsschema.hpp"
 #include "mainwindow.hpp"
 #include "treebank.hpp"
 #include "toolbar.hpp"
@@ -49,6 +50,14 @@ private slots:
         Application::LoadGlobalSettings();
     }
 
+    void theServerAndStateKeepTheInstallationIdentity(){
+        const QString id = QString::fromLatin1(QCryptographicHash::hash(
+            QCoreApplication::applicationDirPath().toUtf8(), QCryptographicHash::Md5).toHex());
+        QCOMPARE(Application::LocalServerName(), VANILLA_LOCAL_SERVER_NAME_PREFIX + id);
+        QCOMPARE(Application::SharedMemoryKey(), VANILLA_SHARED_MEMORY_KEY_PREFIX + id);
+        QCOMPARE(Application::StateDirectory(), Application::DataDirectory() + id + QStringLiteral("/"));
+    }
+
     void savedWindowIdsComeFromEveryKeyAWindowWritesAscendingAndOnce(){
         Settings s;
         s.setValue(QStringLiteral("mainwindow/toolbar12"), 1);
@@ -59,9 +68,13 @@ private slots:
         s.setValue(QStringLiteral("mainwindow/sidepaneldock9"), 1);
         s.setValue(QStringLiteral("mainwindow/geometry"), 1);
         s.setValue(QStringLiteral("mainwindow/geometry0"), 1);
+        s.setValue(QStringLiteral("mainwindow/geometry05"), 1);
         s.setValue(QStringLiteral("application/@EnableAutoLoad"), 1);
         QCOMPARE(Application::SavedWindowIds(s), QList<int>() << 3 << 7 << 12);
         QCOMPARE(Application::SavedWindowIds(Settings()), QList<int>());
+        s.setValue(QStringLiteral("mainwindow/receiver4"), 1);
+        s.setValue(QStringLiteral("mainwindow/minimapwidth8"), 1);
+        QCOMPARE(Application::SavedWindowIds(s), QList<int>() << 3 << 4 << 7 << 12);
     }
 
     void theKeysOfTheIdsNoWindowHoldsAreSwept(){
@@ -71,13 +84,24 @@ private slots:
                 << QStringLiteral("receiver") << QStringLiteral("menubar") << QStringLiteral("toolbar")
                 << QStringLiteral("treebar") << QStringLiteral("status")
                 << QStringLiteral("titlebartoolbar") << QStringLiteral("stripexpanded")
-                << QStringLiteral("minimap")){
+                << QStringLiteral("minimap") << QStringLiteral("minimapwidth")
+                << QStringLiteral("minimaplayout") << QStringLiteral("minimapwhole")
+                << QStringLiteral("inspectordock") << QStringLiteral("sidepaneldock")){
+            QVERIFY(SettingsSchema::IsKnownKey(QStringLiteral("mainwindow/%1%2").arg(name).arg(1)));
             s.setValue(QStringLiteral("mainwindow/%1%2").arg(name).arg(1), 1);
             s.setValue(QStringLiteral("mainwindow/%1%2").arg(name).arg(2), 1);
         }
         s.setValue(QStringLiteral("application/@EnableAutoLoad"), 1);
         Application::SweepWindowSettings(s, QList<int>() << 1);
-        QCOMPARE(s.allKeys(QStringLiteral("mainwindow")).count(), 9);
+        QCOMPARE(s.allKeys(QStringLiteral("mainwindow")).count(), 12);
+        QVERIFY(s.contains(QStringLiteral("mainwindow/minimapwidth1")));
+        QVERIFY(s.contains(QStringLiteral("mainwindow/minimaplayout1")));
+        QVERIFY(s.contains(QStringLiteral("mainwindow/minimapwhole1")));
+        QVERIFY(!s.contains(QStringLiteral("mainwindow/inspectordock1")));
+        QVERIFY(!s.contains(QStringLiteral("mainwindow/sidepaneldock1")));
+        Settings remaining = s;
+        SettingsSchema::RemoveWindowSettings(remaining, 1);
+        QVERIFY(remaining.allKeys(QStringLiteral("mainwindow")).isEmpty());
         QVERIFY(s.contains(QStringLiteral("mainwindow/geometry1")));
         QVERIFY(!s.contains(QStringLiteral("mainwindow/receiver1")));
         QVERIFY(!s.contains(QStringLiteral("mainwindow/geometry2")));

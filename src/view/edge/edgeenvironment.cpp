@@ -222,6 +222,10 @@ EdgeEnvironment::EdgeEnvironment()
 {
 }
 
+EdgeEnvironment::~EdgeEnvironment(){
+    DropWarm();
+}
+
 EdgeEnvironment *EdgeEnvironment::Instance(){
     static EdgeEnvironment *instance = nullptr;
     if(!instance) instance = new EdgeEnvironment();
@@ -248,6 +252,97 @@ bool EdgeWebView::RuntimeAvailable(){
     return !RuntimeVersion().isEmpty();
 }
 
+void EdgeWebView::PrewarmBrowser(){
+    if(!RuntimeAvailable()) return;
+    EdgeEnvironment::Instance()->Prewarm();
+}
+
+void EdgeWebView::DropWarmBrowser(){
+    EdgeEnvironment::Instance()->DropWarm();
+}
+
+QString EdgeEnvironment::WarmProfileName(){
+    return QStringLiteral("vanilla-warm");
+}
+
+void EdgeEnvironment::Prewarm(){
+    if(m_WarmWanted) return;
+    m_WarmWanted = true;
+    QTimer::singleShot(15000, this, [this](){ DropWarm();});
+    if(m_State.Prewarm()) StartCreation();
+}
+
+void EdgeEnvironment::DropWarm(){
+    const HWND window = m_WarmWindow;
+    if(m_Warm.Stop() == EdgeWarmControllerOf<ICoreWebView2Controller>::Window::Destroy){
+        m_WarmWindow = nullptr;
+        DestroyWarmWindow(window);
+    }
+}
+
+bool EdgeEnvironment::WarmRequested() const {
+    return m_Warm.IsRequesting();
+}
+
+void EdgeEnvironment::DropWarmLater(){
+    if(!m_WarmWanted || m_Warm.IsStopped()) return;
+    QTimer::singleShot(0, this, [this](){ DropWarm();});
+}
+
+void EdgeEnvironment::DestroyWarmWindow(HWND window){
+    if(window) DestroyWindow(window);
+}
+
+void EdgeEnvironment::RequestWarmController(){
+    if(!m_Warm.Begin()) return;
+
+    ComPtr<ICoreWebView2Environment10> environment10;
+    ComPtr<ICoreWebView2ControllerOptions> options;
+    const QString name = WarmProfileName();
+    HRESULT hr = m_Environment.As(&environment10);
+    if(SUCCEEDED(hr)) hr = environment10->CreateCoreWebView2ControllerOptions(&options);
+    if(SUCCEEDED(hr)) hr = options->put_ProfileName(reinterpret_cast<LPCWSTR>(name.utf16()));
+    if(SUCCEEDED(hr)) hr = options->put_IsInPrivateModeEnabled(FALSE);
+    if(SUCCEEDED(hr)){
+        m_WarmWindow = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"STATIC", nullptr,
+                                       WS_POPUP, -32000, -32000, 1, 1,
+                                       nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+        if(!m_WarmWindow) hr = HRESULT_FROM_WIN32(GetLastError());
+    }
+    if(SUCCEEDED(hr)){
+        QPointer<EdgeEnvironment> self(this);
+        const HWND window = m_WarmWindow;
+        hr = environment10->CreateCoreWebView2ControllerWithOptions
+            (window, options.Get(),
+             Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>
+             ([self, window](HRESULT result, ICoreWebView2Controller *controller) -> HRESULT {
+                 const bool arrived = SUCCEEDED(result) && controller;
+                 if(!self){
+                     if(arrived) controller->Close();
+                     DestroyWarmWindow(window);
+                     return S_OK;
+                 }
+                 EdgeWarmControllerOf<ICoreWebView2Controller>::Window answer;
+                 {
+                     EdgeUnadoptedController made(arrived ? controller : nullptr);
+                     answer = self->m_Warm.Arrived(made);
+                 }
+                 if(answer == EdgeWarmControllerOf<ICoreWebView2Controller>::Window::Destroy){
+                     if(self) self->m_WarmWindow = nullptr;
+                     DestroyWarmWindow(window);
+                 }
+                 return S_OK;
+             }).Get());
+    }
+    if(FAILED(hr)){
+        qWarning() << "edge: the browser could not be started ahead" << Qt::hex << static_cast<uint>(hr);
+        if(m_Warm.RequestFailed() == EdgeWarmControllerOf<ICoreWebView2Controller>::Window::Destroy){
+            DestroyWarmWindow(m_WarmWindow);
+            m_WarmWindow = nullptr;
+        }
+    }
+}
+
 void EdgeEnvironment::Request(int token, EdgeWebView *view){
     if(!token || !view) return;
 
@@ -261,7 +356,6 @@ void EdgeEnvironment::Request(int token, EdgeWebView *view){
         m_Waiters.remove(token);
         QTimer::singleShot(0, view, [view](){ view->EnvironmentReady();});
         break;
-    case EdgeEnvironmentState::Effect::NotifyFailed:
     case EdgeEnvironmentState::Effect::None:
         break;
     }
@@ -281,13 +375,14 @@ void EdgeEnvironment::StartCreation(){
     options.Attach(static_cast<ICoreWebView2EnvironmentOptions*>
                    (new EdgeEnvironmentOptions()));
 
+    QPointer<EdgeEnvironment> self(this);
     const HRESULT hr = CreateCoreWebView2EnvironmentWithOptions
         (nullptr,
          reinterpret_cast<PCWSTR>(folder.utf16()),
          options.Get(),
          Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>
-         ([this](HRESULT result, ICoreWebView2Environment *environment) -> HRESULT {
-             Finish(result, environment);
+         ([self](HRESULT result, ICoreWebView2Environment *environment) -> HRESULT {
+             if(self) self->Finish(result, environment);
              return S_OK;
          }).Get());
 
@@ -347,6 +442,11 @@ bool EdgeEnvironment::HookBrowserExit(){
 
 void EdgeEnvironment::Finish(HRESULT result, ICoreWebView2Environment *environment){
     const bool ok = SUCCEEDED(result) && environment;
+    if(!ok && m_State.RetryAfterPrewarm()){
+        qWarning() << "edge: the environment started ahead failed; making it again";
+        QTimer::singleShot(0, this, [this](){ StartCreation();});
+        return;
+    }
     if(ok) m_Environment = environment;
     if(ok) HookBrowserExit();
 
@@ -354,11 +454,18 @@ void EdgeEnvironment::Finish(HRESULT result, ICoreWebView2Environment *environme
         ? m_State.CreationSucceeded()
         : m_State.CreationFailed();
 
+    bool answered = false;
     for(int token : waiters){
         const QPointer<EdgeWebView> view = m_Waiters.take(token);
         if(!view) continue;
+        answered = true;
         if(ok) view->EnvironmentReady();
         else   view->EnvironmentFailed(result);
+    }
+
+    if(ok && m_WarmWanted){
+        if(answered) DropWarm();
+        else RequestWarmController();
     }
 }
 

@@ -28,10 +28,7 @@ Notifier::Notifier(TreeBank *parent, bool purge)
     , m_StatusTimer(new QTimer(this))
     , m_LinkTimer(new QTimer(this))
 {
-    if(purge){
-        setWindowFlags(Qt::FramelessWindowHint | Qt::Tool);
-        setAttribute(Qt::WA_TranslucentBackground);
-    }
+    if(purge) OwnedToolWindow::Prepare(*this);
     setMouseTracking(true);
     setAttribute(Qt::WA_ShowWithoutActivating);
 
@@ -55,36 +52,20 @@ Notifier::Notifier(TreeBank *parent, bool purge)
 Notifier::~Notifier(){}
 
 bool Notifier::IsPurged() const {
-    return isWindow();
-}
-
-void Notifier::MakeOwnedWindow(){
-    const bool v = isVisible();
-
-    hide();
-    setAttribute(Qt::WA_TranslucentBackground);
-    setParent(m_TreeBank ? m_TreeBank->GetMainWindow() : nullptr,
-              Qt::FramelessWindowHint | Qt::Tool);
-
-    if(v) show();
-}
-
-void Notifier::TakeWindowOwnerIfNeed(){
-    if(!isWindow() || !m_TreeBank) return;
-    QWidget *win = m_TreeBank->GetMainWindow();
-    if(!win || !win->isVisible() || parentWidget() == win) return;
-    MakeOwnedWindow();
+    return m_ToolWindow.IsPurged(*this);
 }
 
 void Notifier::Purge(){
-    MakeOwnedWindow();
+    m_ToolWindow.Purge(*this, m_TreeBank);
+}
+
+void Notifier::setVisible(bool visible){
+    if(visible) m_ToolWindow.BeforeShow(*this, m_TreeBank);
+    QWidget::setVisible(visible);
 }
 
 void Notifier::Join(){
-    bool v = isVisible();
-    setParent(m_TreeBank);
-    if(v) show();
-    else hide();
+    m_ToolWindow.Join(*this, m_TreeBank);
 }
 
 bool Notifier::ShouldBeVisible() const {
@@ -97,7 +78,7 @@ bool Notifier::ShouldBeVisible() const {
 }
 
 void Notifier::ResizeNotify(QSize size){
-    TakeWindowOwnerIfNeed();
+    OwnedToolWindow::TakeOwner(*this, m_TreeBank);
     const bool scrollArea = TreeBank::EnableNotifierScrollArea();
     const int margin = ScaleByDevice(NOTIFIER_MARGIN);
     const int padX = ScaleByDevice(NOTIFIER_PADDING_X);

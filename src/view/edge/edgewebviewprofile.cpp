@@ -24,14 +24,14 @@
 #include "sitepermissions.hpp"
 
 void EdgeWebView::Suspend(){
-    if(HiddenViewsStayActive()) return;
+    if(StaysActiveWhenHidden()) return;
     if(!m_Impl->m_WebView) return;
 
     QPointer<EdgeWebView> alive(this);
     QTimer::singleShot(0, this, [alive](){
         if(!alive || !alive->m_Impl || !alive->m_Impl->m_WebView) return;
 
-        if(!EdgeSuspendPolicy::ShouldSuspend(HiddenViewsStayActive(),
+        if(!EdgeSuspendPolicy::ShouldSuspend(alive->StaysActiveWhenHidden(),
                                              alive->visible(),
                                              alive->RecentlyAudible(),
                                              alive->IsLoading(),
@@ -48,7 +48,8 @@ void EdgeWebView::Suspend(){
                  if(!inner) return S_OK;
                  inner->m_Impl->m_Suspended = SUCCEEDED(result) && suspended;
                  if(EdgeSuspendPolicy::ShouldResumeAtOnce(inner->m_Impl->m_Suspended,
-                                                          inner->visible()))
+                                                          inner->visible(),
+                                                          inner->StaysActiveWhenHidden()))
                      inner->WakeUp();
                  return S_OK;
              }).Get());

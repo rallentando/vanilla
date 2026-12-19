@@ -524,7 +524,8 @@ void DownloadPanel::Place(){
     } else {
         screen = m_Window->screen();
         const int margin = ScaleByDevice(DOWNLOAD_PANEL_MARGIN);
-        point = m_Window->mapToGlobal(QPoint(m_Window->width() - size.width() - margin, margin));
+        point = m_Window->mapToGlobal(QPoint(m_Window->width() - size.width() - margin,
+                                             m_Window->TitleBarReach() + margin));
     }
     if(screen){
         const QRect area = screen->availableGeometry();

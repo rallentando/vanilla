@@ -37,6 +37,7 @@ private slots:
     void theCopyHasTheShimsAndTheOriginalIsUntouched();
     void aCopyAlreadyMadeIsUsedAndAnOldOneRemoved();
     void whatGoesWrongAnswersWithTheOriginal();
+    void whatHasNoScriptIsLoadedAsItIsAndNothingIsSaid();
     void theStampFollowsWhatTheCopyIsMadeOf();
     void aFolderChromeInstalledIsKnownByItsShape_data();
     void aFolderChromeInstalledIsKnownByItsShape();
@@ -338,6 +339,46 @@ void tst_extensioncopy::whatGoesWrongAnswersWithTheOriginal(){
     const ExtensionCopy::Made blocked = ExtensionCopy::Make(fine, dir.filePath(QStringLiteral("a-file")), QStringLiteral("idid"));
     QCOMPARE(blocked.path, fine);
     QVERIFY(!blocked.note.isEmpty());
+}
+
+void tst_extensioncopy::whatHasNoScriptIsLoadedAsItIsAndNothingIsSaid(){
+    QTemporaryDir dir;
+    const QString root = dir.filePath(QStringLiteral("copies")), source = dir.filePath(QStringLiteral("ext"));
+    auto make = [&](const QJsonObject &manifest){
+        ExtensionCopy::ForgetForTesting();
+        Write(source + QStringLiteral("/manifest.json"), QJsonDocument(manifest).toJson());
+        return ExtensionCopy::Make(source, root, QStringLiteral("idid"));
+    };
+    auto contentScript = [](const QString &kind, const QString &file){
+        QJsonObject entry;
+        entry[QStringLiteral("matches")] = QJsonArray() << QStringLiteral("<all_urls>");
+        entry[kind] = QJsonArray() << file;
+        return QJsonArray() << entry;
+    };
+
+    QJsonObject styles = Manifest();
+    styles.remove(QStringLiteral("background"));
+    styles[QStringLiteral("content_scripts")] = contentScript(QStringLiteral("css"), QStringLiteral("a.css"));
+    QJsonObject keyless = styles;
+    keyless.remove(QStringLiteral("key"));
+    for(const QJsonObject &manifest : { styles, keyless }){
+        const ExtensionCopy::Made made = make(manifest);
+        QCOMPARE(made.path, source);
+        QVERIFY2(made.note.isEmpty(), qPrintable(made.note));
+        QVERIFY(!QFile::exists(root + QStringLiteral("/idid")));
+    }
+
+    QJsonObject script = keyless;
+    script[QStringLiteral("content_scripts")] = contentScript(QStringLiteral("js"), QStringLiteral("a.js"));
+    QVERIFY(!make(script).note.isEmpty());
+    QJsonObject worker = keyless;
+    worker[QStringLiteral("background")] = Manifest()[QStringLiteral("background")];
+    QVERIFY(!make(worker).note.isEmpty());
+    QJsonObject earlier = keyless;
+    earlier[QStringLiteral("manifest_version")] = 2;
+    QVERIFY(!make(earlier).note.isEmpty());
+    Write(source + QStringLiteral("/ui/popup.HTML"), "<p>");
+    QVERIFY(!make(keyless).note.isEmpty());
 }
 
 void tst_extensioncopy::theStampFollowsWhatTheCopyIsMadeOf(){

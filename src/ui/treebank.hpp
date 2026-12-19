@@ -186,6 +186,32 @@ public:
     static void RewalkAutoLoadFromCurrent();
     static bool AutoLoadStops(bool forwardLeft, bool backwardLeft, int views, int maxViews);
     static int AutoLoadNextCondition(AutoLoadWalk walk, int condition);
+
+    static void SetKeepPinnedViews(bool keep){ m_KeepPinnedViews = keep;}
+    static bool HeldByPin(const ViewNode *vn);
+    static int CountedViews();
+    static int CountedCurrents();
+    static void WakeHeldLater(WeakView view);
+
+    enum EvictionKeep { EvictionDroppable, EvictionProtected, EvictionHeld };
+    template<class T, class HeldOf, class KeepOf, class LetGo>
+    static int Evict(QList<T> &list, int maxViews, HeldOf heldOf, KeepOf keepOf, LetGo letGo){
+        if(maxViews <= 0) return maxViews;
+        auto counted = [&](){
+            int n = 0;
+            for(const T &t : std::as_const(list)) if(!heldOf(t)) n++;
+            return n;
+        };
+        T first = list.isEmpty() ? T() : list.first();
+        while(!list.isEmpty() && counted() > maxViews){
+            if(!list.contains(first)) first = list.first();
+            T t = list.takeLast();
+            if(t == first) maxViews++;
+            if(keepOf(t) == EvictionDroppable) letGo(t);
+            else list.prepend(t);
+        }
+        return maxViews;
+    }
     static void ReleaseAutoLoadIterators(ViewNode *vn);
 private:
     static AutoLoadWalk LoadViewForward();
@@ -214,6 +240,8 @@ public:
     static Restoration LoadTree();
     static MainWindow *RestoreIntoWindow(ViewNode *nd, int id);
     static WindowIndexMap WindowIndexSnapshot();
+    static bool EdgeAtNextStart(const WindowIndexMap &windowIndices,
+                                const QSet<quint64> &leftOut);
     static void LeaveOutOfSaves(quint64 serial);
     static void PutBackIntoSaves(quint64 serial);
     static QSet<quint64> LeftOutOfSaves();
@@ -287,6 +315,9 @@ public:
 
     static bool MoveNode(Node *nd, Node *dir, int n = -1);
     static bool SetChildrenOrder(Node *parent, NodeList children);
+    static bool SetPinned(Node *nd, bool pinned);
+    static void ClearPins(const NodeList &nodes);
+    static void TogglePinned(const NodeList &nodes);
 
     bool SetCurrent(Node *nd);
     bool SetCurrent(SharedView view);
@@ -432,6 +463,7 @@ public slots:
     void LastView             (ViewNode *vn = nullptr);
     ViewNode *NewViewNode     (ViewNode *vn = nullptr);
     ViewNode *CloneViewNode   (ViewNode *vn = nullptr);
+    void TogglePinViewNode    (ViewNode *vn = nullptr);
 
     static void SetClipboardNodes(const NodeList &nodes, bool cut);
     static bool HasClipboardNodes();
@@ -552,6 +584,7 @@ private:
     static bool m_PurgeView;
     static bool m_EnableNotifierScrollArea;
     static int  m_MaxViewCount;
+    static bool m_KeepPinnedViews;
     static int  m_MaxTrashEntryCount;
     static enum Viewport {
         Widget, OpenGLWidget

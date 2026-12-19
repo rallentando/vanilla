@@ -1212,36 +1212,41 @@ private slots:
 )JS");
         QJSEngine engine;
         const QJSValue result =
-            engine.evaluate(fixture.arg(MiniMap::CollectBlocksJsCode()));
+            engine.evaluate(fixture.arg(MiniMap::CollectBlocksJsCode(QString(), 0, true)));
         QVERIFY2(!result.isError(), qPrintable(result.toString()));
         const QVariantMap answer = result.toVariant().toMap();
         QVERIFY(answer.value(QStringLiteral("t")).toReal() >= 0);
         QCOMPARE(answer.value(QStringLiteral("n")).toInt(), 2);
+        const QJSValue untimed =
+            engine.evaluate(fixture.arg(MiniMap::CollectBlocksJsCode()));
+        QVERIFY2(!untimed.isError(), qPrintable(untimed.toString()));
+        const QVariantMap plain = untimed.toVariant().toMap();
+        QVERIFY(!plain.contains(QStringLiteral("t")));
+        QVERIFY(!plain.contains(QStringLiteral("n")));
+        QCOMPARE(plain.value(QStringLiteral("blocks")), answer.value(QStringLiteral("blocks")));
 
+        using Row = MiniMap::TimingRow;
+        auto row = [](const char *name, const char *value){
+            return Row{ QString::fromLatin1(name), QString::fromLatin1(value) };
+        };
         MiniMap::Timings timings;
-        QCOMPARE(MiniMap::TimingLines(timings),
-                 (QStringList{QStringLiteral("Collect - ms"), QStringLiteral("Trip - ms"),
-                              QStringLiteral("Parse - ms"), QStringLiteral("Paint - ms"),
-                              QStringLiteral("- blocks"), QStringLiteral("- nodes")}));
+        QCOMPARE(MiniMap::TimingRows(timings),
+                 (QList<Row>{row("Collect", "- ms"), row("Trip", "- ms"),
+                             row("Parse", "- ms"), row("Paint", "- ms"),
+                             row("Blocks", "-"), row("Nodes", "-")}));
         timings.collect = 101.24; timings.trip = 0; timings.parse = 3.04;
         timings.paint = 0.46; timings.blocks = 21906; timings.visited = 0;
-        QCOMPARE(MiniMap::TimingLines(timings),
-                 (QStringList{QStringLiteral("Collect 101.2 ms"), QStringLiteral("Trip 0.0 ms"),
-                              QStringLiteral("Parse 3.0 ms"), QStringLiteral("Paint 0.5 ms"),
-                              QStringLiteral("21906 blocks"), QStringLiteral("0 nodes")}));
+        const QList<Row> rows = MiniMap::TimingRows(timings);
+        QCOMPARE(rows,
+                 (QList<Row>{row("Collect", "101.2 ms"), row("Trip", "0.0 ms"),
+                             row("Parse", "3.0 ms"), row("Paint", "0.5 ms"),
+                             row("Blocks", "21906"), row("Nodes", "0")}));
 
         QFont font;
-        font.setPixelSize(9);
+        font.setPixelSize(10);
         const QFontMetrics metrics(font);
-        const QStringList lines = MiniMap::TimingLines(timings);
-        QCOMPARE(MiniMap::FitTimingLines(lines, metrics, 10000), lines);
-        QCOMPARE(MiniMap::FitTimingLines(lines, metrics, 1),
-                 (QStringList{QStringLiteral("Collect"), QStringLiteral("101.2 ms"),
-                              QStringLiteral("Trip"), QStringLiteral("0.0 ms"),
-                              QStringLiteral("Parse"), QStringLiteral("3.0 ms"),
-                              QStringLiteral("Paint"), QStringLiteral("0.5 ms"),
-                              QStringLiteral("21906"), QStringLiteral("blocks"),
-                              QStringLiteral("0"), QStringLiteral("nodes")}));
+        QVERIFY(MiniMap::TimingRowsSideBySide(rows, metrics, 10000));
+        QVERIFY(!MiniMap::TimingRowsSideBySide(rows, metrics, 1));
     }
 
     void collectionMarksEachOccurrenceOfTheTerm(){

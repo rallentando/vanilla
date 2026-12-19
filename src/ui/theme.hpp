@@ -232,6 +232,13 @@ void DrawEmptyThumbnail(QPainter *painter, const QRectF &rect,
                         Role fill, Role text, bool isDirectory,
                         const QRectF &captionRect = QRectF());
 
+bool IsNoIcon(const QIcon &icon);
+
+void DrawPinnedMark(QPainter *painter, const QRectF &rect, qreal side);
+
+void TileGrid(const QSizeF &frame, const QSizeF &least, int &columns, int &lines);
+QRectF TileRect(const QRectF &cell, int columns, int lines, int count, int index);
+
 void DrawBarHandle(QPainter *painter, const QRect &handle,
                    Qt::Orientation bar, int thickness, int length);
 

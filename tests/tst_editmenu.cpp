@@ -7,6 +7,7 @@
 
 #include "editmenu.hpp"
 #include "receiver.hpp"
+#include "view.hpp"
 
 class tst_editmenu : public QObject {
     Q_OBJECT
@@ -42,13 +43,19 @@ private slots:
     }
 
     void copyJoinsTheMenuWhileSomethingIsSelected(){
+        View::LoadSettings();
         QLineEdit edit;
         edit.setText(QStringLiteral("abc"));
         const QStringList plain = EditMenu::NamesFor(&edit);
         QVERIFY(!plain.contains(QStringLiteral("Copy")));
         edit.selectAll();
-        const QStringList selected = EditMenu::NamesFor(&edit);
-        QCOMPARE(selected.mid(plain.size()), QStringList() << QStringLiteral("Separator") << QStringLiteral("Copy"));
+        QStringList expected = plain;
+        expected.insert(plain.indexOf(QStringLiteral("Cut")) + 1, QStringLiteral("Copy"));
+        QCOMPARE(EditMenu::NamesFor(&edit), expected);
+        QCOMPARE(EditMenu::Names(), QStringList()
+                 << QStringLiteral("Undo") << QStringLiteral("Redo") << QStringLiteral("Separator")
+                 << QStringLiteral("Cut") << QStringLiteral("Paste") << QStringLiteral("Separator")
+                 << QStringLiteral("SelectAll"));
     }
 
     void eachItemIsEnabledAsTheFieldStands(){

@@ -23,11 +23,8 @@
 
 namespace {
 
-bool IsNoIcon(const QIcon &icon){
-    if(icon.isNull()) return true;
-    const QList<QSize> sizes = icon.availableSizes();
-    return !sizes.isEmpty() && sizes.first().width() <= 2;
-}
+using Theme::IsNoIcon;
+
     QBrush MakeBrush(qreal start, qreal stop, QColor beg, QColor end){
         QLinearGradient gradient;
         gradient.setStart(0, start);
@@ -697,6 +694,43 @@ void GlassStyle::RenderBackgroundOverVeil(GraphicsTableView *gtv, QPainter *pain
         painter->drawText(FrameRateRect(gtv),
                           QStringLiteral("%1fps").arg(gtv->m_CurrentFrameRate));
     }
+}
+
+void GadgetsStyle::RenderTile(Thumbnail *thumb, QPainter *painter) const {
+    Node *nd = thumb->GetNode();
+    GraphicsTableView *gtv = thumb->GetTableView();
+    if(!nd) return;
+
+    const QRectF bound = thumb->boundingRect();
+    const QRect cell(qRound(bound.left()), qRound(bound.top()),
+                     qRound(bound.right())  - qRound(bound.left()),
+                     qRound(bound.bottom()) - qRound(bound.top()));
+    const int margin = gtv->ScaleByDevice(3);
+    const QRect plate = cell.adjusted(margin, margin, -margin, -margin);
+    if(plate.width() <= 0 || plate.height() <= 0) return;
+
+    const bool selected = thumb->isSelected();
+    const bool hovered  = thumb->IsHovered();
+    const bool primary  = thumb->IsPrimary();
+    const bool ringed = selected || primary;
+
+    const QBrush fill = selected ? QBrush(Theme::Color(Theme::PlainSelected))
+                      : hovered  ? QBrush(Theme::Color(Theme::PlainHovered))
+                      : Theme::Brush(Theme::PlainPlaceholderPage);
+    const QColor edge = ringed ? Theme::Color(Theme::PlainAccent) : Theme::Color(Theme::PlainDivider);
+    DrawRoundedCard(painter, plate, fill, edge, gtv->ScaleByDevice(TILE_CORNER_RADIUS),
+                    gtv->ScaleByDevice(ringed ? 2 : 1));
+
+    const int side = qBound(gtv->ScaleByDevice(16),
+                            qMin(plate.width(), plate.height()) / 2,
+                            gtv->ScaleByDevice(32));
+    const QPixmap pixmap = CardIconPixmap(gtv, nd, QSize(side, side));
+    if(pixmap.isNull()) return;
+    const QRect at(plate.center().x() - side / 2 + 1, plate.center().y() - side / 2 + 1, side, side);
+    painter->save();
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter->drawPixmap(at, pixmap, QRect(QPoint(), pixmap.size()));
+    painter->restore();
 }
 
 void GlassStyle::Render(Thumbnail *thumb, QPainter *painter) const {

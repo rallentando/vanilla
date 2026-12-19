@@ -10,7 +10,9 @@
 #include <QSemaphore>
 #include <QTimer>
 
+#include "application.hpp"
 #include "callback.hpp"
+#include "dialog.hpp"
 #include "saveflow.hpp"
 #include "saver.hpp"
 #include "shutdownflow.hpp"
@@ -49,6 +51,9 @@ private slots:
     void anExitRequestedFromANestedLoopEndsEveryLoop();
     void runEntersTheLoopThroughTheNamedExec();
     void applicationHandsItsExitToTheFlow();
+    void noSaveStartsWhileTheTreeIsRead();
+    void aQuitWhileTheTreeIsReadIsHeldAndRefusesDialogs();
+    void bootCarriesTheHeldQuitOutAfterTheRead();
 };
 
 void tst_shutdown::anEmptyBarrierFinishesWhenEnumerationIsSealed(){
@@ -249,6 +254,11 @@ void tst_shutdown::asynchronousSaveIsClaimedBeforeItsWorkerIsQueued(){
     QVERIFY(media > saveTree);
     const QString saveTreeBody = tree.mid(saveTree, media - saveTree);
     QVERIFY(saveTreeBody.contains(QStringLiteral("TreeSaveHooks(windowIndices, leftOut)")));
+    const int primary = saveTreeBody.indexOf(QStringLiteral("WriteJsonFile(primaryb, m_ViewRoot, hooks)"));
+    const int secondary = saveTreeBody.indexOf(QStringLiteral("WriteJsonFile(secondaryb, m_TrashRoot, hooks)"));
+    const int replace = saveTreeBody.indexOf(QStringLiteral("primaryWritten && FileExchange::Replace"));
+    QVERIFY(primary >= 0 && secondary > primary && replace > secondary);
+    QVERIFY(saveTreeBody.indexOf(QStringLiteral("secondaryWritten && FileExchange::Replace")) > replace);
     QVERIFY(saveTreeBody.contains(QStringLiteral("primarySaved && secondarySaved")));
     QVERIFY(!saveTreeBody.contains(QStringLiteral("GetMainWindows")));
     QVERIFY(!saveTreeBody.contains(QStringLiteral("UpdateCurrentThumbnails")));
@@ -256,6 +266,10 @@ void tst_shutdown::asynchronousSaveIsClaimedBeforeItsWorkerIsQueued(){
     const QString productionWriter = saver.mid(writer);
     QVERIFY(productionWriter.contains(QStringLiteral("TreeBank::SaveTree(snapshot.windowIndices, snapshot.leftOut)")));
     QVERIFY(saver.contains(QStringLiteral("snapshot->leftOut = TreeBank::LeftOutOfSaves();")));
+    const int treeWrite = productionWriter.indexOf(QStringLiteral("TreeBank::SaveTree("));
+    const int hint = productionWriter.indexOf(QStringLiteral("if(stages.Succeeded() && !snapshot.startHint.isEmpty())"));
+    const int icons = productionWriter.indexOf(QStringLiteral("Application::SaveIconDatabase("));
+    QVERIFY(treeWrite >= 0 && hint > treeWrite && icons > hint);
     QVERIFY(productionWriter.contains(QStringLiteral("NetworkController::SaveCookieSnapshot(snapshot.cookies)")));
     QVERIFY(productionWriter.contains(QStringLiteral("return stages.Succeeded();")));
     QVERIFY(!productionWriter.contains(QStringLiteral("return false;")));
@@ -584,6 +598,81 @@ void tst_shutdown::applicationHandsItsExitToTheFlow(){
 
     QVERIFY(!app.contains(QStringLiteral("QUIT_AFTER_DIALOG_DELAY")));
     QVERIFY(!Source(QStringLiteral("core/const.hpp")).contains(QStringLiteral("QUIT_AFTER_DIALOG_DELAY")));
+}
+
+void tst_shutdown::noSaveStartsWhileTheTreeIsRead(){
+    int captured = 0;
+    AutoSaver saver([&](SaveSnapshot*){ ++captured; return true;},
+                    [](const SaveSnapshot&){ return true;});
+    int started = 0;
+    QObject::connect(&saver, &AutoSaver::Started, [&](){ ++started;});
+
+    Application::SetRestoringWindows(true);
+    saver.SaveAll();
+    saver.SaveAllAsync();
+    QVERIFY(!saver.IsSaving());
+    Application::SetRestoringWindows(false);
+    QCOMPARE(captured, 0);
+    QCOMPARE(started, 0);
+
+    saver.SaveAll();
+    QCOMPARE(captured, 1);
+    QCOMPARE(started, 1);
+}
+
+void tst_shutdown::aQuitWhileTheTreeIsReadIsHeldAndRefusesDialogs(){
+    Application::SetRestoringWindows(true);
+    {
+        ModalDialog up;
+        int aborted = 0;
+        QObject::connect(&up, &ModalDialog::Aborted, [&](){ ++aborted;});
+        ModalDialog::Running running(&up);
+        Application::Quit();
+        QCOMPARE(aborted, 1);
+    }
+    Application::Quit();
+    QVERIFY(Application::IsQuitHeld());
+    QVERIFY(!Application::IsQuitting());
+
+    QPointer<ModalDialog> dialog = new ModalDialog();
+    QVERIFY(!dialog->Execute());
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(dialog.isNull());
+
+    Application::SetRestoringWindows(false);
+    QVERIFY(Application::TakeHeldQuit());
+    QVERIFY(!Application::TakeHeldQuit());
+    QVERIFY(!Application::IsQuitHeld());
+}
+
+void tst_shutdown::bootCarriesTheHeldQuitOutAfterTheRead(){
+    const QString app = Source(QStringLiteral("app/application.cpp"));
+    QVERIFY(!app.isEmpty());
+    const int boot = app.indexOf(QStringLiteral("void Application::BootApplication("));
+    const int read = app.indexOf(QStringLiteral("TreeBank::LoadTree();"), boot);
+    const int restored = app.indexOf(QStringLiteral("SetRestoringWindows(false);"), read);
+    const int sweep = app.indexOf(QStringLiteral("SweepWindowSettings(GlobalSettings(), Windows().Ids());"), restored);
+    const int held = app.indexOf(QStringLiteral("if(IsQuitHeld()){"), sweep);
+    const int start = app.indexOf(QStringLiteral("QTimer::singleShot(0, [=](){"), held);
+    const int quitting = app.indexOf(QStringLiteral("if(IsQuitting() || IsQuitHeld()) return;"), start);
+    const int backup = app.indexOf(QStringLiteral("CreateBackUpFiles();"), start);
+    QVERIFY(boot >= 0);
+    QVERIFY(read > boot);
+    QVERIFY(restored > read);
+    QVERIFY(sweep > restored);
+    QVERIFY(held > sweep);
+    QVERIFY(start > held);
+    QVERIFY(quitting > start);
+    QVERIFY(backup > quitting);
+    const QString release = app.mid(held, start - held);
+    QVERIFY(release.contains(QStringLiteral("const auto carryOut = [](){ TakeHeldQuit(); Quit();};")));
+    QVERIFY(release.contains(QStringLiteral("if(TreeBank::IsMovingSpace()) TreeBank::WhenItMayChange(carryOut);")));
+    QVERIFY(release.contains(QStringLiteral("else carryOut();")));
+
+    const int quit = app.indexOf(QStringLiteral("void Application::Quit(){"));
+    const int gate = app.indexOf(QStringLiteral("if(m_RestoringWindows){"), quit);
+    const int begun = app.indexOf(QStringLiteral("m_Quitting = true;"), quit);
+    QVERIFY(quit >= 0 && gate > quit && begun > gate);
 }
 
 QTEST_MAIN(tst_shutdown)

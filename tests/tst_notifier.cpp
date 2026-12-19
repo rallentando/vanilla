@@ -236,6 +236,53 @@ private slots:
         SetScrollArea(false);
     }
 
+    void aHiddenCardIsMadeAWindowWhenItIsShown(){
+        TreeBank *tb = m_Window->GetTreeBank();
+        QVERIFY(!m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isWindow());
+        m_Notifier->Purge();
+        QVERIFY(!m_Notifier->isWindow());
+        QVERIFY(m_Notifier->IsPurged());
+        QVERIFY(tb->mapToGlobal(QPoint(0, 0)) != QPoint(0, 0));
+        m_Notifier->SetStatus(QStringLiteral("a"));
+        QVERIFY(m_Notifier->isVisible());
+        QVERIFY(m_Notifier->isWindow());
+        QCOMPARE(m_Notifier->parentWidget(), static_cast<QWidget*>(m_Window.data()));
+        QVERIFY(m_Notifier->windowFlags() & Qt::Tool);
+        QVERIFY(m_Notifier->testAttribute(Qt::WA_TranslucentBackground));
+        const int margin = m_Notifier->ScaleByDevice(NOTIFIER_MARGIN);
+        const QPoint corner = tb->mapToGlobal(QPoint(margin, tb->height() - margin));
+        QCOMPARE(m_Notifier->geometry().left(), corner.x());
+        QCOMPARE(m_Notifier->geometry().bottom() + 1, corner.y());
+        m_Notifier->SetStatus(QString());
+        m_Notifier->Join();
+        QVERIFY(!m_Notifier->isWindow());
+        QVERIFY(!m_Notifier->IsPurged());
+    }
+
+    void aHiddenCardJoinedAgainIsNeverAWindow(){
+        m_Notifier->Purge();
+        QVERIFY(m_Notifier->IsPurged());
+        m_Notifier->Join();
+        QVERIFY(!m_Notifier->IsPurged());
+        m_Notifier->SetStatus(QStringLiteral("a"));
+        QVERIFY(m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isWindow());
+        QCOMPARE(m_Notifier->geometry().left(), m_Notifier->ScaleByDevice(NOTIFIER_MARGIN));
+    }
+
+    void aShownCardIsMadeAWindowAtOnce(){
+        m_Notifier->SetStatus(QStringLiteral("a"));
+        QVERIFY(m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isWindow());
+        m_Notifier->Purge();
+        QVERIFY(m_Notifier->isWindow());
+        QVERIFY(m_Notifier->isVisible());
+        m_Notifier->SetStatus(QString());
+        m_Notifier->Join();
+        QVERIFY(!m_Notifier->isWindow());
+    }
+
     void cleanupTestCase(){
         m_Window.reset();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);

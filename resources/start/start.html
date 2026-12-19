@@ -272,6 +272,21 @@
       }
       html.translucent #history .pic { background-color: color-mix(in srgb, var(--bg-sunken) 50%, transparent); }
       #history .pic img { width: 16px; height: 16px; }
+      #history .pic { position: relative; }
+      /* a pinned tab (D-748): the tree bar's mark, a triangle in the
+         top left corner of its picture in the accent colour. */
+      .pinned::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 14px;
+        height: 14px;
+        background: var(--accent);
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+        border-top-left-radius: inherit;
+      }
+      #history .pic.pinned::before { width: 10px; height: 10px; }
       #history .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
       #history .text .title, #history .text .meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       #history .text .meta { color: var(--fg-dim); font-size: 13px; }
@@ -307,6 +322,7 @@
       #grid a:hover { background: var(--raised); }
       #grid a.selected { border-color: var(--accent); background: var(--raised); }
       #grid .thumb {
+        position: relative;
         aspect-ratio: 4 / 3;
         border-radius: var(--radius-small);
         background: var(--bg-sunken) center / cover no-repeat;
@@ -636,7 +652,7 @@
           tabs.forEach(function(tab){
             var card = document.createElement('a');
             var thumb = document.createElement('div');
-            thumb.className = 'thumb';
+            thumb.className = tab.pinned ? 'thumb pinned' : 'thumb';
             var title = document.createElement('div');
             title.className = 'title';
             mark(title, tab.title, words);
@@ -861,7 +877,7 @@
           time.className = 'time';
           time.textContent = tab.seen.slice(11, 16);
           var pic = document.createElement('span');
-          pic.className = 'pic';
+          pic.className = tab.pinned ? 'pic pinned' : 'pic';
           if(tab.thumb){
             pic.style.backgroundImage = 'url("/api/thumb?node=' + encodeURIComponent(tab.node) + '")';
           } else if(tab.icon){

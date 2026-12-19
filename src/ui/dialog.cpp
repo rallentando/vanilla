@@ -22,6 +22,7 @@
 #include <QPropertyAnimation>
 #include <QProgressBar>
 #include <QGuiApplication>
+#include <QWindow>
 
 #include "application.hpp"
 #include "mainwindow.hpp"
@@ -126,7 +127,6 @@ ModalDialog::Running::~Running(){
 ModalDialog::ModalDialog()
     : QWidget(nullptr)
     , m_Type(None)
-    , m_HotSpot(QPoint())
     , m_Buttons(Dialog::NoButton)
     , m_ClickedButton(Dialog::NoButton)
     , m_DefaultButton(Dialog::NoButton)
@@ -165,6 +165,11 @@ ModalDialog::~ModalDialog(){
 }
 
 bool ModalDialog::Execute(QWidget *focusWidget){
+    if(Application::IsQuitHeld()){
+        if(m_InputWidget && !m_InputWidget->parent()) m_InputWidget->setParent(this);
+        deleteLater();
+        return false;
+    }
     bool result = false;
     QEventLoop loop;
 
@@ -618,37 +623,15 @@ void BusyDialog::showEvent(QShowEvent *ev){
     BlurBehind::Apply(this);
 }
 
-bool ModalDialog::event(QEvent *ev){
-    if(ev->type() == QEvent::WindowBlocked || ev->type() == QEvent::WindowDeactivate)
-        m_Dragging = false;
-    return QWidget::event(ev);
-}
-
 void ModalDialog::mousePressEvent(QMouseEvent *ev){
     if(ev->button() == Qt::LeftButton){
         if(m_Appear){
             m_Appear->stop();
             setWindowOpacity(1.0);
         }
-        m_HotSpot = ev->pos();
-        m_Dragging = true;
+        if(QWindow *window = windowHandle()) window->startSystemMove();
         ev->setAccepted(true);
     }
-}
-
-void ModalDialog::mouseMoveEvent(QMouseEvent *ev){
-    if(m_Dragging && (ev->buttons() & Qt::LeftButton)){
-        setGeometry(QRect(mapToGlobal(ev->pos()) - m_HotSpot, size()));
-        ev->setAccepted(true);
-    }
-}
-
-void ModalDialog::mouseReleaseEvent(QMouseEvent *ev){
-    if(ev->button() == Qt::LeftButton){
-        m_HotSpot = QPoint();
-        m_Dragging = false;
-    }
-    ev->setAccepted(true);
 }
 
 ModelessDialogFrame::ModelessDialogFrame()

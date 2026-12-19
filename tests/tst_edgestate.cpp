@@ -50,6 +50,9 @@ private slots:
     void anEnvironmentWhichArrivesForNobodyIsStillReady();
     void aWaiterAfterAFailureStartsCreationAgain();
     void aWaiterWithoutATokenIsNotAWaiter();
+    void aPrewarmStartsCreationForNobody();
+    void aViewWhichJoinedAPrewarmIsToldTheSecondAnswer();
+    void aPrewarmWhichFailsForNobodyIsFailed();
 
     void theControllerIsNotReadyUntilTheScriptIsIn();
     void aViewRetiredWhileTheScriptIsRegisteredStillClosesItsController();
@@ -183,6 +186,9 @@ private slots:
     void theCursorsAPageCanAskForBecomeTheirQtShapes();
     void aCursorWithNoSystemIdIsAnArrow();
 
+    void aHorizontalWheelGoesOverWithTheSignWindowsGaveIt();
+    void onlyAButtonTheBackendHeardGoDownIsSaidToBeHeld();
+
     void aKeyTheScriptWouldSendIsAccepted();
     void anythingWhichIsNotJsonIsRefused();
     void theWrongVersionOrTagIsRefused();
@@ -267,6 +273,11 @@ private slots:
     void aControllerNobodyTookIsClosedOnce();
     void aControllerWhichWasTakenIsNotClosed();
     void theHolderIsNeitherCopiedNorMoved();
+    void theWarmControllerHeldIsClosedOnceWhenStopped();
+    void theWarmControllerStoppedWhileAskedIsClosedOnArrival();
+    void theWarmControllerStoppedBeforeTheEnvironmentIsNeverAsked();
+    void theWarmControllerWhichFailsLetsTheWindowGoOnce();
+    void theWarmControllerStoppedFromInsideItsCloseKeepsTheWindow();
 
     void onlyTheAnswersWithSomethingToWaitForJoinTheList();
     void aProfileWhichCouldNotBeEmptiedKeepsNobodyWaiting();
@@ -549,6 +560,53 @@ void tst_edgestate::aWaiterWithoutATokenIsNotAWaiter(){
     QCOMPARE(e.WaiterCount(), 0);
 }
 
+void tst_edgestate::aPrewarmStartsCreationForNobody(){
+    EdgeEnvironmentState e;
+    QVERIFY(e.Prewarm());
+    QCOMPARE(e.GetState(), EdgeEnvironmentState::State::Creating);
+    QCOMPARE(e.WaiterCount(), 0);
+    QVERIFY(!e.Prewarm());
+    QCOMPARE(e.AddWaiter(1), EdgeEnvironmentState::Effect::None);
+    QCOMPARE(e.CreationSucceeded(), QList<int>() << 1);
+    QVERIFY(!e.Prewarm());
+    QCOMPARE(e.GetState(), EdgeEnvironmentState::State::Ready);
+
+    EdgeEnvironmentState f;
+    f.AddWaiter(1);
+    QVERIFY(!f.Prewarm());
+    QVERIFY(!f.RetryAfterPrewarm());
+}
+
+void tst_edgestate::aViewWhichJoinedAPrewarmIsToldTheSecondAnswer(){
+    EdgeEnvironmentState e;
+    e.Prewarm();
+    e.AddWaiter(1);
+    QVERIFY(e.RetryAfterPrewarm());
+    QCOMPARE(e.GetState(), EdgeEnvironmentState::State::Creating);
+    QVERIFY(e.HasWaiter(1));
+    QCOMPARE(e.AddWaiter(2), EdgeEnvironmentState::Effect::None);
+    QVERIFY(!e.RetryAfterPrewarm());
+    QCOMPARE(e.CreationFailed(), QList<int>() << 1 << 2);
+    QCOMPARE(e.GetState(), EdgeEnvironmentState::State::Failed);
+
+    EdgeEnvironmentState f;
+    f.Prewarm();
+    f.AddWaiter(1);
+    QVERIFY(f.RetryAfterPrewarm());
+    QCOMPARE(f.CreationSucceeded(), QList<int>() << 1);
+}
+
+void tst_edgestate::aPrewarmWhichFailsForNobodyIsFailed(){
+    EdgeEnvironmentState e;
+    e.Prewarm();
+    QVERIFY(!e.RetryAfterPrewarm());
+    QCOMPARE(e.CreationFailed(), QList<int>());
+    QCOMPARE(e.GetState(), EdgeEnvironmentState::State::Failed);
+    QCOMPARE(e.AddWaiter(1), EdgeEnvironmentState::Effect::StartCreation);
+    QVERIFY(!e.RetryAfterPrewarm());
+    QCOMPARE(e.CreationFailed(), QList<int>() << 1);
+}
+
 void tst_edgestate::theControllerIsNotReadyUntilTheScriptIsIn(){
     EdgeControllerState s;
     s.Start();
@@ -827,11 +885,13 @@ void tst_edgestate::aHiddenViewIsSuspendedOnlyWhenAllFiveAgree(){
 }
 
 void tst_edgestate::aSuspendWhichLandedOnAVisibleViewIsUndoneAtOnce(){
-    QVERIFY(EdgeSuspendPolicy::ShouldResumeAtOnce(true, true));
+    QVERIFY(EdgeSuspendPolicy::ShouldResumeAtOnce(true, true, false));
+    QVERIFY(EdgeSuspendPolicy::ShouldResumeAtOnce(true, false, true));
 
-    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(true, false));
-    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(false, true));
-    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(false, false));
+    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(true, false, false));
+    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(false, true, false));
+    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(false, false, true));
+    QVERIFY(!EdgeSuspendPolicy::ShouldResumeAtOnce(false, false, false));
 }
 
 void tst_edgestate::theFirstExitThroughTheDoorIsTheOnlyOneWhoSpeaks(){
@@ -1801,6 +1861,72 @@ void tst_edgestate::aCursorWithNoSystemIdIsAnArrow(){
     QCOMPARE(EdgeCursorShape(0xffffffffu), Qt::ArrowCursor);
 }
 
+void tst_edgestate::aHorizontalWheelGoesOverWithTheSignWindowsGaveIt(){
+    QCOMPARE(EdgeHorizontalWheelData(-120), 120);
+    QCOMPARE(EdgeHorizontalWheelData(120), -120);
+    QCOMPARE(EdgeHorizontalWheelData(-30), 30);
+    QCOMPARE(EdgeHorizontalWheelData(0), 0);
+}
+
+void tst_edgestate::onlyAButtonTheBackendHeardGoDownIsSaidToBeHeld(){
+    using L = EdgeInputLedger;
+    auto keys = [](const L &l, Qt::MouseButtons held, int announced = L::NoButton,
+                   Qt::KeyboardModifiers mods = Qt::NoModifier){
+        return EdgeMouseVirtualKeys(mods, held, l.Forwarded() | announced);
+    };
+
+    QCOMPARE(int(EdgeMouseKeyXButton1), 0x20);
+    QCOMPARE(int(EdgeMouseKeyXButton2), 0x40);
+    QCOMPARE(EdgeMouseVirtualKeys(Qt::ControlModifier | Qt::ShiftModifier | Qt::AltModifier,
+                                  Qt::NoButton, 0), 0x0cu);
+
+    {
+        L l; l.SetReady(true);
+        QCOMPARE(l.Press(L::LeftButton, true), L::Send::Nothing);
+        QCOMPARE(keys(l, Qt::LeftButton), 0u);
+        QCOMPARE(l.Release(L::LeftButton), L::Send::Nothing);
+    }
+    {
+        L l; l.SetReady(true);
+        QVERIFY(l.Hold(L::RightButton));
+        QCOMPARE(keys(l, Qt::RightButton), 0u);
+        l.Drop(L::RightButton);
+        QCOMPARE(keys(l, Qt::RightButton), 0u);
+        QCOMPARE(keys(l, Qt::RightButton, L::NoButton, Qt::ShiftModifier), 0x04u);
+    }
+    {
+        L l; l.SetReady(true);
+        QVERIFY(l.Hold(L::RightButton));
+        QCOMPARE(l.Release(L::RightButton), L::Send::DownThenUp);
+        QCOMPARE(keys(l, Qt::RightButton, L::RightButton), 0x02u);
+        QCOMPARE(keys(l, Qt::NoButton), 0u);
+    }
+    {
+        L l; l.SetReady(true);
+        QCOMPARE(l.Press(L::LeftButton, false), L::Send::ToBackend);
+        QCOMPARE(l.Press(L::RightButton, true), L::Send::Nothing);
+        QCOMPARE(keys(l, Qt::LeftButton | Qt::RightButton), 0x01u);
+        QCOMPARE(l.Release(L::LeftButton), L::Send::ToBackend);
+        QCOMPARE(keys(l, Qt::RightButton), 0u);
+    }
+    for(const auto &[qt, bit, key] : { std::tuple{Qt::XButton1, L::XButton1, 0x20u},
+                                       std::tuple{Qt::XButton2, L::XButton2, 0x40u} }){
+        L l; l.SetReady(true);
+        QCOMPARE(l.Press(bit, false), L::Send::ToBackend);
+        QCOMPARE(keys(l, qt), key);
+        QCOMPARE(keys(l, qt | Qt::MiddleButton), key);
+        QCOMPARE(l.Release(bit), L::Send::ToBackend);
+        QCOMPARE(keys(l, Qt::NoButton), 0u);
+        QCOMPARE(keys(L(), qt, bit), key);
+    }
+    {
+        L l; l.SetReady(true);
+        QCOMPARE(l.Press(L::MiddleButton, false), L::Send::ToBackend);
+        QCOMPARE(keys(l, Qt::NoButton), 0u);
+        QCOMPARE(keys(l, Qt::MiddleButton), 0x10u);
+    }
+}
+
 namespace {
 
     struct FakeEventSource {
@@ -2574,6 +2700,101 @@ void tst_edgestate::theHolderIsNeitherCopiedNorMoved(){
     QVERIFY(!std::is_copy_assignable<EdgeUnadoptedControllerOf<FakeController>>::value);
     QVERIFY(!std::is_move_constructible<EdgeUnadoptedControllerOf<FakeController>>::value);
     QVERIFY(!std::is_move_assignable<EdgeUnadoptedControllerOf<FakeController>>::value);
+}
+
+using WarmController = EdgeWarmControllerOf<FakeController>;
+
+void tst_edgestate::theWarmControllerHeldIsClosedOnceWhenStopped(){
+    FakeController controller;
+    WarmController warm;
+    QVERIFY(warm.Begin());
+    QVERIFY(warm.IsRequesting());
+    {
+        EdgeUnadoptedControllerOf<FakeController> made(&controller);
+        QCOMPARE(warm.Arrived(made), WarmController::Window::Keep);
+        QVERIFY(!made.IsHeld());
+    }
+    QVERIFY(warm.IsHeld());
+    QCOMPARE(controller.m_Closes, 0);
+    QVERIFY(!warm.Begin());
+
+    QCOMPARE(warm.Stop(), WarmController::Window::Destroy);
+    QCOMPARE(controller.m_Closes, 1);
+    QCOMPARE(controller.m_Refs, ULONG(1));
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    QCOMPARE(controller.m_Closes, 1);
+}
+
+void tst_edgestate::theWarmControllerStoppedWhileAskedIsClosedOnArrival(){
+    FakeController controller;
+    WarmController warm;
+    QVERIFY(warm.Begin());
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    {
+        EdgeUnadoptedControllerOf<FakeController> made(&controller);
+        QCOMPARE(warm.Arrived(made), WarmController::Window::Destroy);
+        QVERIFY(made.IsHeld());
+        QCOMPARE(controller.m_Closes, 0);
+    }
+    QCOMPARE(controller.m_Closes, 1);
+    QVERIFY(!warm.IsHeld());
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    QCOMPARE(controller.m_Closes, 1);
+}
+
+void tst_edgestate::theWarmControllerStoppedBeforeTheEnvironmentIsNeverAsked(){
+    WarmController warm;
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+    QVERIFY(!warm.Begin());
+    QVERIFY(!warm.IsRequesting());
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+}
+
+void tst_edgestate::theWarmControllerWhichFailsLetsTheWindowGoOnce(){
+    WarmController warm;
+    QVERIFY(warm.Begin());
+    {
+        EdgeUnadoptedControllerOf<FakeController> made(nullptr);
+        QCOMPARE(warm.Arrived(made), WarmController::Window::Destroy);
+    }
+    QVERIFY(warm.IsStopped());
+    QCOMPARE(warm.Stop(), WarmController::Window::Keep);
+
+    WarmController refused;
+    QVERIFY(refused.Begin());
+    QCOMPARE(refused.RequestFailed(), WarmController::Window::Destroy);
+    QVERIFY(!refused.IsRequesting());
+    QCOMPARE(refused.Stop(), WarmController::Window::Keep);
+    QVERIFY(!refused.Begin());
+}
+
+namespace {
+    struct ReenteringController : FakeController {
+        EdgeWarmControllerOf<ReenteringController> *m_Warm = nullptr;
+        QList<int> m_Inner;
+        HRESULT STDMETHODCALLTYPE Close(){
+            m_Closes++;
+            if(m_Warm) m_Inner << static_cast<int>(m_Warm->Stop());
+            return S_OK;
+        }
+    };
+}
+
+void tst_edgestate::theWarmControllerStoppedFromInsideItsCloseKeepsTheWindow(){
+    using Warm = EdgeWarmControllerOf<ReenteringController>;
+    ReenteringController controller;
+    Warm warm;
+    controller.m_Warm = &warm;
+    QVERIFY(warm.Begin());
+    {
+        EdgeUnadoptedControllerOf<ReenteringController> made(&controller);
+        QCOMPARE(warm.Arrived(made), Warm::Window::Keep);
+    }
+    QCOMPARE(warm.Stop(), Warm::Window::Destroy);
+    QCOMPARE(controller.m_Closes, 1);
+    QCOMPARE(controller.m_Inner, QList<int>() << static_cast<int>(Warm::Window::Keep));
 }
 
 namespace {
@@ -4778,7 +4999,7 @@ void tst_edgestate::theCopiesMadeAheadAreWaitedForBeforeTheEnvironmentAndStartOn
     const int start = boot.indexOf(QStringLiteral("EdgeWebView::StartExtensionCopiesAhead();"));
     const int shells = boot.indexOf(QStringLiteral("win->ShowWithFirstFrame();\n    }"));
     const int hurry = boot.indexOf(QStringLiteral("EdgeWebView::HurryExtensionCopiesAhead();"));
-    const int profiles = boot.indexOf(QStringLiteral("m_NetworkController = new NetworkController();"));
+    const int profiles = boot.indexOf(QStringLiteral("NetworkController::Initialize();"));
     QVERIFY2(settings >= 0 && start > settings && shells > start && hurry > shells && profiles > hurry,
              "the copies made ahead do not start behind the settings, or are not hurried behind the shells and before the profiles");
 

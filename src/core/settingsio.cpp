@@ -5,7 +5,6 @@
 #include "fileexchange.hpp"
 
 #include <QFile>
-#include <QDir>
 #include <QVariant>
 #include <QUrl>
 #include <QSize>
@@ -175,26 +174,10 @@ bool WriteJsonFile(const QString &path, const Map &map){
 }
 
 void Load(const QString &directory, const QString &filename, Map &map, const Hooks &hooks){
-    if(ReadJsonFile(directory + filename, map)) return;
-
-    const QString previous = directory + filename + QStringLiteral(".prev");
-    if(QFile::exists(previous) && ReadJsonFile(previous, map)){
-        hooks.ReportRestore(filename + QStringLiteral(".prev"));
-        return;
-    }
-
-    QDir dir = QDir(directory);
-    QStringList list =
-        dir.entryList(hooks.BackUpFilters(), QDir::NoFilter, QDir::Name | QDir::Reversed);
-
-    for(QString backup : std::as_const(list)){
-
-        if(!backup.endsWith(filename)) continue;
-        if(!ReadJsonFile(directory + backup, map)) continue;
-
-        hooks.ReportRestore(backup);
-        break;
-    }
+    const QString backup = FileExchange::LoadWithBackups(
+        directory, filename, hooks.BackUpFilters(), FileExchange::Previous::Try,
+        [&](const QString &path){ return ReadJsonFile(path, map); });
+    if(!backup.isEmpty()) hooks.ReportRestore(backup);
 }
 
 bool Save(const QString &directory, const QString &filename, const Map &map, const Hooks &hooks){

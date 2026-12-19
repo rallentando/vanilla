@@ -5,6 +5,8 @@
 
 #include "devicescale.hpp"
 
+#include "ownedtoolwindow.hpp"
+
 #include <QWidget>
 #include <QLineEdit>
 #include <QIcon>
@@ -104,6 +106,7 @@ public:
     void Purge();
     void Join();
     void ResizeNotify(QSize size);
+    void setVisible(bool visible) override;
     void RefillIfShown();
     QString SoughtWords() const;
     void RefillKeepingChoice();
@@ -158,8 +161,7 @@ public slots:
     void SetFindCount(int active, int total);
 
 private:
-    void MakeOwnedWindow();
-    void TakeWindowOwnerIfNeed();
+    OwnedToolWindow m_ToolWindow;
 
     enum Mode {
         Command,
@@ -246,6 +248,7 @@ private:
         QString section;
         QString key;
         QStringList inputs;
+        bool pinned = false;
     };
     typedef QVector<SuggestRow> SuggestRows;
 
@@ -304,6 +307,7 @@ private:
     static bool SettingCommand(const QString &line, QString *rest, bool *unset);
     static QString SourceName(SuggestRow::Source source);
     static bool IsAssignment(const QString &rest, bool unset = false);
+    static bool LeadsWithMeaning(const QString &line);
 
     bool ShowsSourceBar() const;
     QRect SourceBarRect(int index) const;
@@ -325,6 +329,7 @@ private:
         CloseTab,
         DiscardTab,
         CopyAddress,
+        TogglePin,
         CopyWords,
         ChangeAssignment,
         OpenInSettings,

@@ -66,6 +66,7 @@ struct Tab {
     bool discarded = false;
     bool audible = false;
     bool muted = false;
+    bool pinned = false;
     qint64 added = 0;
     qint64 visited = 0;
     bool loading = false;
@@ -219,6 +220,7 @@ struct Act {
     bool activate = false;
     qint64 opener = 0;
     bool hasMuted = false, muted = false;
+    bool hasPinned = false, pinned = false;
     bool bypassCache = false;
     QString text;
     bool newTab = false;

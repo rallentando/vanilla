@@ -58,7 +58,13 @@ QStringList Names(){
 
 QStringList NamesFor(QLineEdit *edit){
     QStringList names = Names();
-    if(edit->hasSelectedText()) names << Separator << QStringLiteral("Copy");
+    if(!edit->hasSelectedText()) return names;
+    const QString copy = QStringLiteral("Copy");
+    const int cut = names.indexOf(QStringLiteral("Cut"));
+    const int paste = names.indexOf(QStringLiteral("Paste"));
+    if(cut != -1)        names.insert(cut + 1, copy);
+    else if(paste != -1) names.insert(paste, copy);
+    else                 names << Separator << copy;
     return names;
 }
 

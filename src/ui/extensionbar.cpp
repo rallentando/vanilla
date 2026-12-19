@@ -742,6 +742,12 @@ void ExtensionBar::More(const QString &path, QToolButton *button, const QPoint &
             if(!shown.isEmpty()) menu->addSeparator();
         }
 
+        const bool pinned = row.pinned;
+        QAction *pin = menu->addAction(pinned ? tr("Unpin") : tr("Pin"), this, [path, pinned](){
+                ExtensionController::SetPinned(path, !pinned);
+            });
+        pin->setEnabled(row.registered);
+
         QAction *options = menu->addAction(tr("Extension settings"), this,
                                            [this, path](){ Open(path, true);});
         options->setEnabled(row.loaded && row.enabled &&
@@ -753,14 +759,10 @@ void ExtensionBar::More(const QString &path, QToolButton *button, const QPoint &
             });
         retry->setEnabled(!m_Controller->IsBusy() && m_Controller->Error().isEmpty());
 
+        menu->addSeparator();
         menu->addAction(tr("Remove from vanilla"), this, [path](){
                 ExtensionController::UnregisterPath(path);
             });
-        const bool pinned = row.pinned;
-        QAction *pin = menu->addAction(pinned ? tr("Unpin") : tr("Pin"), this, [path, pinned](){
-                ExtensionController::SetPinned(path, !pinned);
-            });
-        pin->setEnabled(row.registered);
 
         menu->addSeparator();
         menu->addAction(tr("Manage extensions"), this, &ExtensionBar::ManageExtensions);

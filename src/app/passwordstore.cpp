@@ -5,7 +5,6 @@
 #include "passwordpolicy.hpp"
 #include "application.hpp"
 
-#include <QCryptographicHash>
 #include <QDebug>
 #include <QFile>
 #include <QFileInfo>
@@ -78,9 +77,7 @@ PasswordStore *PasswordStore::Instance(){
     static PasswordStore *store = new PasswordStore
         (std::unique_ptr<Vault>(new KeychainVault()),
          Application::StateDirectory() + QStringLiteral("passwords-index.json"),
-         QStringLiteral("vanilla-") +
-         QString::fromLatin1(QCryptographicHash::hash(Application::applicationDirPath().toUtf8(),
-                                                      QCryptographicHash::Md5).toHex()),
+         QStringLiteral("vanilla-") + Application::InstallationId(),
          Application::GetInstance());
     return store;
 #else

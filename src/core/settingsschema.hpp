@@ -78,6 +78,9 @@ QJsonObject Describe();
 
 QStringList UnlistedKeys();
 QStringList UnlistedPrefixes();
+enum class WindowKey { Unknown, Shell, Auxiliary, Dock, Legacy };
+WindowKey ClassifyWindowKey(const QString &key, int *id = nullptr);
+void RemoveWindowSettings(QMap<QString, QVariant> &map, int id);
 bool IsKnownKey(const QString &key);
 QStringList DropUnknownKeys(QMap<QString, QVariant> &map);
 

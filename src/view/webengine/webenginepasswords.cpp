@@ -586,8 +586,9 @@ void WebEnginePasswords::Submitted(const QString &documentMark, const QString &t
     if(key.isPrivate) return;
     if(!PasswordStore::Instance()) return;
 
-    const QString code = QStringLiteral("window.__vanillaPasswords && "
-                                        "window.__vanillaPasswords.take(%1)")
+    const QString code = QStringLiteral(
+        "window.__vanillaPasswords && "
+        "window.__vanillaPasswords.take(%1)")
         .arg(Arguments(QStringList() << documentMark << ticket));
 
     QPointer<WebEnginePasswords> self(this);
@@ -614,8 +615,9 @@ void WebEnginePasswords::Held(const QString &documentMark, const QString &ticket
     m_HeldFrame.reset();
     m_HoldTimer.start();
 
-    const QString code = QStringLiteral("window.__vanillaPasswords && "
-                                        "window.__vanillaPasswords.take(%1)")
+    const QString code = QStringLiteral(
+        "window.__vanillaPasswords && "
+        "window.__vanillaPasswords.take(%1)")
         .arg(Arguments(QStringList() << documentMark << ticket));
     QPointer<WebEnginePasswords> self(this);
     m_Host.runInApplicationWorld(code, [self, key, documentMark, ticket](const QVariant &result){
@@ -692,8 +694,9 @@ void WebEnginePasswords::Drain(){
         const QUrl frameUrl = frame.url();
         Key key;
         const bool keeps = KeyAt(frameUrl, &key);
-        frame.runJavaScript(QStringLiteral("window.__vanillaPasswords && "
-                                           "window.__vanillaPasswords.drain()"),
+        frame.runJavaScript(QStringLiteral(
+            "window.__vanillaPasswords && "
+            "window.__vanillaPasswords.drain()"),
                             QWebEngineScript::ApplicationWorld,
                             [self, frame, key, keeps, frameUrl, mainUrl, left, generation, list](const QVariant &result){
             if(!self) return;
@@ -725,8 +728,9 @@ void WebEnginePasswords::FromFrame(const QWebEngineFrame &frame, const Key &key,
         }
         QWebEngineFrame target = frame;
         if(target.isValid())
-            target.runJavaScript(QStringLiteral("window.__vanillaPasswords && "
-                                                "window.__vanillaPasswords.closed(%1, %2)")
+            target.runJavaScript(QStringLiteral(
+                "window.__vanillaPasswords && "
+                "window.__vanillaPasswords.closed(%1, %2)")
                                  .arg(Arguments(QStringList() << document << field))
                                  .arg(m_ListGeneration),
                                  QWebEngineScript::ApplicationWorld, [](const QVariant&){});
@@ -1103,8 +1107,9 @@ void WebEnginePasswords::ShowMenu(const Key &key, const QString &documentMark,
         names.append(username);
         bare.append(!store->HasPassword(key.space, key.origin, username));
     }
-    const QString code = QStringLiteral("window.__vanillaPasswords && "
-                                        "window.__vanillaPasswords.offer(%1, %2, %3)")
+    const QString code = QStringLiteral(
+        "window.__vanillaPasswords && "
+        "window.__vanillaPasswords.offer(%1, %2, %3)")
         .arg(Arguments(QStringList() << documentMark << fieldMark << key.scriptOrigin))
         .arg(QString::fromUtf8(QJsonDocument(names).toJson(QJsonDocument::Compact)),
              QString::fromUtf8(QJsonDocument(bare).toJson(QJsonDocument::Compact)));
@@ -1249,8 +1254,9 @@ void WebEnginePasswords::Fill(const QString &username){
             return;
         }
 
-        const QString code = QStringLiteral("window.__vanillaPasswords && "
-                                            "window.__vanillaPasswords.fill(%1)")
+        const QString code = QStringLiteral(
+            "window.__vanillaPasswords && "
+            "window.__vanillaPasswords.fill(%1)")
             .arg(Arguments(QStringList() << document << field << now.scriptOrigin
                                          << username << password));
         if(frame){
@@ -1302,8 +1308,9 @@ void WebEnginePasswords::CloseList(bool tell, bool replacing){
     }
     QWebEngineFrame target = *frame;
     if(target.isValid())
-        target.runJavaScript(QStringLiteral("window.__vanillaPasswords && "
-                                            "window.__vanillaPasswords.closed(%1, %2)")
+        target.runJavaScript(QStringLiteral(
+            "window.__vanillaPasswords && "
+            "window.__vanillaPasswords.closed(%1, %2)")
                              .arg(Arguments(QStringList() << document << field))
                              .arg(m_ListGeneration),
                              QWebEngineScript::ApplicationWorld, [](const QVariant&){});
@@ -1311,8 +1318,9 @@ void WebEnginePasswords::CloseList(bool tell, bool replacing){
 
 void WebEnginePasswords::TellClosed(const QString &field){
     if(m_ClosedDocument.isEmpty() || !m_Host.runInApplicationWorld) return;
-    m_Host.runInApplicationWorld(QStringLiteral("window.__vanillaPasswords && "
-                                                "window.__vanillaPasswords.closed(%1, %2)")
+    m_Host.runInApplicationWorld(QStringLiteral(
+        "window.__vanillaPasswords && "
+        "window.__vanillaPasswords.closed(%1, %2)")
                                  .arg(Arguments(QStringList() << m_ClosedDocument << field))
                                  .arg(m_ClosedGeneration),
                                  [](const QVariant&){});

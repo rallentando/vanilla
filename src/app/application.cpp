@@ -118,6 +118,7 @@ namespace {
 
 Application *Application::m_Instance = nullptr;
 bool Application::m_RestoringWindows = false;
+bool Application::m_QuitHeld = false;
 
 static SettingsIO::Hooks SettingsHooks(){
     SettingsIO::Hooks hooks;
@@ -131,7 +132,6 @@ static SettingsIO::Hooks SettingsHooks(){
     return hooks;
 }
 
-NetworkController* Application::m_NetworkController = nullptr;
 AutoSaver*  Application::m_AutoSaver         = nullptr;
 quint64     Application::m_SerialStart       = 1;
 bool        Application::m_Quitting          = false;
@@ -362,7 +362,6 @@ Application::Application(int &argc, char **argv)
 {
     setStyle(new MenuStyle());
     setFont(MenuFont(), "QMenu");
-    m_NetworkController = nullptr;
     m_AutoSaver = nullptr;
     srand(static_cast<unsigned int>(time(nullptr)));
 #if defined(Q_OS_WIN)
@@ -381,9 +380,6 @@ void Application::CloseAllPopups(){
 
 Application::~Application(){
     TreeBank::StopTellingTabs();
-    if(m_NetworkController){
-        m_NetworkController->deleteLater();
-    }
     if(m_AutoSaver){
         m_AutoSaver->deleteLater();
     }
@@ -417,20 +413,23 @@ bool Application::notify(QObject *receiver, QEvent *ev){
 
 }
 
+static QString StartupCommand(int argc, char **argv){
+    QStringList words;
+    for(int i = 1; i < argc; ++i){
+        const QString arg = QLatin1String(argv[i]);
+        if(arg.startsWith(QLatin1Char('-'))) break;
+        words << arg;
+    }
+    return words.join(QLatin1Char(' '));
+}
+
 void Application::BootApplication(int &argc, char **argv, Application *instance){
     BOOT_ENVIRONMENT = QProcessEnvironment::systemEnvironment();
     WaitForPredecessor(argc, argv);
 
     Transmitter *t = new Transmitter(instance);
     if(t->ServerAlreadyExists()){
-        QStringList list;
-        for(int i = 1; i < argc; i++){
-            QString arg = QLatin1String(argv[i]);
-            if(arg.startsWith(QStringLiteral("--"))){  break;}
-            if(arg.startsWith(QStringLiteral("-"))){   break;}
-            list << arg;
-        }
-        t->SendCommandAndQuit(list.join(QStringLiteral(" ")));
+        t->SendCommandAndQuit(StartupCommand(argc, argv));
         return;
     }
 
@@ -498,8 +497,9 @@ void Application::BootApplication(int &argc, char **argv, Application *instance)
     }
 #ifdef EDGEWEBVIEW
     EdgeWebView::HurryExtensionCopiesAhead();
+    if(ReadStartHint()) EdgeWebView::PrewarmBrowser();
 #endif
-    m_NetworkController = new NetworkController();
+    NetworkController::Initialize();
     const TreeBank::Restoration restored = TreeBank::LoadTree();
     DropIdleShells(restored.windowIds, restored.lastWindow);
     SetRestoringWindows(false);
@@ -510,8 +510,14 @@ void Application::BootApplication(int &argc, char **argv, Application *instance)
         win->ShowWithFirstFrame();
     }
     SweepWindowSettings(GlobalSettings(), Windows().Ids());
+    if(IsQuitHeld()){
+        const auto carryOut = [](){ TakeHeldQuit(); Quit();};
+        if(TreeBank::IsMovingSpace()) TreeBank::WhenItMayChange(carryOut);
+        else carryOut();
+    }
 
     QTimer::singleShot(0, [=](){
+        if(IsQuitting() || IsQuitHeld()) return;
 
         CreateBackUpFiles();
         m_AutoSaveMayStart = true;
@@ -519,15 +525,8 @@ void Application::BootApplication(int &argc, char **argv, Application *instance)
         StartAutoLoadTimer();
 
         if(MainWindow *win = Windows().Current()){
-            QStringList list;
-            for(int i = 1; i < argc; i++){
-                QString arg = QLatin1String(argv[i]);
-                if(arg.startsWith(QStringLiteral("--"))){  break;}
-                if(arg.startsWith(QStringLiteral("-"))){   break;}
-                list << arg;
-            }
             if(Receiver *receiver = win->GetTreeBank()->GetReceiver())
-                receiver->ReceiveCommand(list.join(QStringLiteral(" ")));
+                receiver->ReceiveCommand(StartupCommand(argc, argv));
         }
     });
 }
@@ -717,6 +716,11 @@ void Application::AboutQt(QWidget *parent){
 }
 
 void Application::Quit(){
+    if(m_RestoringWindows){
+        m_QuitHeld = true;
+        ModalDialog::AbortAll();
+        return;
+    }
     if(m_Quitting) return;
     m_Quitting = true;
 
@@ -843,6 +847,7 @@ void Application::TakeDown(){
 #ifdef EDGEWEBVIEW
 
     EdgeWebView::ReleaseDownloadCarriers();
+    EdgeWebView::DropWarmBrowser();
 #endif
     SidePanels::ShutdownEverywhere();
     TreeBank::ReleaseAllView();
@@ -872,6 +877,37 @@ void Application::SeedSerials(){
     m_SerialStart = Node::SerialStart(kept);
     Node::SeedSerials(m_SerialStart);
     KeepSerials(Node::SerialAfter(m_SerialStart, m_SerialStart));
+}
+
+static QString StartHintFile(){
+    return Application::StateDirectory() + QStringLiteral("start-hint.json");
+}
+
+QByteArray Application::StartHintBytes(bool edge){
+    QJsonObject hint;
+    if(edge) hint[QStringLiteral("edge")] = true;
+    return QJsonDocument(hint).toJson(QJsonDocument::Compact);
+}
+
+bool Application::StartHintSaysEdge(const QByteArray &bytes){
+    QJsonParseError error;
+    const QJsonDocument document = QJsonDocument::fromJson(bytes, &error);
+    if(error.error != QJsonParseError::NoError || !document.isObject()) return false;
+    const QJsonValue edge = document.object().value(QStringLiteral("edge"));
+    return edge.isBool() && edge.toBool();
+}
+
+bool Application::ReadStartHint(){
+    QFile file(StartHintFile());
+    if(!file.open(QIODevice::ReadOnly)) return false;
+    const QByteArray bytes = file.read(257);
+    return bytes.size() <= 256 && StartHintSaysEdge(bytes);
+}
+
+void Application::WriteStartHint(const QByteArray &bytes){
+    QSaveFile file(StartHintFile());
+    if(!file.open(QIODevice::WriteOnly) || file.write(bytes) < 0 || !file.commit())
+        qWarning() << "the hint for the next start could not be written to" << StartHintFile();
 }
 
 void Application::KeepSerials(quint64 next){
@@ -1270,10 +1306,6 @@ void Application::Reconfigure(){
     if(schemeChanged) UpdateAllWidgets();
 }
 
-bool Application::EnableAutoSave(){
-    return m_EnableAutoSave;
-}
-
 bool Application::EnableAutoLoad(){
     return m_EnableAutoLoad;
 }
@@ -1425,11 +1457,7 @@ QString Application::DataDirectory(){
 
 QString Application::StateDirectory(){
     static QString dir = [](){
-        const QString path =
-            DataDirectory()
-            + QString::fromLatin1(QCryptographicHash::hash(applicationDirPath().toUtf8(),
-                                                           QCryptographicHash::Md5).toHex())
-            + QStringLiteral("/");
+        const QString path = DataDirectory() + InstallationId() + QStringLiteral("/");
         QDir().mkpath(path);
         return path;
     }();
@@ -1601,17 +1629,21 @@ void Application::AskDownloadPolicyIfNeed(){
 }
 
 bool Application::IsQuitting(){
-    return m_Quitting || m_ShutdownFlow.CurrentStage() != ShutdownFlow::Stage::Start;
+    return m_Quitting;
+}
+
+QString Application::InstallationId(){
+    static const QString id = QString::fromLatin1(
+        QCryptographicHash::hash(applicationDirPath().toUtf8(), QCryptographicHash::Md5).toHex());
+    return id;
 }
 
 QString Application::LocalServerName(){
-    return VANILLA_LOCAL_SERVER_NAME_PREFIX +
-        QString::fromLatin1(QCryptographicHash::hash(applicationDirPath().toUtf8(), QCryptographicHash::Md5).toHex());
+    return VANILLA_LOCAL_SERVER_NAME_PREFIX + InstallationId();
 }
 
 QString Application::SharedMemoryKey(){
-    return VANILLA_SHARED_MEMORY_KEY_PREFIX +
-        QString::fromLatin1(QCryptographicHash::hash(applicationDirPath().toUtf8(), QCryptographicHash::Md5).toHex());
+    return VANILLA_SHARED_MEMORY_KEY_PREFIX + InstallationId();
 }
 
 namespace {
@@ -1682,7 +1714,7 @@ MainWindow *Application::UnshadeWindow(MainWindow *win){
 MainWindow *Application::NewWindow(int id, QPoint pos, bool showNow){
     if(id == 0) id = Windows().UnusedId();
 
-    TreeBank::LiftMaxViewCountIfNeed(Windows().Count());
+    TreeBank::LiftMaxViewCountIfNeed(TreeBank::CountedCurrents());
 
     MainWindow *win = new MainWindow(id, pos, showNow);
     Windows().Insert(id, win);
@@ -1737,32 +1769,23 @@ bool Application::SwallowsDuringRestore(QObject *receiver, QEvent *ev){
 }
 
 void Application::SweepWindowSettings(Settings &s, const QList<int> &ids){
-    QStringList keys = s.allKeys(QStringLiteral("mainwindow"));
-    foreach(int id, ids){
-        keys.removeOne(QStringLiteral("mainwindow/tableview%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/geometry%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/minimap%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/menubar%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/toolbar%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/treebar%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/status%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/titlebartoolbar%1").arg(id));
-        keys.removeOne(QStringLiteral("mainwindow/stripexpanded%1").arg(id));
-    }
-    foreach(QString key, keys){
+    using SettingsSchema::WindowKey;
+    for(const QString &key : s.allKeys(QStringLiteral("mainwindow"))){
+        int id = 0;
+        const auto kind = SettingsSchema::ClassifyWindowKey(key, &id);
+        if((kind == WindowKey::Shell || kind == WindowKey::Auxiliary) &&
+           id > 0 && ids.contains(id)) continue;
         s.remove(key);
     }
 }
 
 QList<int> Application::SavedWindowIds(const Settings &s){
-    static const QRegularExpression key
-        (QStringLiteral("^mainwindow/(?:tableview|geometry|notifier|receiver|menubar|toolbar|treebar|status)(\\d+)$"));
+    using SettingsSchema::WindowKey;
     QSet<int> ids;
     for(auto it = s.constBegin(); it != s.constEnd(); ++it){
-        const QRegularExpressionMatch m = key.match(it.key());
-        if(!m.hasMatch()) continue;
-        const int id = m.captured(1).toInt();
-        if(id > 0) ids << id;
+        int id = 0;
+        const auto kind = SettingsSchema::ClassifyWindowKey(it.key(), &id);
+        if(id > 0 && (kind == WindowKey::Shell || kind == WindowKey::Legacy)) ids << id;
     }
     QList<int> list = ids.values();
     std::sort(list.begin(), list.end());

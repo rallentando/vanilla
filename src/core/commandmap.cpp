@@ -76,6 +76,7 @@ static const Entry TheEntries[] = {
     { "[lL]ast(?:[vV]iew)?",              "LastView",          Signal },
     { "[nN]ew(?:[vV]iew)?(?:[nN]ode)?",   "NewViewNode",       Signal },
     { "[cC]lone(?:[vV]iew)?(?:[nN]ode)?", "CloneViewNode",     Signal },
+    { "[tT]oggle[pP]in(?:[vV]iew[nN]ode)?", "TogglePinViewNode", Signal },
     { "[lL]ocal[nN]ode",                  "MakeLocalNode",     Signal },
     { "(?:[dD]isplay)?[aA]ccess[kK]ey",   "DisplayAccessKey",  Signal },
     { "(?:[dD]isplay)?[vV]iew[tT]ree",    "DisplayViewTree",   Signal },
@@ -231,6 +232,7 @@ static const Entry TheEntries[] = {
     { "[cC]opy[nN]ode[uU]rl",                              "CopyNodeUrl",                     Signal },
     { "[cC]opy[nN]ode[tT]itle",                            "CopyNodeTitle",                   Signal },
     { "[cC]opy[nN]ode[aA]s[lL]ink",                        "CopyNodeAsLink",                  Signal },
+    { "[tT]oggle[pP]in[nN]ode",                            "TogglePinNode",                   Signal },
     { "[oO]pen[nN]ode(?:[wW]ith|[oO]n)[dD]efault",         "OpenNodeWithDefault",             Signal },
     { "[oO]pen[nN]ode(?:[wW]ith|[oO]n)",                   "OpenNodeWithCommand",             OpenNodeWith },
 

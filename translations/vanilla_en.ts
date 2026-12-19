@@ -320,961 +320,971 @@
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="81"/>
-        <source>DisplayAccessKey</source>
+        <source>TogglePinViewNode</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="82"/>
+        <source>DisplayAccessKey</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/actiontext.cpp" line="83"/>
         <source>DisplayViewTree</source>
         <translation>Open Tab List</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="83"/>
+        <location filename="../src/core/actiontext.cpp" line="84"/>
         <source>DisplayTrashTree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="84"/>
+        <location filename="../src/core/actiontext.cpp" line="85"/>
         <source>OpenTextSeeker</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="85"/>
+        <location filename="../src/core/actiontext.cpp" line="86"/>
         <source>OpenQueryEditor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="86"/>
+        <location filename="../src/core/actiontext.cpp" line="87"/>
         <source>OpenUrlEditor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="87"/>
+        <location filename="../src/core/actiontext.cpp" line="88"/>
         <source>OpenCommand</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="88"/>
+        <location filename="../src/core/actiontext.cpp" line="89"/>
         <source>ReleaseHiddenView</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="89"/>
+        <location filename="../src/core/actiontext.cpp" line="90"/>
         <source>PasteAndMatchStyle</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="90"/>
+        <location filename="../src/core/actiontext.cpp" line="91"/>
         <source>ToggleBold</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="91"/>
+        <location filename="../src/core/actiontext.cpp" line="92"/>
         <source>ToggleItalic</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="92"/>
+        <location filename="../src/core/actiontext.cpp" line="93"/>
         <source>ToggleUnderline</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="93"/>
+        <location filename="../src/core/actiontext.cpp" line="94"/>
         <source>ToggleStrikethrough</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="94"/>
+        <location filename="../src/core/actiontext.cpp" line="95"/>
         <source>AlignLeft</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="95"/>
+        <location filename="../src/core/actiontext.cpp" line="96"/>
         <source>AlignCenter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="96"/>
+        <location filename="../src/core/actiontext.cpp" line="97"/>
         <source>AlignRight</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="97"/>
+        <location filename="../src/core/actiontext.cpp" line="98"/>
         <source>AlignJustified</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="98"/>
+        <location filename="../src/core/actiontext.cpp" line="99"/>
         <source>Indent</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="99"/>
+        <location filename="../src/core/actiontext.cpp" line="100"/>
         <source>Outdent</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="100"/>
+        <location filename="../src/core/actiontext.cpp" line="101"/>
         <source>InsertOrderedList</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="101"/>
+        <location filename="../src/core/actiontext.cpp" line="102"/>
         <source>InsertUnorderedList</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="102"/>
+        <location filename="../src/core/actiontext.cpp" line="103"/>
         <source>ChangeTextDirectionLTR</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="103"/>
+        <location filename="../src/core/actiontext.cpp" line="104"/>
         <source>ChangeTextDirectionRTL</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="104"/>
+        <location filename="../src/core/actiontext.cpp" line="105"/>
         <source>Copy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="105"/>
+        <location filename="../src/core/actiontext.cpp" line="106"/>
         <source>Cut</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="106"/>
+        <location filename="../src/core/actiontext.cpp" line="107"/>
         <source>Paste</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="107"/>
+        <location filename="../src/core/actiontext.cpp" line="108"/>
         <source>Undo</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="108"/>
+        <location filename="../src/core/actiontext.cpp" line="109"/>
         <source>Redo</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="109"/>
+        <location filename="../src/core/actiontext.cpp" line="110"/>
         <source>SelectAll</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="110"/>
+        <location filename="../src/core/actiontext.cpp" line="111"/>
         <source>Unselect</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="111"/>
+        <location filename="../src/core/actiontext.cpp" line="112"/>
         <source>Reload</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="112"/>
+        <location filename="../src/core/actiontext.cpp" line="113"/>
         <source>ReloadAndBypassCache</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="113"/>
+        <location filename="../src/core/actiontext.cpp" line="114"/>
         <source>Stop</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="114"/>
+        <location filename="../src/core/actiontext.cpp" line="115"/>
         <source>StopAndUnselect</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="115"/>
+        <location filename="../src/core/actiontext.cpp" line="116"/>
         <source>Print</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="116"/>
+        <location filename="../src/core/actiontext.cpp" line="117"/>
         <source>Save</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="117"/>
+        <location filename="../src/core/actiontext.cpp" line="118"/>
         <source>ZoomIn</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="118"/>
+        <location filename="../src/core/actiontext.cpp" line="119"/>
         <source>ZoomOut</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="119"/>
+        <location filename="../src/core/actiontext.cpp" line="120"/>
         <source>ViewSource</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="120"/>
+        <location filename="../src/core/actiontext.cpp" line="121"/>
         <source>ApplySource</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="121"/>
+        <location filename="../src/core/actiontext.cpp" line="122"/>
         <source>InspectElement</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="122"/>
+        <location filename="../src/core/actiontext.cpp" line="123"/>
         <source>CopyUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="123"/>
+        <location filename="../src/core/actiontext.cpp" line="124"/>
         <source>CopyTitle</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="124"/>
+        <location filename="../src/core/actiontext.cpp" line="125"/>
         <source>CopyPageAsLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="125"/>
+        <location filename="../src/core/actiontext.cpp" line="126"/>
         <source>CopySelectedHtml</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="126"/>
+        <location filename="../src/core/actiontext.cpp" line="127"/>
         <source>OpenWithDefault</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="127"/>
+        <location filename="../src/core/actiontext.cpp" line="128"/>
         <source>OpenBookmarklet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="128"/>
+        <location filename="../src/core/actiontext.cpp" line="129"/>
         <source>SearchWith</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="129"/>
+        <location filename="../src/core/actiontext.cpp" line="130"/>
         <source>AddSearchEngine</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="130"/>
+        <location filename="../src/core/actiontext.cpp" line="131"/>
         <source>AddBookmarklet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="131"/>
+        <location filename="../src/core/actiontext.cpp" line="132"/>
         <source>ClickElement</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="132"/>
+        <location filename="../src/core/actiontext.cpp" line="133"/>
         <source>FocusElement</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="133"/>
+        <location filename="../src/core/actiontext.cpp" line="134"/>
         <source>HoverElement</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="134"/>
+        <location filename="../src/core/actiontext.cpp" line="135"/>
         <source>LoadLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="135"/>
+        <location filename="../src/core/actiontext.cpp" line="136"/>
         <source>OpenLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="136"/>
+        <location filename="../src/core/actiontext.cpp" line="137"/>
         <source>DownloadLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="137"/>
+        <location filename="../src/core/actiontext.cpp" line="138"/>
         <source>CopyLinkUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="138"/>
+        <location filename="../src/core/actiontext.cpp" line="139"/>
         <source>CopyLinkHtml</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="139"/>
+        <location filename="../src/core/actiontext.cpp" line="140"/>
         <source>OpenLinkWithDefault</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="140"/>
+        <location filename="../src/core/actiontext.cpp" line="141"/>
         <source>LoadImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="141"/>
+        <location filename="../src/core/actiontext.cpp" line="142"/>
         <source>OpenImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="142"/>
+        <location filename="../src/core/actiontext.cpp" line="143"/>
         <source>DownloadImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="143"/>
+        <location filename="../src/core/actiontext.cpp" line="144"/>
         <source>CopyImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="144"/>
+        <location filename="../src/core/actiontext.cpp" line="145"/>
         <source>CopyImageUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="145"/>
+        <location filename="../src/core/actiontext.cpp" line="146"/>
         <source>CopyImageHtml</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="146"/>
+        <location filename="../src/core/actiontext.cpp" line="147"/>
         <source>OpenImageWithDefault</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="147"/>
+        <location filename="../src/core/actiontext.cpp" line="148"/>
         <source>LoadMedia</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="148"/>
+        <location filename="../src/core/actiontext.cpp" line="149"/>
         <source>OpenMedia</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="149"/>
+        <location filename="../src/core/actiontext.cpp" line="150"/>
         <source>DownloadMedia</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="150"/>
+        <location filename="../src/core/actiontext.cpp" line="151"/>
         <source>ToggleMediaControls</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="151"/>
+        <location filename="../src/core/actiontext.cpp" line="152"/>
         <source>ToggleMediaLoop</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="152"/>
+        <location filename="../src/core/actiontext.cpp" line="153"/>
         <source>ToggleMediaPlayPause</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="153"/>
+        <location filename="../src/core/actiontext.cpp" line="154"/>
         <source>ToggleMediaMute</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="154"/>
+        <location filename="../src/core/actiontext.cpp" line="155"/>
         <source>CopyMediaUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="155"/>
+        <location filename="../src/core/actiontext.cpp" line="156"/>
         <source>CopyMediaHtml</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="156"/>
+        <location filename="../src/core/actiontext.cpp" line="157"/>
         <source>OpenMediaWithDefault</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="157"/>
+        <location filename="../src/core/actiontext.cpp" line="158"/>
         <source>OpenInNewViewNode</source>
         <translation>Open in New Tab</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="158"/>
+        <location filename="../src/core/actiontext.cpp" line="159"/>
         <source>OpenInNewDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="159"/>
+        <location filename="../src/core/actiontext.cpp" line="160"/>
         <source>OpenOnRoot</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="160"/>
+        <location filename="../src/core/actiontext.cpp" line="161"/>
         <source>OpenInNewViewNodeForeground</source>
         <translation>Open in New Tab (Foreground)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="161"/>
+        <location filename="../src/core/actiontext.cpp" line="162"/>
         <source>OpenInNewDirectoryForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="162"/>
+        <location filename="../src/core/actiontext.cpp" line="163"/>
         <source>OpenOnRootForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="163"/>
+        <location filename="../src/core/actiontext.cpp" line="164"/>
         <source>OpenInNewViewNodeBackground</source>
         <translation>Open in New Tab (Background)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="164"/>
+        <location filename="../src/core/actiontext.cpp" line="165"/>
         <source>OpenInNewDirectoryBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="165"/>
+        <location filename="../src/core/actiontext.cpp" line="166"/>
         <source>OpenOnRootBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="166"/>
+        <location filename="../src/core/actiontext.cpp" line="167"/>
         <source>OpenInNewViewNodeThisWindow</source>
         <translation>Open in New Tab (This Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="167"/>
+        <location filename="../src/core/actiontext.cpp" line="168"/>
         <source>OpenInNewDirectoryThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="168"/>
+        <location filename="../src/core/actiontext.cpp" line="169"/>
         <source>OpenOnRootThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="169"/>
+        <location filename="../src/core/actiontext.cpp" line="170"/>
         <source>OpenInNewViewNodeNewWindow</source>
         <translation>Open in New Tab (New Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="170"/>
+        <location filename="../src/core/actiontext.cpp" line="171"/>
         <source>OpenInNewDirectoryNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="171"/>
+        <location filename="../src/core/actiontext.cpp" line="172"/>
         <source>OpenOnRootNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="172"/>
+        <location filename="../src/core/actiontext.cpp" line="173"/>
         <source>OpenImageInNewViewNode</source>
         <translation>Open Image in New Tab</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="173"/>
+        <location filename="../src/core/actiontext.cpp" line="174"/>
         <source>OpenImageInNewDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="174"/>
+        <location filename="../src/core/actiontext.cpp" line="175"/>
         <source>OpenImageOnRoot</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="175"/>
+        <location filename="../src/core/actiontext.cpp" line="176"/>
         <source>OpenImageInNewViewNodeForeground</source>
         <translation>Open Image in New Tab (Foreground)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="176"/>
+        <location filename="../src/core/actiontext.cpp" line="177"/>
         <source>OpenImageInNewDirectoryForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="177"/>
+        <location filename="../src/core/actiontext.cpp" line="178"/>
         <source>OpenImageOnRootForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="178"/>
+        <location filename="../src/core/actiontext.cpp" line="179"/>
         <source>OpenImageInNewViewNodeBackground</source>
         <translation>Open Image in New Tab (Background)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="179"/>
+        <location filename="../src/core/actiontext.cpp" line="180"/>
         <source>OpenImageInNewDirectoryBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="180"/>
+        <location filename="../src/core/actiontext.cpp" line="181"/>
         <source>OpenImageOnRootBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="181"/>
+        <location filename="../src/core/actiontext.cpp" line="182"/>
         <source>OpenImageInNewViewNodeThisWindow</source>
         <translation>Open Image in New Tab (This Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="182"/>
+        <location filename="../src/core/actiontext.cpp" line="183"/>
         <source>OpenImageInNewDirectoryThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="183"/>
+        <location filename="../src/core/actiontext.cpp" line="184"/>
         <source>OpenImageOnRootThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="184"/>
+        <location filename="../src/core/actiontext.cpp" line="185"/>
         <source>OpenImageInNewViewNodeNewWindow</source>
         <translation>Open Image in New Tab (New Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="185"/>
+        <location filename="../src/core/actiontext.cpp" line="186"/>
         <source>OpenImageInNewDirectoryNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="186"/>
+        <location filename="../src/core/actiontext.cpp" line="187"/>
         <source>OpenImageOnRootNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="187"/>
+        <location filename="../src/core/actiontext.cpp" line="188"/>
         <source>OpenMediaInNewViewNode</source>
         <translation>Open Media in New Tab</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="188"/>
+        <location filename="../src/core/actiontext.cpp" line="189"/>
         <source>OpenMediaInNewDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="189"/>
+        <location filename="../src/core/actiontext.cpp" line="190"/>
         <source>OpenMediaOnRoot</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="190"/>
+        <location filename="../src/core/actiontext.cpp" line="191"/>
         <source>OpenMediaInNewViewNodeForeground</source>
         <translation>Open Media in New Tab (Foreground)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="191"/>
+        <location filename="../src/core/actiontext.cpp" line="192"/>
         <source>OpenMediaInNewDirectoryForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="192"/>
+        <location filename="../src/core/actiontext.cpp" line="193"/>
         <source>OpenMediaOnRootForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="193"/>
+        <location filename="../src/core/actiontext.cpp" line="194"/>
         <source>OpenMediaInNewViewNodeBackground</source>
         <translation>Open Media in New Tab (Background)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="194"/>
+        <location filename="../src/core/actiontext.cpp" line="195"/>
         <source>OpenMediaInNewDirectoryBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="195"/>
+        <location filename="../src/core/actiontext.cpp" line="196"/>
         <source>OpenMediaOnRootBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="196"/>
+        <location filename="../src/core/actiontext.cpp" line="197"/>
         <source>OpenMediaInNewViewNodeThisWindow</source>
         <translation>Open Media in New Tab (This Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="197"/>
+        <location filename="../src/core/actiontext.cpp" line="198"/>
         <source>OpenMediaInNewDirectoryThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="198"/>
+        <location filename="../src/core/actiontext.cpp" line="199"/>
         <source>OpenMediaOnRootThisWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="199"/>
+        <location filename="../src/core/actiontext.cpp" line="200"/>
         <source>OpenMediaInNewViewNodeNewWindow</source>
         <translation>Open Media in New Tab (New Window)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="200"/>
+        <location filename="../src/core/actiontext.cpp" line="201"/>
         <source>OpenMediaInNewDirectoryNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="201"/>
+        <location filename="../src/core/actiontext.cpp" line="202"/>
         <source>OpenMediaOnRootNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="202"/>
+        <location filename="../src/core/actiontext.cpp" line="203"/>
         <source>OpenAllUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="203"/>
+        <location filename="../src/core/actiontext.cpp" line="204"/>
         <source>OpenAllImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="204"/>
+        <location filename="../src/core/actiontext.cpp" line="205"/>
         <source>OpenTextAsUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="205"/>
+        <location filename="../src/core/actiontext.cpp" line="206"/>
         <source>SaveAllUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="206"/>
+        <location filename="../src/core/actiontext.cpp" line="207"/>
         <source>SaveAllImage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="207"/>
+        <location filename="../src/core/actiontext.cpp" line="208"/>
         <source>SaveTextAsUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="208"/>
+        <location filename="../src/core/actiontext.cpp" line="209"/>
         <source>Deactivate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="209"/>
+        <location filename="../src/core/actiontext.cpp" line="210"/>
         <source>Refresh</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="210"/>
+        <location filename="../src/core/actiontext.cpp" line="211"/>
         <source>RefreshNoScroll</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="211"/>
+        <location filename="../src/core/actiontext.cpp" line="212"/>
         <source>OpenNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="212"/>
+        <location filename="../src/core/actiontext.cpp" line="213"/>
         <source>OpenNodeOnNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="213"/>
+        <location filename="../src/core/actiontext.cpp" line="214"/>
         <source>DeleteNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="214"/>
+        <location filename="../src/core/actiontext.cpp" line="215"/>
         <source>DeleteRightNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="215"/>
+        <location filename="../src/core/actiontext.cpp" line="216"/>
         <source>DeleteLeftNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="216"/>
+        <location filename="../src/core/actiontext.cpp" line="217"/>
         <source>DeleteOtherNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="217"/>
+        <location filename="../src/core/actiontext.cpp" line="218"/>
         <source>CutNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="218"/>
+        <location filename="../src/core/actiontext.cpp" line="219"/>
         <source>CopyNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="219"/>
+        <location filename="../src/core/actiontext.cpp" line="220"/>
         <source>PasteNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="220"/>
+        <location filename="../src/core/actiontext.cpp" line="221"/>
         <source>RestoreNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="221"/>
+        <location filename="../src/core/actiontext.cpp" line="222"/>
         <source>NewNode</source>
         <translation>New Tab</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="222"/>
+        <location filename="../src/core/actiontext.cpp" line="223"/>
         <source>CloneNode</source>
         <translation>Clone (Tab/Directory)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="223"/>
+        <location filename="../src/core/actiontext.cpp" line="224"/>
         <source>DownDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="224"/>
+        <location filename="../src/core/actiontext.cpp" line="225"/>
         <source>MakeLocalNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="225"/>
+        <location filename="../src/core/actiontext.cpp" line="226"/>
         <source>MakeDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="226"/>
+        <location filename="../src/core/actiontext.cpp" line="227"/>
         <source>MakeDirectoryWithSelectedNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="227"/>
+        <location filename="../src/core/actiontext.cpp" line="228"/>
         <source>MakeDirectoryWithSameDomainNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="228"/>
+        <location filename="../src/core/actiontext.cpp" line="229"/>
         <source>RenameNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="229"/>
+        <location filename="../src/core/actiontext.cpp" line="230"/>
         <source>CopyNodeUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="230"/>
+        <location filename="../src/core/actiontext.cpp" line="231"/>
         <source>CopyNodeTitle</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="231"/>
+        <location filename="../src/core/actiontext.cpp" line="232"/>
         <source>CopyNodeAsLink</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="232"/>
-        <source>OpenNodeWithDefault</source>
-        <translation></translation>
-    </message>
-    <message>
         <location filename="../src/core/actiontext.cpp" line="233"/>
-        <source>ToggleTrash</source>
+        <source>TogglePinNode</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="234"/>
-        <source>ScrollUp</source>
+        <source>OpenNodeWithDefault</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="235"/>
-        <source>ScrollDown</source>
+        <source>ToggleTrash</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="236"/>
-        <source>NextPage</source>
+        <source>ScrollUp</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="237"/>
-        <source>PrevPage</source>
+        <source>ScrollDown</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="238"/>
-        <source>MoveToUpperItem</source>
+        <source>NextPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="239"/>
-        <source>MoveToLowerItem</source>
+        <source>PrevPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="240"/>
-        <source>MoveToRightItem</source>
+        <source>MoveToUpperItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="241"/>
-        <source>MoveToLeftItem</source>
+        <source>MoveToLowerItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="242"/>
-        <source>MoveToPrevPage</source>
+        <source>MoveToRightItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="243"/>
-        <source>MoveToNextPage</source>
+        <source>MoveToLeftItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="244"/>
-        <source>MoveToFirstItem</source>
+        <source>MoveToPrevPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="245"/>
-        <source>MoveToLastItem</source>
+        <source>MoveToNextPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="246"/>
-        <source>SelectToUpperItem</source>
+        <source>MoveToFirstItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="247"/>
-        <source>SelectToLowerItem</source>
+        <source>MoveToLastItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="248"/>
-        <source>SelectToRightItem</source>
+        <source>SelectToUpperItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="249"/>
-        <source>SelectToLeftItem</source>
+        <source>SelectToLowerItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="250"/>
-        <source>SelectToPrevPage</source>
+        <source>SelectToRightItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="251"/>
-        <source>SelectToNextPage</source>
+        <source>SelectToLeftItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="252"/>
-        <source>SelectToFirstItem</source>
+        <source>SelectToPrevPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="253"/>
-        <source>SelectToLastItem</source>
+        <source>SelectToNextPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="254"/>
-        <source>SelectItem</source>
+        <source>SelectToFirstItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="255"/>
-        <source>SelectRange</source>
+        <source>SelectToLastItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="256"/>
-        <source>ClearSelection</source>
+        <source>SelectItem</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="257"/>
-        <source>TransferToUpper</source>
+        <source>SelectRange</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="258"/>
-        <source>TransferToLower</source>
+        <source>ClearSelection</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="259"/>
-        <source>TransferToRight</source>
+        <source>TransferToUpper</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="260"/>
-        <source>TransferToLeft</source>
+        <source>TransferToLower</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="261"/>
-        <source>TransferToPrevPage</source>
+        <source>TransferToRight</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="262"/>
-        <source>TransferToNextPage</source>
+        <source>TransferToLeft</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="263"/>
-        <source>TransferToFirst</source>
+        <source>TransferToPrevPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="264"/>
-        <source>TransferToLast</source>
+        <source>TransferToNextPage</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="265"/>
-        <source>TransferToUpDirectory</source>
+        <source>TransferToFirst</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="266"/>
-        <source>TransferToDownDirectory</source>
+        <source>TransferToLast</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="267"/>
+        <source>TransferToUpDirectory</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/actiontext.cpp" line="268"/>
+        <source>TransferToDownDirectory</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/actiontext.cpp" line="269"/>
         <source>SwitchNodeCollectionType</source>
         <translation>Switch Display Type</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="268"/>
+        <location filename="../src/core/actiontext.cpp" line="270"/>
         <source>SwitchNodeCollectionTypeReverse</source>
         <translation>Switch Display Type (Reverse)</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="272"/>
+        <location filename="../src/core/actiontext.cpp" line="274"/>
         <source>MenuBar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="273"/>
+        <location filename="../src/core/actiontext.cpp" line="275"/>
         <source>TreeBar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="274"/>
+        <location filename="../src/core/actiontext.cpp" line="276"/>
         <source>ToolBar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="275"/>
+        <location filename="../src/core/actiontext.cpp" line="277"/>
         <source>MiniMap</source>
         <translation></translation>
     </message>
@@ -1282,135 +1292,135 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/app/application.cpp" line="882"/>
+        <location filename="../src/app/application.cpp" line="891"/>
         <source>Import Favorites</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="883"/>
+        <location filename="../src/app/application.cpp" line="892"/>
         <source>Select browser or file format</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="929"/>
+        <location filename="../src/app/application.cpp" line="938"/>
         <source>Export as Favorites</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="930"/>
+        <location filename="../src/app/application.cpp" line="939"/>
         <source>Select format</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="980"/>
+        <location filename="../src/app/application.cpp" line="989"/>
         <source>vanilla is a simple web browser.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="142"/>
+        <location filename="../src/app/application.cpp" line="143"/>
         <source>Restored from a backup file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="143"/>
+        <location filename="../src/app/application.cpp" line="144"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="963"/>
+        <location filename="../src/app/application.cpp" line="972"/>
         <source>Version %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="964"/>
+        <location filename="../src/app/application.cpp" line="973"/>
         <source>Qt %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="966"/>
+        <location filename="../src/app/application.cpp" line="975"/>
         <source>Qt WebEngine %1 (Chromium %2)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="972"/>
+        <location filename="../src/app/application.cpp" line="981"/>
         <source>WebView2 runtime: not installed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="973"/>
+        <location filename="../src/app/application.cpp" line="982"/>
         <source>WebView2 runtime %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="975"/>
+        <location filename="../src/app/application.cpp" line="984"/>
         <source>Data folder: %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2087"/>
-        <location filename="../src/app/application.cpp" line="2101"/>
+        <location filename="../src/app/application.cpp" line="2136"/>
+        <location filename="../src/app/application.cpp" line="2150"/>
         <source>BlockAccess</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2088"/>
-        <location filename="../src/app/application.cpp" line="2103"/>
+        <location filename="../src/app/application.cpp" line="2137"/>
+        <location filename="../src/app/application.cpp" line="2152"/>
         <source>IgnoreSslErrors</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2089"/>
-        <location filename="../src/app/application.cpp" line="2105"/>
+        <location filename="../src/app/application.cpp" line="2138"/>
+        <location filename="../src/app/application.cpp" line="2154"/>
         <source>AskForEachAccess</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2090"/>
-        <location filename="../src/app/application.cpp" line="2107"/>
+        <location filename="../src/app/application.cpp" line="2139"/>
+        <location filename="../src/app/application.cpp" line="2156"/>
         <source>AskForEachHost</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2091"/>
-        <location filename="../src/app/application.cpp" line="2109"/>
+        <location filename="../src/app/application.cpp" line="2140"/>
+        <location filename="../src/app/application.cpp" line="2158"/>
         <source>AskForEachCertificate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2095"/>
+        <location filename="../src/app/application.cpp" line="2144"/>
         <source>SSL error policy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2096"/>
+        <location filename="../src/app/application.cpp" line="2145"/>
         <source>Select an SSL error policy.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2121"/>
-        <location filename="../src/app/application.cpp" line="2133"/>
+        <location filename="../src/app/application.cpp" line="2170"/>
+        <location filename="../src/app/application.cpp" line="2182"/>
         <source>FixedLocale</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2122"/>
-        <location filename="../src/app/application.cpp" line="2140"/>
+        <location filename="../src/app/application.cpp" line="2171"/>
+        <location filename="../src/app/application.cpp" line="2189"/>
         <source>DownloadFolder</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2123"/>
-        <location filename="../src/app/application.cpp" line="2143"/>
+        <location filename="../src/app/application.cpp" line="2172"/>
+        <location filename="../src/app/application.cpp" line="2192"/>
         <source>AskForEachDownload</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2127"/>
+        <location filename="../src/app/application.cpp" line="2176"/>
         <source>Download policy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2128"/>
+        <location filename="../src/app/application.cpp" line="2177"/>
         <source>Select download policy.</source>
         <translation></translation>
     </message>
@@ -1418,57 +1428,57 @@
 <context>
     <name>Dialog</name>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="55"/>
+        <location filename="../src/ui/dialog.cpp" line="56"/>
         <source>OK</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="56"/>
+        <location filename="../src/ui/dialog.cpp" line="57"/>
         <source>Allow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="57"/>
+        <location filename="../src/ui/dialog.cpp" line="58"/>
         <source>Block</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="58"/>
+        <location filename="../src/ui/dialog.cpp" line="59"/>
         <source>Yes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="59"/>
+        <location filename="../src/ui/dialog.cpp" line="60"/>
         <source>No</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="60"/>
+        <location filename="../src/ui/dialog.cpp" line="61"/>
         <source>Never for this site</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="61"/>
+        <location filename="../src/ui/dialog.cpp" line="62"/>
         <source>Cancel</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="62"/>
+        <location filename="../src/ui/dialog.cpp" line="63"/>
         <source>Open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="63"/>
+        <location filename="../src/ui/dialog.cpp" line="64"/>
         <source>Close</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="64"/>
+        <location filename="../src/ui/dialog.cpp" line="65"/>
         <source>Open Trash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="65"/>
+        <location filename="../src/ui/dialog.cpp" line="66"/>
         <source>Restart</source>
         <translation></translation>
     </message>
@@ -1796,7 +1806,7 @@ A name can be turned off by writing it with a &apos;!&apos; in front.</translati
 <context>
     <name>EdgeWebView</name>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="396"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="405"/>
         <source>Another vanilla sharing this data folder is running with different arguments.
 1. If more than one vanilla is installed under Program Files: match their Chromium switches and autoplay settings, or move one of them out of Program Files.
 2. Otherwise: quit every vanilla and start again.</source>
@@ -1805,17 +1815,17 @@ A name can be turned off by writing it with a &apos;!&apos; in front.</translati
 2. Otherwise: quit every vanilla and start again.</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="405"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="414"/>
         <source>The Edge WebView2 view could not be created (0x%1).</source>
         <translation>The Edge WebView2 view could not be created (0x%1).</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="407"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="416"/>
         <source>The Edge WebView2 view could not be created.</source>
         <translation>The Edge WebView2 view could not be created.</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="424"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="433"/>
         <source>The Edge WebView2 runtime could not be started (0x%1).</source>
         <translation>The Edge WebView2 runtime could not be started (0x%1).</translation>
     </message>
@@ -2013,7 +2023,7 @@ Ssl error : %2</translation>
         <translation>Allow this feature?</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebviewprofile.cpp" line="155"/>
+        <location filename="../src/view/edge/edgewebviewprofile.cpp" line="157"/>
         <source>This private view cannot start empty and will not open a page.</source>
         <translation>This private view cannot start empty and will not open a page.</translation>
     </message>
@@ -2050,12 +2060,12 @@ Ssl error : %2</translation>
         <translation>Press Esc to exit.</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebviewinput.cpp" line="1046"/>
+        <location filename="../src/view/edge/edgewebviewinput.cpp" line="1054"/>
         <source>NoAction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="1853"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="1852"/>
         <source>Waiting for WebView2 to initialize.</source>
         <translation>Waiting for WebView2 to initialize.</translation>
     </message>
@@ -2071,103 +2081,103 @@ Ssl error : %2</translation>
 <context>
     <name>ExtensionBar</name>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="274"/>
-        <location filename="../src/ui/extensionbar.cpp" line="590"/>
+        <location filename="../src/ui/extensionbar.cpp" line="272"/>
+        <location filename="../src/ui/extensionbar.cpp" line="588"/>
         <source>Extensions</source>
         <translation>Extensions</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="475"/>
+        <location filename="../src/ui/extensionbar.cpp" line="473"/>
         <source>This extension has no popup. Browser action clicks are not exposed by this engine.</source>
         <translation>This extension has no popup. Browser action clicks are not exposed by this engine.</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="823"/>
+        <location filename="../src/ui/extensionbar.cpp" line="821"/>
         <source>Close</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="618"/>
+        <location filename="../src/ui/extensionbar.cpp" line="616"/>
         <source>Add unpacked extension…</source>
         <translation>Add unpacked extension…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="595"/>
+        <location filename="../src/ui/extensionbar.cpp" line="593"/>
         <source>Registration, enabled state and pins are shared by normal profiles.
 Reload the page after a change.</source>
         <translation>Registration, enabled state and pins are shared by normal profiles.
 Reload the page after a change.</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="621"/>
-        <location filename="../src/ui/extensionbar.cpp" line="948"/>
+        <location filename="../src/ui/extensionbar.cpp" line="619"/>
+        <location filename="../src/ui/extensionbar.cpp" line="926"/>
         <source>Manage extensions</source>
         <translation>Manage extensions</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="678"/>
+        <location filename="../src/ui/extensionbar.cpp" line="676"/>
         <source>Select a web page to use extensions.</source>
         <translation>Select a web page to use extensions.</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="682"/>
+        <location filename="../src/ui/extensionbar.cpp" line="680"/>
         <source>Applying extension changes…</source>
         <translation>Applying extension changes…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="687"/>
+        <location filename="../src/ui/extensionbar.cpp" line="685"/>
         <source>No extensions are registered.</source>
         <translation>No extensions are registered.</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="711"/>
+        <location filename="../src/ui/extensionbar.cpp" line="709"/>
         <source>Enable %1</source>
         <translation>Enable %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="712"/>
+        <location filename="../src/ui/extensionbar.cpp" line="710"/>
         <source>Enabled</source>
         <translation>Enabled</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="721"/>
-        <location filename="../src/ui/extensionbar.cpp" line="942"/>
+        <location filename="../src/ui/extensionbar.cpp" line="719"/>
+        <location filename="../src/ui/extensionbar.cpp" line="903"/>
         <source>Unpin</source>
         <translation>Unpin</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="721"/>
-        <location filename="../src/ui/extensionbar.cpp" line="942"/>
+        <location filename="../src/ui/extensionbar.cpp" line="719"/>
+        <location filename="../src/ui/extensionbar.cpp" line="903"/>
         <source>Pin</source>
         <translation>Pin</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="730"/>
+        <location filename="../src/ui/extensionbar.cpp" line="728"/>
         <source>More options</source>
         <translation>More options</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="740"/>
+        <location filename="../src/ui/extensionbar.cpp" line="738"/>
         <source>Removing registration…</source>
         <translation>Removing registration…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="926"/>
+        <location filename="../src/ui/extensionbar.cpp" line="908"/>
         <source>Extension settings</source>
         <translation>Extension settings</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="932"/>
+        <location filename="../src/ui/extensionbar.cpp" line="914"/>
         <source>Retry</source>
         <translation>Retry</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="937"/>
+        <location filename="../src/ui/extensionbar.cpp" line="921"/>
         <source>Remove from vanilla</source>
         <translation>Remove from vanilla</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="958"/>
+        <location filename="../src/ui/extensionbar.cpp" line="936"/>
         <source>Select the folder containing manifest.json</source>
         <translation>Select the folder containing manifest.json</translation>
     </message>
@@ -2247,7 +2257,7 @@ Reload the page after a change.</translation>
     </message>
     <message>
         <location filename="../src/app/extensioncontroller.cpp" line="1751"/>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="374"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="394"/>
         <source>The engine did not apply the requested enabled state.</source>
         <translation>The engine did not apply the requested enabled state.</translation>
     </message>
@@ -2265,12 +2275,12 @@ Some extensions may not work fully.</translation>
     </message>
     <message>
         <location filename="../src/view/webengine/webengineextensions.cpp" line="279"/>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="426"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="446"/>
         <source>The extension is no longer loaded.</source>
         <translation>The extension is no longer loaded.</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="328"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="348"/>
         <source>The copy ledger could not be written: %1</source>
         <translation>The copy ledger could not be written: %1</translation>
     </message>
@@ -2280,7 +2290,7 @@ Some extensions may not work fully.</translation>
         <translation>The persistent Quick profile could not be opened. This view is temporary and extensions are unavailable.</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="56"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="76"/>
         <source>WebView2 extension operation failed (0x%1).</source>
         <translation>WebView2 extension operation failed (0x%1).</translation>
     </message>
@@ -2401,62 +2411,62 @@ Some extensions may not work fully.</translation>
 <context>
     <name>Gadgets</name>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1376"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1335"/>
         <source>DeleteNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1369"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1328"/>
         <source>RestoreNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1453"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1412"/>
         <source>OpenNodeWithOtherBrowser</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1370"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1329"/>
         <source>RestoreNodeFromTrash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1371"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1330"/>
         <source>RestoreSelectedNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1377"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1336"/>
         <source>DeleteNodeForGood</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1378"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1337"/>
         <source>DeleteSelectedNodeForGood</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1384"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1343"/>
         <source>BackToViewTree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1384"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1343"/>
         <source>ShowTrash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1510"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1476"/>
         <source>DeleteNodesTogether</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1391"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1350"/>
         <source>CloseViewTree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="2473"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="2429"/>
         <source>Current selection: %1</source>
         <translation></translation>
     </message>
@@ -2464,146 +2474,146 @@ Some extensions may not work fully.</translation>
 <context>
     <name>GraphicsTableView</name>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="656"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3782"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="660"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4080"/>
         <source>Displaying %1 nodes.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="757"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1738"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1789"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="762"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1906"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1957"/>
         <source>Trash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="807"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="813"/>
         <source>Sort</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="811"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="817"/>
         <source>Reverse</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="818"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="824"/>
         <source>SortByUrl</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="825"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="831"/>
         <source>SortByTitle</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="832"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="838"/>
         <source>SortByCreateDate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="846"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="852"/>
         <source>SortByLastAccessDate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1102"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1108"/>
         <source>Directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1736"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1904"/>
         <source>Up</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1738"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1789"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1906"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1957"/>
         <source>Tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1820"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1988"/>
         <source>Filter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3845"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4143"/>
         <source>DisplayType</source>
         <translation>Display type</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3789"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3849"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4087"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4147"/>
         <source>Normal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3850"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4148"/>
         <source>The nodes beside this one, and nothing below them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3790"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3851"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4088"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4149"/>
         <source>Recursive</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3852"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4150"/>
         <source>Everything below, however deep. A large tree puts a great many thumbnails on the screen at once.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3791"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3854"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4089"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4152"/>
         <source>Expandable</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3855"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4153"/>
         <source>As above, but a folded directory hides what is under it. Opening a directory folds and unfolds it instead of entering it.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="839"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="845"/>
         <source>SortByLastUpdateDate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="127"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="129"/>
         <source>Close the tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="426"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1103"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="428"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1109"/>
         <source>Dir - %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2795"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2971"/>
         <source>Invalid directory contents.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2796"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2972"/>
         <source>This directory has no contents or all nodes have same domain.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3396"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3421"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="3689"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="3714"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2483"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2659"/>
         <source>Cut %1 nodes.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2491"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2667"/>
         <source>Copied %1 nodes.</source>
         <translation></translation>
     </message>
@@ -2937,119 +2947,119 @@ Some extensions may not work fully.</translation>
 <context>
     <name>LocalView</name>
     <message>
-        <location filename="../src/view/localview.cpp" line="1531"/>
+        <location filename="../src/view/localview.cpp" line="1494"/>
         <source>Delete Files.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1605"/>
+        <location filename="../src/view/localview.cpp" line="1568"/>
         <source>...and %1 more.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1624"/>
-        <location filename="../src/view/localview.cpp" line="1646"/>
+        <location filename="../src/view/localview.cpp" line="1587"/>
+        <location filename="../src/view/localview.cpp" line="1609"/>
         <source>Input file name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1625"/>
+        <location filename="../src/view/localview.cpp" line="1588"/>
         <source>Input new file name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1632"/>
-        <location filename="../src/view/localview.cpp" line="1652"/>
+        <location filename="../src/view/localview.cpp" line="1595"/>
+        <location filename="../src/view/localview.cpp" line="1615"/>
         <source>Invalid file name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1633"/>
-        <location filename="../src/view/localview.cpp" line="1653"/>
+        <location filename="../src/view/localview.cpp" line="1596"/>
+        <location filename="../src/view/localview.cpp" line="1616"/>
         <source>Cannot make file with such name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1647"/>
+        <location filename="../src/view/localview.cpp" line="1610"/>
         <source>Input clone file name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1667"/>
+        <location filename="../src/view/localview.cpp" line="1630"/>
         <source>Input directory name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1668"/>
+        <location filename="../src/view/localview.cpp" line="1631"/>
         <source>Input new directory name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1672"/>
+        <location filename="../src/view/localview.cpp" line="1635"/>
         <source>Invalid directory name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1673"/>
+        <location filename="../src/view/localview.cpp" line="1636"/>
         <source>Cannot make directory with such name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1944"/>
+        <location filename="../src/view/localview.cpp" line="1907"/>
         <source>Cannot play this file.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2142"/>
+        <location filename="../src/view/localview.cpp" line="2105"/>
         <source>NoAction</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="807"/>
+        <location filename="../src/view/localview.cpp" line="770"/>
         <source>NewNode</source>
         <translation>New File</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="807"/>
+        <location filename="../src/view/localview.cpp" line="770"/>
         <source>CloneNode</source>
         <translation>Clone File</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="971"/>
-        <location filename="../src/view/localview.cpp" line="1472"/>
+        <location filename="../src/view/localview.cpp" line="934"/>
+        <location filename="../src/view/localview.cpp" line="1435"/>
         <source>Another file operation is still running.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="998"/>
+        <location filename="../src/view/localview.cpp" line="961"/>
         <source>Pasting...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1016"/>
+        <location filename="../src/view/localview.cpp" line="979"/>
         <source>Could not paste.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1017"/>
+        <location filename="../src/view/localview.cpp" line="980"/>
         <source>These could not be copied here:
 %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1497"/>
+        <location filename="../src/view/localview.cpp" line="1460"/>
         <source>Looking at what would be deleted...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1515"/>
+        <location filename="../src/view/localview.cpp" line="1478"/>
         <source>Are you sure you want to delete these?
 Files: %1
 In: %2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1519"/>
+        <location filename="../src/view/localview.cpp" line="1482"/>
         <source>Are you sure you want to delete these?
 Directories: %1 (everything inside them is deleted as well)
 Files: %2
@@ -3057,27 +3067,27 @@ In: %3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1560"/>
+        <location filename="../src/view/localview.cpp" line="1523"/>
         <source>Nothing was deleted.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1561"/>
+        <location filename="../src/view/localview.cpp" line="1524"/>
         <source>The listing moved to another directory while the question was open.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1568"/>
+        <location filename="../src/view/localview.cpp" line="1531"/>
         <source>Deleting...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1575"/>
+        <location filename="../src/view/localview.cpp" line="1538"/>
         <source>Could not delete.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1576"/>
+        <location filename="../src/view/localview.cpp" line="1539"/>
         <source>These could not be deleted:
 %1</source>
         <translation></translation>
@@ -3086,8 +3096,8 @@ In: %3</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="127"/>
-        <location filename="../src/ui/mainwindow.cpp" line="709"/>
+        <location filename="../src/ui/mainwindow.cpp" line="128"/>
+        <location filename="../src/ui/mainwindow.cpp" line="695"/>
         <source>Inspector</source>
         <translation></translation>
     </message>
@@ -3096,7 +3106,7 @@ In: %3</source>
     <name>MenuSchema</name>
     <message>
         <location filename="../src/core/menuschema.cpp" line="25"/>
-        <location filename="../src/core/menuschema.cpp" line="472"/>
+        <location filename="../src/core/menuschema.cpp" line="481"/>
         <source>Separator</source>
         <translation></translation>
     </message>
@@ -3226,132 +3236,132 @@ In: %3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="144"/>
+        <location filename="../src/core/menuschema.cpp" line="146"/>
         <source>Page: selection</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="183"/>
+        <location filename="../src/core/menuschema.cpp" line="186"/>
         <source>Tab list: always</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="206"/>
+        <location filename="../src/core/menuschema.cpp" line="210"/>
         <source>Tab list: node</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="227"/>
+        <location filename="../src/core/menuschema.cpp" line="232"/>
         <source>Tab list: selection</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="243"/>
+        <location filename="../src/core/menuschema.cpp" line="252"/>
         <source>Page: always: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="248"/>
+        <location filename="../src/core/menuschema.cpp" line="257"/>
         <source>Page: link: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="253"/>
+        <location filename="../src/core/menuschema.cpp" line="262"/>
         <source>Page: image: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="258"/>
+        <location filename="../src/core/menuschema.cpp" line="267"/>
         <source>Page: video and audio: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="264"/>
+        <location filename="../src/core/menuschema.cpp" line="273"/>
         <source>Page: text field: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="268"/>
+        <location filename="../src/core/menuschema.cpp" line="277"/>
         <source>Page: selection: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="468"/>
+        <location filename="../src/core/menuschema.cpp" line="477"/>
         <source>The line of icons at the top of the menu</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="155"/>
+        <location filename="../src/core/menuschema.cpp" line="157"/>
         <source>Tab bar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="272"/>
+        <location filename="../src/core/menuschema.cpp" line="281"/>
         <source>Tab bar: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="277"/>
+        <location filename="../src/core/menuschema.cpp" line="286"/>
         <source>Tab list: always: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="282"/>
+        <location filename="../src/core/menuschema.cpp" line="291"/>
         <source>Tab list: node: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="287"/>
+        <location filename="../src/core/menuschema.cpp" line="296"/>
         <source>Tab list: selection: icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="399"/>
+        <location filename="../src/core/menuschema.cpp" line="408"/>
         <source>Only in menus</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="413"/>
+        <location filename="../src/core/menuschema.cpp" line="422"/>
         <source>With an icon</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="414"/>
+        <location filename="../src/core/menuschema.cpp" line="423"/>
         <source>On tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="466"/>
+        <location filename="../src/core/menuschema.cpp" line="475"/>
         <source>Menus</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="470"/>
+        <location filename="../src/core/menuschema.cpp" line="479"/>
         <source>Items</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="474"/>
+        <location filename="../src/core/menuschema.cpp" line="483"/>
         <source>Add a separator</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="476"/>
+        <location filename="../src/core/menuschema.cpp" line="485"/>
         <source>Move up</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="478"/>
+        <location filename="../src/core/menuschema.cpp" line="487"/>
         <source>Move down</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="480"/>
+        <location filename="../src/core/menuschema.cpp" line="489"/>
         <source>The menu has nothing of its own.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="482"/>
+        <location filename="../src/core/menuschema.cpp" line="491"/>
         <source>Not an action this version knows. Kept as it is.</source>
         <translation></translation>
     </message>
@@ -3359,57 +3369,57 @@ In: %3</source>
 <context>
     <name>MiniMap</name>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1985"/>
-        <source>Collect %1 ms</source>
+        <location filename="../src/ui/minimap.cpp" line="1991"/>
+        <source>Collect</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1986"/>
-        <source>Trip %1 ms</source>
+        <location filename="../src/ui/minimap.cpp" line="1992"/>
+        <source>Trip</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1987"/>
-        <source>Parse %1 ms</source>
+        <location filename="../src/ui/minimap.cpp" line="1993"/>
+        <source>Parse</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1988"/>
-        <source>Paint %1 ms</source>
+        <location filename="../src/ui/minimap.cpp" line="1994"/>
+        <source>Paint</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1989"/>
-        <source>%1 blocks</source>
+        <location filename="../src/ui/minimap.cpp" line="1995"/>
+        <source>Blocks</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1990"/>
-        <source>%1 nodes</source>
+        <location filename="../src/ui/minimap.cpp" line="1996"/>
+        <source>Nodes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2264"/>
+        <location filename="../src/ui/minimap.cpp" line="2271"/>
         <source>Flex boxes</source>
         <translation>Flex boxes</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2265"/>
+        <location filename="../src/ui/minimap.cpp" line="2272"/>
         <source>Grids</source>
         <translation>Grids</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2266"/>
+        <location filename="../src/ui/minimap.cpp" line="2273"/>
         <source>Scroll areas</source>
         <translation>Scroll areas</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2267"/>
+        <location filename="../src/ui/minimap.cpp" line="2274"/>
         <source>All layout</source>
         <translation>All layout</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2272"/>
+        <location filename="../src/ui/minimap.cpp" line="2279"/>
         <source>Whole page width</source>
         <translation>Whole page width</translation>
     </message>
@@ -3417,37 +3427,37 @@ In: %3</source>
 <context>
     <name>ModalDialog</name>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="264"/>
+        <location filename="../src/ui/dialog.cpp" line="273"/>
         <source>Show Details</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="567"/>
+        <location filename="../src/ui/dialog.cpp" line="576"/>
         <source>The proxy %1 asks for a user name and password.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="571"/>
+        <location filename="../src/ui/dialog.cpp" line="580"/>
         <source>%1 asks for a user name and password.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="589"/>
+        <location filename="../src/ui/dialog.cpp" line="598"/>
         <source>User name:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="591"/>
+        <location filename="../src/ui/dialog.cpp" line="600"/>
         <source>Password:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="601"/>
+        <location filename="../src/ui/dialog.cpp" line="610"/>
         <source>User authentication</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="543"/>
+        <location filename="../src/ui/dialog.cpp" line="552"/>
         <source>This page</source>
         <translation></translation>
     </message>
@@ -3485,12 +3495,12 @@ In: %3</source>
 <context>
     <name>NetworkController</name>
     <message>
-        <location filename="../src/app/networkcontroller.cpp" line="3187"/>
+        <location filename="../src/app/networkcontroller.cpp" line="3172"/>
         <source>Restored from a backup file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/networkcontroller.cpp" line="3188"/>
+        <location filename="../src/app/networkcontroller.cpp" line="3173"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation></translation>
     </message>
@@ -3511,13 +3521,13 @@ In: %3</source>
 <context>
     <name>NodeItem</name>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4222"/>
+        <location filename="../src/ui/treebar.cpp" line="4903"/>
         <source>OpenViewNodeWithOtherBrowser</source>
         <translation>Open Tab with Other Browser</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4218"/>
-        <location filename="../src/ui/treebar.cpp" line="4223"/>
+        <location filename="../src/ui/treebar.cpp" line="4899"/>
+        <location filename="../src/ui/treebar.cpp" line="4904"/>
         <source>OpenViewNodeWithDefault</source>
         <translation>Open Tab with Default Browser</translation>
     </message>
@@ -3525,43 +3535,43 @@ In: %3</source>
 <context>
     <name>Notifier</name>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="247"/>
+        <location filename="../src/ui/notifier.cpp" line="177"/>
         <source>Finished loading.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="248"/>
+        <location filename="../src/ui/notifier.cpp" line="178"/>
         <source>Failed to load.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="249"/>
-        <location filename="../src/ui/notifier.cpp" line="285"/>
+        <location filename="../src/ui/notifier.cpp" line="179"/>
+        <location filename="../src/ui/notifier.cpp" line="215"/>
         <source>Auto save failed.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="250"/>
+        <location filename="../src/ui/notifier.cpp" line="180"/>
         <source>Auto save finished</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="251"/>
+        <location filename="../src/ui/notifier.cpp" line="181"/>
         <source>Zoom factor changed to</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="252"/>
+        <location filename="../src/ui/notifier.cpp" line="182"/>
         <source>Displaying</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="279"/>
+        <location filename="../src/ui/notifier.cpp" line="209"/>
         <source>Auto save started.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="291"/>
+        <location filename="../src/ui/notifier.cpp" line="221"/>
         <source>Auto save finished (%1).</source>
         <translation></translation>
     </message>
@@ -3569,18 +3579,18 @@ In: %3</source>
 <context>
     <name>Page</name>
     <message>
-        <location filename="../src/view/page.cpp" line="2119"/>
+        <location filename="../src/view/page.cpp" line="2114"/>
         <source>
  Ctrl+Click: InForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2368"/>
+        <location filename="../src/view/page.cpp" line="2363"/>
         <source>Too many links or images.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2368"/>
+        <location filename="../src/view/page.cpp" line="2363"/>
         <source>Open anyway?</source>
         <translation></translation>
     </message>
@@ -3631,101 +3641,101 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1286"/>
+        <location filename="../src/view/page.cpp" line="1290"/>
         <source>Search button</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1287"/>
+        <location filename="../src/view/page.cpp" line="1291"/>
         <source>Select search button.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1297"/>
+        <location filename="../src/view/page.cpp" line="1301"/>
         <source>Search tag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1298"/>
+        <location filename="../src/view/page.cpp" line="1302"/>
         <source>Input search tag.(It will be used as command)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1328"/>
-        <location filename="../src/view/page.cpp" line="1344"/>
+        <location filename="../src/view/page.cpp" line="1332"/>
+        <location filename="../src/view/page.cpp" line="1348"/>
         <source>Link at Mouse Cursor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1329"/>
-        <location filename="../src/view/page.cpp" line="1361"/>
+        <location filename="../src/view/page.cpp" line="1333"/>
+        <location filename="../src/view/page.cpp" line="1365"/>
         <source>Image at Mouse Cursor</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1330"/>
-        <location filename="../src/view/page.cpp" line="1365"/>
+        <location filename="../src/view/page.cpp" line="1334"/>
+        <location filename="../src/view/page.cpp" line="1369"/>
         <source>Selected Text</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1332"/>
-        <location filename="../src/view/page.cpp" line="1369"/>
+        <location filename="../src/view/page.cpp" line="1336"/>
+        <location filename="../src/view/page.cpp" line="1373"/>
         <source>Manual Input</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1337"/>
+        <location filename="../src/view/page.cpp" line="1341"/>
         <source>Input type</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1338"/>
+        <location filename="../src/view/page.cpp" line="1342"/>
         <source>Select input type of bookmarklet.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1371"/>
+        <location filename="../src/view/page.cpp" line="1375"/>
         <source>Bookmarklet body</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1372"/>
+        <location filename="../src/view/page.cpp" line="1376"/>
         <source>Input bookmarklet body.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1379"/>
+        <location filename="../src/view/page.cpp" line="1383"/>
         <source>Bookmarklet Name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1380"/>
+        <location filename="../src/view/page.cpp" line="1384"/>
         <source>Input bookmarklet name.(It will be used as command)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2081"/>
+        <location filename="../src/view/page.cpp" line="2076"/>
         <source>
  Shift+Click: InNewWindow
  Ctrl+Click: InBackground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2083"/>
+        <location filename="../src/view/page.cpp" line="2078"/>
         <source>
  Shift+Click: InNewWindow
  Ctrl+Click: InForeground</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2105"/>
+        <location filename="../src/view/page.cpp" line="2100"/>
         <source>
  Shift+Click: InNewWindow</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2118"/>
+        <location filename="../src/view/page.cpp" line="2113"/>
         <source>
  Ctrl+Click: InBackground</source>
         <translation></translation>
@@ -3858,186 +3868,200 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1271"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1305"/>
         <source>Title : </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1272"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1306"/>
         <source>Url : </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1273"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1307"/>
         <source>CreatedDate : </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1275"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1309"/>
         <source>LastAccessedDate : </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1308"/>
         <source>LastUpdatedDate : </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="461"/>
+        <location filename="../src/view/view.cpp" line="465"/>
         <source>(?:&lt;&lt;.*|.*&lt;&lt;|&lt;|.*back(?:ward)?.*|.*prev(?:ious)?.*|.*rear.*|.*behind.*|.*before.*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="460"/>
+        <location filename="../src/view/view.cpp" line="464"/>
         <source>(?:&gt;&gt;.*|.*&gt;&gt;|&gt;|.*forward.*|.*next.*|.*front.*|.*beyond.*|.*after.*|.*more.*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="738"/>
+        <location filename="../src/view/view.cpp" line="742"/>
         <source>Bookmarklet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="748"/>
+        <location filename="../src/view/view.cpp" line="752"/>
         <source>SearchWith</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="771"/>
+        <location filename="../src/view/view.cpp" line="775"/>
         <source>OpenWithOtherBrowser</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="778"/>
+        <location filename="../src/view/view.cpp" line="782"/>
         <source>OpenLinkWithOtherBrowser</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="785"/>
+        <location filename="../src/view/view.cpp" line="789"/>
         <source>OpenImageWithOtherBrowser</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="792"/>
+        <location filename="../src/view/view.cpp" line="796"/>
         <source>OpenMediaWithOtherBrowser</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1795"/>
+        <location filename="../src/view/view.cpp" line="1807"/>
         <source>Extensions are unavailable in this view or private profile.</source>
         <translation>Extensions are unavailable in this view or private profile.</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1801"/>
+        <location filename="../src/view/view.cpp" line="1813"/>
         <source>URL or JavaScript</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1802"/>
+        <location filename="../src/view/view.cpp" line="1814"/>
         <source>Enter a URL or JavaScript</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4192"/>
-        <location filename="../src/ui/treebar.cpp" line="4249"/>
+        <location filename="../src/ui/treebar.cpp" line="4873"/>
+        <location filename="../src/ui/treebar.cpp" line="4933"/>
         <source>NewViewNode</source>
         <translation>New Tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4194"/>
-        <location filename="../src/ui/treebar.cpp" line="4247"/>
+        <location filename="../src/ui/treebar.cpp" line="4875"/>
+        <location filename="../src/ui/treebar.cpp" line="4928"/>
         <source>CloneViewNode</source>
         <translation>Clone (Tab/Directory)</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="2717"/>
+        <location filename="../src/ui/treebar.cpp" line="3185"/>
         <source>More</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="2723"/>
+        <location filename="../src/ui/treebar.cpp" line="3191"/>
         <source>DisplayTrashTree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4233"/>
+        <location filename="../src/ui/treebar.cpp" line="4914"/>
         <source>RenameViewNode</source>
         <translation>Rename Directory</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4198"/>
-        <location filename="../src/ui/treebar.cpp" line="4242"/>
+        <location filename="../src/ui/treebar.cpp" line="4879"/>
+        <location filename="../src/ui/treebar.cpp" line="4923"/>
         <source>ReloadViewNode</source>
         <translation>Reload Tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4213"/>
+        <location filename="../src/ui/treebar.cpp" line="4894"/>
         <source>OpenViewNode</source>
         <translation>Open Tab</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4216"/>
+        <location filename="../src/ui/treebar.cpp" line="4897"/>
         <source>OpenViewNodeOnNewWindow</source>
         <translation>Open Tab in New Window</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4196"/>
-        <location filename="../src/ui/treebar.cpp" line="4257"/>
+        <location filename="../src/ui/treebar.cpp" line="4877"/>
+        <location filename="../src/ui/treebar.cpp" line="4941"/>
         <source>DeleteViewNode</source>
         <translation>Delete (Tab/Directory)</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4269"/>
+        <location filename="../src/ui/treebar.cpp" line="4953"/>
         <source>DeleteViewNodesTogether</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4260"/>
-        <location filename="../src/ui/treebar.cpp" line="4271"/>
+        <location filename="../src/ui/treebar.cpp" line="4944"/>
+        <location filename="../src/ui/treebar.cpp" line="4955"/>
         <source>DeleteRightViewNode</source>
         <translation>Delete Right Tabs/Directories</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4260"/>
-        <location filename="../src/ui/treebar.cpp" line="4271"/>
+        <location filename="../src/ui/treebar.cpp" line="4930"/>
+        <location filename="../src/app/receiver.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1435"/>
+        <source>UnpinNode</source>
+        <translation>Unpin Tab</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/treebar.cpp" line="4930"/>
+        <location filename="../src/app/receiver.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1435"/>
+        <source>PinNode</source>
+        <translation>Pin Tab</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/treebar.cpp" line="4944"/>
+        <location filename="../src/ui/treebar.cpp" line="4955"/>
         <source>DeleteLowerViewNode</source>
         <translation>Delete Lower Tabs/Directories</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4264"/>
-        <location filename="../src/ui/treebar.cpp" line="4274"/>
+        <location filename="../src/ui/treebar.cpp" line="4948"/>
+        <location filename="../src/ui/treebar.cpp" line="4958"/>
         <source>DeleteLeftViewNode</source>
         <translation>Delete Left Tabs/Directories</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4264"/>
-        <location filename="../src/ui/treebar.cpp" line="4274"/>
+        <location filename="../src/ui/treebar.cpp" line="4948"/>
+        <location filename="../src/ui/treebar.cpp" line="4958"/>
         <source>DeleteUpperViewNode</source>
         <translation>Delete Upper Tabs/Directories</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4267"/>
-        <location filename="../src/ui/treebar.cpp" line="4276"/>
+        <location filename="../src/ui/treebar.cpp" line="4951"/>
+        <location filename="../src/ui/treebar.cpp" line="4960"/>
         <source>DeleteOtherViewNode</source>
         <translation>Delete Other Tabs/Directories</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4282"/>
+        <location filename="../src/ui/treebar.cpp" line="4966"/>
         <source>RecentlyClosedViewNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4251"/>
+        <location filename="../src/ui/treebar.cpp" line="4935"/>
         <source>MakeDirectory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4253"/>
+        <location filename="../src/ui/treebar.cpp" line="4937"/>
         <source>MakeDirectoryWithSelectedNode</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4255"/>
+        <location filename="../src/ui/treebar.cpp" line="4939"/>
         <source>MakeDirectoryWithSameDomainNode</source>
         <translation></translation>
     </message>
@@ -4153,8 +4177,8 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>QuickWebEngineView</name>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1237"/>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1243"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1239"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1245"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation></translation>
     </message>
@@ -4242,18 +4266,18 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1061"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1063"/>
         <source>This page becomes full screen mode.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1062"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1064"/>
         <source>Press Esc to exit.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1440"/>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1485"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1442"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1487"/>
         <source>NoAction</source>
         <translation></translation>
     </message>
@@ -4261,134 +4285,134 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>Receiver</name>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1809"/>
+        <location filename="../src/app/receiversuggest.cpp" line="571"/>
         <source>Input Query.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1810"/>
+        <location filename="../src/app/receiversuggest.cpp" line="572"/>
         <source>Enter a URL.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1811"/>
+        <location filename="../src/app/receiversuggest.cpp" line="573"/>
         <source>Incremental Search</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1835"/>
-        <location filename="../src/app/receiver.cpp" line="2603"/>
-        <location filename="../src/app/receiver.cpp" line="2790"/>
+        <location filename="../src/app/receiver.cpp" line="1267"/>
+        <location filename="../src/app/receiver.cpp" line="1472"/>
+        <location filename="../src/app/receiversuggest.cpp" line="597"/>
         <source>Open addresses</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2791"/>
+        <location filename="../src/app/receiver.cpp" line="1473"/>
         <source>Load an address here</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1824"/>
-        <location filename="../src/app/receiver.cpp" line="1838"/>
-        <location filename="../src/app/receiver.cpp" line="2603"/>
-        <location filename="../src/app/receiver.cpp" line="2792"/>
+        <location filename="../src/app/receiver.cpp" line="1267"/>
+        <location filename="../src/app/receiver.cpp" line="1474"/>
+        <location filename="../src/app/receiversuggest.cpp" line="586"/>
+        <location filename="../src/app/receiversuggest.cpp" line="600"/>
         <source>Search the web</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2793"/>
+        <location filename="../src/app/receiver.cpp" line="1475"/>
         <source>Download to a file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2794"/>
+        <location filename="../src/app/receiver.cpp" line="1476"/>
         <source>Search in the page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2795"/>
+        <location filename="../src/app/receiver.cpp" line="1477"/>
         <source>Change a setting</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2612"/>
-        <location filename="../src/app/receiver.cpp" line="2796"/>
+        <location filename="../src/app/receiver.cpp" line="1278"/>
+        <location filename="../src/app/receiver.cpp" line="1478"/>
         <source>Reset a setting</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2797"/>
+        <location filename="../src/app/receiver.cpp" line="1479"/>
         <source>Send a key</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2798"/>
+        <location filename="../src/app/receiver.cpp" line="1480"/>
         <source>Open a blank page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1661"/>
+        <location filename="../src/app/receiversuggest.cpp" line="423"/>
         <source>Commands</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1662"/>
+        <location filename="../src/app/receiversuggest.cpp" line="424"/>
         <source>Tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1664"/>
+        <location filename="../src/app/receiversuggest.cpp" line="426"/>
         <source>Settings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1665"/>
+        <location filename="../src/app/receiversuggest.cpp" line="427"/>
         <source>Web</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1663"/>
+        <location filename="../src/app/receiversuggest.cpp" line="425"/>
         <source>Trash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1806"/>
-        <location filename="../src/app/receiver.cpp" line="3155"/>
+        <location filename="../src/app/receiver.cpp" line="1837"/>
+        <location filename="../src/app/receiversuggest.cpp" line="568"/>
         <source>All</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2799"/>
+        <location filename="../src/app/receiver.cpp" line="1481"/>
         <source>Read the settings again</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2810"/>
+        <location filename="../src/app/receiver.cpp" line="1492"/>
         <source>Search %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2812"/>
+        <location filename="../src/app/receiver.cpp" line="1494"/>
         <source>Run the bookmarklet</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2597"/>
+        <location filename="../src/app/receiver.cpp" line="1261"/>
         <source>Switch to the tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="3016"/>
+        <location filename="../src/app/receiver.cpp" line="1698"/>
         <source>Cannot change this setting.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1632"/>
+        <location filename="../src/app/receiversuggest.cpp" line="394"/>
         <source>There is no setting &quot;%1&quot;.</source>
         <translation></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/receiver.cpp" line="1064"/>
+        <location filename="../src/app/receivertarget.cpp" line="149"/>
         <source>%n tab(s)</source>
         <translation>
             <numerusform>%n tab</numerusform>
@@ -4396,123 +4420,123 @@ Anything a site kept you signed in with goes with them.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1625"/>
+        <location filename="../src/app/receiversuggest.cpp" line="387"/>
         <source>No such setting</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1627"/>
+        <location filename="../src/app/receiversuggest.cpp" line="389"/>
         <source>Not a value it takes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1633"/>
+        <location filename="../src/app/receiversuggest.cpp" line="395"/>
         <source>&quot;%1&quot; cannot be set to &quot;%2&quot;.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1642"/>
+        <location filename="../src/app/receiversuggest.cpp" line="404"/>
         <source>It takes one of: %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1645"/>
+        <location filename="../src/app/receiversuggest.cpp" line="407"/>
         <source>It takes a whole number.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1646"/>
+        <location filename="../src/app/receiversuggest.cpp" line="408"/>
         <source>It takes a colour as #rrggbb, or nothing.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1647"/>
+        <location filename="../src/app/receiversuggest.cpp" line="409"/>
         <source>It is a list: change it on the settings page.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1812"/>
+        <location filename="../src/app/receiversuggest.cpp" line="574"/>
         <source>What to do with it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2187"/>
+        <location filename="../src/app/receivertarget.cpp" line="271"/>
         <source>Link</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2188"/>
+        <location filename="../src/app/receivertarget.cpp" line="272"/>
         <source>Image</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2189"/>
+        <location filename="../src/app/receivertarget.cpp" line="273"/>
         <source>Video and audio</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2190"/>
+        <location filename="../src/app/receivertarget.cpp" line="274"/>
         <source>Selection</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2191"/>
+        <location filename="../src/app/receivertarget.cpp" line="275"/>
         <source>Element</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2192"/>
+        <location filename="../src/app/receivertarget.cpp" line="276"/>
         <source>Tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2193"/>
+        <location filename="../src/app/receivertarget.cpp" line="277"/>
         <source>Text field</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2598"/>
+        <location filename="../src/app/receiver.cpp" line="1262"/>
         <source>Restore the tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2599"/>
+        <location filename="../src/app/receiver.cpp" line="1263"/>
         <source>Run</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2601"/>
-        <location filename="../src/app/receiver.cpp" line="2610"/>
+        <location filename="../src/app/receiver.cpp" line="1265"/>
+        <location filename="../src/app/receiver.cpp" line="1276"/>
         <source>Change the assignment</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2601"/>
+        <location filename="../src/app/receiver.cpp" line="1265"/>
         <source>Edit the value</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2606"/>
+        <location filename="../src/app/receiver.cpp" line="1270"/>
         <source>Close the tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2607"/>
+        <location filename="../src/app/receiver.cpp" line="1271"/>
         <source>Delete for good</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2608"/>
+        <location filename="../src/app/receiver.cpp" line="1272"/>
         <source>Copy the address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2609"/>
+        <location filename="../src/app/receiver.cpp" line="1275"/>
         <source>Copy the words</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2611"/>
+        <location filename="../src/app/receiver.cpp" line="1277"/>
         <source>Open in the settings</source>
         <translation></translation>
     </message>
@@ -4533,107 +4557,107 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1867"/>
+        <location filename="../src/core/settingsschema.cpp" line="1921"/>
         <source>Settings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1869"/>
+        <location filename="../src/core/settingsschema.cpp" line="1923"/>
         <source>Search settings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1871"/>
+        <location filename="../src/core/settingsschema.cpp" line="1925"/>
         <source>Reset</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1873"/>
+        <location filename="../src/core/settingsschema.cpp" line="1927"/>
         <source>Back to the default</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1875"/>
+        <location filename="../src/core/settingsschema.cpp" line="1929"/>
         <source>Browse...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1879"/>
+        <location filename="../src/core/settingsschema.cpp" line="1933"/>
         <source>System</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1881"/>
+        <location filename="../src/core/settingsschema.cpp" line="1935"/>
         <source>Choose...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1883"/>
+        <location filename="../src/core/settingsschema.cpp" line="1937"/>
         <source>Saved</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1885"/>
+        <location filename="../src/core/settingsschema.cpp" line="1939"/>
         <source>Saved. Takes effect on the next launch.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1887"/>
+        <location filename="../src/core/settingsschema.cpp" line="1941"/>
         <source>Not saved</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1889"/>
+        <location filename="../src/core/settingsschema.cpp" line="1943"/>
         <source>restart</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1894"/>
+        <location filename="../src/core/settingsschema.cpp" line="1948"/>
         <source>Not used while %1.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1896"/>
+        <location filename="../src/core/settingsschema.cpp" line="1950"/>
         <source>&apos;%1&apos; is on</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1898"/>
+        <location filename="../src/core/settingsschema.cpp" line="1952"/>
         <source>&apos;%1&apos; is off</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1900"/>
+        <location filename="../src/core/settingsschema.cpp" line="1954"/>
         <source>&apos;%1&apos; is not &apos;%2&apos;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1902"/>
+        <location filename="../src/core/settingsschema.cpp" line="1956"/>
         <source> and </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1904"/>
+        <location filename="../src/core/settingsschema.cpp" line="1958"/>
         <source>Nothing matches.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1906"/>
+        <location filename="../src/core/settingsschema.cpp" line="1960"/>
         <source>Could not load the settings: </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1909"/>
+        <location filename="../src/core/settingsschema.cpp" line="1963"/>
         <source>See the saved passwords</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1912"/>
+        <location filename="../src/core/settingsschema.cpp" line="1966"/>
         <source>See the site permissions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1915"/>
+        <location filename="../src/core/settingsschema.cpp" line="1969"/>
         <source>Changes are saved as they are made. Text is saved when its box is left.</source>
         <translation></translation>
     </message>
@@ -4777,87 +4801,87 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1530"/>
+        <location filename="../src/app/settingspage.cpp" line="1534"/>
         <source>Notifications</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1531"/>
+        <location filename="../src/app/settingspage.cpp" line="1535"/>
         <source>Location</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1532"/>
+        <location filename="../src/app/settingspage.cpp" line="1536"/>
         <source>Microphone</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1533"/>
+        <location filename="../src/app/settingspage.cpp" line="1537"/>
         <source>Camera</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1534"/>
+        <location filename="../src/app/settingspage.cpp" line="1538"/>
         <source>Fonts on this device</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1535"/>
+        <location filename="../src/app/settingspage.cpp" line="1539"/>
         <source>Clipboard (read and write)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1536"/>
+        <location filename="../src/app/settingspage.cpp" line="1540"/>
         <source>Mouse lock</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1537"/>
+        <location filename="../src/app/settingspage.cpp" line="1541"/>
         <source>Screen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1538"/>
+        <location filename="../src/app/settingspage.cpp" line="1542"/>
         <source>Screen and audio</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1539"/>
+        <location filename="../src/app/settingspage.cpp" line="1543"/>
         <source>Clipboard (read)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1540"/>
+        <location filename="../src/app/settingspage.cpp" line="1544"/>
         <source>Motion and other sensors</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1541"/>
+        <location filename="../src/app/settingspage.cpp" line="1545"/>
         <source>Automatic downloads</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1542"/>
+        <location filename="../src/app/settingspage.cpp" line="1546"/>
         <source>Files and folders</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1543"/>
+        <location filename="../src/app/settingspage.cpp" line="1547"/>
         <source>Autoplay</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1544"/>
+        <location filename="../src/app/settingspage.cpp" line="1548"/>
         <source>MIDI devices</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1545"/>
+        <location filename="../src/app/settingspage.cpp" line="1549"/>
         <source>Window management</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1546"/>
+        <location filename="../src/app/settingspage.cpp" line="1550"/>
         <source>Persistent storage</source>
         <translation></translation>
     </message>
@@ -4942,7 +4966,7 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1735"/>
+        <location filename="../src/app/settingspage.cpp" line="1739"/>
         <source>Select a Chrome extension folder</source>
         <translation></translation>
     </message>
@@ -5040,7 +5064,7 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="208"/>
+        <location filename="../src/core/settingsschema.cpp" line="217"/>
         <source>Entries kept in the wastebasket</source>
         <translation></translation>
     </message>
@@ -5070,407 +5094,407 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="882"/>
+        <location filename="../src/core/settingsschema.cpp" line="891"/>
         <source>Tab list drawing surface</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="883"/>
+        <location filename="../src/core/settingsschema.cpp" line="892"/>
         <source>What the tab list and the access key labels are drawn on; the page is not. While the window is translucent, they are drawn on &apos;Widget&apos; whatever is chosen here.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="231"/>
+        <location filename="../src/core/settingsschema.cpp" line="240"/>
         <source>Close button on a thumbnail</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="181"/>
+        <location filename="../src/core/settingsschema.cpp" line="190"/>
         <source>&apos;Freeze&apos; and &apos;Discard&apos; do nothing while a tab is loading, playing sound, or sharing its process.
 An Edge view treats &apos;Discard&apos; as &apos;Freeze&apos;.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="186"/>
+        <location filename="../src/core/settingsschema.cpp" line="195"/>
         <source>&apos;Freeze&apos; and &apos;Discard&apos; do nothing while a tab is loading, playing sound, or sharing its process.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="235"/>
+        <location filename="../src/core/settingsschema.cpp" line="244"/>
         <source>Duplicate button on a thumbnail</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="239"/>
+        <location filename="../src/core/settingsschema.cpp" line="248"/>
         <source>Animate the tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="242"/>
+        <location filename="../src/core/settingsschema.cpp" line="251"/>
         <source>Blur the page behind the tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="247"/>
+        <location filename="../src/core/settingsschema.cpp" line="256"/>
         <source>Show the frame rate on the tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="269"/>
+        <location filename="../src/core/settingsschema.cpp" line="278"/>
         <source>Back and forward guess the page when there is no history</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="271"/>
+        <location filename="../src/core/settingsschema.cpp" line="280"/>
         <source>From a &apos;previous&apos; or &apos;next&apos; link in the page, or a number in the address. On, the rewind and fast forward buttons are hidden.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="508"/>
+        <location filename="../src/core/settingsschema.cpp" line="517"/>
         <source>Shortcuts on a single key</source>
         <translation>Shortcuts on a single key</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="640"/>
+        <location filename="../src/core/settingsschema.cpp" line="649"/>
         <source>Offer to save passwords</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="600"/>
+        <location filename="../src/core/settingsschema.cpp" line="609"/>
         <source>Tabs shown to extensions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="601"/>
+        <location filename="../src/core/settingsschema.cpp" line="610"/>
         <source>Which tabs an extension&apos;s tab list, tab events and tab actions cover. Bookmarks and history still cover the whole tree.
 Content scripts still run on every page they match, so this does not hide pages from an extension.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="713"/>
+        <location filename="../src/core/settingsschema.cpp" line="722"/>
         <source>Tracking prevention</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="719"/>
+        <location filename="../src/core/settingsschema.cpp" line="728"/>
         <source>Microsoft Defender SmartScreen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1005"/>
+        <location filename="../src/core/settingsschema.cpp" line="1014"/>
         <source>What a directory which names the browser (&apos;;useragent firefox&apos; and the like) sends, in the tabs opened after the change. Empty, the built in one; %SYSTEM% and %CHROMIUM% are filled in.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1062"/>
+        <location filename="../src/core/settingsschema.cpp" line="1071"/>
         <source>Tab bar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1064"/>
+        <location filename="../src/core/settingsschema.cpp" line="1073"/>
         <source>Tree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1066"/>
+        <location filename="../src/core/settingsschema.cpp" line="1075"/>
         <source>Loading and limits</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1069"/>
+        <location filename="../src/core/settingsschema.cpp" line="1078"/>
         <source>Links and new tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1071"/>
+        <location filename="../src/core/settingsschema.cpp" line="1080"/>
         <source>Keys and typing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1073"/>
+        <location filename="../src/core/settingsschema.cpp" line="1082"/>
         <source>Display</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1075"/>
+        <location filename="../src/core/settingsschema.cpp" line="1084"/>
         <source>Fonts</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1077"/>
+        <location filename="../src/core/settingsschema.cpp" line="1086"/>
         <source>What a page may do</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1079"/>
+        <location filename="../src/core/settingsschema.cpp" line="1088"/>
         <source>Saving and printing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1081"/>
+        <location filename="../src/core/settingsschema.cpp" line="1090"/>
         <source>Local view</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1087"/>
+        <location filename="../src/core/settingsschema.cpp" line="1096"/>
         <source>Gestures and single keys</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1089"/>
+        <location filename="../src/core/settingsschema.cpp" line="1098"/>
         <source>Where files go</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1092"/>
+        <location filename="../src/core/settingsschema.cpp" line="1101"/>
         <source>Requests</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1094"/>
+        <location filename="../src/core/settingsschema.cpp" line="1103"/>
         <source>Certificates</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1096"/>
+        <location filename="../src/core/settingsschema.cpp" line="1105"/>
         <source>DNS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1159"/>
+        <location filename="../src/core/settingsschema.cpp" line="1168"/>
         <source>Directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1172"/>
+        <location filename="../src/core/settingsschema.cpp" line="1181"/>
         <source>Downloads</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1180"/>
+        <location filename="../src/core/settingsschema.cpp" line="1189"/>
         <source>Saved passwords</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1184"/>
+        <location filename="../src/core/settingsschema.cpp" line="1193"/>
         <source>Site permissions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1193"/>
+        <location filename="../src/core/settingsschema.cpp" line="1202"/>
         <source>Saving and backups</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1195"/>
+        <location filename="../src/core/settingsschema.cpp" line="1204"/>
         <source>Rendering and engine</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1169"/>
+        <location filename="../src/core/settingsschema.cpp" line="1178"/>
         <source>Context menus</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1200"/>
+        <location filename="../src/core/settingsschema.cpp" line="1209"/>
         <source>Other settings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1224"/>
-        <location filename="../src/core/settingsschema.cpp" line="1413"/>
+        <location filename="../src/core/settingsschema.cpp" line="1233"/>
+        <location filename="../src/core/settingsschema.cpp" line="1422"/>
         <source>Auto</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1225"/>
+        <location filename="../src/core/settingsschema.cpp" line="1234"/>
         <source>Light</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1226"/>
+        <location filename="../src/core/settingsschema.cpp" line="1235"/>
         <source>Dark</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1235"/>
+        <location filename="../src/core/settingsschema.cpp" line="1244"/>
         <source>All tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1236"/>
+        <location filename="../src/core/settingsschema.cpp" line="1245"/>
         <source>Tabs in the current tab&apos;s directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1237"/>
+        <location filename="../src/core/settingsschema.cpp" line="1246"/>
         <source>Loaded tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1240"/>
+        <location filename="../src/core/settingsschema.cpp" line="1249"/>
         <source>Flat</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1241"/>
+        <location filename="../src/core/settingsschema.cpp" line="1250"/>
         <source>Glass</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1239"/>
+        <location filename="../src/core/settingsschema.cpp" line="1248"/>
         <source>Plain</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="720"/>
+        <location filename="../src/core/settingsschema.cpp" line="729"/>
         <source>Enabled in Edge.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="976"/>
+        <location filename="../src/core/settingsschema.cpp" line="985"/>
         <source>Empty, the system&apos;s own.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1243"/>
+        <location filename="../src/core/settingsschema.cpp" line="1252"/>
         <source>Widget</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1244"/>
+        <location filename="../src/core/settingsschema.cpp" line="1253"/>
         <source>OpenGLWidget</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1254"/>
-        <location filename="../src/core/settingsschema.cpp" line="1267"/>
+        <location filename="../src/core/settingsschema.cpp" line="1263"/>
+        <location filename="../src/core/settingsschema.cpp" line="1276"/>
         <source>At the right end</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1256"/>
-        <location filename="../src/core/settingsschema.cpp" line="1269"/>
+        <location filename="../src/core/settingsschema.cpp" line="1265"/>
+        <location filename="../src/core/settingsschema.cpp" line="1278"/>
         <source>At the left end</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1258"/>
-        <location filename="../src/core/settingsschema.cpp" line="1271"/>
+        <location filename="../src/core/settingsschema.cpp" line="1267"/>
+        <location filename="../src/core/settingsschema.cpp" line="1280"/>
         <source>Right of the current tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1260"/>
-        <location filename="../src/core/settingsschema.cpp" line="1273"/>
+        <location filename="../src/core/settingsschema.cpp" line="1269"/>
+        <location filename="../src/core/settingsschema.cpp" line="1282"/>
         <source>Left of the current tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1262"/>
-        <location filename="../src/core/settingsschema.cpp" line="1275"/>
+        <location filename="../src/core/settingsschema.cpp" line="1271"/>
+        <location filename="../src/core/settingsschema.cpp" line="1284"/>
         <source>After the unread tabs to the right of the current one</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1264"/>
-        <location filename="../src/core/settingsschema.cpp" line="1277"/>
+        <location filename="../src/core/settingsschema.cpp" line="1273"/>
+        <location filename="../src/core/settingsschema.cpp" line="1286"/>
         <source>Before the unread tabs to the left of the current one</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1279"/>
+        <location filename="../src/core/settingsschema.cpp" line="1288"/>
         <source>Keep running</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1280"/>
+        <location filename="../src/core/settingsschema.cpp" line="1289"/>
         <source>Freeze</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1281"/>
+        <location filename="../src/core/settingsschema.cpp" line="1290"/>
         <source>Discard</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1284"/>
+        <location filename="../src/core/settingsschema.cpp" line="1293"/>
         <source>Normal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1286"/>
+        <location filename="../src/core/settingsschema.cpp" line="1295"/>
         <source>Recursive</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1288"/>
+        <location filename="../src/core/settingsschema.cpp" line="1297"/>
         <source>Expandable</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1298"/>
+        <location filename="../src/core/settingsschema.cpp" line="1307"/>
         <source>In a new tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1300"/>
+        <location filename="../src/core/settingsschema.cpp" line="1309"/>
         <source>In a new directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1302"/>
+        <location filename="../src/core/settingsschema.cpp" line="1311"/>
         <source>At the top level</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1304"/>
+        <location filename="../src/core/settingsschema.cpp" line="1313"/>
         <source>In a new tab, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1306"/>
+        <location filename="../src/core/settingsschema.cpp" line="1315"/>
         <source>In a new directory, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1308"/>
+        <location filename="../src/core/settingsschema.cpp" line="1317"/>
         <source>At the top level, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1317"/>
+        <location filename="../src/core/settingsschema.cpp" line="1326"/>
         <source>One .mhtml file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1319"/>
+        <location filename="../src/core/settingsschema.cpp" line="1328"/>
         <source>.html and a folder of its files</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1321"/>
+        <location filename="../src/core/settingsschema.cpp" line="1330"/>
         <source>.html only</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1323"/>
+        <location filename="../src/core/settingsschema.cpp" line="1332"/>
         <source>Both hands</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1324"/>
+        <location filename="../src/core/settingsschema.cpp" line="1333"/>
         <source>Left hand</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1325"/>
+        <location filename="../src/core/settingsschema.cpp" line="1334"/>
         <source>Right hand</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1037"/>
-        <location filename="../src/core/settingsschema.cpp" line="1326"/>
+        <location filename="../src/core/settingsschema.cpp" line="1046"/>
+        <location filename="../src/core/settingsschema.cpp" line="1335"/>
         <source>Custom</source>
         <translation></translation>
     </message>
@@ -5490,508 +5514,518 @@ Content scripts still run on every page they match, so this does not hide pages 
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="227"/>
+        <location filename="../src/core/settingsschema.cpp" line="176"/>
+        <source>Keep pinned tabs&apos; pages loaded</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/settingsschema.cpp" line="177"/>
+        <source>Pinned tabs do not count toward &apos;Pages kept loaded at once&apos; and are not released, frozen or discarded while hidden.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/settingsschema.cpp" line="236"/>
         <source>What a paste does when nothing was copied or cut: Copy duplicates the selected nodes, Cut moves them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="914"/>
+        <location filename="../src/core/settingsschema.cpp" line="923"/>
         <source>Run HTTP content in an HTTPS page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="915"/>
+        <location filename="../src/core/settingsschema.cpp" line="924"/>
         <source>Only the WebEngine views read the settings in this section and the next.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="919"/>
+        <location filename="../src/core/settingsschema.cpp" line="928"/>
         <source>Let an HTTP page ask for the location</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="923"/>
+        <location filename="../src/core/settingsschema.cpp" line="932"/>
         <source>Let a local file read other local files</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="927"/>
+        <location filename="../src/core/settingsschema.cpp" line="936"/>
         <source>Let a local file read from the network</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="931"/>
+        <location filename="../src/core/settingsschema.cpp" line="940"/>
         <source>Let scripts use the clipboard without asking</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="935"/>
+        <location filename="../src/core/settingsschema.cpp" line="944"/>
         <source>Let scripts paste</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="939"/>
+        <location filename="../src/core/settingsschema.cpp" line="948"/>
         <source>Let a page bring its window to the front</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="943"/>
+        <location filename="../src/core/settingsschema.cpp" line="952"/>
         <source>Let scripts open windows</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="947"/>
+        <location filename="../src/core/settingsschema.cpp" line="956"/>
         <source>Send the pings of links (&lt;a ping&gt;)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="951"/>
+        <location filename="../src/core/settingsschema.cpp" line="960"/>
         <source>WebRTC uses the public network interface only</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="955"/>
+        <location filename="../src/core/settingsschema.cpp" line="964"/>
         <source>Look up host names ahead of a click</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="959"/>
+        <location filename="../src/core/settingsschema.cpp" line="968"/>
         <source>Draw 2D canvases on the GPU</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="963"/>
+        <location filename="../src/core/settingsschema.cpp" line="972"/>
         <source>Show the engine&apos;s own error pages</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="967"/>
+        <location filename="../src/core/settingsschema.cpp" line="976"/>
         <source>Text encoding of a page which names none</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="971"/>
+        <location filename="../src/core/settingsschema.cpp" line="980"/>
         <source>Addresses of a scheme the engine does not know</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="975"/>
+        <location filename="../src/core/settingsschema.cpp" line="984"/>
         <source>Serif font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="980"/>
+        <location filename="../src/core/settingsschema.cpp" line="989"/>
         <source>Sans serif font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="984"/>
+        <location filename="../src/core/settingsschema.cpp" line="993"/>
         <source>Cursive font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="988"/>
+        <location filename="../src/core/settingsschema.cpp" line="997"/>
         <source>Fantasy font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="992"/>
+        <location filename="../src/core/settingsschema.cpp" line="1001"/>
         <source>Pictograph font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="996"/>
+        <location filename="../src/core/settingsschema.cpp" line="1005"/>
         <source>Minimum logical font size</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1004"/>
+        <location filename="../src/core/settingsschema.cpp" line="1013"/>
         <source>Edge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1009"/>
+        <location filename="../src/core/settingsschema.cpp" line="1018"/>
         <source>Firefox</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1013"/>
+        <location filename="../src/core/settingsschema.cpp" line="1022"/>
         <source>OPR</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1017"/>
+        <location filename="../src/core/settingsschema.cpp" line="1026"/>
         <source>Safari</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1021"/>
+        <location filename="../src/core/settingsschema.cpp" line="1030"/>
         <source>Chrome</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1025"/>
+        <location filename="../src/core/settingsschema.cpp" line="1034"/>
         <source>Sleipnir</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1029"/>
+        <location filename="../src/core/settingsschema.cpp" line="1038"/>
         <source>Vivaldi</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1033"/>
+        <location filename="../src/core/settingsschema.cpp" line="1042"/>
         <source>Gecko</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1038"/>
+        <location filename="../src/core/settingsschema.cpp" line="1047"/>
         <source>What &apos;;useragent custom&apos; sends. Empty, the engine&apos;s own.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1045"/>
+        <location filename="../src/core/settingsschema.cpp" line="1054"/>
         <source>Show the minimap&apos;s timings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1046"/>
+        <location filename="../src/core/settingsschema.cpp" line="1055"/>
         <source>Over the foot of the minimap: how long the page took to collect the blocks, the round trip to the engine, the reading of the answer and the last paint, with the blocks and the nodes looked at.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1099"/>
+        <location filename="../src/core/settingsschema.cpp" line="1108"/>
         <source>What a page is normally kept from</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1101"/>
+        <location filename="../src/core/settingsschema.cpp" line="1110"/>
         <source>Engine switches</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1103"/>
+        <location filename="../src/core/settingsschema.cpp" line="1112"/>
         <source>Generic fonts</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1105"/>
+        <location filename="../src/core/settingsschema.cpp" line="1114"/>
         <source>User agents</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1107"/>
+        <location filename="../src/core/settingsschema.cpp" line="1116"/>
         <source>Diagnostics</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1228"/>
+        <location filename="../src/core/settingsschema.cpp" line="1237"/>
         <source>Four</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1229"/>
+        <location filename="../src/core/settingsschema.cpp" line="1238"/>
         <source>Eight</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1247"/>
+        <location filename="../src/core/settingsschema.cpp" line="1256"/>
         <source>Never open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1249"/>
+        <location filename="../src/core/settingsschema.cpp" line="1258"/>
         <source>Open when clicked</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1251"/>
+        <location filename="../src/core/settingsschema.cpp" line="1260"/>
         <source>Always open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1310"/>
+        <location filename="../src/core/settingsschema.cpp" line="1319"/>
         <source>In a new tab, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1312"/>
+        <location filename="../src/core/settingsschema.cpp" line="1321"/>
         <source>In a new directory, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1314"/>
+        <location filename="../src/core/settingsschema.cpp" line="1323"/>
         <source>At the top level, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1329"/>
+        <location filename="../src/core/settingsschema.cpp" line="1338"/>
         <source>Open a menu</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1331"/>
+        <location filename="../src/core/settingsschema.cpp" line="1340"/>
         <source>Click it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1333"/>
+        <location filename="../src/core/settingsschema.cpp" line="1342"/>
         <source>Focus it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1335"/>
+        <location filename="../src/core/settingsschema.cpp" line="1344"/>
         <source>Hover over it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1337"/>
+        <location filename="../src/core/settingsschema.cpp" line="1346"/>
         <source>Open in a new tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1339"/>
+        <location filename="../src/core/settingsschema.cpp" line="1348"/>
         <source>Open in a new directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1341"/>
+        <location filename="../src/core/settingsschema.cpp" line="1350"/>
         <source>Open at the top level</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1343"/>
+        <location filename="../src/core/settingsschema.cpp" line="1352"/>
         <source>Open in a new tab, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1345"/>
+        <location filename="../src/core/settingsschema.cpp" line="1354"/>
         <source>Open in a new directory, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1347"/>
+        <location filename="../src/core/settingsschema.cpp" line="1356"/>
         <source>Open at the top level, in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1349"/>
+        <location filename="../src/core/settingsschema.cpp" line="1358"/>
         <source>Open in a new tab, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1351"/>
+        <location filename="../src/core/settingsschema.cpp" line="1360"/>
         <source>Open in a new directory, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1353"/>
+        <location filename="../src/core/settingsschema.cpp" line="1362"/>
         <source>Open at the top level, in a new window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1355"/>
+        <location filename="../src/core/settingsschema.cpp" line="1364"/>
         <source>Open the command bar for it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1358"/>
+        <location filename="../src/core/settingsschema.cpp" line="1367"/>
         <source>A number</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1360"/>
+        <location filename="../src/core/settingsschema.cpp" line="1369"/>
         <source>Shift and a letter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1362"/>
+        <location filename="../src/core/settingsschema.cpp" line="1371"/>
         <source>Ctrl and a letter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1364"/>
+        <location filename="../src/core/settingsschema.cpp" line="1373"/>
         <source>Alt and a letter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1366"/>
+        <location filename="../src/core/settingsschema.cpp" line="1375"/>
         <source>Meta and a letter</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1369"/>
+        <location filename="../src/core/settingsschema.cpp" line="1378"/>
         <source>Top to bottom</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1371"/>
+        <location filename="../src/core/settingsschema.cpp" line="1380"/>
         <source>Left to right</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1373"/>
+        <location filename="../src/core/settingsschema.cpp" line="1382"/>
         <source>On disk</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1374"/>
+        <location filename="../src/core/settingsschema.cpp" line="1383"/>
         <source>In memory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1375"/>
+        <location filename="../src/core/settingsschema.cpp" line="1384"/>
         <source>No cache</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1378"/>
+        <location filename="../src/core/settingsschema.cpp" line="1387"/>
         <source>Not decided yet (asks at the next download)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1380"/>
+        <location filename="../src/core/settingsschema.cpp" line="1389"/>
         <source>The folder below</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1382"/>
+        <location filename="../src/core/settingsschema.cpp" line="1391"/>
         <source>The system&apos;s Downloads folder</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1384"/>
+        <location filename="../src/core/settingsschema.cpp" line="1393"/>
         <source>Ask for each download</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1387"/>
+        <location filename="../src/core/settingsschema.cpp" line="1396"/>
         <source>Not decided yet (asks at the next error)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1389"/>
+        <location filename="../src/core/settingsschema.cpp" line="1398"/>
         <source>Block the page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1391"/>
+        <location filename="../src/core/settingsschema.cpp" line="1400"/>
         <source>Ignore the error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1393"/>
+        <location filename="../src/core/settingsschema.cpp" line="1402"/>
         <source>Ask every time</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1395"/>
+        <location filename="../src/core/settingsschema.cpp" line="1404"/>
         <source>Ask once per host</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1397"/>
+        <location filename="../src/core/settingsschema.cpp" line="1406"/>
         <source>Ask once per certificate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1400"/>
+        <location filename="../src/core/settingsschema.cpp" line="1409"/>
         <source>Off</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1401"/>
+        <location filename="../src/core/settingsschema.cpp" line="1410"/>
         <source>Basic</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1402"/>
+        <location filename="../src/core/settingsschema.cpp" line="1411"/>
         <source>Balanced</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1403"/>
+        <location filename="../src/core/settingsschema.cpp" line="1412"/>
         <source>Strict</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1407"/>
+        <location filename="../src/core/settingsschema.cpp" line="1416"/>
         <source>The system&apos;s resolver</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1409"/>
+        <location filename="../src/core/settingsschema.cpp" line="1418"/>
         <source>Secure, falling back to the system</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1411"/>
+        <location filename="../src/core/settingsschema.cpp" line="1420"/>
         <source>Secure only</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1414"/>
+        <location filename="../src/core/settingsschema.cpp" line="1423"/>
         <source>Software</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1415"/>
+        <location filename="../src/core/settingsschema.cpp" line="1424"/>
         <source>OpenGL</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1416"/>
+        <location filename="../src/core/settingsschema.cpp" line="1425"/>
         <source>Direct3D 11</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1417"/>
+        <location filename="../src/core/settingsschema.cpp" line="1426"/>
         <source>Direct3D 12</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1418"/>
+        <location filename="../src/core/settingsschema.cpp" line="1427"/>
         <source>Vulkan</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1419"/>
+        <location filename="../src/core/settingsschema.cpp" line="1428"/>
         <source>Metal</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="407"/>
+        <location filename="../src/core/settingsschema.cpp" line="416"/>
         <source>Reading a canvas back is one of the ways a site fingerprints the machine. Off, pages which use a canvas do not work.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="418"/>
+        <location filename="../src/core/settingsschema.cpp" line="427"/>
         <source>Until this is changed, the engine answers based on whether a touch screen was found.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="290"/>
+        <location filename="../src/core/settingsschema.cpp" line="299"/>
         <source>Programs to open a page with</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="291"/>
+        <location filename="../src/core/settingsschema.cpp" line="300"/>
         <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none.
 For example: Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="698"/>
+        <location filename="../src/core/settingsschema.cpp" line="707"/>
         <source>Empty means the languages of this machine followed by English, as &apos;ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7&apos;.</source>
         <translation>Empty means the languages of this machine followed by English, as &apos;ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="831"/>
+        <location filename="../src/core/settingsschema.cpp" line="840"/>
         <source>Graphics API (WebEngineView)</source>
         <translation>Graphics API (WebEngineView)</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="842"/>
+        <location filename="../src/core/settingsschema.cpp" line="851"/>
         <source>&apos;Auto&apos;: Metal.
 &apos;OpenGL&apos;: choose this if the screen flickers.
 
@@ -6002,7 +6036,7 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 A choice this OS cannot run is treated as &apos;Auto&apos;. The environment variable QSG_RHI_BACKEND wins when it is set.</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="849"/>
+        <location filename="../src/core/settingsschema.cpp" line="858"/>
         <source>&apos;Auto&apos;: OpenGL.
 
 A choice this OS cannot run is treated as &apos;Auto&apos;. The environment variable QSG_RHI_BACKEND wins when it is set.</source>
@@ -6011,197 +6045,197 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 A choice this OS cannot run is treated as &apos;Auto&apos;. The environment variable QSG_RHI_BACKEND wins when it is set.</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="590"/>
+        <location filename="../src/core/settingsschema.cpp" line="599"/>
         <source>Extension compatibility layer (WebEngineView / Edge)</source>
         <translation>Extension compatibility layer (WebEngineView / Edge)</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1165"/>
+        <location filename="../src/core/settingsschema.cpp" line="1174"/>
         <source>Keys and mouse</source>
         <translation>Keys and mouse</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="467"/>
+        <location filename="../src/core/settingsschema.cpp" line="476"/>
         <source>Every link gets a label of its own, typed one key at a time, instead of blocks of one key each.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="473"/>
+        <location filename="../src/core/settingsschema.cpp" line="482"/>
         <source>Which keys label the links</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="477"/>
+        <location filename="../src/core/settingsschema.cpp" line="486"/>
         <source>Custom key sequence</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="481"/>
+        <location filename="../src/core/settingsschema.cpp" line="490"/>
         <source>What choosing a link does</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="490"/>
+        <location filename="../src/core/settingsschema.cpp" line="499"/>
         <source>How a block of links is chosen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="495"/>
+        <location filename="../src/core/settingsschema.cpp" line="504"/>
         <source>Order the links are labelled in</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="466"/>
+        <location filename="../src/core/settingsschema.cpp" line="475"/>
         <source>Allow multi-stroke labels</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="214"/>
+        <location filename="../src/core/settingsschema.cpp" line="223"/>
         <source>Display type</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="449"/>
+        <location filename="../src/core/settingsschema.cpp" line="458"/>
         <source>Volume</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="453"/>
+        <location filename="../src/core/settingsschema.cpp" line="462"/>
         <source>Start playing when a file is opened</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="262"/>
+        <location filename="../src/core/settingsschema.cpp" line="271"/>
         <source>Where a link opens</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="282"/>
+        <location filename="../src/core/settingsschema.cpp" line="291"/>
         <source>Switch to a newly opened tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="522"/>
+        <location filename="../src/core/settingsschema.cpp" line="531"/>
         <source>Super drag</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="303"/>
+        <location filename="../src/core/settingsschema.cpp" line="312"/>
         <source>Dragging a link out downloads it</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="368"/>
+        <location filename="../src/core/settingsschema.cpp" line="377"/>
         <source>Open the inspector beside the page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="430"/>
+        <location filename="../src/core/settingsschema.cpp" line="439"/>
         <source>How a page is saved</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="178"/>
+        <location filename="../src/core/settingsschema.cpp" line="187"/>
         <source>Hidden tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="394"/>
+        <location filename="../src/core/settingsschema.cpp" line="403"/>
         <source>JavaScript</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="354"/>
+        <location filename="../src/core/settingsschema.cpp" line="363"/>
         <source>Load images</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="397"/>
+        <location filename="../src/core/settingsschema.cpp" line="406"/>
         <source>Local storage</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="400"/>
+        <location filename="../src/core/settingsschema.cpp" line="409"/>
         <source>Plugins</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="363"/>
+        <location filename="../src/core/settingsschema.cpp" line="372"/>
         <source>Show PDFs in the page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="342"/>
+        <location filename="../src/core/settingsschema.cpp" line="351"/>
         <source>Allow a page to go full screen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="335"/>
+        <location filename="../src/core/settingsschema.cpp" line="344"/>
         <source>Smooth scrolling</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="309"/>
+        <location filename="../src/core/settingsschema.cpp" line="318"/>
         <source>Arrow keys move between links</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="403"/>
+        <location filename="../src/core/settingsschema.cpp" line="412"/>
         <source>WebGL</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="413"/>
+        <location filename="../src/core/settingsschema.cpp" line="422"/>
         <source>Allow a page to capture the screen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="350"/>
+        <location filename="../src/core/settingsschema.cpp" line="359"/>
         <source>Media needs a click before it plays</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="435"/>
+        <location filename="../src/core/settingsschema.cpp" line="444"/>
         <source>Print backgrounds</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="330"/>
+        <location filename="../src/core/settingsschema.cpp" line="339"/>
         <source>Show scroll bars</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="316"/>
+        <location filename="../src/core/settingsschema.cpp" line="325"/>
         <source>Focus the page when it navigates</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="313"/>
+        <location filename="../src/core/settingsschema.cpp" line="322"/>
         <source>Tab key stops on links</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="357"/>
+        <location filename="../src/core/settingsschema.cpp" line="366"/>
         <source>Load favicons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="360"/>
+        <location filename="../src/core/settingsschema.cpp" line="369"/>
         <source>Load touch icons</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="299"/>
+        <location filename="../src/core/settingsschema.cpp" line="308"/>
         <source>Dropping a link on a page opens it there</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="406"/>
+        <location filename="../src/core/settingsschema.cpp" line="415"/>
         <source>Let a page read back its own canvas</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="894"/>
+        <location filename="../src/core/settingsschema.cpp" line="903"/>
         <source>Passed to the rendering engine at startup. Separated by spaces or line breaks, each beginning with &apos;--&apos;.
 Put double quotes around a value which has spaces in it: --switch=&quot;a b&quot;.
 A switch it does not accept can stop it from starting; to recover, edit &apos;data/config.json&apos;.</source>
@@ -6210,350 +6244,350 @@ Put double quotes around a value which has spaces in it: --switch=&quot;a b&quot
 A switch it does not accept can stop it from starting; to recover, edit &apos;data/config.json&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="321"/>
+        <location filename="../src/core/settingsschema.cpp" line="330"/>
         <source>One name per line, as the &apos;.bdic&apos; file next to the executable is called without its extension (&apos;en-US&apos;). Empty turns spell checking off.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="611"/>
+        <location filename="../src/core/settingsschema.cpp" line="620"/>
         <source>The engine ships an extension which only Google&apos;s own sites can use. Off, it is kept, which Google Meet may want for sharing a screen.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="581"/>
+        <location filename="../src/core/settingsschema.cpp" line="590"/>
         <source>Chrome extensions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="338"/>
+        <location filename="../src/core/settingsschema.cpp" line="347"/>
         <source>Darken pages which have no dark theme</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="512"/>
+        <location filename="../src/core/settingsschema.cpp" line="521"/>
         <source>Mouse gestures</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="518"/>
+        <location filename="../src/core/settingsschema.cpp" line="527"/>
         <source>Gesture directions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="278"/>
+        <location filename="../src/core/settingsschema.cpp" line="287"/>
         <source>Keep the previous page in memory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="417"/>
+        <location filename="../src/core/settingsschema.cpp" line="426"/>
         <source>Tell pages this machine has a touch screen</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="424"/>
+        <location filename="../src/core/settingsschema.cpp" line="433"/>
         <source>Leave element IDs out of the accessibility tree</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="438"/>
+        <location filename="../src/core/settingsschema.cpp" line="447"/>
         <source>Print the page title and address in the margin</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="442"/>
+        <location filename="../src/core/settingsschema.cpp" line="451"/>
         <source>Let the page choose the printed margins</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="376"/>
+        <location filename="../src/core/settingsschema.cpp" line="385"/>
         <source>Standard font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="379"/>
+        <location filename="../src/core/settingsschema.cpp" line="388"/>
         <source>Fixed width font</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="382"/>
+        <location filename="../src/core/settingsschema.cpp" line="391"/>
         <source>Default font size</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="385"/>
+        <location filename="../src/core/settingsschema.cpp" line="394"/>
         <source>Default fixed width font size</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="389"/>
+        <location filename="../src/core/settingsschema.cpp" line="398"/>
         <source>Minimum font size</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="893"/>
+        <location filename="../src/core/settingsschema.cpp" line="902"/>
         <source>Chromium switches</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="555"/>
+        <location filename="../src/core/settingsschema.cpp" line="564"/>
         <source>Where downloads go</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="564"/>
+        <location filename="../src/core/settingsschema.cpp" line="573"/>
         <source>Download folder</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="737"/>
+        <location filename="../src/core/settingsschema.cpp" line="746"/>
         <source>On a certificate error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="623"/>
+        <location filename="../src/core/settingsschema.cpp" line="632"/>
         <source>Keep session cookies between launches</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="697"/>
+        <location filename="../src/core/settingsschema.cpp" line="706"/>
         <source>Accept-Language</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="761"/>
+        <location filename="../src/core/settingsschema.cpp" line="770"/>
         <source>Certificates always allowed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="767"/>
+        <location filename="../src/core/settingsschema.cpp" line="776"/>
         <source>Certificates always blocked</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="672"/>
+        <location filename="../src/core/settingsschema.cpp" line="681"/>
         <source>Where the page cache is kept</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="673"/>
+        <location filename="../src/core/settingsschema.cpp" line="682"/>
         <source>A private tab always uses memory.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="677"/>
+        <location filename="../src/core/settingsschema.cpp" line="686"/>
         <source>Cache size limit (MB)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="678"/>
+        <location filename="../src/core/settingsschema.cpp" line="687"/>
         <source>Zero lets the engine decide.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="630"/>
+        <location filename="../src/core/settingsschema.cpp" line="639"/>
         <source>Remember what a site was allowed</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="320"/>
+        <location filename="../src/core/settingsschema.cpp" line="329"/>
         <source>Spell checking dictionaries</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="666"/>
+        <location filename="../src/core/settingsschema.cpp" line="675"/>
         <source>Let a site send push messages</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="610"/>
+        <location filename="../src/core/settingsschema.cpp" line="619"/>
         <source>Remove the built-in Google Hangouts extension</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="686"/>
+        <location filename="../src/core/settingsschema.cpp" line="695"/>
         <source>Requests never made</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="704"/>
+        <location filename="../src/core/settingsschema.cpp" line="713"/>
         <source>Ask not to be tracked</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="775"/>
+        <location filename="../src/core/settingsschema.cpp" line="784"/>
         <source>DNS over HTTPS</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="781"/>
+        <location filename="../src/core/settingsschema.cpp" line="790"/>
         <source>DNS over HTTPS servers</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="782"/>
+        <location filename="../src/core/settingsschema.cpp" line="791"/>
         <source>One URI template per line, for example &apos;https://dns.google/dns-query{?dns}&apos;.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="565"/>
+        <location filename="../src/core/settingsschema.cpp" line="574"/>
         <source>Replaced by the folder a file was last saved to.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="570"/>
+        <location filename="../src/core/settingsschema.cpp" line="579"/>
         <source>Folder a file picker opens in</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="571"/>
+        <location filename="../src/core/settingsschema.cpp" line="580"/>
         <source>Replaced by the folder a file was last chosen from.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="687"/>
+        <location filename="../src/core/settingsschema.cpp" line="696"/>
         <source>One wildcard per line, matched against the whole address (&apos;*doubleclick.net*&apos;). A line starting with &apos;#&apos; is ignored. A page itself is never blocked, only what it loads.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="749"/>
+        <location filename="../src/core/settingsschema.cpp" line="758"/>
         <source>Hosts whose certificate errors are accepted</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="755"/>
+        <location filename="../src/core/settingsschema.cpp" line="764"/>
         <source>Hosts whose certificate errors are refused</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="796"/>
+        <location filename="../src/core/settingsschema.cpp" line="805"/>
         <source>Save while running</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="867"/>
+        <location filename="../src/core/settingsschema.cpp" line="876"/>
         <source>Draw the main window with the graphics API too</source>
         <translation>Draw the main window with the graphics API too</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="868"/>
+        <location filename="../src/core/settingsschema.cpp" line="877"/>
         <source>For using Edge and WebEngineView tabs side by side: keeps the main window from flickering once the first time a WebEngineView tab is switched to.
 While on, tools which take GPU-drawn windows for games (such as the GeForce Experience overlay) may react to this application. Not needed when the graphics API is &apos;Software&apos;.</source>
         <translation>For using Edge and WebEngineView tabs side by side: keeps the main window from flickering once the first time a WebEngineView tab is switched to.
 While on, tools which take GPU-drawn windows for games (such as the GeForce Experience overlay) may react to this application. Not needed when the graphics API is &apos;Software&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="802"/>
+        <location filename="../src/core/settingsschema.cpp" line="811"/>
         <source>Save every (ms)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="196"/>
+        <location filename="../src/core/settingsschema.cpp" line="205"/>
         <source>Load tabs ahead in the background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="197"/>
+        <location filename="../src/core/settingsschema.cpp" line="206"/>
         <source>Only tabs whose directory setting &apos;Auto load&apos; is on.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="204"/>
+        <location filename="../src/core/settingsschema.cpp" line="213"/>
         <source>Load one tab every (ms)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="369"/>
+        <location filename="../src/core/settingsschema.cpp" line="378"/>
         <source>Takes effect the next time the inspector is opened.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="582"/>
+        <location filename="../src/core/settingsschema.cpp" line="591"/>
         <source>One unpacked extension per line: the folder its &apos;manifest.json&apos; sits in. A line starting with &apos;#&apos; is ignored. Manifest version 3 only.
 Not in private profiles. Reload open pages after a change.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="591"/>
+        <location filename="../src/core/settingsschema.cpp" line="600"/>
         <source>WebEngine views leave out parts of the extension platform. On, each extension is loaded as a copy with a script added that fills them in; the folder you registered is not changed.
 An extension the layer cannot help is loaded as it is, and its row says why.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="624"/>
+        <location filename="../src/core/settingsschema.cpp" line="633"/>
         <source>Cookies meant to last only until the browser closes, such as a login, are kept too.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="642"/>
+        <location filename="../src/core/settingsschema.cpp" line="651"/>
         <source>An Edge view fills it in the next time. In a WebEngine view (Quick too), click the field and choose the account.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="646"/>
+        <location filename="../src/core/settingsschema.cpp" line="655"/>
         <source>An Edge view fills it in the next time. In a WebEngine view, click the field and choose the account.
 Quick views do not save passwords.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="651"/>
+        <location filename="../src/core/settingsschema.cpp" line="660"/>
         <source>An Edge view fills it in the next time. Other views do not save passwords.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="655"/>
+        <location filename="../src/core/settingsschema.cpp" line="664"/>
         <source>Click the field and choose the account to fill it in.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="658"/>
+        <location filename="../src/core/settingsschema.cpp" line="667"/>
         <source>Click the field and choose the account to fill it in.
 Quick views do not save passwords.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="705"/>
+        <location filename="../src/core/settingsschema.cpp" line="714"/>
         <source>Adds the &apos;DNT&apos; and &apos;Sec-GPC&apos; headers.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="714"/>
+        <location filename="../src/core/settingsschema.cpp" line="723"/>
         <source>Enabled in Edge. Strict may break parts of some sites.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="750"/>
-        <location filename="../src/core/settingsschema.cpp" line="756"/>
+        <location filename="../src/core/settingsschema.cpp" line="759"/>
+        <location filename="../src/core/settingsschema.cpp" line="765"/>
         <source>One per line. Answering its question adds a line.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="762"/>
-        <location filename="../src/core/settingsschema.cpp" line="768"/>
+        <location filename="../src/core/settingsschema.cpp" line="771"/>
+        <location filename="../src/core/settingsschema.cpp" line="777"/>
         <source>One host:SHA-256 identity per line. Remove one to ask again.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="776"/>
+        <location filename="../src/core/settingsschema.cpp" line="785"/>
         <source>The two secure modes use the servers below.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="797"/>
+        <location filename="../src/core/settingsschema.cpp" line="806"/>
         <source>Everything is saved on quitting either way.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="806"/>
+        <location filename="../src/core/settingsschema.cpp" line="815"/>
         <source>Backups kept</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="807"/>
+        <location filename="../src/core/settingsschema.cpp" line="816"/>
         <source>Made at each launch, next to the saved files in the data folder. Older copies than this many are deleted.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="833"/>
+        <location filename="../src/core/settingsschema.cpp" line="842"/>
         <source>&apos;OpenGL&apos;: keeps the translucent window after a WebEngineView tab opens.
 &apos;Auto&apos;: Direct3D 11. Choose this if the screen stays blank or is slow with OpenGL.
 
@@ -6561,97 +6595,97 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1149"/>
+        <location filename="../src/core/settingsschema.cpp" line="1158"/>
         <source>Appearance</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1151"/>
+        <location filename="../src/core/settingsschema.cpp" line="1160"/>
         <source>Tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1153"/>
+        <location filename="../src/core/settingsschema.cpp" line="1162"/>
         <source>Tab list</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1155"/>
+        <location filename="../src/core/settingsschema.cpp" line="1164"/>
         <source>Pages</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1162"/>
+        <location filename="../src/core/settingsschema.cpp" line="1171"/>
         <source>Access keys</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1174"/>
+        <location filename="../src/core/settingsschema.cpp" line="1183"/>
         <source>Extensions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1176"/>
+        <location filename="../src/core/settingsschema.cpp" line="1185"/>
         <source>Site data</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1189"/>
+        <location filename="../src/core/settingsschema.cpp" line="1198"/>
         <source>Network</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1187"/>
+        <location filename="../src/core/settingsschema.cpp" line="1196"/>
         <source>Profiles</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1231"/>
+        <location filename="../src/core/settingsschema.cpp" line="1240"/>
         <source>Google</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1232"/>
+        <location filename="../src/core/settingsschema.cpp" line="1241"/>
         <source>Bing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1233"/>
+        <location filename="../src/core/settingsschema.cpp" line="1242"/>
         <source>DuckDuckGo</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="726"/>
+        <location filename="../src/core/settingsschema.cpp" line="735"/>
         <source>Search suggestions while typing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="727"/>
+        <location filename="../src/core/settingsschema.cpp" line="736"/>
         <source>What is typed is sent to the service below.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="731"/>
+        <location filename="../src/core/settingsschema.cpp" line="740"/>
         <source>Service for search suggestions</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="226"/>
+        <location filename="../src/core/settingsschema.cpp" line="235"/>
         <source>Pasting selected nodes</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1291"/>
+        <location filename="../src/core/settingsschema.cpp" line="1300"/>
         <source>Do nothing</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1293"/>
+        <location filename="../src/core/settingsschema.cpp" line="1302"/>
         <source>Copy</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1295"/>
+        <location filename="../src/core/settingsschema.cpp" line="1304"/>
         <source>Cut</source>
         <translation></translation>
     </message>
@@ -6816,79 +6850,79 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1252"/>
-        <location filename="../src/app/settingspage.cpp" line="1502"/>
+        <location filename="../src/app/settingspage.cpp" line="1256"/>
+        <location filename="../src/app/settingspage.cpp" line="1506"/>
         <source>New tab</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1254"/>
+        <location filename="../src/app/settingspage.cpp" line="1258"/>
         <source>Search or type a web address</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1280"/>
+        <location filename="../src/app/settingspage.cpp" line="1284"/>
         <source>Recent tabs</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1282"/>
+        <location filename="../src/app/settingspage.cpp" line="1286"/>
         <source>Tabs found</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1284"/>
+        <location filename="../src/app/settingspage.cpp" line="1288"/>
         <source>Move to trash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1286"/>
+        <location filename="../src/app/settingspage.cpp" line="1290"/>
         <source>Show more</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1288"/>
+        <location filename="../src/app/settingspage.cpp" line="1292"/>
         <source>In the trash</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1290"/>
+        <location filename="../src/app/settingspage.cpp" line="1294"/>
         <source>Restore</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1292"/>
-        <location filename="../src/app/settingspage.cpp" line="1383"/>
+        <location filename="../src/app/settingspage.cpp" line="1296"/>
+        <location filename="../src/app/settingspage.cpp" line="1387"/>
         <source>Tab history</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1294"/>
+        <location filename="../src/app/settingspage.cpp" line="1298"/>
         <source>Today</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1296"/>
+        <location filename="../src/app/settingspage.cpp" line="1300"/>
         <source>Yesterday</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1298"/>
+        <location filename="../src/app/settingspage.cpp" line="1302"/>
         <source>Delete</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1300"/>
+        <location filename="../src/app/settingspage.cpp" line="1304"/>
         <source>Open</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1302"/>
+        <location filename="../src/app/settingspage.cpp" line="1306"/>
         <source>Back</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1304"/>
+        <location filename="../src/app/settingspage.cpp" line="1308"/>
         <source>Click to restore</source>
         <translation></translation>
     </message>
@@ -6896,12 +6930,12 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../src/ui/theme.cpp" line="799"/>
+        <location filename="../src/ui/theme.cpp" line="831"/>
         <source>Directory</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/theme.cpp" line="800"/>
+        <location filename="../src/ui/theme.cpp" line="832"/>
         <source>No image</source>
         <translation></translation>
     </message>
@@ -6925,17 +6959,17 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
         <translation>Show More</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="488"/>
+        <location filename="../src/ui/toolbar.cpp" line="522"/>
         <source>Address Bar</source>
         <translation>Address Bar</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="493"/>
+        <location filename="../src/ui/toolbar.cpp" line="527"/>
         <source>Extensions</source>
         <translation>Extensions</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="495"/>
+        <location filename="../src/ui/toolbar.cpp" line="529"/>
         <source>Downloads</source>
         <translation>Downloads</translation>
     </message>
@@ -6943,276 +6977,274 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 <context>
     <name>TreeBank</name>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="1590"/>
-        <location filename="../src/ui/treebank.cpp" line="1610"/>
+        <location filename="../src/ui/treebank.cpp" line="1635"/>
         <source>Restored from a backup file</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="441"/>
+        <location filename="../src/ui/treebank.cpp" line="472"/>
         <source>Input new node name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="442"/>
+        <location filename="../src/ui/treebank.cpp" line="473"/>
         <source>Node name:</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="466"/>
+        <location filename="../src/ui/treebank.cpp" line="497"/>
         <source>Invalid node name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="470"/>
+        <location filename="../src/ui/treebank.cpp" line="501"/>
         <source>Cannot change to an empty title or use the following characters.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="485"/>
+        <location filename="../src/ui/treebank.cpp" line="516"/>
         <source>Invalid directory name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="486"/>
+        <location filename="../src/ui/treebank.cpp" line="517"/>
         <source>A directory name cannot contain &apos;;&apos;. What comes after it is this directory&apos;s settings, which are edited in the DirectorySettings menu.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2037"/>
+        <location filename="../src/ui/treebank.cpp" line="2086"/>
         <source>Delete %1 closed tabs from the wastebasket for good?
 This cannot be undone.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="1591"/>
-        <location filename="../src/ui/treebank.cpp" line="1611"/>
+        <location filename="../src/ui/treebank.cpp" line="1636"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2457"/>
+        <location filename="../src/ui/treebank.cpp" line="2506"/>
         <source>Moved %1 nodes to the trash.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2459"/>
+        <location filename="../src/ui/treebank.cpp" line="2508"/>
         <source>They can be restored from the trash.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2460"/>
+        <location filename="../src/ui/treebank.cpp" line="2509"/>
         <source>The trash keeps a limited number of items, so the oldest of these are gone.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3251"/>
+        <location filename="../src/ui/treebank.cpp" line="3350"/>
         <source>TabList</source>
         <translation>Tab List</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3273"/>
+        <location filename="../src/ui/treebank.cpp" line="3372"/>
         <source>Display</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3284"/>
+        <location filename="../src/ui/treebank.cpp" line="3383"/>
         <source>Window</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3303"/>
         <location filename="../src/ui/treebank.cpp" line="3405"/>
-        <location filename="../src/ui/treebank.cpp" line="3432"/>
+        <location filename="../src/ui/treebank.cpp" line="3510"/>
+        <location filename="../src/ui/treebank.cpp" line="3537"/>
         <source>Page</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3326"/>
+        <location filename="../src/ui/treebank.cpp" line="3431"/>
         <source>Application</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3394"/>
-        <location filename="../src/ui/treebank.cpp" line="3429"/>
+        <location filename="../src/ui/treebank.cpp" line="3499"/>
+        <location filename="../src/ui/treebank.cpp" line="3534"/>
         <source>Tabs</source>
         <translation>Tabs</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3398"/>
+        <location filename="../src/ui/treebank.cpp" line="3503"/>
         <source>Search Tabs</source>
         <translation>Search Tabs</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3406"/>
+        <location filename="../src/ui/treebank.cpp" line="3511"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3434"/>
+        <location filename="../src/ui/treebank.cpp" line="3539"/>
         <source>Edit</source>
         <translation>Edit</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3419"/>
+        <location filename="../src/ui/treebank.cpp" line="3524"/>
         <source>Tools</source>
         <translation>Tools</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4034"/>
+        <location filename="../src/ui/treebank.cpp" line="4139"/>
         <source>Clear cookies.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4035"/>
+        <location filename="../src/ui/treebank.cpp" line="4140"/>
         <source>Every cookie of every network space is deleted.
 Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4065"/>
+        <location filename="../src/ui/treebank.cpp" line="4170"/>
         <source>Clear saved passwords.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4066"/>
+        <location filename="../src/ui/treebank.cpp" line="4171"/>
         <source>Every saved password is deleted.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="685"/>
+        <location filename="../src/ui/treebank.cpp" line="716"/>
         <source>WebEngineView site data</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="686"/>
+        <location filename="../src/ui/treebank.cpp" line="717"/>
         <source>WebEngineView cache</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="687"/>
+        <location filename="../src/ui/treebank.cpp" line="718"/>
         <source>QuickWebEngineView site data</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="688"/>
+        <location filename="../src/ui/treebank.cpp" line="719"/>
         <source>QuickWebEngineView cache</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="689"/>
+        <location filename="../src/ui/treebank.cpp" line="720"/>
         <source>EdgeWebView site data</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="690"/>
+        <location filename="../src/ui/treebank.cpp" line="721"/>
         <source>Extension settings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="722"/>
+        <location filename="../src/ui/treebank.cpp" line="753"/>
         <source>Some data was not moved.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="723"/>
+        <location filename="../src/ui/treebank.cpp" line="754"/>
         <source>The directory was renamed to &quot;%1&quot;, but the following could not be moved to the new name and was left where it was. Under the new name, it starts empty.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="795"/>
-        <location filename="../src/ui/treebank.cpp" line="943"/>
+        <location filename="../src/ui/treebank.cpp" line="826"/>
+        <location filename="../src/ui/treebank.cpp" line="974"/>
         <source>Another directory is still being renamed.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="798"/>
-        <location filename="../src/ui/treebank.cpp" line="945"/>
+        <location filename="../src/ui/treebank.cpp" line="829"/>
+        <location filename="../src/ui/treebank.cpp" line="976"/>
         <source>A download is in progress. Rename this directory after it has finished.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="800"/>
+        <location filename="../src/ui/treebank.cpp" line="831"/>
         <source>Another directory (or one in the trash) is the same network space &quot;%1&quot;. Renaming this one would leave the other without its data.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="808"/>
+        <location filename="../src/ui/treebank.cpp" line="839"/>
         <source>Data of a network space named &quot;%1&quot; is already on disk. Choose another name.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="814"/>
-        <location filename="../src/ui/treebank.cpp" line="949"/>
+        <location filename="../src/ui/treebank.cpp" line="845"/>
+        <location filename="../src/ui/treebank.cpp" line="980"/>
         <location filename="../src/app/directorypage.cpp" line="1008"/>
         <source>Cannot rename this directory.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="831"/>
+        <location filename="../src/ui/treebank.cpp" line="862"/>
         <source>Moving the data of &quot;%1&quot; to &quot;%2&quot;...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3428"/>
+        <location filename="../src/ui/treebank.cpp" line="3533"/>
         <source>All Menus</source>
         <translation>All Menus</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3438"/>
+        <location filename="../src/ui/treebank.cpp" line="3543"/>
         <source>More Tools</source>
         <translation>More Tools</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="720"/>
-        <location filename="../src/ui/treebank.cpp" line="742"/>
+        <location filename="../src/ui/treebank.cpp" line="751"/>
+        <location filename="../src/ui/treebank.cpp" line="773"/>
         <source>Password data: %1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="574"/>
-        <location filename="../src/ui/treebank.cpp" line="813"/>
+        <location filename="../src/ui/treebank.cpp" line="605"/>
+        <location filename="../src/ui/treebank.cpp" line="844"/>
         <source>Cannot change this directory.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="575"/>
-        <location filename="../src/ui/treebank.cpp" line="805"/>
+        <location filename="../src/ui/treebank.cpp" line="606"/>
+        <location filename="../src/ui/treebank.cpp" line="836"/>
         <source>The data of the network space &quot;%1&quot; is still being closed. Wait a moment and try again.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="797"/>
+        <location filename="../src/ui/treebank.cpp" line="828"/>
         <source>A download is in progress. Change this directory after it has finished.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="830"/>
+        <location filename="../src/ui/treebank.cpp" line="861"/>
         <source>Closing the data of &quot;%1&quot;...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="737"/>
+        <location filename="../src/ui/treebank.cpp" line="768"/>
         <source>WebEngineView and QuickWebEngineView site data (sign-ins included): it cannot be carried over.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="740"/>
+        <location filename="../src/ui/treebank.cpp" line="771"/>
         <source>EdgeWebView cookies: they could not be copied.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="745"/>
+        <location filename="../src/ui/treebank.cpp" line="776"/>
         <source>Some data was not carried over.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="746"/>
+        <location filename="../src/ui/treebank.cpp" line="777"/>
         <source>&quot;%1&quot; was joined to &quot;%2&quot;, but the following of &quot;%1&quot; was not carried over. It is kept where it was.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="956"/>
+        <location filename="../src/ui/treebank.cpp" line="987"/>
         <source>Joining &quot;%1&quot; to &quot;%2&quot;...</source>
         <translation></translation>
     </message>
@@ -7220,37 +7252,37 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>TreeBar</name>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="785"/>
+        <location filename="../src/ui/treebar.cpp" line="787"/>
         <source>TreeBar</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1143"/>
+        <location filename="../src/ui/treebar.cpp" line="1145"/>
         <source>TreeBarSettings</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1153"/>
+        <location filename="../src/ui/treebar.cpp" line="1155"/>
         <source>Width</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1164"/>
+        <location filename="../src/ui/treebar.cpp" line="1166"/>
         <source>Height</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1183"/>
+        <location filename="../src/ui/treebar.cpp" line="1185"/>
         <source>EnableAnimation</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1190"/>
+        <location filename="../src/ui/treebar.cpp" line="1192"/>
         <source>EnableCloseButton</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1197"/>
+        <location filename="../src/ui/treebar.cpp" line="1199"/>
         <source>EnableCloneButton</source>
         <translation></translation>
     </message>
@@ -7258,67 +7290,67 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>VideoItem</name>
     <message>
-        <location filename="../src/view/localview.cpp" line="2397"/>
+        <location filename="../src/view/localview.cpp" line="2360"/>
         <source>play</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2402"/>
+        <location filename="../src/view/localview.cpp" line="2365"/>
         <source>pause</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2407"/>
+        <location filename="../src/view/localview.cpp" line="2370"/>
         <source>stop</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2412"/>
+        <location filename="../src/view/localview.cpp" line="2375"/>
         <source>volume up</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2417"/>
+        <location filename="../src/view/localview.cpp" line="2380"/>
         <source>volume down</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2444"/>
+        <location filename="../src/view/localview.cpp" line="2407"/>
         <source>10 minutes back</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2451"/>
+        <location filename="../src/view/localview.cpp" line="2414"/>
         <source>10 minutes forward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2457"/>
+        <location filename="../src/view/localview.cpp" line="2420"/>
         <source>5 minutes back</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2463"/>
+        <location filename="../src/view/localview.cpp" line="2426"/>
         <source>5 minutes forward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2469"/>
+        <location filename="../src/view/localview.cpp" line="2432"/>
         <source>1 minute back</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2475"/>
+        <location filename="../src/view/localview.cpp" line="2438"/>
         <source>1 minute forward</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2480"/>
+        <location filename="../src/view/localview.cpp" line="2443"/>
         <source>10 seconds back</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2485"/>
+        <location filename="../src/view/localview.cpp" line="2448"/>
         <source>10 seconds forward</source>
         <translation></translation>
     </message>
@@ -7652,75 +7684,75 @@ Ssl error : %2</source>
 <context>
     <name>WebEnginePasswords</name>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1326"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1331"/>
         <source>(no username)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1161"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1165"/>
         <source>The site could not be remembered.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="926"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="930"/>
         <source>Username</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="956"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="960"/>
         <source>No password</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="963"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="966"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="991"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="967"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="970"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="995"/>
         <source>Show</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="966"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="992"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="970"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="996"/>
         <source>Hide</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1011"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1015"/>
         <source>This account is saved already. Nothing changes.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1014"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1018"/>
         <source>This replaces the saved password.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1015"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1019"/>
         <source>The password is added to this account.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1017"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1021"/>
         <source>The account is saved without a password.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1224"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1228"/>
         <source>Save the password for %1?</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1223"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1227"/>
         <source>Save password</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1276"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1280"/>
         <source>Manage passwords</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1209"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1213"/>
         <source>The password could not be saved.</source>
         <translation></translation>
     </message>
@@ -7728,34 +7760,34 @@ Ssl error : %2</source>
 <context>
     <name>WebEngineView</name>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="777"/>
-        <location filename="../src/view/webengine/webengineview.cpp" line="783"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="779"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="785"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="421"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="423"/>
         <source>Started loading.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="430"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="432"/>
         <source>Loading ... (%1 percent)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="462"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="464"/>
         <source>Finished loading.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="455"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="457"/>
         <source>Failed to load.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="1033"/>
-        <location filename="../src/view/webengine/webengineview.cpp" line="1074"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="1035"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="1076"/>
         <source>NoAction</source>
         <translation></translation>
     </message>

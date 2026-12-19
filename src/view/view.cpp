@@ -249,6 +249,10 @@ ViewNode *View::GetViewNode() const {
     return m_ViewNode;
 }
 
+bool View::StaysActiveWhenHidden() const {
+    return HiddenViewsStayActive() || TreeBank::HeldByPin(m_ViewNode);
+}
+
 WeakView View::GetThis() const {
     return m_This;
 }
@@ -1944,7 +1948,8 @@ void View::DropWithGestures(QDropEvent *ev, const DropHooks &hooks){
 }
 
 void View::WheelWithMap(QWheelEvent *ev, const WheelHooks &hooks){
-    if(ev->source() != Qt::MouseEventSynthesizedBySystem){
+    if(ev->source() != Qt::MouseEventSynthesizedBySystem &&
+       Application::WheelIsVertical(ev)){
         QString wheel;
         bool up = Application::WheelWentUp(ev);
 

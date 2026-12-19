@@ -35,7 +35,7 @@ AutoSaver::~AutoSaver(){}
 bool AutoSaver::BeginSave(){
     Q_ASSERT(!QCoreApplication::instance() ||
              QThread::currentThread() == QCoreApplication::instance()->thread());
-    if(!m_Flow.Request()) return false;
+    if(Application::IsRestoringWindows() || !m_Flow.Request()) return false;
     m_Timer.start();
     emit Started();
     return true;
@@ -59,7 +59,19 @@ bool AutoSaver::CaptureProductionSnapshot(SaveSnapshot *snapshot){
     snapshot->cookies = NetworkController::CookieSnapshot();
     snapshot->windowIndices = TreeBank::WindowIndexSnapshot();
     snapshot->leftOut = TreeBank::LeftOutOfSaves();
+#ifdef EDGEWEBVIEW
+    try {
+        snapshot->startHint = Application::StartHintBytes
+            (TreeBank::EdgeAtNextStart(snapshot->windowIndices, snapshot->leftOut));
+    } catch(...) {
+        snapshot->startHint = QByteArray();
+    }
+#endif
     return true;
+}
+
+static void WarnStartHintFault(){
+    qWarning() << "the hint for the next start was not written: it faulted";
 }
 
 void AutoSaver::SaveAll(){
@@ -147,6 +159,14 @@ bool AutoSaver::WriteProductionSnapshot(const SaveSnapshot &snapshot){
         stages.Run([&](){ return TreeBank::SaveTree(snapshot.windowIndices, snapshot.leftOut);});
     } CATCH {
         stages.Fail();
+    }
+
+    if(stages.Succeeded() && !snapshot.startHint.isEmpty()){
+        TRY{
+            Application::WriteStartHint(snapshot.startHint);
+        } CATCH {
+            WarnStartHintFault();
+        }
     }
 
     TRY{

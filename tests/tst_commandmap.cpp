@@ -183,7 +183,7 @@ private slots:
                 elements++;
             }
         }
-        QCOMPARE(signals_,  176);
+        QCOMPARE(signals_,  178);
         QCOMPARE(elements,   71);
     }
 

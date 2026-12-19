@@ -424,6 +424,7 @@ namespace {
             tab.discarded = !view;
             tab.audible = view && view->RecentlyAudible();
             tab.muted = view && view->IsAudioMuted();
+            tab.pinned = vn->IsPinned();
             tab.loading = view && view->IsLoading();
             tab.loads = view ? view->LoadSerial() : 0;
             tab.zoom = vn->GetZoom();
@@ -2468,7 +2469,20 @@ QJsonObject ExtensionHost::Create(const ExtensionHostWire::Act &act, const Exten
         DrainSoon(0);
         return Refused(QStringLiteral("The tab could not be made for this extension."));
     }
+    if(act.pinned){
+        if(!Pin(id, true)) return self ? Refused(NotEditable()) : QJsonObject();
+    }
     return TabAnswer(id, Tabs(), sight);
+}
+
+bool ExtensionHost::Pin(qint64 id, bool pinned){
+    ViewNode *vn = NodeOf(id);
+    if(!vn) return false;
+    QPointer<ExtensionHost> self(this);
+    TreeBank::SetPinned(vn, pinned);
+    if(!self) return false;
+    vn = NodeOf(id);
+    return vn && vn->IsPinned() == pinned;
 }
 
 QJsonObject ExtensionHost::Update(const ExtensionHostWire::Act &act, const ExtensionHostWire::Sight &sight){
@@ -2494,6 +2508,9 @@ QJsonObject ExtensionHost::Update(const ExtensionHostWire::Act &act, const Exten
         if(!view) return Refused(NoTab(id));
         view->Load(act.url);
         if(!self) return QJsonObject();
+    }
+    if(act.hasPinned){
+        if(!Pin(id, act.pinned)) return self ? Refused(NodeOf(id) ? NotEditable() : NoTab(id)) : QJsonObject();
     }
     if(act.hasMuted){
         vn = NodeOf(id);
@@ -2601,7 +2618,12 @@ QJsonObject ExtensionHost::Move(const ExtensionHostWire::Act &act, const Extensi
             TreeBank::EmitTreeStructureChanged();
         }
         if(!self) return QJsonObject();
-        if(place >= 0) place++;
+        if(place >= 0){
+            const QList<Tab> moved = Tabs();
+            for(int i = 0; i < moved.size(); i++)
+                if(moved.at(i).id == id) place = i;
+            place++;
+        }
     }
     if(act.many) return TabsAnswer(act.tabs, Tabs(), sight);
     return TabAnswer(act.tabs.first(), Tabs(), sight);

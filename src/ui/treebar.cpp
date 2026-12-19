@@ -17,6 +17,7 @@
 #include "menuiconrow.hpp"
 #include "application.hpp"
 
+#include <QScopeGuard>
 #include <QPainter>
 #include <QFontMetricsF>
 #include <QGraphicsScene>
@@ -540,7 +541,7 @@ namespace {
             if(max <= min) return QRectF();
 
             QRectF rect = layer->boundingRect();
-            qreal rate = (cur - min) / (max - min);
+            qreal rate = qBound(0.0, (cur - min) / (max - min), 1.0);
 
             const qreal fringe    = m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE);
             const qreal indicator = m_TreeBar->ScaleByDevice(SCROLL_INDICATOR_SIZE);
@@ -1119,8 +1120,17 @@ void TreeBar::CollectNodes(){
     int previousHeight = GetHorizontalNodeHeight();
     int previousWidth  = GetVerticalNodeWidth();
     QList<qreal> previousScroll;
+    QList<Node*> previousEnd;
+    const auto folderOf = [](LayerItem *layer) -> Node* {
+        const QList<NodeItem*> &items = layer->GetNodeItems();
+        Node *nd = items.isEmpty() ? nullptr : items.first()->GetNode();
+        return nd ? nd->GetParent() : nullptr;
+    };
     foreach(LayerItem *layer, m_LayerList){
         previousScroll << layer->GetScroll();
+        const bool atEnd = !NearlyEqual(layer->GetScroll(), layer->MinScroll()) &&
+                           NearlyEqual(layer->GetScroll(), layer->MaxScroll());
+        previousEnd << (atEnd ? folderOf(layer) : nullptr);
     }
     m_LayerList.clear();
     m_Scene->clear();
@@ -1207,19 +1217,75 @@ void TreeBar::CollectNodes(){
 
     if(m_LastAction != None && previousScroll.length() == m_LayerList.length()){
         for(int i = 0; i < m_LayerList.length(); i++){
-            m_LayerList[i]->Adjust(previousScroll[i]);
+            LayerItem *layer = m_LayerList[i];
+            layer->Adjust(previousScroll[i]);
+            if(previousEnd[i] && previousEnd[i] == folderOf(layer) && !layer->IsLocked()){
+                layer->SetScroll(layer->MaxScroll());
+                layer->ResetTargetScroll();
+            }
         }
     } else {
         foreach(LayerItem *layer, m_LayerList){ layer->Adjust();}
     }
 }
 
-void TreeBar::OnTreeStructureChanged(){
+void TreeBar::CollectNodesSliding(){
+    const QHash<Node*, QRectF> seen = SeenRects();
     CollectNodes();
+    SlideFrom(seen);
+}
+
+QHash<Node*, QRectF> TreeBar::SeenRects() const {
+    QHash<Node*, QRectF> seen;
+    if(!EnableAnimation() || !m_Scene) return seen;
+    QGraphicsItem *grabber = m_Scene->mouseGrabberItem();
+    for(LayerItem *layer : m_LayerList){
+        for(NodeItem *item : layer->GetNodeItems()){
+            if(item == grabber || !item->GetNode() || item->IsLeaving()) continue;
+            seen.insert(item->GetNode(), layer->Seen(item->GetRect().translated(item->pos())));
+        }
+    }
+    return seen;
+}
+
+void TreeBar::SlideFrom(const QHash<Node*, QRectF> &seen){
+    if(seen.isEmpty() || !EnableAnimation()) return;
+    for(LayerItem *layer : std::as_const(m_LayerList)){
+        for(NodeItem *item : layer->GetNodeItems()){
+            const auto it = seen.constFind(item->GetNode());
+            if(it == seen.constEnd()) continue;
+            const QRectF from = layer->Unseen(*it);
+            const QRectF to = item->GetRect();
+            if(from == to || (item->OutOfSight(from) && item->OutOfSight(to))) continue;
+            item->SetRect(from);
+            item->SetTargetPosition(to.topLeft());
+            item->AnimateRect(from, to);
+        }
+    }
+}
+
+void TreeBar::OnTreeStructureChanged(){
+    CollectNodesSliding();
     m_LastAction = TreeStructureChanged;
 }
 
+void TreeBar::RetargetTiles(){
+    for(LayerItem *layer : std::as_const(m_LayerList)){
+        layer->PlaceItems(true);
+        if(!layer->IsLocked() && layer->GetScroll() > layer->MaxScroll())
+            layer->ScrollWithTheItems(layer->MaxScroll() - layer->GetScroll());
+    }
+}
+
 void TreeBar::OnNodeCreated(NodeList &nds){
+    const auto retarget = qScopeGuard([this, &nds]{
+        RetargetTiles();
+        for(LayerItem *layer : std::as_const(m_LayerList))
+            for(NodeItem *item : layer->GetNodeItems())
+                if(item->IsTile() && nds.contains(item->GetNode()) &&
+                   item->GetAnimation()->state() == QAbstractAnimation::Running)
+                    item->OnCreated(item->TileSlot());
+    });
     switch(orientation()){
     case Qt::Horizontal:{
         int previousHeight = GetHorizontalNodeHeight();
@@ -1238,6 +1304,7 @@ void TreeBar::OnNodeCreated(NodeList &nds){
                     if(nd->IsSiblingOf(items.first()->GetNode())){
                         int j = nd->Index();
                         NodeItem *item = layer->CreateNodeItem(nd, i, j, 0, previousHeight);
+                        layer->MoveToFrameOf(item, j);
                         layer->SetFocusedNode(item);
                         layer->CorrectOrder();
                         item->OnCreated(item->GetRect());
@@ -1281,6 +1348,7 @@ void TreeBar::OnNodeCreated(NodeList &nds){
 
         collectNode = [&](Node *nd, int nest){
             NodeItem *item = layer->CreateNodeItem(nd, i, 0, nest, previousWidth);
+            layer->MoveToFrameOf(item, i);
             layer->SetFocusedNode(item);
             layer->CorrectOrder();
             item->SetNest(nest);
@@ -1354,6 +1422,7 @@ void TreeBar::OnNodeCreated(NodeList &nds){
 }
 
 void TreeBar::OnNodeDeleted(NodeList &nds){
+    const auto retarget = qScopeGuard([this]{ RetargetTiles();});
     const QSet<Node*> gone(nds.begin(), nds.end());
     foreach(LayerItem *layer, m_LayerList){
         QList<NodeItem*> rem;
@@ -1375,7 +1444,7 @@ void TreeBar::OnNodeDeleted(NodeList &nds){
                 break;
             }
         }
-        layer->ScrollForDelete(rem.length());
+        layer->ScrollForDelete(rem);
         if(!rem.isEmpty()){
             const QSet<NodeItem*> leaving(rem.begin(), rem.end());
             QList<NodeItem*> &items = layer->GetNodeItems();
@@ -1467,6 +1536,16 @@ void TreeBar::OnFoldedChanged(NodeList &nds){
     if(orientation() == Qt::Horizontal) return;
     if(m_LayerList.isEmpty()) return;
     QPointer<TreeBar> alive(this);
+    bool toEnd = false;
+    QList<QPointer<NodeItem>> unfolded;
+    const auto retarget = qScopeGuard([alive, &toEnd, &unfolded]{
+        if(!alive) return;
+        alive->RetargetTiles();
+        if(toEnd && !alive->m_LayerList.isEmpty())
+            alive->m_LayerList.first()->ScrollToTheEndWithTheItems(true);
+        for(const QPointer<NodeItem> &item : std::as_const(unfolded))
+            if(item && item->zValue() == NORMAL_NODE_LAYER) item->StayUnderWhileGrowing();
+    });
     QPointer<LayerItem> finishing = m_LayerList.first();
     QList<QMetaObject::Connection> cleanup;
     for(LayerItem *layer : m_LayerList){
@@ -1497,19 +1576,19 @@ void TreeBar::OnFoldedChanged(NodeList &nds){
 
             QList<NodeItem*> rem;
             foreach(NodeItem *item, items){
-                if(item->zValue() != DELETED_NODE_LAYER &&
+                if(!item->IsLeaving() &&
                    item->GetNode()->GetAncestors().contains(nd))
                     rem << item;
             }
             if(rem.isEmpty()) continue;
             qreal line = rem.first()->GetRect().top();
             foreach(NodeItem *item, items){
-                if(item->GetNode() == nd && item->zValue() != DELETED_NODE_LAYER){
+                if(item->GetNode() == nd && !item->IsLeaving()){
                     line = item->GetRect().center().y();
                     break;
                 }
             }
-            layer->ScrollForDelete(rem.length());
+            layer->ScrollForDelete(rem);
             const QSet<NodeItem*> leaving(rem.begin(), rem.end());
             int above = 0;
             for(NodeItem *item : QList<NodeItem*>(items)){
@@ -1527,12 +1606,13 @@ void TreeBar::OnFoldedChanged(NodeList &nds){
                 layer->SetFocusedNode(nullptr);
         } else {
 
-            bool wasEnd = !NearlyEqual(layer->GetScroll(), layer->MinScroll()) &&
-                          NearlyEqual(layer->GetScroll(), layer->MaxScroll());
+            toEnd = toEnd ||
+                (!NearlyEqual(layer->GetScroll(), layer->MinScroll()) &&
+                 NearlyEqual(layer->GetScroll(), layer->MaxScroll()));
 
             NodeItem *parent = nullptr;
             foreach(NodeItem *item, items){
-                if(item->GetNode() == nd && item->zValue() != DELETED_NODE_LAYER){
+                if(item->GetNode() == nd && !item->IsLeaving()){
                     parent = item;
                     break;
                 }
@@ -1573,6 +1653,7 @@ void TreeBar::OnFoldedChanged(NodeList &nds){
             for(int i = base + len; i < items.length(); i++){
                 items[i]->Slide(len);
             }
+            if(toEnd) layer->ScrollToTheEndWithTheItems(false);
             const qreal line = parent->GetRect().center().y();
             for(int i = 0; i < len; i++){
                 QRectF rect = created[i]->GetRect();
@@ -1582,10 +1663,7 @@ void TreeBar::OnFoldedChanged(NodeList &nds){
                 start.setHeight(0);
                 created[i]->OnCreated(rect, start);
                 created[i]->StayUnderWhileGrowing();
-            }
-
-            if(wasEnd){
-                layer->Scroll(layer->MaxScroll() - layer->GetScroll());
+                unfolded << created[i];
             }
         }
     }
@@ -1634,8 +1712,7 @@ void TreeBar::OnCurrentChanged(Node *nd){
             layer->SetNode(node);
             layer->ResetTargetScroll();
             const qreal target = keepingRunningScroll
-                (layer, m_HorizontalNodeWidth * (index + 0.5)
-                 - m_Scene->sceneRect().width() / 2.0 + ScaleByDevice(FRINGE_BUTTON_SIZE));
+                (layer, layer->CentringScroll(index));
             layer->Scroll(target - layer->GetScroll());
             if(branched) break;
         }
@@ -1670,9 +1747,7 @@ void TreeBar::OnCurrentChanged(Node *nd){
             index = indexOn(layer, nd);
             if(index == -1) return;
             layer->ResetTargetScroll();
-            layer->Scroll(m_VerticalNodeHeight * (index + 0.5)
-                          - m_Scene->sceneRect().height() / 2.0
-                          + ScaleByDevice(FRINGE_BUTTON_SIZE) - layer->GetScroll());
+            layer->Scroll(layer->CentringScroll(index) - layer->GetScroll());
             return;
         }
         foreach(NodeItem *item, layer->GetNodeItems()){
@@ -1682,8 +1757,7 @@ void TreeBar::OnCurrentChanged(Node *nd){
         layer->SetNode(nd);
         layer->ResetTargetScroll();
         const qreal target = keepingRunningScroll
-            (layer, m_VerticalNodeHeight * (index + 0.5)
-             - m_Scene->sceneRect().height() / 2.0 + ScaleByDevice(FRINGE_BUTTON_SIZE));
+            (layer, layer->CentringScroll(index));
         layer->Scroll(target - layer->GetScroll());
         m_LastAction = CurrentChanged;
         return;
@@ -1867,6 +1941,10 @@ LayerItem::LayerItem(TreeBank *tb, TreeBar *bar, Node *nd, Node *pnd, QGraphicsI
     m_Animation = new QPropertyAnimation(this, "scroll", this);
     connect(m_Animation, &QPropertyAnimation::finished,
             this, &LayerItem::ResetTargetScroll);
+    connect(m_Animation, &QAbstractAnimation::stateChanged, this,
+            [this](QAbstractAnimation::State now, QAbstractAnimation::State){
+                if(now == QAbstractAnimation::Stopped) SetScroll(GetScroll());
+            });
 
     class DummyNode : public ViewNode {
         bool IsDummy() const override { return true;}
@@ -1880,6 +1958,7 @@ LayerItem::LayerItem(TreeBank *tb, TreeBar *bar, Node *nd, Node *pnd, QGraphicsI
 }
 
 LayerItem::~LayerItem(){
+    QObject::disconnect(m_Animation, nullptr, this, nullptr);
     foreach(QGraphicsItem *child, childItems()){
         if(NodeItem *item = dynamic_cast<NodeItem*>(child)){
             QObject::disconnect(item, nullptr, this, nullptr);
@@ -1939,12 +2018,12 @@ qreal LayerItem::MaxScroll() const {
     qreal scroll = 0.0;
     switch(m_TreeBar->orientation()){
     case Qt::Horizontal:
-        scroll = m_TreeBar->GetHorizontalNodeWidth() * m_NodeItems.length()
+        scroll = m_TreeBar->GetHorizontalNodeWidth() * FrameCount()
             - scene()->sceneRect().width()
             + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE) * 2;
         break;
     case Qt::Vertical:
-        scroll = m_TreeBar->GetVerticalNodeHeight() * m_NodeItems.length()
+        scroll = m_TreeBar->GetVerticalNodeHeight() * FrameCount()
             - scene()->sceneRect().height()
             + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE) * 2;
         break;
@@ -1963,7 +2042,10 @@ qreal LayerItem::GetScroll() const {
 }
 
 void LayerItem::SetScroll(qreal scroll){
-    if(!Cramp(scroll, MinScroll(), MaxScroll())) return;
+    qreal max = MaxScroll();
+    if(m_Animation->state() == QAbstractAnimation::Running)
+        max = qMax(max, qMax(m_Animation->startValue().toReal(), m_Animation->endValue().toReal()));
+    if(!Cramp(scroll, MinScroll(), max)) return;
     if(NearlyEqual(m_CurrentScroll, scroll)){ OnScrolled(); return;}
     m_CurrentScroll = scroll;
     OnScrolled();
@@ -1995,21 +2077,60 @@ void LayerItem::Scroll(qreal delta){
         m_Animation->start();
         m_Animation->setCurrentTime(16);
     } else {
+        const qreal to = m_CurrentScroll + delta;
         m_Animation->stop();
-        SetScroll(m_CurrentScroll + delta);
+        SetScroll(to);
         ResetTargetScroll();
     }
 }
 
-void LayerItem::ScrollForDelete(int count){
+void LayerItem::ScrollForDelete(const QList<NodeItem*> &leaving){
+    int count = leaving.length();
+    if(!m_ItemFrame.isEmpty()){
+        const QSet<NodeItem*> going(leaving.begin(), leaving.end());
+        QHash<int, bool> emptied;
+        for(int i = 0; i < m_NodeItems.length(); i++){
+            NodeItem *item = m_NodeItems[i];
+            if(item->IsLeaving()) continue;
+            const int frame = FrameOf(i);
+            const bool goes = going.contains(item);
+            emptied[frame] = emptied.value(frame, true) && goes;
+        }
+        count = 0;
+        for(bool all : std::as_const(emptied)) if(all) count++;
+    }
     int size =
         m_TreeBar->orientation() == Qt::Horizontal ? m_TreeBar->GetHorizontalNodeWidth() :
         m_TreeBar->orientation() == Qt::Vertical   ? m_TreeBar->GetVerticalNodeHeight() :
         0;
     if(GetScroll() > MaxScroll() - size * count){
         ResetTargetScroll();
-        Scroll(MaxScroll() - GetScroll() - size * count);
+        ScrollWithTheItems(MaxScroll() - GetScroll() - size * count);
     }
+}
+
+void LayerItem::ScrollWithTheItems(qreal delta){
+    Scroll(delta);
+    if(IsLocked()) m_Animation->setDuration(200);
+}
+
+void LayerItem::ScrollToTheEndWithTheItems(bool keepingStart){
+    qreal end = MaxScroll();
+    if(m_ItemFrame.isEmpty()){
+        int leaving = 0;
+        for(NodeItem *item : std::as_const(m_NodeItems)) if(item->IsLeaving()) leaving++;
+        end = qMax(MinScroll(), end - leaving *
+                   (m_TreeBar->orientation() == Qt::Horizontal
+                    ? m_TreeBar->GetHorizontalNodeWidth()
+                    : m_TreeBar->GetVerticalNodeHeight()));
+    }
+    if(keepingStart && IsLocked()){
+        m_TargetScroll = end;
+        m_Animation->setEndValue(m_TargetScroll);
+        return;
+    }
+    ResetTargetScroll();
+    ScrollWithTheItems(end - GetScroll());
 }
 
 void LayerItem::LockWhileAnimating(){
@@ -2036,7 +2157,7 @@ bool LayerItem::FinishAnimations(){
         if(item->IsLocked())
             item->GetAnimation()->setCurrentTime(item->GetAnimation()->duration());
         if(!alive) return false;
-        if(item && item->zValue() == DELETED_NODE_LAYER){
+        if(item && item->IsLeaving()){
             item->setVisible(false);
             item->setEnabled(false);
             RemoveFromNodeItems(item);
@@ -2147,13 +2268,12 @@ void LayerItem::Adjust(qreal scroll){
                 item->SetRect(rect);
                 item->setSelected(false);
             }
+            PlaceItems();
 
             if(MinScroll() <= scroll && scroll <= MaxScroll())
                 SetScroll(scroll);
             else
-                SetScroll(m_TreeBar->GetHorizontalNodeWidth() * (i + 0.5)
-                          - scene()->sceneRect().width() / 2.0
-                          + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE));
+                SetScroll(CentringScroll(i));
             ResetTargetScroll();
         }
 
@@ -2173,13 +2293,12 @@ void LayerItem::Adjust(qreal scroll){
                 item->SetRect(rect);
                 item->setSelected(false);
             }
+            PlaceItems();
 
             if(MinScroll() <= scroll && scroll <= MaxScroll())
                 SetScroll(scroll);
             else
-                SetScroll(m_TreeBar->GetVerticalNodeHeight() * (i + 0.5)
-                          - scene()->sceneRect().height() / 2.0
-                          + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE));
+                SetScroll(CentringScroll(i));
             ResetTargetScroll();
         }
 
@@ -2221,71 +2340,103 @@ void LayerItem::CorrectOrder(){
 
     int i = m_NodeItems.indexOf(m_FocusedNode);
     if(i == -1) return;
+    const int from = i;
     bool moved = false;
 
     const int halfWidth  = static_cast<int>(m_TreeBar->GetHorizontalNodeWidth() / 2.5);
     const int halfHeight = static_cast<int>(m_TreeBar->GetVerticalNodeHeight()  / 2.5);
 
-    switch(m_TreeBar->orientation()){
-    case Qt::Horizontal:{
-        while(i+1 < m_NodeItems.length() &&
-              halfWidth
-              >= (m_NodeItems[i+1]->ScheduledPosition().x() -
-                  m_NodeItems[i]->ScheduledPosition().x())){
-            moved = true;
-            SwapWithPrev(i+1);
-            i++;
+    if(m_FocusedNode->IsTile()){
+        int start, end;
+        if(OverOwnRun(m_FocusedNode, &start, &end)){
+            const QPointF centre = m_FocusedNode->boundingRect().center() + m_FocusedNode->pos();
+            QList<QRectF> places;
+            for(int k = start; k <= end; k++) places << m_NodeItems[k]->TileSlot();
+            int nearest = i - start;
+            qreal best = DBL_MAX;
+            for(int k = 0; k < places.length(); k++){
+                const QPointF d = Seen(places[k]).center() - centre;
+                const qreal distance = d.x() * d.x() + d.y() * d.y();
+                if(distance < best){ best = distance; nearest = k;}
+            }
+            if(nearest == i - start) return;
+            m_NodeItems.move(i, start + nearest);
+            for(int k = 0; k < places.length(); k++){
+                NodeItem *item = m_NodeItems[start + k];
+                item->SetTileSlot(places[k]);
+                if(item == m_FocusedNode) continue;
+                if(TreeBar::EnableAnimation()){
+                    item->GetAnimation()->stop();
+                    item->AnimateRect(item->GetRect(), places[k]);
+                } else {
+                    item->SetRect(places[k]);
+                }
+            }
+            return;
         }
-        if(moved) break;
-        while(i > 0 &&
-              halfWidth
-              >= (m_NodeItems[i]->ScheduledPosition().x() -
-                  m_NodeItems[i-1]->ScheduledPosition().x())){
+        return;
+    }
+
+    const bool horizontal = m_TreeBar->orientation() == Qt::Horizontal;
+    const int half = horizontal ? halfWidth : halfHeight;
+    const auto at = [&](int k){
+        const QPointF p = m_NodeItems[k]->ScheduledPosition();
+        return horizontal ? p.x() : p.y();
+    };
+    const auto takeNest = [&](int nest){
+        if(horizontal || at(i) == DBL_MAX) return;
+        if(m_NodeItems[i]->GetNest() != nest){
+            m_NodeItems[i]->SetNest(nest);
+            m_NodeItems[i]->OnNestChanged();
+        }
+    };
+
+    bool passed = false;
+    if(i+1 < m_NodeItems.length() && m_NodeItems[i+1]->IsTile()){
+        int start, end;
+        RunAround(i+1, start, end);
+        if(half >= at(end) - at(i)){
+            takeNest(m_NodeItems[end]->GetNest());
+            for(int k = i+1; k <= end; k++) m_NodeItems[k]->Slide(-1);
+            m_NodeItems.move(i, end);
+            passed = true;
+        }
+    } else if(i > 0 && m_NodeItems[i-1]->IsTile()){
+        int start, end;
+        RunAround(i-1, start, end);
+        if(half >= at(i) - at(start)){
+            takeNest(m_NodeItems[start]->GetNest());
+            for(int k = start; k < i; k++) m_NodeItems[k]->Slide(1);
+            m_NodeItems.move(i, start);
+            passed = true;
+        }
+    }
+    if(passed){ CorrectOrder(); return;}
+    if((i+1 < m_NodeItems.length() && m_NodeItems[i+1]->IsTile() &&
+        half >= at(i+1) - at(i)) ||
+       (i > 0 && m_NodeItems[i-1]->IsTile() && half >= at(i) - at(i-1)))
+        return;
+
+    while(i+1 < m_NodeItems.length() && !m_NodeItems[i+1]->IsTile() &&
+          half >= at(i+1) - at(i)){
+        moved = true;
+        NodeItem *next = m_NodeItems[i+1];
+        takeNest(next->GetNode()->IsDirectory() ? next->GetNest() + 1 : next->GetNest());
+        SwapWithPrev(i+1);
+        i++;
+    }
+    if(!moved){
+        while(i > 0 && !m_NodeItems[i-1]->IsTile() &&
+              half >= at(i) - at(i-1)){
+            takeNest(m_NodeItems[i-1]->GetNest());
             SwapWithNext(i-1);
             i--;
         }
-        break;
     }
-    case Qt::Vertical:{
-        while(i+1 < m_NodeItems.length() &&
-              halfHeight
-              >= (m_NodeItems[i+1]->ScheduledPosition().y() -
-                  m_NodeItems[i]->ScheduledPosition().y())){
-            moved = true;
-
-            int nest = m_NodeItems[i+1]->GetNode()->IsDirectory()
-                ? m_NodeItems[i+1]->GetNest()+1
-                : m_NodeItems[i+1]->GetNest();
-
-            if(m_NodeItems[i]->ScheduledPosition().y() != DBL_MAX &&
-               m_NodeItems[i]->GetNest() != nest){
-
-                m_NodeItems[i]->SetNest(nest);
-                m_NodeItems[i]->OnNestChanged();
-            }
-            SwapWithPrev(i+1);
-            i++;
-        }
-        if(moved) break;
-        while(i > 0 &&
-              halfHeight
-              >= (m_NodeItems[i]->ScheduledPosition().y() -
-                  m_NodeItems[i-1]->ScheduledPosition().y())){
-
-            int nest = m_NodeItems[i-1]->GetNest();
-
-            if(m_NodeItems[i]->ScheduledPosition().y() != DBL_MAX &&
-               m_NodeItems[i]->GetNest() != nest){
-
-                m_NodeItems[i]->SetNest(nest);
-                m_NodeItems[i]->OnNestChanged();
-            }
-            SwapWithNext(i-1);
-            i--;
-        }
-        break;
-    }
-    }
+    if(i != from && !m_ItemFrame.isEmpty() &&
+       ((i > 0 && m_NodeItems[i-1]->IsTile()) ||
+        (i+1 < m_NodeItems.length() && m_NodeItems[i+1]->IsTile())))
+        CorrectOrder();
 }
 
 void LayerItem::SetNode(Node *nd){
@@ -2353,11 +2504,16 @@ void LayerItem::ApplyChildrenOrder(){
         }
         m_NodeItems[i]->setSelected(false);
         m_NodeItems[i]->setPos(QPointF());
+        if(HasPinnedItem()){
+            QPointer<TreeBar> bar = m_TreeBar;
+            QTimer::singleShot(0, bar, [bar]{ if(bar) bar->CollectNodesSliding();});
+        }
         return;
     }
     }
+    QPointer<TreeBar> bar = m_TreeBar;
     if(!m_TreeBank->SetChildrenOrder(parent, list)){
-        m_TreeBar->CollectNodes();
+        if(bar) bar->CollectNodes();
     }
 }
 
@@ -2378,6 +2534,189 @@ void LayerItem::TransferNodeItem(NodeItem *item, LayerItem *other){
                  * (m_TreeBar->GetHorizontalNodeHeight() + m_TreeBar->ScaleByDevice(TREEBAR_LAYER_GAP))
                  + 1);
     item->SetRect(rect);
+}
+
+QRectF LayerItem::FrameRect(int frame, int nest) const {
+    if(m_TreeBar->orientation() == Qt::Horizontal){
+        const int width = m_TreeBar->GetHorizontalNodeWidth();
+        const int height = m_TreeBar->GetHorizontalNodeHeight();
+        return QRectF(FrameStart(frame),
+                      Index() * (height + m_TreeBar->ScaleByDevice(TREEBAR_LAYER_GAP)) + 1,
+                      width, height);
+    }
+    const int left = m_TreeBar->ScaleByDevice(NestToOffset(nest)) + 1;
+    return QRectF(left, FrameStart(frame),
+                  m_TreeBar->GetVerticalNodeWidth() + 1 - left, m_TreeBar->GetVerticalNodeHeight());
+}
+
+int LayerItem::FrameSize() const {
+    return m_TreeBar->orientation() == Qt::Horizontal
+        ? m_TreeBar->GetHorizontalNodeWidth() : m_TreeBar->GetVerticalNodeHeight();
+}
+
+qreal LayerItem::FrameStart(qreal frame) const {
+    return frame * FrameSize() + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE);
+}
+
+qreal LayerItem::FrameAt(qreal along) const {
+    const int size = FrameSize();
+    if(size <= 0) return 0;
+    return floor((along - m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE)) / size + 0.001);
+}
+
+qreal LayerItem::CentringScroll(int index) const {
+    const qreal extent = m_TreeBar->orientation() == Qt::Horizontal
+        ? scene()->sceneRect().width() : scene()->sceneRect().height();
+    return FrameSize() * (FrameOf(index) + 0.5) - extent / 2.0
+        + m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE);
+}
+
+QRectF LayerItem::Seen(const QRectF &rect) const {
+    return m_TreeBar->orientation() == Qt::Horizontal
+        ? rect.translated(-GetScroll(), 0) : rect.translated(0, -GetScroll());
+}
+
+QRectF LayerItem::Unseen(const QRectF &rect) const {
+    return m_TreeBar->orientation() == Qt::Horizontal
+        ? rect.translated(GetScroll(), 0) : rect.translated(0, GetScroll());
+}
+
+QSizeF LayerItem::LeastTile() const {
+    return QSizeF(m_TreeBar->ScaleByDevice(PINNED_TILE_MIN_WIDTH),
+                  m_TreeBar->ScaleByDevice(PINNED_TILE_MIN_HEIGHT));
+}
+
+void LayerItem::RunAround(int index, int &first, int &last) const {
+    first = last = index;
+    Node *parent = m_NodeItems[index]->GetNode()->GetParent();
+    const auto sibling = [&](int k){
+        return m_NodeItems[k]->IsTile() && m_NodeItems[k]->GetNode()->GetParent() == parent;
+    };
+    while(first > 0 && sibling(first-1)) first--;
+    while(last+1 < m_NodeItems.length() && sibling(last+1)) last++;
+}
+
+bool LayerItem::HasPinnedItem() const {
+    for(NodeItem *item : m_NodeItems)
+        if(!item->IsLeaving() &&
+           item->GetNode() && item->GetNode()->IsPinned()) return true;
+    return false;
+}
+
+int LayerItem::FrameCount() const {
+    return m_ItemFrame.isEmpty() ? m_NodeItems.length() : m_FrameCount;
+}
+
+int LayerItem::FrameOf(int index) const {
+    if(m_ItemFrame.isEmpty() || index < 0) return index;
+    if(index >= m_ItemFrame.length()) return m_FrameCount + index - m_ItemFrame.length();
+    return m_ItemFrame[index];
+}
+
+bool LayerItem::OverOwnRun(NodeItem *item, int *start, int *end, const QPointF *at) const {
+    const int i = m_NodeItems.indexOf(item);
+    if(i == -1 || !item->IsTile()) return false;
+    int first, last;
+    RunAround(i, first, last);
+    QRectF area;
+    for(int k = first; k <= last; k++) area |= Seen(m_NodeItems[k]->TileSlot());
+    const QSizeF least = LeastTile();
+    QRectF reach = area.adjusted(-least.width() / 2, -least.height() / 2,
+                                 least.width() / 2, least.height() / 2);
+    const int frames = FrameOf(last) - FrameOf(first) + 1;
+    const QRectF head = Seen(FrameRect(FrameOf(first), item->GetNest()));
+    if(m_TreeBar->orientation() == Qt::Horizontal){
+        reach &= QRectF(head.left(), head.top(), frames * head.width(), head.height());
+    } else {
+        reach.setTop(qMax(reach.top(), head.top()));
+        reach.setBottom(qMin(reach.bottom(), head.top() + frames * head.height()));
+    }
+    const QPointF centre = at ? *at : item->boundingRect().center() + item->pos();
+    if(start) *start = first;
+    if(end) *end = last;
+    return reach.contains(centre);
+}
+
+void LayerItem::PlaceItems(bool moving){
+    const bool had = !m_ItemFrame.isEmpty();
+    m_ItemFrame.clear();
+    m_FrameCount = m_NodeItems.length();
+    const bool any = HasPinnedItem();
+    for(NodeItem *item : m_NodeItems) if(item->IsTile() && !any) item->SetTile(false);
+    if(!any && !(moving && had)) return;
+
+    const auto endOf = [](NodeItem *item){
+        QPropertyAnimation *animation = item->GetAnimation();
+        if(animation->state() == QAbstractAnimation::Running && animation->endValue().isValid())
+            return animation->endValue().toRectF();
+        return item->GetRect();
+    };
+    const auto send = [moving, &endOf](NodeItem *item, const QRectF &to){
+        if(!moving){ item->SetRect(to); return;}
+        if(item->isSelected() || endOf(item) == to) return;
+        QPropertyAnimation *animation = item->GetAnimation();
+        if(animation->state() == QAbstractAnimation::Running){
+            animation->setEndValue(to);
+        } else if(TreeBar::EnableAnimation()){
+            item->AnimateRect(item->GetRect(), to);
+        } else {
+            item->SetRect(to);
+        }
+        if(animation->state() == QAbstractAnimation::Running)
+            item->SetTargetPosition(to.topLeft());
+    };
+
+    const bool horizontal = m_TreeBar->orientation() == Qt::Horizontal;
+
+    const int len = m_NodeItems.length();
+    m_ItemFrame.resize(len);
+    const auto leaving = [this](int k){ return m_NodeItems[k]->IsLeaving();};
+    int frame = 0;
+    for(int i = 0; i < len;){
+        NodeItem *first = m_NodeItems[i];
+        Node *nd = first->GetNode();
+        if(leaving(i)){
+            m_ItemFrame[i++] = frame;
+            continue;
+        }
+        if(!nd || !nd->IsPinned()){
+            const QRectF rect = FrameRect(frame, first->GetNest());
+            QRectF now = endOf(first);
+            if(horizontal) now.moveLeft(rect.left()); else now.moveTop(rect.top());
+            if(first->IsTile()){ now = rect; first->SetTile(false);}
+            send(first, now);
+            m_ItemFrame[i++] = frame++;
+            continue;
+        }
+        int end = i;
+        QList<int> run;
+        while(end < len && (leaving(end) ||
+                            (m_NodeItems[end]->GetNode()
+                             && m_NodeItems[end]->GetNode()->IsPinned()
+                             && m_NodeItems[end]->GetNode()->GetParent() == nd->GetParent()))){
+            if(leaving(end)) m_ItemFrame[end] = frame;
+            else run << end;
+            end++;
+        }
+        const int n = run.length();
+
+        int columns, lines;
+        Theme::TileGrid(FrameRect(frame, first->GetNest()).size(), LeastTile(), columns, lines);
+        const int room = columns * lines;
+        for(int k = 0; k < n; k++){
+            NodeItem *item = m_NodeItems[run[k]];
+            const int f = frame + k / room;
+            const QRectF slot = Theme::TileRect(FrameRect(f, item->GetNest()), columns, lines, n, k % room);
+            item->SetTile(true);
+            item->SetTileSlot(slot);
+            send(item, slot);
+            m_ItemFrame[run[k]] = f;
+        }
+        frame += (n + room - 1) / room;
+        i = end;
+    }
+    m_FrameCount = frame;
+    if(!any) m_ItemFrame.clear();
 }
 
 NodeItem *LayerItem::CreateNodeItem(Node *nd, int i, int j, int nest, int size){
@@ -2416,12 +2755,40 @@ QList<NodeItem*> &LayerItem::GetNodeItems(){
 
 void LayerItem::AppendToNodeItems(NodeItem *item){
     m_NodeItems.append(item);
+    if(!m_ItemFrame.isEmpty()) m_ItemFrame.append(m_FrameCount++);
+}
+
+void LayerItem::MoveToFrameOf(NodeItem *item, int index){
+    if(m_ItemFrame.isEmpty()) return;
+    const bool horizontal = m_TreeBar->orientation() == Qt::Horizontal;
+    if(FrameSize() <= 0) return;
+    const auto frameStart = [&](NodeItem *other){
+        const QPointF at = other->ScheduledPosition();
+        return FrameStart(FrameAt((horizontal ? at.x() : at.y()) + GetScroll()));
+    };
+    NodeItem *there = index >= 0 && index < m_NodeItems.length() ? m_NodeItems[index] : nullptr;
+    qreal start;
+    if(there && there != item){
+        start = frameStart(there);
+    } else {
+        NodeItem *last = nullptr;
+        for(int k = m_NodeItems.length() - 1; k >= 0 && !last; k--)
+            if(m_NodeItems[k] != item && !m_NodeItems[k]->IsLeaving()) last = m_NodeItems[k];
+        if(!last) return;
+        start = frameStart(last) + FrameSize();
+    }
+    QRectF rect = item->GetRect();
+    if(horizontal) rect.moveLeft(start); else rect.moveTop(start);
+    item->SetRect(rect);
 }
 
 void LayerItem::RemoveFromNodeItems(NodeItem *item){
     if(m_FocusedNode == item) m_FocusedNode = nullptr;
     if(InsertTarget() == item) SetInsertTarget(nullptr);
-    m_NodeItems.removeOne(item);
+    const int index = m_NodeItems.indexOf(item);
+    if(index == -1) return;
+    m_NodeItems.removeAt(index);
+    if(index < m_ItemFrame.length()) m_ItemFrame.removeAt(index);
 }
 
 Node *LayerItem::EmptyPlaceParent() const {
@@ -2819,6 +3186,71 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
         audible = view->RecentlyAudible();
     }
 
+    const auto pickIcon = [&](bool &internal) -> QIcon {
+        QIcon icon;
+
+        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blank.png"));
+        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/page.png"));
+        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folder.png"));
+        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/folded.png"));
+        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfolded.png"));
+
+        static QIcon blankw    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
+        static QIcon pagew     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
+        static QIcon folderw   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
+        static QIcon foldedw   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
+        static QIcon unfoldedw = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
+
+        bool foldable = m_TreeBar->orientation() == Qt::Vertical;
+        bool isFolded = m_Node->GetFolded();
+        internal = false;
+        if(view){
+            icon = view->GetIcon();
+        }
+        if(Theme::IsNoIcon(icon)){
+            icon = m_Node->GetIcon();
+        }
+        if(Theme::IsNoIcon(icon)){
+            if(contrast != Theme::IsDark())
+                icon  = !isDir ? (view ? pagew : blankw) : !foldable ? folderw : isFolded ? foldedw : unfoldedw;
+            else icon = !isDir ? (view ? page  : blank)  : !foldable ? folder  : isFolded ? folded  : unfolded;
+            internal = true;
+        }
+        return icon;
+    };
+
+    if(m_IsTile){
+        const qreal margin = m_TreeBar->ScaleByDevice(2);
+        const QRectF plate = bound.adjusted(margin, margin, -margin, -margin);
+        const qreal radius = m_TreeBar->ScaleByDevice(TILE_CORNER_RADIUS);
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(Theme::Brush(isCurrent ? Theme::BarTabCurrentBackground
+                                       : m_IsHovered ? Theme::BarTabTranslucentHovered
+                                       : Theme::BarPlaceholderPage));
+        painter->drawRoundedRect(plate, radius, radius);
+        if(isCurrent){
+            painter->setPen(QPen(Theme::Color(Theme::BarTabCurrentAccent), m_TreeBar->ScaleByDevice(2)));
+            painter->setBrush(Qt::NoBrush);
+            const QRectF ring = plate.adjusted(1, 1, -1, -1);
+            painter->drawRoundedRect(ring, radius, radius);
+        }
+        bool internal = false;
+        const QIcon icon = pickIcon(internal);
+        const int side = qBound(m_TreeBar->ScaleByDevice(16),
+                                static_cast<int>(qMin(plate.width(), plate.height()) / 2),
+                                m_TreeBar->ScaleByDevice(24));
+        const QPixmap pixmap = icon.pixmap(QSize(side, side), (view || isDir) ? QIcon::Normal : QIcon::Disabled);
+        if(pixmap.width() > 2){
+            const QRect at(qRound(plate.center().x() - side / 2.0), qRound(plate.center().y() - side / 2.0), side, side);
+            painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+            if(muted || audible) painter->setOpacity(baseOpacity * 0.66);
+            painter->drawPixmap(at, pixmap, QRect(QPoint(), pixmap.size()));
+        }
+        painter->restore();
+        return;
+    }
+
     {
         if(isCurrent){
             painter->setBrush(Theme::Brush(Theme::BarTabCurrentBackground));
@@ -2863,40 +3295,8 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
     }
 
     {
-        QIcon icon;
-
-        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blank.png"));
-        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/page.png"));
-        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folder.png"));
-        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/folded.png"));
-        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfolded.png"));
-
-        static QIcon blankw    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        static QIcon pagew     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
-        static QIcon folderw   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
-        static QIcon foldedw   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
-        static QIcon unfoldedw = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
-
-        bool foldable = m_TreeBar->orientation() == Qt::Vertical;
-        bool isFolded = m_Node->GetFolded();
         bool internal = false;
-        const auto missing = [](const QIcon &icon){
-            if(icon.isNull()) return true;
-            const QList<QSize> sizes = icon.availableSizes();
-            return !sizes.isEmpty() && sizes.first().width() <= 2;
-        };
-        if(view){
-            icon = view->GetIcon();
-        }
-        if(missing(icon)){
-            icon = m_Node->GetIcon();
-        }
-        if(missing(icon)){
-            if(contrast != Theme::IsDark())
-                icon  = !isDir ? (view ? pagew : blankw) : !foldable ? folderw : isFolded ? foldedw : unfoldedw;
-            else icon = !isDir ? (view ? page  : blank)  : !foldable ? folder  : isFolded ? folded  : unfolded;
-            internal = true;
-        }
+        QIcon icon = pickIcon(internal);
 
         QSize iconSize = m_TreeBar->ScaleByDevice(QSize(16, 16));
         QPixmap pixmap = icon.pixmap(iconSize, (view || isDir) ? QIcon::Normal : QIcon::Disabled);
@@ -2964,6 +3364,8 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
                             pixmap, QRect(QPoint(), pixmap.size()));
         painter->setRenderHint(QPainter::SmoothPixmapTransform, false);
     };
+
+    if(m_Node->IsPinned()) Theme::DrawPinnedMark(painter, bound, m_TreeBar->ScaleByDevice(8.0));
 
     if(TreeBar::EnableCloseButton() && m_IsHovered)
         drawButton(QStringLiteral(":/resources/treebar/close.png"), CloseHovered, ClosePressed,
@@ -3058,16 +3460,17 @@ QRectF NodeItem::RightChipRect(int slot) const {
 }
 
 QRectF NodeItem::CloseButtonRect() const {
-    if(!TreeBar::EnableCloseButton()) return QRectF();
+    if(!TreeBar::EnableCloseButton() || m_IsTile) return QRectF();
     return RightChipRect(0);
 }
 
 QRectF NodeItem::CloneButtonRect() const {
-    if(!TreeBar::EnableCloneButton()) return QRectF();
+    if(!TreeBar::EnableCloneButton() || m_IsTile) return QRectF();
     return RightChipRect(CloneSlot());
 }
 
 QRectF NodeItem::SoundButtonRect() const {
+    if(m_IsTile) return QRectF();
     View *view = m_Node->GetView();
     if(!view || (!view->IsAudioMuted() && !view->RecentlyAudible())) return QRectF();
     return SoundChipRect();
@@ -3119,7 +3522,7 @@ void NodeItem::SetNest(int nest){
 
 void NodeItem::SetFocused(bool focused){
     m_IsFocused = focused;
-    if(zValue() == DELETED_NODE_LAYER) return;
+    if(IsLeaving()) return;
     if(focused) Layer()->SetFocusedNode(this);
     if(zValue() == DRAGGING_NODE_LAYER && IsLocked()) return;
 
@@ -3132,6 +3535,29 @@ void NodeItem::SetFocused(bool focused){
 
 QRectF NodeItem::GetRect() const {
     return m_Rect;
+}
+
+void NodeItem::AnimateRect(const QRectF &from, const QRectF &to){
+    m_Animation->setStartValue(from);
+    m_Animation->setEndValue(to);
+    m_Animation->start();
+    m_Animation->setCurrentTime(16);
+}
+
+bool NodeItem::IsLeaving() const {
+    return zValue() == DELETED_NODE_LAYER;
+}
+
+void NodeItem::SetTile(bool tile){
+    if(m_IsTile == tile) return;
+    m_IsTile = tile;
+    UpdateTileToolTip();
+    update();
+}
+
+void NodeItem::UpdateTileToolTip(){
+    const QString tip = m_IsTile && m_Node ? m_Node->GetTitle().split(QStringLiteral(";")).first() : QString();
+    if(toolTip() != tip) setToolTip(tip);
 }
 
 void NodeItem::SetRect(QRectF rect){
@@ -3222,18 +3648,23 @@ void NodeItem::UnfoldDirectory(){
     if(selected) selected->setSelected(true);
 }
 
-bool NodeItem::OutOfSight(const QRectF &rect) const {
+bool NodeItem::OutOfSight(const QRectF &rect, bool alongTheScroll) const {
     if(!Layer() || !scene()) return false;
     QRectF sight = scene()->sceneRect();
-    const qreal scroll = Layer()->GetScroll();
+    qreal from = Layer()->GetScroll();
+    qreal to = from;
+    if(alongTheScroll && Layer()->IsLocked() &&
+       Layer()->GetAnimation()->easingCurve() == QEasingCurve::OutCubic){
+        const qreal end = Layer()->GetAnimation()->endValue().toReal();
+        from = qMin(from, end);
+        to = qMax(to, end);
+    }
     switch(m_TreeBar->orientation()){
     case Qt::Horizontal:
-        sight.translate(scroll, 0);
-        sight.adjust(-sight.width(), 0, sight.width(), 0);
+        sight.adjust(from - sight.width(), 0, to + sight.width(), 0);
         return rect.right() < sight.left() || rect.left() > sight.right();
     case Qt::Vertical:
-        sight.translate(0, scroll);
-        sight.adjust(0, -sight.height(), 0, sight.height());
+        sight.adjust(0, from - sight.height(), 0, to + sight.height());
         return rect.bottom() < sight.top() || rect.top() > sight.bottom();
     }
     return false;
@@ -3280,6 +3711,8 @@ qreal NodeItem::TransitionRatio() const {
         whole = m_TreeBar->GetVerticalNodeHeight();
         break;
     }
+    if(m_IsTile && !m_TileSlot.isNull())
+        whole = m_TreeBar->orientation() == Qt::Horizontal ? m_TileSlot.width() : m_TileSlot.height();
     if(whole <= 0) return 1;
     return qBound(0.0, extent / whole, 1.0);
 }
@@ -3287,11 +3720,11 @@ qreal NodeItem::TransitionRatio() const {
 void NodeItem::OnDeleted(QRectF target, QRectF start){
     NodeItem *item = this;
     LayerItem *layer = Layer();
-    if(zValue() == DELETED_NODE_LAYER) return;
+    if(IsLeaving()) return;
     setZValue(DELETED_NODE_LAYER);
     if(TreeBar::EnableAnimation() &&
        (m_Animation->state() == QAbstractAnimation::Running ||
-        !OutOfSight(start.isNull() ? m_Rect : start))){
+        !OutOfSight(start.isNull() ? m_Rect : start, false))){
 
         m_Animation->setStartValue(start.isNull() ? m_Rect : start);
         if(m_Animation->state() == QAbstractAnimation::Running &&
@@ -3306,7 +3739,7 @@ void NodeItem::OnDeleted(QRectF target, QRectF start){
         connect(m_Animation, &QPropertyAnimation::finished,
                 layer, [item, layer](){
                     layer->RemoveFromNodeItems(item);
-                    layer->OnScrolled();
+                    layer->SetScroll(layer->GetScroll());
                 });
     } else {
         SetRect(target);
@@ -3314,7 +3747,7 @@ void NodeItem::OnDeleted(QRectF target, QRectF start){
         connect(this, &QObject::destroyed,
                 layer, [item, layer](){
                     layer->RemoveFromNodeItems(item);
-                    layer->OnScrolled();
+                    layer->SetScroll(layer->GetScroll());
                 });
     }
 }
@@ -3345,11 +3778,9 @@ void NodeItem::OnNestChanged(){
     QRectF rect = m_Rect;
 
     if(TreeBar::EnableAnimation()){
-        m_Animation->setStartValue(rect);
+        const QRectF from = rect;
         rect.setLeft(m_TreeBar->ScaleByDevice(NestToOffset(m_Nest)) + 1);
-        m_Animation->setEndValue(rect);
-        m_Animation->start();
-        m_Animation->setCurrentTime(16);
+        AnimateRect(from, rect);
     } else {
         rect.setLeft(m_TreeBar->ScaleByDevice(NestToOffset(m_Nest)) + 1);
         SetRect(rect);
@@ -3357,6 +3788,23 @@ void NodeItem::OnNestChanged(){
 }
 
 void NodeItem::OnUngrabbed(){
+    QPointF centre = m_Rect.center() + pos();
+    if(m_TreeBar->orientation() == Qt::Horizontal) centre.rx() -= static_cast<int>(Layer()->GetScroll());
+    else                                           centre.ry() -= static_cast<int>(Layer()->GetScroll());
+    bool toSlot = false;
+    if(m_IsTile && !m_TileSlot.isNull() && Layer()->OverOwnRun(this, nullptr, nullptr, &centre)){
+        toSlot = true;
+    } else if(m_IsTile && m_Node){
+        Layer()->setZValue(0);
+        Node *dir = nullptr;
+        NodeList list;
+        if(TileDropOrder(Layer()->mapToScene(centre), dir, list)){
+            ungrabMouse();
+            if(TreeBank::SetChildrenOrder(dir, list)) return;
+        }
+        toSlot = !m_TileSlot.isNull();
+    }
+
     if(!TreeBar::EnableAnimation()){
         Layer()->ApplyChildrenOrder();
         return;
@@ -3365,7 +3813,17 @@ void NodeItem::OnUngrabbed(){
     QList<NodeItem*> items = Layer()->GetNodeItems();
     int index = items.indexOf(this);
     QRectF target = m_Rect;
-    if(index >= 1){
+    const bool afterTile = index >= 1 && items[index-1]->IsTile();
+    if(toSlot){
+        target = m_TileSlot;
+    } else if(afterTile){
+        NodeItem *item = items[index-1];
+        const QPointF at = item->m_TargetPosition.isNull() ? item->m_Rect.topLeft() : item->m_TargetPosition;
+        if(m_TreeBar->orientation() == Qt::Horizontal)
+            target.moveLeft(Layer()->FrameStart(Layer()->FrameAt(at.x()) + 1));
+        else
+            target.moveTop(Layer()->FrameStart(Layer()->FrameAt(at.y()) + 1));
+    } else if(index >= 1){
         NodeItem *item = items[index-1];
         switch(m_TreeBar->orientation()){
         case Qt::Horizontal:
@@ -3408,14 +3866,68 @@ void NodeItem::OnUngrabbed(){
     setSelected(false);
     setPos(QPointF());
     setZValue(DRAGGING_NODE_LAYER);
-    m_Animation->setStartValue(m_Rect);
-    m_Animation->setEndValue(target);
-    m_Animation->start();
-    m_Animation->setCurrentTime(16);
+    AnimateRect(m_Rect, target);
     connect(m_Animation, &QPropertyAnimation::finished,
             this, &NodeItem::ApplySiblingsOrder);
 
     Layer()->LockWhileAnimating();
+}
+
+bool NodeItem::TileDropOrder(const QPointF &at, Node *&dir, NodeList &list) const {
+    if(!m_Node) return false;
+    const auto atEndOf = [&](Node *folder){
+        dir = folder;
+        list = folder->GetChildren();
+        list.removeOne(m_Node);
+        list.append(m_Node);
+        return true;
+    };
+    NodeItem *over = nullptr;
+    LayerItem *layer = nullptr;
+    for(QGraphicsItem *item : scene()->items(at)){
+        NodeItem *other = dynamic_cast<NodeItem*>(item);
+        if(!over && other && other != this && other->GetNode() && !other->IsLeaving())
+            over = other;
+        if(!layer) layer = dynamic_cast<LayerItem*>(item);
+    }
+    if(!over && m_TreeBar->orientation() == Qt::Vertical){
+        LayerItem *own = Layer();
+        if(own && own->FrameSize() > 0){
+            const int frame = static_cast<int>(own->FrameAt(own->mapFromScene(at).y() + own->GetScroll()));
+            const QList<NodeItem*> &items = own->GetNodeItems();
+            for(int k = 0; k < items.length(); k++){
+                NodeItem *other = items[k];
+                if(other == this || !other->GetNode() || other->IsLeaving() ||
+                   own->FrameOf(k) != frame) continue;
+                if(!other->IsTile()){ over = other; break;}
+                Node *folder = other->GetNode()->GetParent();
+                if(!folder || folder == m_Node->GetParent()) return false;
+                return atEndOf(folder);
+            }
+        }
+    }
+    if(!over){
+        Node *folder = nullptr;
+        if(layer && layer != Layer())
+            folder = layer->GetNode() ? layer->GetNode()->GetParent() : layer->EmptyPlaceParent();
+        if(!folder || folder == m_Node->GetParent() || TreeBank::IsTrash(folder)) return false;
+        return atEndOf(folder);
+    }
+    Node *target = over->GetNode();
+    if(!over->IsTile() && target->IsDirectory()){
+        dir = target;
+        list = target->GetChildren();
+        list.removeOne(m_Node);
+        list.prepend(m_Node);
+        return true;
+    }
+    if(target->GetParent() && target->GetParent() != m_Node->GetParent()){
+        dir = target->GetParent();
+        list = target->GetSiblings();
+        list.insert(list.indexOf(target) + 1, m_Node);
+        return true;
+    }
+    return false;
 }
 
 void NodeItem::Slide(int step){
@@ -3470,20 +3982,32 @@ QVariant NodeItem::itemChange(GraphicsItemChange change, const QVariant &value){
             Cramp(newPos.rx(),
                   -boundingRect().left() + qreal(m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE)),
                   -boundingRect().left() - qreal(m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE))
-                  + scene()->sceneRect().width() - m_TreeBar->GetHorizontalNodeWidth());
-            newPos.setY(0);
+                  + scene()->sceneRect().width()
+                  - (m_IsTile ? m_Rect.width() : m_TreeBar->GetHorizontalNodeWidth()));
+            if(m_IsTile){
+                const QRectF bar = scene()->sceneRect();
+                Cramp(newPos.ry(), bar.top() - m_Rect.top(), bar.bottom() - m_Rect.bottom());
+            } else {
+                newPos.setY(0);
+            }
             break;
         case Qt::Vertical:
             Cramp(newPos.ry(),
                   -boundingRect().top() + qreal(m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE)),
                   -boundingRect().top() - qreal(m_TreeBar->ScaleByDevice(FRINGE_BUTTON_SIZE))
-                  + scene()->sceneRect().height() - m_TreeBar->GetVerticalNodeHeight());
-            newPos.setX(0);
+                  + scene()->sceneRect().height()
+                  - (m_IsTile ? m_Rect.height() : m_TreeBar->GetVerticalNodeHeight()));
+            if(m_IsTile){
+                Cramp(newPos.rx(), -m_Rect.left(),
+                      m_TreeBar->GetVerticalNodeWidth() + 1 - m_Rect.right());
+            } else {
+                newPos.setX(0);
+            }
             break;
         }
         return newPos;
     }
-    if(change == ItemSelectedChange && scene() && zValue() != DELETED_NODE_LAYER &&
+    if(change == ItemSelectedChange && scene() && !IsLeaving() &&
        !(zValue() == DRAGGING_NODE_LAYER && IsLocked())){
         if(value.toBool()){
             setZValue(DRAGGING_NODE_LAYER);
@@ -3510,7 +4034,7 @@ void NodeItem::mousePressEvent(QGraphicsSceneMouseEvent *ev){
 
     NodePreview::Instance()->HoldUntilPointerMoves(QCursor::pos());
 
-    if(!m_Node || zValue() == DELETED_NODE_LAYER){
+    if(!m_Node || IsLeaving()){
         ev->setAccepted(false);
         return;
     }
@@ -3617,6 +4141,7 @@ void NodeItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
 
     } else if(ev->button() == Qt::RightButton){
         if(IsClick(ev)){
+            ungrabMouse();
             QMenu *menu = NodeMenu();
             menu->exec(ev->screenPos());
             delete menu;
@@ -3669,7 +4194,9 @@ void NodeItem::mouseMoveEvent(QGraphicsSceneMouseEvent *ev){
             break;
         }
     }
-    if(newLayer && Layer() != newLayer){
+    if(m_IsTile){
+        Layer()->setZValue(1);
+    } else if(newLayer && Layer() != newLayer){
         Layer()->AutoScrollStop();
         Layer()->TransferNodeItem(this, newLayer);
     }
@@ -3753,11 +4280,12 @@ void NodeItem::RequestPreview(){
                                      QRect(m_TreeBar->mapToGlobal(QPoint(0, 0)),
                                            m_TreeBar->size()),
                                      side,
-                                     QCursor::pos());
+                                     QCursor::pos(), m_TreeBar);
 }
 
 void NodeItem::hoverEnterEvent(QGraphicsSceneHoverEvent *ev){
     m_IsHovered = true;
+    UpdateTileToolTip();
     if     (CloseButtonRect().contains(ev->pos())) SetButtonState(CloseHovered);
     else if(CloneButtonRect().contains(ev->pos())) SetButtonState(CloneHovered);
     else if(SoundButtonRect().contains(ev->pos())) SetButtonState(SoundHovered);
@@ -3775,6 +4303,7 @@ void NodeItem::hoverLeaveEvent(QGraphicsSceneHoverEvent *ev){
 
 void NodeItem::hoverMoveEvent(QGraphicsSceneHoverEvent *ev){
     m_IsHovered = true;
+    UpdateTileToolTip();
     if     (CloseButtonRect().contains(ev->pos())) SetButtonState(CloseHovered);
     else if(CloneButtonRect().contains(ev->pos())) SetButtonState(CloneHovered);
     else if(SoundButtonRect().contains(ev->pos())) SetButtonState(SoundHovered);
@@ -3874,6 +4403,9 @@ QMenu *NodeItem::NodeMenu(){
             if(!directory) add(menu, MenuSchema::Label(name), &NodeItem::CopyViewNodeUrl);
         } else if(name == QStringLiteral("CloneNode")){
             named(add(menu, QObject::tr("CloneViewNode"), &NodeItem::CloneViewNode), QStringLiteral("CloneViewNode"));
+        } else if(name == QStringLiteral("TogglePinNode")){
+            if(!directory) add(menu, vn->IsPinned() ? QObject::tr("UnpinNode") : QObject::tr("PinNode"),
+                               &NodeItem::TogglePinViewNode);
         } else if(name == QStringLiteral("NewNode")){
             named(add(menu, QObject::tr("NewViewNode"), &NodeItem::NewViewNode), QStringLiteral("NewViewNode"));
         } else if(name == QStringLiteral("MakeDirectory")){
@@ -3976,41 +4508,28 @@ void NodeItem::OpenViewNodeOnNewWindow(){
         m_TreeBank->NewWindow()->GetTreeBank()->SetCurrent(vn);
 }
 
+void NodeItem::TogglePinViewNode(){
+    if(Node *nd = GetNode()) TreeBank::TogglePinned(NodeList() << nd);
+}
+
 void NodeItem::DeleteViewNode(){
     if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr)
         m_TreeBank->DeleteNode(vn);
 }
 
 void NodeItem::DeleteRightViewNode(){
-    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr){
-        NodeList list;
-        NodeList siblings = vn->GetSiblings();
-        int index = siblings.indexOf(vn);
-        for(int i = index + 1; i < siblings.length(); i++){
-            list << siblings[i];
-        }
-        m_TreeBank->DeleteNode(list);
-    }
+    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr)
+        m_TreeBank->DeleteNode(Node::SiblingsToClose(vn, 1));
 }
 
 void NodeItem::DeleteLeftViewNode(){
-    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr){
-        NodeList list;
-        NodeList siblings = vn->GetSiblings();
-        int index = siblings.indexOf(vn);
-        for(int i = 0; i < index; i++){
-            list << siblings[i];
-        }
-        m_TreeBank->DeleteNode(list);
-    }
+    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr)
+        m_TreeBank->DeleteNode(Node::SiblingsToClose(vn, -1));
 }
 
 void NodeItem::DeleteOtherViewNode(){
-    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr){
-        NodeList siblings = vn->GetSiblings();
-        siblings.removeOne(vn);
-        m_TreeBank->DeleteNode(siblings);
-    }
+    if(ViewNode *vn = GetNode() ? GetNode()->ToViewNode() : nullptr)
+        m_TreeBank->DeleteNode(Node::SiblingsToClose(vn, 0));
 }
 
 void NodeItem::MakeDirectory(){

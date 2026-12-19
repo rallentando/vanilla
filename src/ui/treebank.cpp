@@ -88,6 +88,7 @@ QString TreeBank::m_MovingFrom = QString();
 QString TreeBank::m_MovingTo = QString();
 bool TreeBank::m_EnableNotifierScrollArea = false;
 int  TreeBank::m_MaxViewCount = 0;
+bool TreeBank::m_KeepPinnedViews = false;
 int  TreeBank::m_MaxTrashEntryCount = 0;
 int  TreeBank::m_TraverseCondition = 0;
 
@@ -252,11 +253,36 @@ void TreeBank::StopTellingTabs(){
     Telling() = false;
 }
 
+namespace {
+    int StructureHeld = 0;
+    bool StructureOwed = false;
+
+    void TellStructureChanged(){
+        foreach(MainWindow *win, Application::GetMainWindows()){
+            emit win->GetTreeBank()->TreeStructureChanged();
+        }
+    }
+
+    class HoldStructure {
+    public:
+        HoldStructure(){ StructureHeld++;}
+        ~HoldStructure(){
+            if(--StructureHeld || !StructureOwed) return;
+            StructureOwed = false;
+            TellStructureChanged();
+        }
+        HoldStructure(const HoldStructure&) = delete;
+        HoldStructure &operator=(const HoldStructure&) = delete;
+    };
+}
+
 void TreeBank::EmitTreeStructureChanged(){
     SomethingChanged();
-    foreach(MainWindow *win, Application::GetMainWindows()){
-        emit win->GetTreeBank()->TreeStructureChanged();
+    if(StructureHeld){
+        StructureOwed = true;
+        return;
     }
+    TellStructureChanged();
 }
 
 void TreeBank::EmitNodeCreated(NodeList &nds){
@@ -1003,7 +1029,7 @@ void TreeBank::AutoLoad(){
     if(!MayChangeFromOutside()) return;
     ChangeScope changing;
     AutoLoadWalk walk = AutoLoadExhausted;
-    if(!m_MaxViewCount || m_AllViews.length() < m_MaxViewCount){
+    if(!m_MaxViewCount || CountedViews() < m_MaxViewCount){
         if(m_TraverseCondition == 0){
             if(m_ViewIterForward)       walk = LoadViewForward();
             else if(m_ViewIterBackward) walk = LoadViewBackward();
@@ -1014,7 +1040,7 @@ void TreeBank::AutoLoad(){
     }
 
     if(AutoLoadStops(m_ViewIterForward, m_ViewIterBackward,
-                     m_AllViews.length(), m_MaxViewCount))
+                     CountedViews(), m_MaxViewCount))
         Application::StopAutoLoadTimer();
     m_TraverseCondition = AutoLoadNextCondition(walk, m_TraverseCondition);
 }
@@ -1206,6 +1232,26 @@ void TreeBank::LiftMaxViewCountIfNeed(int now){
         m_MaxViewCount = now + 1;
 }
 
+bool TreeBank::HeldByPin(const ViewNode *vn){
+    return m_KeepPinnedViews && vn && vn->IsPinned();
+}
+
+int TreeBank::CountedCurrents(){
+    int counted = 0;
+    WinMap windows = Application::GetMainWindows();
+    for(MainWindow *win : std::as_const(windows))
+        if(win && !HeldByPin(win->GetTreeBank()->GetCurrentViewNode())) counted++;
+    return counted;
+}
+
+int TreeBank::CountedViews(){
+    if(!m_KeepPinnedViews) return m_AllViews.length();
+    int counted = 0;
+    for(const SharedView &view : std::as_const(m_AllViews))
+        if(!HeldByPin(view->GetViewNode())) counted++;
+    return counted;
+}
+
 static TreeSerializer::Hooks TreeHooks(TreeBank::Restoration *restored){
     TreeSerializer::Hooks hooks;
 
@@ -1259,49 +1305,22 @@ TreeBank::Restoration TreeBank::LoadTree(){
     QString datadir = Application::StateDirectory();
     TreeSerializer::Hooks hooks = TreeHooks(&restored);
 
-    QMap<ViewNode*, QString> map;
-    map[m_ViewRoot]  = Application::PrimaryTreeFileName();
-    map[m_TrashRoot] = Application::SecondaryTreeFileName();
-    foreach(ViewNode *root, QList<ViewNode*>() << m_ViewRoot << m_TrashRoot){
-
-        QString filename = map[root];
-        bool check = TreeSerializer::ReadJsonFile(datadir + filename, root, hooks);
-
-        const QString previous = datadir + filename + QStringLiteral(".prev");
-        if(!check && QFile::exists(previous)){
-            check = TreeSerializer::ReadJsonFile(previous, root, hooks);
-            if(check){
-                const QString backup = filename + QStringLiteral(".prev");
-                ModelessDialog::Information
-                    (tr("Restored from a backup file")+ QStringLiteral("\n[") + backup + QStringLiteral("]."),
-                     tr("Because of a failure to read the latest file, it was restored from a backup file."));
-            }
-        }
-
-        if(!check){
-
-            QDir dir = QDir(datadir);
-            QStringList list =
-                dir.entryList(Application::BackUpFileFilters(),
-                              QDir::NoFilter, QDir::Name | QDir::Reversed);
-
-            for(QString backup : std::as_const(list)){
-
-                if(!backup.endsWith(filename)) continue;
-                check = TreeSerializer::ReadJsonFile(datadir + backup, root, hooks);
-
-                if(!check) continue;
-
-                ModelessDialog::Information
-                    (tr("Restored from a backup file")+ QStringLiteral("\n[") + backup + QStringLiteral("]."),
-                     tr("Because of a failure to read the latest file, it was restored from a backup file."));
-                break;
-            }
+    for(ViewNode *root : {m_ViewRoot, m_TrashRoot}){
+        const QString filename = root == m_ViewRoot ? Application::PrimaryTreeFileName()
+                                                     : Application::SecondaryTreeFileName();
+        const QString backup = FileExchange::LoadWithBackups(
+            datadir, filename, Application::BackUpFileFilters(), FileExchange::Previous::Try,
+            [&](const QString &path){ return TreeSerializer::ReadJsonFile(path, root, hooks); });
+        if(!backup.isEmpty()){
+            ModelessDialog::Information
+                (tr("Restored from a backup file")+ QStringLiteral("\n[") + backup + QStringLiteral("]."),
+                 tr("Because of a failure to read the latest file, it was restored from a backup file."));
         }
 
         if(root == m_ViewRoot)
             EmitTreeStructureChanged();
     }
+    ClearPins(m_TrashRoot->GetChildren());
     SweepOffDisk();
     Node::SetBooting(false);
     return restored;
@@ -1327,6 +1346,30 @@ TreeBank::WindowIndexMap TreeBank::WindowIndexSnapshot(){
         if(current) snapshot[current] = it.key();
     }
     return snapshot;
+}
+
+bool TreeBank::EdgeAtNextStart(const WindowIndexMap &windowIndices,
+                               const QSet<quint64> &leftOut){
+#ifdef EDGEWEBVIEW
+    for(auto it = windowIndices.constBegin(); it != windowIndices.constEnd(); ++it){
+        ViewNode *nd = it.key();
+        if(!nd || !nd->HoldsView()) continue;
+        bool written = true;
+        for(Node *up = nd; up; up = up->GetParent()){
+            if(leftOut.contains(up->GetSerial())){
+                written = false;
+                break;
+            }
+            if(up->IsRoot()) break;
+        }
+        if(!written) continue;
+        if(ViewKindFor(nd->GetUrl(), GetNodeSettings(nd)) == EdgeKind) return true;
+    }
+#else
+    Q_UNUSED(windowIndices)
+    Q_UNUSED(leftOut)
+#endif
+    return false;
 }
 
 void TreeBank::LeaveOutOfSaves(quint64 serial){
@@ -1360,20 +1403,10 @@ bool TreeBank::SaveTree(const WindowIndexMap &windowIndices, const QSet<quint64>
     if(QFile::exists(primaryb))   QFile::remove(primaryb);
     if(QFile::exists(secondaryb)) QFile::remove(secondaryb);
 
-    QMap<ViewNode*, QString> map;
-    map[m_ViewRoot]  = Application::PrimaryTreeFileName(true);
-    map[m_TrashRoot] = Application::SecondaryTreeFileName(true);
-    QMap<ViewNode*, bool> written;
-    foreach(ViewNode *root, QList<ViewNode*>() << m_ViewRoot << m_TrashRoot){
-
-        QString filename = map[root];
-
-        written[root] = TreeSerializer::WriteJsonFile(datadir + filename, root, hooks);
-    }
-
-    const bool primarySaved = written[m_ViewRoot] && FileExchange::Replace(primaryb, primary);
-    const bool secondarySaved = written[m_TrashRoot] && FileExchange::Replace(secondaryb, secondary);
-
+    const bool primaryWritten = TreeSerializer::WriteJsonFile(primaryb, m_ViewRoot, hooks);
+    const bool secondaryWritten = TreeSerializer::WriteJsonFile(secondaryb, m_TrashRoot, hooks);
+    const bool primarySaved = primaryWritten && FileExchange::Replace(primaryb, primary);
+    const bool secondarySaved = secondaryWritten && FileExchange::Replace(secondaryb, secondary);
     return primarySaved && secondarySaved;
 }
 
@@ -1402,6 +1435,7 @@ void TreeBank::LoadSettings(){
 
     m_RootName             = s.value(QStringLiteral("application/@RootName"), QStringLiteral("root;id")).value<QString>();
     m_MaxViewCount         = s.value(QStringLiteral("application/@MaxViewCount")         , 10)   .value<int>();
+    m_KeepPinnedViews      = s.value(QStringLiteral("application/@KeepPinnedViews")      , false).value<bool>();
     m_MaxTrashEntryCount   = s.value(QStringLiteral("application/@MaxTrashEntryCount")   , 500)  .value<int>();
     m_TraverseAllView      = s.value(QStringLiteral("application/@TraverseAllView")      , false).value<bool>();
     m_PurgeNotifier        = s.value(QStringLiteral("application/@PurgeNotifier")        , false).value<bool>();
@@ -1414,7 +1448,9 @@ void TreeBank::LoadSettings(){
     if(viewport == QStringLiteral("GLWidget"))     m_Viewport = OpenGLWidget;
     if(viewport == QStringLiteral("OpenGLWidget")) m_Viewport = OpenGLWidget;
 
-    if(m_MaxViewCount == -1)       m_MaxViewCount       = 10;
+    if(m_MaxViewCount < 0)         m_MaxViewCount       = 10;
+    for(const SharedView &view : std::as_const(m_AllViews))
+        if(HeldByPin(view->GetViewNode())) WakeHeldLater(view);
     if(m_MaxTrashEntryCount == -1) m_MaxTrashEntryCount = 500;
 
     {
@@ -1443,6 +1479,7 @@ void TreeBank::SaveSettings(){
 
     s.setValue(QStringLiteral("application/@RootName"),             m_RootName);
     s.setValue(QStringLiteral("application/@MaxViewCount"),         m_MaxViewCount);
+    s.setValue(QStringLiteral("application/@KeepPinnedViews"),      m_KeepPinnedViews);
     s.setValue(QStringLiteral("application/@MaxTrashEntryCount"),   m_MaxTrashEntryCount);
     s.setValue(QStringLiteral("application/@TraverseAllView"),      m_TraverseAllView);
     s.setValue(QStringLiteral("application/@PurgeNotifier"),        m_PurgeNotifier);
@@ -1945,6 +1982,7 @@ bool TreeBank::MoveNode(Node *nd, Node *dir, int n){
         bool wasTrash = IsTrash(nd);
         const bool walkedIn = AutoLoadRestsIn(nd);
         DisownNode(nd);
+        if(dir == m_TrashRoot) ClearPins(NodeList() << nd);
         nd->SetParent(dir);
         dir->InsertChild((n < 0 || n > dir->ChildrenLength()) ?
                            dir->ChildrenLength() : n,
@@ -1960,6 +1998,38 @@ bool TreeBank::MoveNode(Node *nd, Node *dir, int n){
         if(walkedIn && !isTrash) RewalkAutoLoadFromCurrent();
     }
     return true;
+}
+
+bool TreeBank::SetPinned(Node *nd, bool pinned){
+    ViewNode *vn = nd ? nd->ToViewNode() : nullptr;
+    if(!vn || !vn->HoldsView() || !vn->GetParent() || IsTrash(vn) ||
+       vn->IsPinned() == pinned)
+        return false;
+    vn->SetPinned(pinned);
+    const bool moved = MoveNode(vn, vn->GetParent(), pinned ? -1 : 0);
+    if(HeldByPin(vn))
+        if(View *view = vn->GetView()) WakeHeldLater(view->GetThis());
+    return moved;
+}
+
+void TreeBank::ClearPins(const NodeList &nodes){
+    for(Node *nd : nodes)
+        if(ViewNode *vn = nd ? nd->ToViewNode() : nullptr) vn->SetPinned(false);
+}
+
+void TreeBank::WakeHeldLater(WeakView view){
+    QTimer::singleShot(0, qApp, [view](){
+        if(SharedView held = view.lock())
+            if(HeldByPin(held->GetViewNode())) held->WakeUp();
+    });
+}
+
+void TreeBank::TogglePinned(const NodeList &nodes){
+    if(nodes.isEmpty()) return;
+    HoldStructure held;
+    const bool pin = !nodes.first()->IsPinned();
+    if(pin) for(Node *nd : nodes) SetPinned(nd, true);
+    else for(int i = nodes.length() - 1; i >= 0; i--) SetPinned(nodes[i], false);
 }
 
 bool TreeBank::SetChildrenOrder(Node *parent, NodeList children){
@@ -1983,6 +2053,8 @@ bool TreeBank::SetChildrenOrder(Node *parent, NodeList children){
         }
         if(!moved) break;
     }
+
+    if(parent == m_TrashRoot) ClearPins(children);
 
     parent->ClearChildren();
     parent->SetChildren(children);
@@ -2561,16 +2633,18 @@ QMenu *TreeBank::WindowMenu(){
     menu->setToolTipsVisible(true);
     connect(menu, &QMenu::aboutToShow, this, [this, menu](){ ShowKeys(menu);});
 
+    menu->addAction(Action(_NewWindow));
+    menu->addAction(Action(_CloseWindow));
+    menu->addSeparator();
+    menu->addAction(Action(_SwitchWindow));
+    menu->addAction(Action(_NextWindow));
+    menu->addAction(Action(_PrevWindow));
+    menu->addSeparator();
     menu->addAction(Action(_ToggleFullScreen));
     menu->addAction(Action(_ToggleMaximized));
     menu->addAction(Action(_ToggleMinimized));
     if(Application::EnableCustomTitleBar())
         menu->addAction(Action(_ToggleShaded));
-    menu->addAction(Action(_NewWindow));
-    menu->addAction(Action(_CloseWindow));
-    menu->addAction(Action(_SwitchWindow));
-    menu->addAction(Action(_NextWindow));
-    menu->addAction(Action(_PrevWindow));
 
     return menu;
 }
@@ -2580,12 +2654,14 @@ QMenu *TreeBank::PageMenu(){
     menu->setToolTipsVisible(true);
     connect(menu, &QMenu::aboutToShow, this, [this, menu](){ ShowKeys(menu);});
 
-    menu->addAction(Action(_Copy));
-    menu->addAction(Action(_Cut));
-    menu->addAction(Action(_Paste));
     menu->addAction(Action(_Undo));
     menu->addAction(Action(_Redo));
+    menu->addSeparator();
+    menu->addAction(Action(_Cut));
+    menu->addAction(Action(_Copy));
+    menu->addAction(Action(_Paste));
     menu->addAction(Action(_SelectAll));
+    menu->addSeparator();
     menu->addAction(Action(_Reload));
     menu->addAction(Action(_Stop));
     menu->addSeparator();
@@ -3616,6 +3692,11 @@ ViewNode *TreeBank::NewViewNode(ViewNode *vn){
     return newNode;
 }
 
+void TreeBank::TogglePinViewNode(ViewNode *vn){
+    if(!vn) vn = m_CurrentViewNode;
+    if(vn) TogglePinned(NodeList() << vn);
+}
+
 ViewNode *TreeBank::CloneViewNode(ViewNode *vn){
     ChangeScope changing;
     if(!vn) vn = m_CurrentViewNode;
@@ -3842,6 +3923,7 @@ bool TreeBank::WantsReceiverJoined() const {
 void TreeBank::ReleaseHiddenView(SharedView){
     ChangeScope changing;
     foreach(SharedView view, m_AllViews){
+        if(HeldByPin(view->GetViewNode())) continue;
         if(TreeBank *tb = view->GetTreeBank())
             if(!tb->IsCurrent(view))
                 DislinkView(view->GetViewNode());
@@ -4258,24 +4340,18 @@ SharedView TreeBank::CreateView(QNetworkRequest req, ViewNode *vn){
     if(vn->GetTitle().isEmpty())
         vn->SetTitle(req.url().toString());
 
-    SharedView first = m_AllViews.length() ? m_AllViews.first() : nullptr;
-
     Q_ASSERT(ChangeScope::Depth() > 0);
-    while(m_MaxViewCount && m_AllViews.length() > m_MaxViewCount){
-        SharedView v = m_AllViews.takeLast();
-
-        if(first && v == first)
-            LiftMaxViewCountIfNeed(m_MaxViewCount);
-
-        if(WinIndex(v) == 0 && !v->RecentlyAudible()){
-            v->GetViewNode()->SetView(nullptr);
-
+    m_MaxViewCount = Evict(m_AllViews, m_MaxViewCount,
+        [](const SharedView &v){ return HeldByPin(v->GetViewNode());},
+        [](const SharedView &v){
+            if(HeldByPin(v->GetViewNode()))               return EvictionHeld;
+            if(WinIndex(v) == 0 && !v->RecentlyAudible()) return EvictionDroppable;
+            return EvictionProtected;
+        },
+        [](const SharedView &v){
+            if(ViewNode *node = v->GetViewNode()) node->SetView(nullptr);
             ReleaseView(v);
-
-        } else {
-            PrependToAllViews(v);
-        }
-    }
+        });
 
     view->SetThis(WeakView(view));
     view->SetViewNode(vn);

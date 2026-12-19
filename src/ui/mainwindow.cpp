@@ -3,6 +3,7 @@
 #include "theme.hpp"
 #include "blurbehind.hpp"
 #include "ownedraise.hpp"
+#include "settingsschema.hpp"
 
 #include "mainwindow.hpp"
 
@@ -393,22 +394,7 @@ void MainWindow::LoadSettings(){
 }
 
 void MainWindow::RemoveSettings(){
-    Settings &s = Application::GlobalSettings();
-
-    s.remove(QStringLiteral("mainwindow/tableview%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/geometry%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/minimap%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/minimapwidth%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/minimaplayout%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/minimapwhole%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/menubar%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/toolbar%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/treebar%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/status%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/inspectordock%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/sidepaneldock%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/titlebartoolbar%1").arg(m_Index));
-    s.remove(QStringLiteral("mainwindow/stripexpanded%1").arg(m_Index));
+    SettingsSchema::RemoveWindowSettings(Application::GlobalSettings(), m_Index);
 }
 
 TreeBank *MainWindow::GetTreeBank() const {
@@ -717,6 +703,16 @@ bool MainWindow::WantsInnerBar() const {
 
 bool MainWindow::HasInnerBar() const {
     return m_TitleBar && m_TitleBar->GetMode() == TitleBar::Inner;
+}
+
+int MainWindow::TitleBarReach() const {
+    if(HasInnerBar() && m_TitleBar->isVisible())
+        return m_TitleBar->geometry().bottom() + 1;
+    if(m_TitleStrip && IsFrameShown() && isMaximized()){
+        const int top = screen() ? screen()->geometry().top() : geometry().top();
+        return qMax(0, top + ScaleByDevice(TITLE_BAR_HEIGHT) - geometry().top());
+    }
+    return 0;
 }
 
 bool MainWindow::ApplyInnerMargin(){

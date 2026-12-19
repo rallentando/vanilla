@@ -60,6 +60,19 @@ inline bool NodeDateTimeFields(const QString &str, QDate &date, QTime &time){
     return date.isValid() && time.isValid();
 }
 
+inline qint64 PackNodeDateTime(const QDate &date, const QTime &time){
+    return ((date.year() * 100LL + date.month()) * 100LL + date.day()) * 1000000LL
+        + time.hour() * 10000LL + time.minute() * 100LL + time.second();
+}
+inline void UnpackNodeDateTime(qint64 packed, QDate &date, QTime &time){
+    const qint64 day = packed / 1000000LL, clock = packed % 1000000LL;
+    date = QDate(int(day / 10000), int(day / 100 % 100), int(day % 100));
+    time = QTime(int(clock / 10000), int(clock / 100 % 100), int(clock % 100));
+}
+inline QString PackedNodeDateTimeString(qint64 packed){
+    return QStringLiteral("%1").arg(packed, 14, 10, QLatin1Char('0'));
+}
+
 inline QDateTime NodeDateTimeFromString(const QString &str, const QTimeZone &zone){
     QDate date;
     QTime time;
@@ -94,6 +107,11 @@ static const int TREE_BAR_TAB_MINIMUM_IMAGE_HEIGHT = 12;
 static const int CHIP_CORNER_RADIUS = 3;
 static const int MARKER_CORNER_RADIUS = 1;
 static const int FIELD_CORNER_RADIUS = 4;
+static const int TILE_CORNER_RADIUS = 6;
+static const int PINNED_TILE_MIN_WIDTH = 40;
+static const int PINNED_TILE_MIN_HEIGHT = 32;
+static const int PINNED_CARD_TILE_MIN_WIDTH = 60;
+static const int PINNED_CARD_TILE_MIN_HEIGHT = 48;
 static const int FIELD_PADDING = 3;
 static const int FIELD_PADDING_X = 8;
 static const int FIELD_PADDING_BESIDE_SITE = 2;
@@ -183,6 +201,7 @@ static const int RECEIVER_MARGIN = 8;
 static const int RECEIVER_PADDING = 8;
 static const int RECEIVER_FIELD_HEIGHT = 34;
 static const int RECEIVER_FIELD_PADDING_X = 14;
+static const int RECEIVER_PINNED_MARK = 10;
 static const int RECEIVER_LIST_GAP = 4;
 static const int SUGGEST_HEIGHT = 28;
 static const int RECEIVER_HEADING_HEIGHT = 24;
@@ -264,11 +283,12 @@ static const int NOTIFIER_WIDGET_LAYER       = 30;
 static const int RECEIVER_WIDGET_LAYER       = 40;
 
 static const QString FOR_ACCESSKEY_CSS_SELECTOR =
-    QStringLiteral("a,*[href],*[onclick],*[onmouseover],*[contenteditable=\"true\"],"
-                   "*[role=\"button\"],*[role=\"link\"],*[role=\"menu\"],"
-                   "button,select,label,legend,input,textarea,object,embed,frame,iframe,"
-                   "*[role=\"checkbox\"],*[role=\"radio\"],*[role=\"tab\"],"
-                   "video,audio");
+    QStringLiteral(
+        "a,*[href],*[onclick],*[onmouseover],*[contenteditable=\"true\"],"
+        "*[role=\"button\"],*[role=\"link\"],*[role=\"menu\"],"
+        "button,select,label,legend,input,textarea,object,embed,frame,iframe,"
+        "*[role=\"checkbox\"],*[role=\"radio\"],*[role=\"tab\"],"
+        "video,audio");
 static const QString HAVE_SOURCE_CSS_SELECTOR = QStringLiteral("*[src]");
 static const QString HAVE_REFERENCE_CSS_SELECTOR = QStringLiteral("*[href]");
 static const QString REL_IS_NEXT_CSS_SELECTOR = QStringLiteral("*[rel=\"next\"]");

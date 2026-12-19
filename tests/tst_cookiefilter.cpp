@@ -250,7 +250,8 @@ private slots:
         QVERIFY(end != -1);
         const QString body = source.mid(begin, end - begin);
 
-        QVERIFY(body.contains(QStringLiteral("backup.endsWith(filename)")));
+        QVERIFY(body.contains(QStringLiteral("FileExchange::LoadWithBackups(")));
+        QVERIFY(body.contains(QStringLiteral("FileExchange::Previous::Skip, LoadCookieFile")));
         QVERIFY(!body.contains(QStringLiteral("Legacy")));
         QVERIFY(!body.contains(QStringLiteral(".xml")));
         QVERIFY(!body.contains(QStringLiteral(".prev")));

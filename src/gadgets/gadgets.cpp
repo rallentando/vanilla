@@ -1290,6 +1290,12 @@ QMenu *Gadgets::CreateNodeMenu(){
             if(hovered) menu->addAction(Action(_CopyNodeUrl));
         } else if(name == QStringLiteral("CloneNode")){
             if((hovered || selected) && !trash) menu->addAction(Action(_CloneNode));
+        } else if(name == QStringLiteral("TogglePinNode")){
+            const NodeList targets = PinTargets();
+            if(targets.isEmpty()) continue;
+            QAction *pin = Action(_TogglePinNode);
+            pin->setText(targets.first()->IsPinned() ? QObject::tr("UnpinNode") : QObject::tr("PinNode"));
+            menu->addAction(pin);
         } else if(name == QStringLiteral("DirectorySettings")){
             if(!directory || trash) continue;
             TreeBank *tb = GetTreeBank();

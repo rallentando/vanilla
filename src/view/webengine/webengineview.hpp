@@ -61,7 +61,7 @@ public:
     void AddSpellCheckMenu(QMenu *menu) override;
 
     void Suspend();
-    void WakeUp();
+    void WakeUp() override;
 
     bool ForbidToOverlap() override {
         return false;

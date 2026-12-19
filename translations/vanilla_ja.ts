@@ -320,961 +320,971 @@
     </message>
     <message>
         <location filename="../src/core/actiontext.cpp" line="81"/>
+        <source>TogglePinViewNode</source>
+        <translation>表示中のタブのピン留め切り替え</translation>
+    </message>
+    <message>
+        <location filename="../src/core/actiontext.cpp" line="82"/>
         <source>DisplayAccessKey</source>
         <translation>アクセスキーの表示</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="82"/>
+        <location filename="../src/core/actiontext.cpp" line="83"/>
         <source>DisplayViewTree</source>
         <translation>タブ一覧</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="83"/>
+        <location filename="../src/core/actiontext.cpp" line="84"/>
         <source>DisplayTrashTree</source>
         <translation>ゴミ箱</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="84"/>
+        <location filename="../src/core/actiontext.cpp" line="85"/>
         <source>OpenTextSeeker</source>
         <translation>ページ内検索</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="85"/>
+        <location filename="../src/core/actiontext.cpp" line="86"/>
         <source>OpenQueryEditor</source>
         <translation>検索</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="86"/>
+        <location filename="../src/core/actiontext.cpp" line="87"/>
         <source>OpenUrlEditor</source>
         <translation>URL を入力</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="87"/>
+        <location filename="../src/core/actiontext.cpp" line="88"/>
         <source>OpenCommand</source>
         <translation>コマンド</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="88"/>
+        <location filename="../src/core/actiontext.cpp" line="89"/>
         <source>ReleaseHiddenView</source>
         <translation>表示中のタブ以外を解放</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="89"/>
+        <location filename="../src/core/actiontext.cpp" line="90"/>
         <source>PasteAndMatchStyle</source>
         <translation>書式を合わせて貼り付け</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="90"/>
+        <location filename="../src/core/actiontext.cpp" line="91"/>
         <source>ToggleBold</source>
         <translation>太字</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="91"/>
+        <location filename="../src/core/actiontext.cpp" line="92"/>
         <source>ToggleItalic</source>
         <translation>斜体</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="92"/>
+        <location filename="../src/core/actiontext.cpp" line="93"/>
         <source>ToggleUnderline</source>
         <translation>下線</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="93"/>
+        <location filename="../src/core/actiontext.cpp" line="94"/>
         <source>ToggleStrikethrough</source>
         <translation>取り消し線</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="94"/>
+        <location filename="../src/core/actiontext.cpp" line="95"/>
         <source>AlignLeft</source>
         <translation>左揃え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="95"/>
+        <location filename="../src/core/actiontext.cpp" line="96"/>
         <source>AlignCenter</source>
         <translation>中央揃え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="96"/>
+        <location filename="../src/core/actiontext.cpp" line="97"/>
         <source>AlignRight</source>
         <translation>右揃え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="97"/>
+        <location filename="../src/core/actiontext.cpp" line="98"/>
         <source>AlignJustified</source>
         <translation>両端揃え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="98"/>
+        <location filename="../src/core/actiontext.cpp" line="99"/>
         <source>Indent</source>
         <translation>インデントを増やす</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="99"/>
+        <location filename="../src/core/actiontext.cpp" line="100"/>
         <source>Outdent</source>
         <translation>インデントを減らす</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="100"/>
+        <location filename="../src/core/actiontext.cpp" line="101"/>
         <source>InsertOrderedList</source>
         <translation>番号付きリスト</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="101"/>
+        <location filename="../src/core/actiontext.cpp" line="102"/>
         <source>InsertUnorderedList</source>
         <translation>箇条書きリスト</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="102"/>
+        <location filename="../src/core/actiontext.cpp" line="103"/>
         <source>ChangeTextDirectionLTR</source>
         <translation>文字方向を左から右へ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="103"/>
+        <location filename="../src/core/actiontext.cpp" line="104"/>
         <source>ChangeTextDirectionRTL</source>
         <translation>文字方向を右から左へ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="104"/>
+        <location filename="../src/core/actiontext.cpp" line="105"/>
         <source>Copy</source>
         <translation>コピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="105"/>
+        <location filename="../src/core/actiontext.cpp" line="106"/>
         <source>Cut</source>
         <translation>切り取り</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="106"/>
+        <location filename="../src/core/actiontext.cpp" line="107"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="107"/>
+        <location filename="../src/core/actiontext.cpp" line="108"/>
         <source>Undo</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="108"/>
+        <location filename="../src/core/actiontext.cpp" line="109"/>
         <source>Redo</source>
         <translation>やり直す</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="109"/>
+        <location filename="../src/core/actiontext.cpp" line="110"/>
         <source>SelectAll</source>
         <translation>すべて選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="110"/>
+        <location filename="../src/core/actiontext.cpp" line="111"/>
         <source>Unselect</source>
         <translation>選択解除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="111"/>
+        <location filename="../src/core/actiontext.cpp" line="112"/>
         <source>Reload</source>
         <translation>再読み込み</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="112"/>
+        <location filename="../src/core/actiontext.cpp" line="113"/>
         <source>ReloadAndBypassCache</source>
         <translation>再読み込み（キャッシュを無視）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="113"/>
+        <location filename="../src/core/actiontext.cpp" line="114"/>
         <source>Stop</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="114"/>
+        <location filename="../src/core/actiontext.cpp" line="115"/>
         <source>StopAndUnselect</source>
         <translation>中止して選択解除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="115"/>
+        <location filename="../src/core/actiontext.cpp" line="116"/>
         <source>Print</source>
         <translation>印刷</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="116"/>
+        <location filename="../src/core/actiontext.cpp" line="117"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="117"/>
+        <location filename="../src/core/actiontext.cpp" line="118"/>
         <source>ZoomIn</source>
         <translation>ズームイン</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="118"/>
+        <location filename="../src/core/actiontext.cpp" line="119"/>
         <source>ZoomOut</source>
         <translation>ズームアウト</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="119"/>
+        <location filename="../src/core/actiontext.cpp" line="120"/>
         <source>ViewSource</source>
         <translation>ソースを見る</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="120"/>
+        <location filename="../src/core/actiontext.cpp" line="121"/>
         <source>ApplySource</source>
         <translation>ソースの変更を反映</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="121"/>
+        <location filename="../src/core/actiontext.cpp" line="122"/>
         <source>InspectElement</source>
         <translation>要素を検証</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="122"/>
+        <location filename="../src/core/actiontext.cpp" line="123"/>
         <source>CopyUrl</source>
         <translation>URL をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="123"/>
+        <location filename="../src/core/actiontext.cpp" line="124"/>
         <source>CopyTitle</source>
         <translation>タイトルをコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="124"/>
+        <location filename="../src/core/actiontext.cpp" line="125"/>
         <source>CopyPageAsLink</source>
         <translation>ページをリンクとしてコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="125"/>
+        <location filename="../src/core/actiontext.cpp" line="126"/>
         <source>CopySelectedHtml</source>
         <translation>選択 HTML をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="126"/>
+        <location filename="../src/core/actiontext.cpp" line="127"/>
         <source>OpenWithDefault</source>
         <translation>既定のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="127"/>
+        <location filename="../src/core/actiontext.cpp" line="128"/>
         <source>OpenBookmarklet</source>
         <translation>ブックマークレットを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="128"/>
+        <location filename="../src/core/actiontext.cpp" line="129"/>
         <source>SearchWith</source>
         <translation>検索エンジン</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="129"/>
+        <location filename="../src/core/actiontext.cpp" line="130"/>
         <source>AddSearchEngine</source>
         <translation>検索エンジンの追加</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="130"/>
+        <location filename="../src/core/actiontext.cpp" line="131"/>
         <source>AddBookmarklet</source>
         <translation>ブックマークレットの追加</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="131"/>
+        <location filename="../src/core/actiontext.cpp" line="132"/>
         <source>ClickElement</source>
         <translation>要素をクリック</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="132"/>
+        <location filename="../src/core/actiontext.cpp" line="133"/>
         <source>FocusElement</source>
         <translation>要素にフォーカス</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="133"/>
+        <location filename="../src/core/actiontext.cpp" line="134"/>
         <source>HoverElement</source>
         <translation>要素にホバー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="134"/>
+        <location filename="../src/core/actiontext.cpp" line="135"/>
         <source>LoadLink</source>
         <translation>リンクを読み込み</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="135"/>
+        <location filename="../src/core/actiontext.cpp" line="136"/>
         <source>OpenLink</source>
         <translation>リンクを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="136"/>
+        <location filename="../src/core/actiontext.cpp" line="137"/>
         <source>DownloadLink</source>
         <translation>リンク先を保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="137"/>
+        <location filename="../src/core/actiontext.cpp" line="138"/>
         <source>CopyLinkUrl</source>
         <translation>リンク先をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="138"/>
+        <location filename="../src/core/actiontext.cpp" line="139"/>
         <source>CopyLinkHtml</source>
         <translation>リンク HTML をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="139"/>
+        <location filename="../src/core/actiontext.cpp" line="140"/>
         <source>OpenLinkWithDefault</source>
         <translation>リンクを既定のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="140"/>
+        <location filename="../src/core/actiontext.cpp" line="141"/>
         <source>LoadImage</source>
         <translation>画像を読み込み</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="141"/>
+        <location filename="../src/core/actiontext.cpp" line="142"/>
         <source>OpenImage</source>
         <translation>画像を開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="142"/>
+        <location filename="../src/core/actiontext.cpp" line="143"/>
         <source>DownloadImage</source>
         <translation>画像を保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="143"/>
+        <location filename="../src/core/actiontext.cpp" line="144"/>
         <source>CopyImage</source>
         <translation>画像をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="144"/>
+        <location filename="../src/core/actiontext.cpp" line="145"/>
         <source>CopyImageUrl</source>
         <translation>画像 URL をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="145"/>
+        <location filename="../src/core/actiontext.cpp" line="146"/>
         <source>CopyImageHtml</source>
         <translation>画像 HTML をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="146"/>
+        <location filename="../src/core/actiontext.cpp" line="147"/>
         <source>OpenImageWithDefault</source>
         <translation>画像を既定のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="147"/>
+        <location filename="../src/core/actiontext.cpp" line="148"/>
         <source>LoadMedia</source>
         <translation>メディアを読み込み</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="148"/>
+        <location filename="../src/core/actiontext.cpp" line="149"/>
         <source>OpenMedia</source>
         <translation>メディアを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="149"/>
+        <location filename="../src/core/actiontext.cpp" line="150"/>
         <source>DownloadMedia</source>
         <translation>メディアを保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="150"/>
+        <location filename="../src/core/actiontext.cpp" line="151"/>
         <source>ToggleMediaControls</source>
         <translation>コントロールの切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="151"/>
+        <location filename="../src/core/actiontext.cpp" line="152"/>
         <source>ToggleMediaLoop</source>
         <translation>ループの切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="152"/>
+        <location filename="../src/core/actiontext.cpp" line="153"/>
         <source>ToggleMediaPlayPause</source>
         <translation>再生/停止の切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="153"/>
+        <location filename="../src/core/actiontext.cpp" line="154"/>
         <source>ToggleMediaMute</source>
         <translation>ミュートの切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="154"/>
+        <location filename="../src/core/actiontext.cpp" line="155"/>
         <source>CopyMediaUrl</source>
         <translation>メディア URL をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="155"/>
+        <location filename="../src/core/actiontext.cpp" line="156"/>
         <source>CopyMediaHtml</source>
         <translation>メディア HTML をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="156"/>
+        <location filename="../src/core/actiontext.cpp" line="157"/>
         <source>OpenMediaWithDefault</source>
         <translation>メディアを既定のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="157"/>
+        <location filename="../src/core/actiontext.cpp" line="158"/>
         <source>OpenInNewViewNode</source>
         <translation>新しいタブで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="158"/>
+        <location filename="../src/core/actiontext.cpp" line="159"/>
         <source>OpenInNewDirectory</source>
         <translation>新しいディレクトリで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="159"/>
+        <location filename="../src/core/actiontext.cpp" line="160"/>
         <source>OpenOnRoot</source>
         <translation>最上層で開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="160"/>
+        <location filename="../src/core/actiontext.cpp" line="161"/>
         <source>OpenInNewViewNodeForeground</source>
         <translation>新しいタブで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="161"/>
+        <location filename="../src/core/actiontext.cpp" line="162"/>
         <source>OpenInNewDirectoryForeground</source>
         <translation>新しいディレクトリで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="162"/>
+        <location filename="../src/core/actiontext.cpp" line="163"/>
         <source>OpenOnRootForeground</source>
         <translation>最上層で開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="163"/>
+        <location filename="../src/core/actiontext.cpp" line="164"/>
         <source>OpenInNewViewNodeBackground</source>
         <translation>新しいタブで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="164"/>
+        <location filename="../src/core/actiontext.cpp" line="165"/>
         <source>OpenInNewDirectoryBackground</source>
         <translation>新しいディレクトリで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="165"/>
+        <location filename="../src/core/actiontext.cpp" line="166"/>
         <source>OpenOnRootBackground</source>
         <translation>最上層で開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="166"/>
+        <location filename="../src/core/actiontext.cpp" line="167"/>
         <source>OpenInNewViewNodeThisWindow</source>
         <translation>新しいタブで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="167"/>
+        <location filename="../src/core/actiontext.cpp" line="168"/>
         <source>OpenInNewDirectoryThisWindow</source>
         <translation>新しいディレクトリで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="168"/>
+        <location filename="../src/core/actiontext.cpp" line="169"/>
         <source>OpenOnRootThisWindow</source>
         <translation>最上層で開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="169"/>
+        <location filename="../src/core/actiontext.cpp" line="170"/>
         <source>OpenInNewViewNodeNewWindow</source>
         <translation>新しいタブで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="170"/>
+        <location filename="../src/core/actiontext.cpp" line="171"/>
         <source>OpenInNewDirectoryNewWindow</source>
         <translation>新しいディレクトリで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="171"/>
+        <location filename="../src/core/actiontext.cpp" line="172"/>
         <source>OpenOnRootNewWindow</source>
         <translation>最上層で開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="172"/>
+        <location filename="../src/core/actiontext.cpp" line="173"/>
         <source>OpenImageInNewViewNode</source>
         <translation>画像を新しいタブで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="173"/>
+        <location filename="../src/core/actiontext.cpp" line="174"/>
         <source>OpenImageInNewDirectory</source>
         <translation>画像を新しいディレクトリで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="174"/>
+        <location filename="../src/core/actiontext.cpp" line="175"/>
         <source>OpenImageOnRoot</source>
         <translation>画像を最上層で開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="175"/>
+        <location filename="../src/core/actiontext.cpp" line="176"/>
         <source>OpenImageInNewViewNodeForeground</source>
         <translation>画像を新しいタブで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="176"/>
+        <location filename="../src/core/actiontext.cpp" line="177"/>
         <source>OpenImageInNewDirectoryForeground</source>
         <translation>画像を新しいディレクトリで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="177"/>
+        <location filename="../src/core/actiontext.cpp" line="178"/>
         <source>OpenImageOnRootForeground</source>
         <translation>画像を最上層で開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="178"/>
+        <location filename="../src/core/actiontext.cpp" line="179"/>
         <source>OpenImageInNewViewNodeBackground</source>
         <translation>画像を新しいタブで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="179"/>
+        <location filename="../src/core/actiontext.cpp" line="180"/>
         <source>OpenImageInNewDirectoryBackground</source>
         <translation>画像を新しいディレクトリで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="180"/>
+        <location filename="../src/core/actiontext.cpp" line="181"/>
         <source>OpenImageOnRootBackground</source>
         <translation>画像を最上層で開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="181"/>
+        <location filename="../src/core/actiontext.cpp" line="182"/>
         <source>OpenImageInNewViewNodeThisWindow</source>
         <translation>画像を新しいタブで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="182"/>
+        <location filename="../src/core/actiontext.cpp" line="183"/>
         <source>OpenImageInNewDirectoryThisWindow</source>
         <translation>画像を新しいディレクトリで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="183"/>
+        <location filename="../src/core/actiontext.cpp" line="184"/>
         <source>OpenImageOnRootThisWindow</source>
         <translation>画像を最上層で開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="184"/>
+        <location filename="../src/core/actiontext.cpp" line="185"/>
         <source>OpenImageInNewViewNodeNewWindow</source>
         <translation>画像を新しいタブで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="185"/>
+        <location filename="../src/core/actiontext.cpp" line="186"/>
         <source>OpenImageInNewDirectoryNewWindow</source>
         <translation>画像を新しいディレクトリで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="186"/>
+        <location filename="../src/core/actiontext.cpp" line="187"/>
         <source>OpenImageOnRootNewWindow</source>
         <translation>画像を最上層で開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="187"/>
+        <location filename="../src/core/actiontext.cpp" line="188"/>
         <source>OpenMediaInNewViewNode</source>
         <translation>メディアを新しいタブで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="188"/>
+        <location filename="../src/core/actiontext.cpp" line="189"/>
         <source>OpenMediaInNewDirectory</source>
         <translation>メディアを新しいディレクトリで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="189"/>
+        <location filename="../src/core/actiontext.cpp" line="190"/>
         <source>OpenMediaOnRoot</source>
         <translation>メディアを最上層で開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="190"/>
+        <location filename="../src/core/actiontext.cpp" line="191"/>
         <source>OpenMediaInNewViewNodeForeground</source>
         <translation>メディアを新しいタブで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="191"/>
+        <location filename="../src/core/actiontext.cpp" line="192"/>
         <source>OpenMediaInNewDirectoryForeground</source>
         <translation>メディアを新しいディレクトリで開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="192"/>
+        <location filename="../src/core/actiontext.cpp" line="193"/>
         <source>OpenMediaOnRootForeground</source>
         <translation>メディアを最上層で開く（フォアグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="193"/>
+        <location filename="../src/core/actiontext.cpp" line="194"/>
         <source>OpenMediaInNewViewNodeBackground</source>
         <translation>メディアを新しいタブで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="194"/>
+        <location filename="../src/core/actiontext.cpp" line="195"/>
         <source>OpenMediaInNewDirectoryBackground</source>
         <translation>メディアを新しいディレクトリで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="195"/>
+        <location filename="../src/core/actiontext.cpp" line="196"/>
         <source>OpenMediaOnRootBackground</source>
         <translation>メディアを最上層で開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="196"/>
+        <location filename="../src/core/actiontext.cpp" line="197"/>
         <source>OpenMediaInNewViewNodeThisWindow</source>
         <translation>メディアを新しいタブで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="197"/>
+        <location filename="../src/core/actiontext.cpp" line="198"/>
         <source>OpenMediaInNewDirectoryThisWindow</source>
         <translation>メディアを新しいディレクトリで開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="198"/>
+        <location filename="../src/core/actiontext.cpp" line="199"/>
         <source>OpenMediaOnRootThisWindow</source>
         <translation>メディアを最上層で開く（このウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="199"/>
+        <location filename="../src/core/actiontext.cpp" line="200"/>
         <source>OpenMediaInNewViewNodeNewWindow</source>
         <translation>メディアを新しいタブで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="200"/>
+        <location filename="../src/core/actiontext.cpp" line="201"/>
         <source>OpenMediaInNewDirectoryNewWindow</source>
         <translation>メディアを新しいディレクトリで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="201"/>
+        <location filename="../src/core/actiontext.cpp" line="202"/>
         <source>OpenMediaOnRootNewWindow</source>
         <translation>メディアを最上層で開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="202"/>
+        <location filename="../src/core/actiontext.cpp" line="203"/>
         <source>OpenAllUrl</source>
         <translation>すべての URL を開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="203"/>
+        <location filename="../src/core/actiontext.cpp" line="204"/>
         <source>OpenAllImage</source>
         <translation>すべての画像を開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="204"/>
+        <location filename="../src/core/actiontext.cpp" line="205"/>
         <source>OpenTextAsUrl</source>
         <translation>テキストを URL として開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="205"/>
+        <location filename="../src/core/actiontext.cpp" line="206"/>
         <source>SaveAllUrl</source>
         <translation>すべての URL を保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="206"/>
+        <location filename="../src/core/actiontext.cpp" line="207"/>
         <source>SaveAllImage</source>
         <translation>すべての画像を保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="207"/>
+        <location filename="../src/core/actiontext.cpp" line="208"/>
         <source>SaveTextAsUrl</source>
         <translation>テキストを URL として保存</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="208"/>
+        <location filename="../src/core/actiontext.cpp" line="209"/>
         <source>Deactivate</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="209"/>
+        <location filename="../src/core/actiontext.cpp" line="210"/>
         <source>Refresh</source>
         <translation>再描画</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="210"/>
+        <location filename="../src/core/actiontext.cpp" line="211"/>
         <source>RefreshNoScroll</source>
         <translation>再描画（スクロールなし）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="211"/>
+        <location filename="../src/core/actiontext.cpp" line="212"/>
         <source>OpenNode</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="212"/>
+        <location filename="../src/core/actiontext.cpp" line="213"/>
         <source>OpenNodeOnNewWindow</source>
         <translation>新規ウィンドウで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="213"/>
+        <location filename="../src/core/actiontext.cpp" line="214"/>
         <source>DeleteNode</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="214"/>
+        <location filename="../src/core/actiontext.cpp" line="215"/>
         <source>DeleteRightNode</source>
         <translation>右側のノードを削除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="215"/>
+        <location filename="../src/core/actiontext.cpp" line="216"/>
         <source>DeleteLeftNode</source>
         <translation>左側のノードを削除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="216"/>
+        <location filename="../src/core/actiontext.cpp" line="217"/>
         <source>DeleteOtherNode</source>
         <translation>このノード以外を削除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="217"/>
+        <location filename="../src/core/actiontext.cpp" line="218"/>
         <source>CutNode</source>
         <translation>切り取り</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="218"/>
+        <location filename="../src/core/actiontext.cpp" line="219"/>
         <source>CopyNode</source>
         <translation>コピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="219"/>
+        <location filename="../src/core/actiontext.cpp" line="220"/>
         <source>PasteNode</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="220"/>
+        <location filename="../src/core/actiontext.cpp" line="221"/>
         <source>RestoreNode</source>
         <translation>ここに復元</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="221"/>
+        <location filename="../src/core/actiontext.cpp" line="222"/>
         <source>NewNode</source>
         <translation>新規タブ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="222"/>
+        <location filename="../src/core/actiontext.cpp" line="223"/>
         <source>CloneNode</source>
         <translation>複製（タブ/ディレクトリ）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="223"/>
+        <location filename="../src/core/actiontext.cpp" line="224"/>
         <source>DownDirectory</source>
         <translation>下の階層</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="224"/>
+        <location filename="../src/core/actiontext.cpp" line="225"/>
         <source>MakeLocalNode</source>
         <translation>ここにローカルノードを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="225"/>
+        <location filename="../src/core/actiontext.cpp" line="226"/>
         <source>MakeDirectory</source>
         <translation>新規ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="226"/>
+        <location filename="../src/core/actiontext.cpp" line="227"/>
         <source>MakeDirectoryWithSelectedNode</source>
         <translation>選択ノードでディレクトリ作成</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="227"/>
+        <location filename="../src/core/actiontext.cpp" line="228"/>
         <source>MakeDirectoryWithSameDomainNode</source>
         <translation>ドメインごとにディレクトリ作成</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="228"/>
+        <location filename="../src/core/actiontext.cpp" line="229"/>
         <source>RenameNode</source>
         <translation>リネーム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="229"/>
+        <location filename="../src/core/actiontext.cpp" line="230"/>
         <source>CopyNodeUrl</source>
         <translation>ノード URL をコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="230"/>
+        <location filename="../src/core/actiontext.cpp" line="231"/>
         <source>CopyNodeTitle</source>
         <translation>ノードタイトルをコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="231"/>
+        <location filename="../src/core/actiontext.cpp" line="232"/>
         <source>CopyNodeAsLink</source>
         <translation>ノードをリンクとしてコピー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="232"/>
+        <location filename="../src/core/actiontext.cpp" line="233"/>
+        <source>TogglePinNode</source>
+        <translation>タブのピン留め切り替え</translation>
+    </message>
+    <message>
+        <location filename="../src/core/actiontext.cpp" line="234"/>
         <source>OpenNodeWithDefault</source>
         <translation>ノードを既定のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="233"/>
+        <location filename="../src/core/actiontext.cpp" line="235"/>
         <source>ToggleTrash</source>
         <translation>ゴミ箱切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="234"/>
+        <location filename="../src/core/actiontext.cpp" line="236"/>
         <source>ScrollUp</source>
         <translation>上にスクロール</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="235"/>
+        <location filename="../src/core/actiontext.cpp" line="237"/>
         <source>ScrollDown</source>
         <translation>下にスクロール</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="236"/>
+        <location filename="../src/core/actiontext.cpp" line="238"/>
         <source>NextPage</source>
         <translation>次のページ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="237"/>
+        <location filename="../src/core/actiontext.cpp" line="239"/>
         <source>PrevPage</source>
         <translation>前のページ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="238"/>
+        <location filename="../src/core/actiontext.cpp" line="240"/>
         <source>MoveToUpperItem</source>
         <translation>上のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="239"/>
+        <location filename="../src/core/actiontext.cpp" line="241"/>
         <source>MoveToLowerItem</source>
         <translation>下のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="240"/>
+        <location filename="../src/core/actiontext.cpp" line="242"/>
         <source>MoveToRightItem</source>
         <translation>右のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="241"/>
+        <location filename="../src/core/actiontext.cpp" line="243"/>
         <source>MoveToLeftItem</source>
         <translation>左のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="242"/>
+        <location filename="../src/core/actiontext.cpp" line="244"/>
         <source>MoveToPrevPage</source>
         <translation>前のページ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="243"/>
+        <location filename="../src/core/actiontext.cpp" line="245"/>
         <source>MoveToNextPage</source>
         <translation>次のページ</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="244"/>
+        <location filename="../src/core/actiontext.cpp" line="246"/>
         <source>MoveToFirstItem</source>
         <translation>最初のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="245"/>
+        <location filename="../src/core/actiontext.cpp" line="247"/>
         <source>MoveToLastItem</source>
         <translation>最後のアイテム</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="246"/>
+        <location filename="../src/core/actiontext.cpp" line="248"/>
         <source>SelectToUpperItem</source>
         <translation>上のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="247"/>
+        <location filename="../src/core/actiontext.cpp" line="249"/>
         <source>SelectToLowerItem</source>
         <translation>下のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="248"/>
+        <location filename="../src/core/actiontext.cpp" line="250"/>
         <source>SelectToRightItem</source>
         <translation>右のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="249"/>
+        <location filename="../src/core/actiontext.cpp" line="251"/>
         <source>SelectToLeftItem</source>
         <translation>左のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="250"/>
+        <location filename="../src/core/actiontext.cpp" line="252"/>
         <source>SelectToPrevPage</source>
         <translation>前のページまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="251"/>
+        <location filename="../src/core/actiontext.cpp" line="253"/>
         <source>SelectToNextPage</source>
         <translation>次のページまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="252"/>
+        <location filename="../src/core/actiontext.cpp" line="254"/>
         <source>SelectToFirstItem</source>
         <translation>最初のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="253"/>
+        <location filename="../src/core/actiontext.cpp" line="255"/>
         <source>SelectToLastItem</source>
         <translation>最後のアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="254"/>
+        <location filename="../src/core/actiontext.cpp" line="256"/>
         <source>SelectItem</source>
         <translation>このアイテムを選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="255"/>
+        <location filename="../src/core/actiontext.cpp" line="257"/>
         <source>SelectRange</source>
         <translation>このアイテムまで選択</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="256"/>
+        <location filename="../src/core/actiontext.cpp" line="258"/>
         <source>ClearSelection</source>
         <translation>選択解除</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="257"/>
+        <location filename="../src/core/actiontext.cpp" line="259"/>
         <source>TransferToUpper</source>
         <translation>上に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="258"/>
+        <location filename="../src/core/actiontext.cpp" line="260"/>
         <source>TransferToLower</source>
         <translation>下に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="259"/>
+        <location filename="../src/core/actiontext.cpp" line="261"/>
         <source>TransferToRight</source>
         <translation>右に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="260"/>
+        <location filename="../src/core/actiontext.cpp" line="262"/>
         <source>TransferToLeft</source>
         <translation>左に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="261"/>
+        <location filename="../src/core/actiontext.cpp" line="263"/>
         <source>TransferToPrevPage</source>
         <translation>前のページに移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="262"/>
+        <location filename="../src/core/actiontext.cpp" line="264"/>
         <source>TransferToNextPage</source>
         <translation>次のページに移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="263"/>
+        <location filename="../src/core/actiontext.cpp" line="265"/>
         <source>TransferToFirst</source>
         <translation>先頭に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="264"/>
+        <location filename="../src/core/actiontext.cpp" line="266"/>
         <source>TransferToLast</source>
         <translation>末尾に移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="265"/>
+        <location filename="../src/core/actiontext.cpp" line="267"/>
         <source>TransferToUpDirectory</source>
         <translation>上のディレクトリに移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="266"/>
+        <location filename="../src/core/actiontext.cpp" line="268"/>
         <source>TransferToDownDirectory</source>
         <translation>下のディレクトリに移動</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="267"/>
+        <location filename="../src/core/actiontext.cpp" line="269"/>
         <source>SwitchNodeCollectionType</source>
         <translation>表示タイプを切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="268"/>
+        <location filename="../src/core/actiontext.cpp" line="270"/>
         <source>SwitchNodeCollectionTypeReverse</source>
         <translation>表示タイプを切り替え（逆順）</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="272"/>
+        <location filename="../src/core/actiontext.cpp" line="274"/>
         <source>MenuBar</source>
         <translation>メニューバー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="273"/>
+        <location filename="../src/core/actiontext.cpp" line="275"/>
         <source>TreeBar</source>
         <translation>タブバー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="274"/>
+        <location filename="../src/core/actiontext.cpp" line="276"/>
         <source>ToolBar</source>
         <translation>アドレスバー</translation>
     </message>
     <message>
-        <location filename="../src/core/actiontext.cpp" line="275"/>
+        <location filename="../src/core/actiontext.cpp" line="277"/>
         <source>MiniMap</source>
         <translation>ミニマップ</translation>
     </message>
@@ -1282,135 +1292,135 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/app/application.cpp" line="882"/>
+        <location filename="../src/app/application.cpp" line="891"/>
         <source>Import Favorites</source>
         <translation>ブックマークのインポート</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="883"/>
+        <location filename="../src/app/application.cpp" line="892"/>
         <source>Select browser or file format</source>
         <translation>ブラウザまたはファイル形式を選択してください</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="929"/>
+        <location filename="../src/app/application.cpp" line="938"/>
         <source>Export as Favorites</source>
         <translation>ツリーをブックマークとして保存します</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="930"/>
+        <location filename="../src/app/application.cpp" line="939"/>
         <source>Select format</source>
         <translation>ファイル形式を選択してください</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="980"/>
+        <location filename="../src/app/application.cpp" line="989"/>
         <source>vanilla is a simple web browser.</source>
         <translation>vanilla はシンプルな Web ブラウザです。</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="142"/>
+        <location filename="../src/app/application.cpp" line="143"/>
         <source>Restored from a backup file</source>
         <translation>過去のデータを復元しました</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="143"/>
+        <location filename="../src/app/application.cpp" line="144"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation>最新のデータの読み込みに失敗したため、過去のデータから復元しました。</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="963"/>
+        <location filename="../src/app/application.cpp" line="972"/>
         <source>Version %1</source>
         <translation>バージョン %1</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="964"/>
+        <location filename="../src/app/application.cpp" line="973"/>
         <source>Qt %1</source>
         <translation>Qt %1</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="966"/>
+        <location filename="../src/app/application.cpp" line="975"/>
         <source>Qt WebEngine %1 (Chromium %2)</source>
         <translation>Qt WebEngine %1（Chromium %2）</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="972"/>
+        <location filename="../src/app/application.cpp" line="981"/>
         <source>WebView2 runtime: not installed</source>
         <translation>WebView2 ランタイム：未インストール</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="973"/>
+        <location filename="../src/app/application.cpp" line="982"/>
         <source>WebView2 runtime %1</source>
         <translation>WebView2 ランタイム %1</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="975"/>
+        <location filename="../src/app/application.cpp" line="984"/>
         <source>Data folder: %1</source>
         <translation>データフォルダ：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2087"/>
-        <location filename="../src/app/application.cpp" line="2101"/>
+        <location filename="../src/app/application.cpp" line="2136"/>
+        <location filename="../src/app/application.cpp" line="2150"/>
         <source>BlockAccess</source>
         <translation>アクセスしない</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2088"/>
-        <location filename="../src/app/application.cpp" line="2103"/>
+        <location filename="../src/app/application.cpp" line="2137"/>
+        <location filename="../src/app/application.cpp" line="2152"/>
         <source>IgnoreSslErrors</source>
         <translation>SSL エラーを無視</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2089"/>
-        <location filename="../src/app/application.cpp" line="2105"/>
+        <location filename="../src/app/application.cpp" line="2138"/>
+        <location filename="../src/app/application.cpp" line="2154"/>
         <source>AskForEachAccess</source>
         <translation>アクセスごとに確認</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2090"/>
-        <location filename="../src/app/application.cpp" line="2107"/>
+        <location filename="../src/app/application.cpp" line="2139"/>
+        <location filename="../src/app/application.cpp" line="2156"/>
         <source>AskForEachHost</source>
         <translation>ホストごとに確認</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2091"/>
-        <location filename="../src/app/application.cpp" line="2109"/>
+        <location filename="../src/app/application.cpp" line="2140"/>
+        <location filename="../src/app/application.cpp" line="2158"/>
         <source>AskForEachCertificate</source>
         <translation>証明書ごとに確認</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2095"/>
+        <location filename="../src/app/application.cpp" line="2144"/>
         <source>SSL error policy</source>
         <translation>SSL エラーポリシー</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2096"/>
+        <location filename="../src/app/application.cpp" line="2145"/>
         <source>Select an SSL error policy.</source>
         <translation>SSL エラーポリシーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2121"/>
-        <location filename="../src/app/application.cpp" line="2133"/>
+        <location filename="../src/app/application.cpp" line="2170"/>
+        <location filename="../src/app/application.cpp" line="2182"/>
         <source>FixedLocale</source>
         <translation>固定フォルダ</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2122"/>
-        <location filename="../src/app/application.cpp" line="2140"/>
+        <location filename="../src/app/application.cpp" line="2171"/>
+        <location filename="../src/app/application.cpp" line="2189"/>
         <source>DownloadFolder</source>
         <translation>ダウンロードフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2123"/>
-        <location filename="../src/app/application.cpp" line="2143"/>
+        <location filename="../src/app/application.cpp" line="2172"/>
+        <location filename="../src/app/application.cpp" line="2192"/>
         <source>AskForEachDownload</source>
         <translation>ダウンロードごとに確認</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2127"/>
+        <location filename="../src/app/application.cpp" line="2176"/>
         <source>Download policy</source>
         <translation>ダウンロードポリシー</translation>
     </message>
     <message>
-        <location filename="../src/app/application.cpp" line="2128"/>
+        <location filename="../src/app/application.cpp" line="2177"/>
         <source>Select download policy.</source>
         <translation>ダウンロードポリシーを選択してください。</translation>
     </message>
@@ -1418,57 +1428,57 @@
 <context>
     <name>Dialog</name>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="55"/>
+        <location filename="../src/ui/dialog.cpp" line="56"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="56"/>
+        <location filename="../src/ui/dialog.cpp" line="57"/>
         <source>Allow</source>
         <translation>許可</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="57"/>
+        <location filename="../src/ui/dialog.cpp" line="58"/>
         <source>Block</source>
         <translation>ブロック</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="58"/>
+        <location filename="../src/ui/dialog.cpp" line="59"/>
         <source>Yes</source>
         <translation>はい</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="59"/>
+        <location filename="../src/ui/dialog.cpp" line="60"/>
         <source>No</source>
         <translation>いいえ</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="60"/>
+        <location filename="../src/ui/dialog.cpp" line="61"/>
         <source>Never for this site</source>
         <translation>このサイトでは保存しない</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="61"/>
+        <location filename="../src/ui/dialog.cpp" line="62"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="62"/>
+        <location filename="../src/ui/dialog.cpp" line="63"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="63"/>
+        <location filename="../src/ui/dialog.cpp" line="64"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="64"/>
+        <location filename="../src/ui/dialog.cpp" line="65"/>
         <source>Open Trash</source>
         <translation>ゴミ箱を開く</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="65"/>
+        <location filename="../src/ui/dialog.cpp" line="66"/>
         <source>Restart</source>
         <translation>再起動</translation>
     </message>
@@ -1796,7 +1806,7 @@ Encoding &lt;名前&gt;：文字コードの指定がないページに使う文
 <context>
     <name>EdgeWebView</name>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="396"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="405"/>
         <source>Another vanilla sharing this data folder is running with different arguments.
 1. If more than one vanilla is installed under Program Files: match their Chromium switches and autoplay settings, or move one of them out of Program Files.
 2. Otherwise: quit every vanilla and start again.</source>
@@ -1805,17 +1815,17 @@ Encoding &lt;名前&gt;：文字コードの指定がないページに使う文
 2. それ以外の場合：vanilla をすべて終了してから起動し直してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="405"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="414"/>
         <source>The Edge WebView2 view could not be created (0x%1).</source>
         <translation>Edge WebView2 のビューを作れませんでした (0x%1)。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="407"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="416"/>
         <source>The Edge WebView2 view could not be created.</source>
         <translation>Edge WebView2 のビューを作れませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebview.cpp" line="424"/>
+        <location filename="../src/view/edge/edgewebview.cpp" line="433"/>
         <source>The Edge WebView2 runtime could not be started (0x%1).</source>
         <translation>Edge WebView2 ランタイムを開始できませんでした (0x%1)。</translation>
     </message>
@@ -2013,7 +2023,7 @@ SSL エラー：%2</translation>
         <translation>この機能を許可しますか？</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebviewprofile.cpp" line="155"/>
+        <location filename="../src/view/edge/edgewebviewprofile.cpp" line="157"/>
         <source>This private view cannot start empty and will not open a page.</source>
         <translation>このプライベートビューは空の状態で開始できなかったため、ページを開きません。</translation>
     </message>
@@ -2050,12 +2060,12 @@ SSL エラー：%2</translation>
         <translation>終了するには Esc キーを押してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgewebviewinput.cpp" line="1046"/>
+        <location filename="../src/view/edge/edgewebviewinput.cpp" line="1054"/>
         <source>NoAction</source>
         <translation>未定義</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="1853"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="1852"/>
         <source>Waiting for WebView2 to initialize.</source>
         <translation>WebView2 の初期化を待っています。</translation>
     </message>
@@ -2071,103 +2081,103 @@ SSL エラー：%2</translation>
 <context>
     <name>ExtensionBar</name>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="274"/>
-        <location filename="../src/ui/extensionbar.cpp" line="590"/>
+        <location filename="../src/ui/extensionbar.cpp" line="272"/>
+        <location filename="../src/ui/extensionbar.cpp" line="588"/>
         <source>Extensions</source>
         <translation>拡張機能</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="475"/>
+        <location filename="../src/ui/extensionbar.cpp" line="473"/>
         <source>This extension has no popup. Browser action clicks are not exposed by this engine.</source>
         <translation>この拡張機能にはポップアップがありません。このエンジンは拡張ボタンのクリック通知に対応していません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="823"/>
+        <location filename="../src/ui/extensionbar.cpp" line="821"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="618"/>
+        <location filename="../src/ui/extensionbar.cpp" line="616"/>
         <source>Add unpacked extension…</source>
         <translation>展開済みの拡張機能を追加…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="595"/>
+        <location filename="../src/ui/extensionbar.cpp" line="593"/>
         <source>Registration, enabled state and pins are shared by normal profiles.
 Reload the page after a change.</source>
         <translation>登録・有効状態・ピン留めは、通常のプロファイルで共通です。
 変更したら、ページを再読み込みしてください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="621"/>
-        <location filename="../src/ui/extensionbar.cpp" line="948"/>
+        <location filename="../src/ui/extensionbar.cpp" line="619"/>
+        <location filename="../src/ui/extensionbar.cpp" line="926"/>
         <source>Manage extensions</source>
         <translation>拡張機能を管理</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="678"/>
+        <location filename="../src/ui/extensionbar.cpp" line="676"/>
         <source>Select a web page to use extensions.</source>
         <translation>拡張機能を使う Web ページを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="682"/>
+        <location filename="../src/ui/extensionbar.cpp" line="680"/>
         <source>Applying extension changes…</source>
         <translation>拡張機能の変更を適用中…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="687"/>
+        <location filename="../src/ui/extensionbar.cpp" line="685"/>
         <source>No extensions are registered.</source>
         <translation>拡張機能は登録されていません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="711"/>
+        <location filename="../src/ui/extensionbar.cpp" line="709"/>
         <source>Enable %1</source>
         <translation>%1 を有効にする</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="712"/>
+        <location filename="../src/ui/extensionbar.cpp" line="710"/>
         <source>Enabled</source>
         <translation>有効</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="721"/>
-        <location filename="../src/ui/extensionbar.cpp" line="942"/>
+        <location filename="../src/ui/extensionbar.cpp" line="719"/>
+        <location filename="../src/ui/extensionbar.cpp" line="903"/>
         <source>Unpin</source>
         <translation>ピン留めを解除</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="721"/>
-        <location filename="../src/ui/extensionbar.cpp" line="942"/>
+        <location filename="../src/ui/extensionbar.cpp" line="719"/>
+        <location filename="../src/ui/extensionbar.cpp" line="903"/>
         <source>Pin</source>
         <translation>ピン留め</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="730"/>
+        <location filename="../src/ui/extensionbar.cpp" line="728"/>
         <source>More options</source>
         <translation>その他の操作</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="740"/>
+        <location filename="../src/ui/extensionbar.cpp" line="738"/>
         <source>Removing registration…</source>
         <translation>登録を解除中…</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="926"/>
+        <location filename="../src/ui/extensionbar.cpp" line="908"/>
         <source>Extension settings</source>
         <translation>拡張機能の設定</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="932"/>
+        <location filename="../src/ui/extensionbar.cpp" line="914"/>
         <source>Retry</source>
         <translation>再試行</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="937"/>
+        <location filename="../src/ui/extensionbar.cpp" line="921"/>
         <source>Remove from vanilla</source>
         <translation>vanilla から登録を解除</translation>
     </message>
     <message>
-        <location filename="../src/ui/extensionbar.cpp" line="958"/>
+        <location filename="../src/ui/extensionbar.cpp" line="936"/>
         <source>Select the folder containing manifest.json</source>
         <translation>manifest.json が入っているフォルダを選択</translation>
     </message>
@@ -2247,7 +2257,7 @@ Reload the page after a change.</source>
     </message>
     <message>
         <location filename="../src/app/extensioncontroller.cpp" line="1751"/>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="374"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="394"/>
         <source>The engine did not apply the requested enabled state.</source>
         <translation>エンジンが有効状態の変更を適用しませんでした。</translation>
     </message>
@@ -2266,12 +2276,12 @@ Some extensions may not work fully.</source>
     </message>
     <message>
         <location filename="../src/view/webengine/webengineextensions.cpp" line="279"/>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="426"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="446"/>
         <source>The extension is no longer loaded.</source>
         <translation>拡張機能はもう読み込まれていません。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="328"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="348"/>
         <source>The copy ledger could not be written: %1</source>
         <translation>コピーの記録を書き込めませんでした: %1</translation>
     </message>
@@ -2281,7 +2291,7 @@ Some extensions may not work fully.</source>
         <translation>Quick の保存用プロファイルを開けませんでした。このビューは一時的なもので、拡張機能は利用できません。</translation>
     </message>
     <message>
-        <location filename="../src/view/edge/edgeextensions.cpp" line="56"/>
+        <location filename="../src/view/edge/edgeextensions.cpp" line="76"/>
         <source>WebView2 extension operation failed (0x%1).</source>
         <translation>WebView2 の拡張機能の操作が失敗しました（0x%1）。</translation>
     </message>
@@ -2402,62 +2412,62 @@ Some extensions may not work fully.</source>
 <context>
     <name>Gadgets</name>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1376"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1335"/>
         <source>DeleteNode</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1369"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1328"/>
         <source>RestoreNode</source>
         <translation>ここに復元</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1453"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1412"/>
         <source>OpenNodeWithOtherBrowser</source>
         <translation>ノードを別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1370"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1329"/>
         <source>RestoreNodeFromTrash</source>
         <translation>復元</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1371"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1330"/>
         <source>RestoreSelectedNode</source>
         <translation>選択ノードを復元</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1377"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1336"/>
         <source>DeleteNodeForGood</source>
         <translation>完全に削除</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1378"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1337"/>
         <source>DeleteSelectedNodeForGood</source>
         <translation>選択ノードを完全に削除</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1384"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1343"/>
         <source>BackToViewTree</source>
         <translation>通常のタブ一覧に戻る</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1384"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1343"/>
         <source>ShowTrash</source>
         <translation>ゴミ箱を表示</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1510"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1476"/>
         <source>DeleteNodesTogether</source>
         <translation>まとめて削除</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="1391"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1350"/>
         <source>CloseViewTree</source>
         <translation>タブ一覧を閉じる</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgets.cpp" line="2473"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="2429"/>
         <source>Current selection: %1</source>
         <translation>現在の選択：%1</translation>
     </message>
@@ -2465,146 +2475,146 @@ Some extensions may not work fully.</source>
 <context>
     <name>GraphicsTableView</name>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="656"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3782"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="660"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4080"/>
         <source>Displaying %1 nodes.</source>
         <translation>表示：%1 ノード。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="757"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1738"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1789"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="762"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1906"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1957"/>
         <source>Trash</source>
         <translation>ゴミ箱</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="807"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="813"/>
         <source>Sort</source>
         <translation>ソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="811"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="817"/>
         <source>Reverse</source>
         <translation>逆順</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="818"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="824"/>
         <source>SortByUrl</source>
         <translation>URL でソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="825"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="831"/>
         <source>SortByTitle</source>
         <translation>タイトルでソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="832"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="838"/>
         <source>SortByCreateDate</source>
         <translation>作成日時でソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="846"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="852"/>
         <source>SortByLastAccessDate</source>
         <translation>アクセス日時でソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1102"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1108"/>
         <source>Directory</source>
         <translation>ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1736"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1904"/>
         <source>Up</source>
         <translation>上へ</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1738"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1789"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1906"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1957"/>
         <source>Tab list</source>
         <translation>タブ一覧</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1820"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1988"/>
         <source>Filter</source>
         <translation>絞り込み</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3845"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4143"/>
         <source>DisplayType</source>
         <translation>表示タイプ</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3789"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3849"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4087"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4147"/>
         <source>Normal</source>
         <translation>現在のディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3850"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4148"/>
         <source>The nodes beside this one, and nothing below them.</source>
         <translation>同じ階層に並んでいるノードだけを表示します。その下は表示しません。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3790"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3851"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4088"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4149"/>
         <source>Recursive</source>
         <translation>配下すべて（全展開）</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3852"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4150"/>
         <source>Everything below, however deep. A large tree puts a great many thumbnails on the screen at once.</source>
         <translation>下にあるものを深さに関係なくすべて表示します。大きなツリーではサムネイルが一度に大量に並びます。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3791"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3854"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4089"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4152"/>
         <source>Expandable</source>
         <translation>配下すべて（展開可）</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3855"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="4153"/>
         <source>As above, but a folded directory hides what is under it. Opening a directory folds and unfolds it instead of entering it.</source>
         <translation>上と同じですが、畳んだディレクトリの中は隠れます。このときディレクトリを「開く」と、中に入る代わりにディレクトリを折りたたむか展開します。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="839"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="845"/>
         <source>SortByLastUpdateDate</source>
         <translation>更新日時でソート</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="127"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="129"/>
         <source>Close the tab list</source>
         <translation>タブ一覧を閉じる</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="426"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="1103"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="428"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="1109"/>
         <source>Dir - %1</source>
         <translation>ディレクトリ - %1</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2795"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2971"/>
         <source>Invalid directory contents.</source>
         <translation>ディレクトリの内容が無効です。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2796"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2972"/>
         <source>This directory has no contents or all nodes have same domain.</source>
         <translation>このディレクトリは空であるか、すべてのノードのドメインが同じです。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3396"/>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="3421"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="3689"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="3714"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation>ズーム %1 %</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2483"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2659"/>
         <source>Cut %1 nodes.</source>
         <translation>%1 ノードを切り取りました。</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/graphicstableview.cpp" line="2491"/>
+        <location filename="../src/gadgets/graphicstableview.cpp" line="2667"/>
         <source>Copied %1 nodes.</source>
         <translation>%1 ノードをコピーしました。</translation>
     </message>
@@ -2938,113 +2948,113 @@ Some extensions may not work fully.</source>
 <context>
     <name>LocalView</name>
     <message>
-        <location filename="../src/view/localview.cpp" line="1531"/>
+        <location filename="../src/view/localview.cpp" line="1494"/>
         <source>Delete Files.</source>
         <translation>ファイルの削除</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1605"/>
+        <location filename="../src/view/localview.cpp" line="1568"/>
         <source>...and %1 more.</source>
         <translation>他 %1 件。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1624"/>
-        <location filename="../src/view/localview.cpp" line="1646"/>
+        <location filename="../src/view/localview.cpp" line="1587"/>
+        <location filename="../src/view/localview.cpp" line="1609"/>
         <source>Input file name.</source>
         <translation>ファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1625"/>
+        <location filename="../src/view/localview.cpp" line="1588"/>
         <source>Input new file name.</source>
         <translation>作成するファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1632"/>
-        <location filename="../src/view/localview.cpp" line="1652"/>
+        <location filename="../src/view/localview.cpp" line="1595"/>
+        <location filename="../src/view/localview.cpp" line="1615"/>
         <source>Invalid file name.</source>
         <translation>無効なファイル名</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1633"/>
-        <location filename="../src/view/localview.cpp" line="1653"/>
+        <location filename="../src/view/localview.cpp" line="1596"/>
+        <location filename="../src/view/localview.cpp" line="1616"/>
         <source>Cannot make file with such name.</source>
         <translation>その名前のファイルは作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1647"/>
+        <location filename="../src/view/localview.cpp" line="1610"/>
         <source>Input clone file name.</source>
         <translation>コピーするファイル名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1667"/>
+        <location filename="../src/view/localview.cpp" line="1630"/>
         <source>Input directory name.</source>
         <translation>ディレクトリ名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1668"/>
+        <location filename="../src/view/localview.cpp" line="1631"/>
         <source>Input new directory name.</source>
         <translation>作成するディレクトリ名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1672"/>
+        <location filename="../src/view/localview.cpp" line="1635"/>
         <source>Invalid directory name.</source>
         <translation>無効なディレクトリ名</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1673"/>
+        <location filename="../src/view/localview.cpp" line="1636"/>
         <source>Cannot make directory with such name.</source>
         <translation>その名前のディレクトリは作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1944"/>
+        <location filename="../src/view/localview.cpp" line="1907"/>
         <source>Cannot play this file.</source>
         <translation>このファイルは再生できません。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2142"/>
+        <location filename="../src/view/localview.cpp" line="2105"/>
         <source>NoAction</source>
         <translation>未定義</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="807"/>
+        <location filename="../src/view/localview.cpp" line="770"/>
         <source>NewNode</source>
         <translation>新規ファイル</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="807"/>
+        <location filename="../src/view/localview.cpp" line="770"/>
         <source>CloneNode</source>
         <translation>ファイルを複製</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="971"/>
-        <location filename="../src/view/localview.cpp" line="1472"/>
+        <location filename="../src/view/localview.cpp" line="934"/>
+        <location filename="../src/view/localview.cpp" line="1435"/>
         <source>Another file operation is still running.</source>
         <translation>別のファイル操作がまだ終わっていません。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="998"/>
+        <location filename="../src/view/localview.cpp" line="961"/>
         <source>Pasting...</source>
         <translation>貼り付けています…</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1016"/>
+        <location filename="../src/view/localview.cpp" line="979"/>
         <source>Could not paste.</source>
         <translation>貼り付けできませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1017"/>
+        <location filename="../src/view/localview.cpp" line="980"/>
         <source>These could not be copied here:
 %1</source>
         <translation>次のものをここにコピーできませんでした：
 %1</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1497"/>
+        <location filename="../src/view/localview.cpp" line="1460"/>
         <source>Looking at what would be deleted...</source>
         <translation>削除する項目を確認しています…</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1515"/>
+        <location filename="../src/view/localview.cpp" line="1478"/>
         <source>Are you sure you want to delete these?
 Files: %1
 In: %2</source>
@@ -3053,7 +3063,7 @@ In: %2</source>
 場所：%2</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1519"/>
+        <location filename="../src/view/localview.cpp" line="1482"/>
         <source>Are you sure you want to delete these?
 Directories: %1 (everything inside them is deleted as well)
 Files: %2
@@ -3064,27 +3074,27 @@ In: %3</source>
 場所：%3</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1560"/>
+        <location filename="../src/view/localview.cpp" line="1523"/>
         <source>Nothing was deleted.</source>
         <translation>何も削除しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1561"/>
+        <location filename="../src/view/localview.cpp" line="1524"/>
         <source>The listing moved to another directory while the question was open.</source>
         <translation>確認の間に別のディレクトリへ移動したため、削除を中止しました。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1568"/>
+        <location filename="../src/view/localview.cpp" line="1531"/>
         <source>Deleting...</source>
         <translation>削除しています…</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1575"/>
+        <location filename="../src/view/localview.cpp" line="1538"/>
         <source>Could not delete.</source>
         <translation>削除できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1576"/>
+        <location filename="../src/view/localview.cpp" line="1539"/>
         <source>These could not be deleted:
 %1</source>
         <translation>次のものを削除できませんでした：
@@ -3094,8 +3104,8 @@ In: %3</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/mainwindow.cpp" line="127"/>
-        <location filename="../src/ui/mainwindow.cpp" line="709"/>
+        <location filename="../src/ui/mainwindow.cpp" line="128"/>
+        <location filename="../src/ui/mainwindow.cpp" line="695"/>
         <source>Inspector</source>
         <translation>インスペクタ</translation>
     </message>
@@ -3104,7 +3114,7 @@ In: %3</source>
     <name>MenuSchema</name>
     <message>
         <location filename="../src/core/menuschema.cpp" line="25"/>
-        <location filename="../src/core/menuschema.cpp" line="472"/>
+        <location filename="../src/core/menuschema.cpp" line="481"/>
         <source>Separator</source>
         <translation>区切り</translation>
     </message>
@@ -3234,132 +3244,132 @@ In: %3</source>
         <translation>アドレスバーやコマンドバーなどでもこの並びに従います。</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="144"/>
+        <location filename="../src/core/menuschema.cpp" line="146"/>
         <source>Page: selection</source>
         <translation>ページ（テキスト選択）</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="183"/>
+        <location filename="../src/core/menuschema.cpp" line="186"/>
         <source>Tab list: always</source>
         <translation>タブ一覧（常時）</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="206"/>
+        <location filename="../src/core/menuschema.cpp" line="210"/>
         <source>Tab list: node</source>
         <translation>タブ一覧（ノード）</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="227"/>
+        <location filename="../src/core/menuschema.cpp" line="232"/>
         <source>Tab list: selection</source>
         <translation>タブ一覧（ノード選択）</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="243"/>
+        <location filename="../src/core/menuschema.cpp" line="252"/>
         <source>Page: always: icons</source>
         <translation>ページ（常時）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="248"/>
+        <location filename="../src/core/menuschema.cpp" line="257"/>
         <source>Page: link: icons</source>
         <translation>ページ（リンク）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="253"/>
+        <location filename="../src/core/menuschema.cpp" line="262"/>
         <source>Page: image: icons</source>
         <translation>ページ（画像）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="258"/>
+        <location filename="../src/core/menuschema.cpp" line="267"/>
         <source>Page: video and audio: icons</source>
         <translation>ページ（動画と音声）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="264"/>
+        <location filename="../src/core/menuschema.cpp" line="273"/>
         <source>Page: text field: icons</source>
         <translation>ページ（入力欄）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="268"/>
+        <location filename="../src/core/menuschema.cpp" line="277"/>
         <source>Page: selection: icons</source>
         <translation>ページ（テキスト選択）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="468"/>
+        <location filename="../src/core/menuschema.cpp" line="477"/>
         <source>The line of icons at the top of the menu</source>
         <translation>メニュー先頭のアイコン列</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="155"/>
+        <location filename="../src/core/menuschema.cpp" line="157"/>
         <source>Tab bar</source>
         <translation>タブバー</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="272"/>
+        <location filename="../src/core/menuschema.cpp" line="281"/>
         <source>Tab bar: icons</source>
         <translation>タブバー: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="277"/>
+        <location filename="../src/core/menuschema.cpp" line="286"/>
         <source>Tab list: always: icons</source>
         <translation>タブ一覧（常時）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="282"/>
+        <location filename="../src/core/menuschema.cpp" line="291"/>
         <source>Tab list: node: icons</source>
         <translation>タブ一覧（ノード）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="287"/>
+        <location filename="../src/core/menuschema.cpp" line="296"/>
         <source>Tab list: selection: icons</source>
         <translation>タブ一覧（ノード選択）: アイコン</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="399"/>
+        <location filename="../src/core/menuschema.cpp" line="408"/>
         <source>Only in menus</source>
         <translation>メニューだけの項目</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="413"/>
+        <location filename="../src/core/menuschema.cpp" line="422"/>
         <source>With an icon</source>
         <translation>アイコン付き</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="414"/>
+        <location filename="../src/core/menuschema.cpp" line="423"/>
         <source>On tabs</source>
         <translation>タブに対する項目</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="466"/>
+        <location filename="../src/core/menuschema.cpp" line="475"/>
         <source>Menus</source>
         <translation>メニュー</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="470"/>
+        <location filename="../src/core/menuschema.cpp" line="479"/>
         <source>Items</source>
         <translation>項目</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="474"/>
+        <location filename="../src/core/menuschema.cpp" line="483"/>
         <source>Add a separator</source>
         <translation>区切りを追加</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="476"/>
+        <location filename="../src/core/menuschema.cpp" line="485"/>
         <source>Move up</source>
         <translation>上へ</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="478"/>
+        <location filename="../src/core/menuschema.cpp" line="487"/>
         <source>Move down</source>
         <translation>下へ</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="480"/>
+        <location filename="../src/core/menuschema.cpp" line="489"/>
         <source>The menu has nothing of its own.</source>
         <translation>このメニューには項目がありません。</translation>
     </message>
     <message>
-        <location filename="../src/core/menuschema.cpp" line="482"/>
+        <location filename="../src/core/menuschema.cpp" line="491"/>
         <source>Not an action this version knows. Kept as it is.</source>
         <translation>この版では認識できない操作です。そのまま残します。</translation>
     </message>
@@ -3367,57 +3377,57 @@ In: %3</source>
 <context>
     <name>MiniMap</name>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1985"/>
-        <source>Collect %1 ms</source>
-        <translation>収集 %1 ms</translation>
+        <location filename="../src/ui/minimap.cpp" line="1991"/>
+        <source>Collect</source>
+        <translation>収集</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1986"/>
-        <source>Trip %1 ms</source>
-        <translation>往復 %1 ms</translation>
+        <location filename="../src/ui/minimap.cpp" line="1992"/>
+        <source>Trip</source>
+        <translation>往復</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1987"/>
-        <source>Parse %1 ms</source>
-        <translation>解析 %1 ms</translation>
+        <location filename="../src/ui/minimap.cpp" line="1993"/>
+        <source>Parse</source>
+        <translation>解析</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1988"/>
-        <source>Paint %1 ms</source>
-        <translation>描画 %1 ms</translation>
+        <location filename="../src/ui/minimap.cpp" line="1994"/>
+        <source>Paint</source>
+        <translation>描画</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1989"/>
-        <source>%1 blocks</source>
-        <translation>%1 ブロック</translation>
+        <location filename="../src/ui/minimap.cpp" line="1995"/>
+        <source>Blocks</source>
+        <translation>ブロック</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="1990"/>
-        <source>%1 nodes</source>
-        <translation>%1 ノード</translation>
+        <location filename="../src/ui/minimap.cpp" line="1996"/>
+        <source>Nodes</source>
+        <translation>ノード</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2264"/>
+        <location filename="../src/ui/minimap.cpp" line="2271"/>
         <source>Flex boxes</source>
         <translation>Flex</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2265"/>
+        <location filename="../src/ui/minimap.cpp" line="2272"/>
         <source>Grids</source>
         <translation>Grid</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2266"/>
+        <location filename="../src/ui/minimap.cpp" line="2273"/>
         <source>Scroll areas</source>
         <translation>スクロール領域</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2267"/>
+        <location filename="../src/ui/minimap.cpp" line="2274"/>
         <source>All layout</source>
         <translation>レイアウト全て</translation>
     </message>
     <message>
-        <location filename="../src/ui/minimap.cpp" line="2272"/>
+        <location filename="../src/ui/minimap.cpp" line="2279"/>
         <source>Whole page width</source>
         <translation>ページの横幅全体を表示する</translation>
     </message>
@@ -3425,37 +3435,37 @@ In: %3</source>
 <context>
     <name>ModalDialog</name>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="264"/>
+        <location filename="../src/ui/dialog.cpp" line="273"/>
         <source>Show Details</source>
         <translation>詳細を表示</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="567"/>
+        <location filename="../src/ui/dialog.cpp" line="576"/>
         <source>The proxy %1 asks for a user name and password.</source>
         <translation>プロキシ %1 がユーザ名とパスワードを求めています。</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="571"/>
+        <location filename="../src/ui/dialog.cpp" line="580"/>
         <source>%1 asks for a user name and password.</source>
         <translation>%1 がユーザ名とパスワードを求めています。</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="589"/>
+        <location filename="../src/ui/dialog.cpp" line="598"/>
         <source>User name:</source>
         <translation>ユーザ名：</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="591"/>
+        <location filename="../src/ui/dialog.cpp" line="600"/>
         <source>Password:</source>
         <translation>パスワード：</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="601"/>
+        <location filename="../src/ui/dialog.cpp" line="610"/>
         <source>User authentication</source>
         <translation>ユーザ認証</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialog.cpp" line="543"/>
+        <location filename="../src/ui/dialog.cpp" line="552"/>
         <source>This page</source>
         <translation>このページ</translation>
     </message>
@@ -3493,12 +3503,12 @@ In: %3</source>
 <context>
     <name>NetworkController</name>
     <message>
-        <location filename="../src/app/networkcontroller.cpp" line="3187"/>
+        <location filename="../src/app/networkcontroller.cpp" line="3172"/>
         <source>Restored from a backup file</source>
         <translation>過去のデータを復元しました</translation>
     </message>
     <message>
-        <location filename="../src/app/networkcontroller.cpp" line="3188"/>
+        <location filename="../src/app/networkcontroller.cpp" line="3173"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation>最新のデータの読み込みに失敗したため、過去のデータから復元しました。</translation>
     </message>
@@ -3519,13 +3529,13 @@ In: %3</source>
 <context>
     <name>NodeItem</name>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4222"/>
+        <location filename="../src/ui/treebar.cpp" line="4903"/>
         <source>OpenViewNodeWithOtherBrowser</source>
         <translation>別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4218"/>
-        <location filename="../src/ui/treebar.cpp" line="4223"/>
+        <location filename="../src/ui/treebar.cpp" line="4899"/>
+        <location filename="../src/ui/treebar.cpp" line="4904"/>
         <source>OpenViewNodeWithDefault</source>
         <translation>既定のブラウザで開く</translation>
     </message>
@@ -3533,43 +3543,43 @@ In: %3</source>
 <context>
     <name>Notifier</name>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="250"/>
+        <location filename="../src/ui/notifier.cpp" line="180"/>
         <source>Auto save finished</source>
         <translation>オートセーブ完了</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="279"/>
+        <location filename="../src/ui/notifier.cpp" line="209"/>
         <source>Auto save started.</source>
         <translation>オートセーブ開始。</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="249"/>
-        <location filename="../src/ui/notifier.cpp" line="285"/>
+        <location filename="../src/ui/notifier.cpp" line="179"/>
+        <location filename="../src/ui/notifier.cpp" line="215"/>
         <source>Auto save failed.</source>
         <translation>オートセーブ失敗。</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="247"/>
+        <location filename="../src/ui/notifier.cpp" line="177"/>
         <source>Finished loading.</source>
         <translation>完了。</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="248"/>
+        <location filename="../src/ui/notifier.cpp" line="178"/>
         <source>Failed to load.</source>
         <translation>失敗。</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="251"/>
+        <location filename="../src/ui/notifier.cpp" line="181"/>
         <source>Zoom factor changed to</source>
         <translation>ズーム</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="252"/>
+        <location filename="../src/ui/notifier.cpp" line="182"/>
         <source>Displaying</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../src/ui/notifier.cpp" line="291"/>
+        <location filename="../src/ui/notifier.cpp" line="221"/>
         <source>Auto save finished (%1).</source>
         <translation>オートセーブ完了（%1）。</translation>
     </message>
@@ -3582,19 +3592,19 @@ In: %3</source>
         <translation>保存したパスワードをすべて削除します。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2119"/>
+        <location filename="../src/view/page.cpp" line="2114"/>
         <source>
  Ctrl+Click: InForeground</source>
         <translation>
  Ctrl+クリック：フォアグラウンドで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2368"/>
+        <location filename="../src/view/page.cpp" line="2363"/>
         <source>Too many links or images.</source>
         <translation>選択中の URL または画像が多すぎます。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2368"/>
+        <location filename="../src/view/page.cpp" line="2363"/>
         <source>Open anyway?</source>
         <translation>それでも実行しますか？</translation>
     </message>
@@ -3641,81 +3651,81 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>保存したパスワードを消去します。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1286"/>
+        <location filename="../src/view/page.cpp" line="1290"/>
         <source>Search button</source>
         <translation>検索ボタン</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1287"/>
+        <location filename="../src/view/page.cpp" line="1291"/>
         <source>Select search button.</source>
         <translation>検索ボタンを選んでください。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1297"/>
+        <location filename="../src/view/page.cpp" line="1301"/>
         <source>Search tag</source>
         <translation>検索タグ</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1298"/>
+        <location filename="../src/view/page.cpp" line="1302"/>
         <source>Input search tag.(It will be used as command)</source>
         <translation>検索タグを入力してください（コマンドとして使います）</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1328"/>
-        <location filename="../src/view/page.cpp" line="1344"/>
+        <location filename="../src/view/page.cpp" line="1332"/>
+        <location filename="../src/view/page.cpp" line="1348"/>
         <source>Link at Mouse Cursor</source>
         <translation>カーソル上のリンク</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1329"/>
-        <location filename="../src/view/page.cpp" line="1361"/>
+        <location filename="../src/view/page.cpp" line="1333"/>
+        <location filename="../src/view/page.cpp" line="1365"/>
         <source>Image at Mouse Cursor</source>
         <translation>カーソル上の画像</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1330"/>
-        <location filename="../src/view/page.cpp" line="1365"/>
+        <location filename="../src/view/page.cpp" line="1334"/>
+        <location filename="../src/view/page.cpp" line="1369"/>
         <source>Selected Text</source>
         <translation>選択したテキスト</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1332"/>
-        <location filename="../src/view/page.cpp" line="1369"/>
+        <location filename="../src/view/page.cpp" line="1336"/>
+        <location filename="../src/view/page.cpp" line="1373"/>
         <source>Manual Input</source>
         <translation>手動入力</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1337"/>
+        <location filename="../src/view/page.cpp" line="1341"/>
         <source>Input type</source>
         <translation>入力方法</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1338"/>
+        <location filename="../src/view/page.cpp" line="1342"/>
         <source>Select input type of bookmarklet.</source>
         <translation>ブックマークレットの入力方法を選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1371"/>
+        <location filename="../src/view/page.cpp" line="1375"/>
         <source>Bookmarklet body</source>
         <translation>ブックマークレットの内容</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1372"/>
+        <location filename="../src/view/page.cpp" line="1376"/>
         <source>Input bookmarklet body.</source>
         <translation>ブックマークレットのソースを入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1379"/>
+        <location filename="../src/view/page.cpp" line="1383"/>
         <source>Bookmarklet Name</source>
         <translation>ブックマークレットの名前</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="1380"/>
+        <location filename="../src/view/page.cpp" line="1384"/>
         <source>Input bookmarklet name.(It will be used as command)</source>
         <translation>ブックマークレットの名前を入力してください（コマンドとして使います）</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2081"/>
+        <location filename="../src/view/page.cpp" line="2076"/>
         <source>
  Shift+Click: InNewWindow
  Ctrl+Click: InBackground</source>
@@ -3724,7 +3734,7 @@ Anything a site kept you signed in with goes with them.</source>
  Ctrl+クリック：バックグラウンドで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2083"/>
+        <location filename="../src/view/page.cpp" line="2078"/>
         <source>
  Shift+Click: InNewWindow
  Ctrl+Click: InForeground</source>
@@ -3733,14 +3743,14 @@ Anything a site kept you signed in with goes with them.</source>
  Ctrl+クリック：フォアグラウンドで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2105"/>
+        <location filename="../src/view/page.cpp" line="2100"/>
         <source>
  Shift+Click: InNewWindow</source>
         <translation>
  Shift+クリック：新しいウィンドウで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/page.cpp" line="2118"/>
+        <location filename="../src/view/page.cpp" line="2113"/>
         <source>
  Ctrl+Click: InBackground</source>
         <translation>
@@ -3874,186 +3884,200 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1271"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1305"/>
         <source>Title : </source>
         <translation>タイトル：</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1272"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1306"/>
         <source>Url : </source>
         <translation>URL：</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1273"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1307"/>
         <source>CreatedDate : </source>
         <translation>作成日時：</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1275"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1309"/>
         <source>LastAccessedDate : </source>
         <translation>アクセス日時：</translation>
     </message>
     <message>
-        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgetsstyle.cpp" line="1308"/>
         <source>LastUpdatedDate : </source>
         <translation>更新日時：</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="461"/>
+        <location filename="../src/view/view.cpp" line="465"/>
         <source>(?:&lt;&lt;.*|.*&lt;&lt;|&lt;|.*back(?:ward)?.*|.*prev(?:ious)?.*|.*rear.*|.*behind.*|.*before.*)</source>
         <translation>(?:&lt;&lt;.*|.*&lt;&lt;|&lt;|＜＜.*|.*＜＜|＜|.*back(?:ward)?.*|.*prev(?:ious)?.*|.*rear.*|.*behind.*|.*before.*|.*(?:戻|もど)る.*|.*(?:前|まえ).*)</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="460"/>
+        <location filename="../src/view/view.cpp" line="464"/>
         <source>(?:&gt;&gt;.*|.*&gt;&gt;|&gt;|.*forward.*|.*next.*|.*front.*|.*beyond.*|.*after.*|.*more.*)</source>
         <translation>(?:&gt;&gt;.*|.*&gt;&gt;|&gt;|＞＞.*|.*＞＞|＞|.*forward.*|.*next.*|.*front.*|.*beyond.*|.*after.*|.*more.*|.*(?:進|すす)む.*|.*(?:後|あと).*|.*(?:次|つぎ).*|.*(?:続|つづ)(?:く|き).*)</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="738"/>
+        <location filename="../src/view/view.cpp" line="742"/>
         <source>Bookmarklet</source>
         <translation>ブックマークレット</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="748"/>
+        <location filename="../src/view/view.cpp" line="752"/>
         <source>SearchWith</source>
         <translation>検索エンジン</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="771"/>
+        <location filename="../src/view/view.cpp" line="775"/>
         <source>OpenWithOtherBrowser</source>
         <translation>別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="778"/>
+        <location filename="../src/view/view.cpp" line="782"/>
         <source>OpenLinkWithOtherBrowser</source>
         <translation>リンクを別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="785"/>
+        <location filename="../src/view/view.cpp" line="789"/>
         <source>OpenImageWithOtherBrowser</source>
         <translation>画像を別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="792"/>
+        <location filename="../src/view/view.cpp" line="796"/>
         <source>OpenMediaWithOtherBrowser</source>
         <translation>メディアを別のブラウザで開く</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1795"/>
+        <location filename="../src/view/view.cpp" line="1807"/>
         <source>Extensions are unavailable in this view or private profile.</source>
         <translation>このビューまたはプライベートプロファイルでは拡張機能を利用できません。</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1801"/>
+        <location filename="../src/view/view.cpp" line="1813"/>
         <source>URL or JavaScript</source>
         <translation>URL もしくは JavaScript</translation>
     </message>
     <message>
-        <location filename="../src/view/view.cpp" line="1802"/>
+        <location filename="../src/view/view.cpp" line="1814"/>
         <source>Enter a URL or JavaScript</source>
         <translation>URL もしくは JavaScript を入力してください</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4192"/>
-        <location filename="../src/ui/treebar.cpp" line="4249"/>
+        <location filename="../src/ui/treebar.cpp" line="4873"/>
+        <location filename="../src/ui/treebar.cpp" line="4933"/>
         <source>NewViewNode</source>
         <translation>新規タブ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4194"/>
-        <location filename="../src/ui/treebar.cpp" line="4247"/>
+        <location filename="../src/ui/treebar.cpp" line="4875"/>
+        <location filename="../src/ui/treebar.cpp" line="4928"/>
         <source>CloneViewNode</source>
         <translation>複製（タブ/ディレクトリ）</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="2717"/>
+        <location filename="../src/ui/treebar.cpp" line="3185"/>
         <source>More</source>
         <translation>もっと見る</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="2723"/>
+        <location filename="../src/ui/treebar.cpp" line="3191"/>
         <source>DisplayTrashTree</source>
         <translation>ゴミ箱</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4233"/>
+        <location filename="../src/ui/treebar.cpp" line="4914"/>
         <source>RenameViewNode</source>
         <translation>ディレクトリ名を変更</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4198"/>
-        <location filename="../src/ui/treebar.cpp" line="4242"/>
+        <location filename="../src/ui/treebar.cpp" line="4879"/>
+        <location filename="../src/ui/treebar.cpp" line="4923"/>
         <source>ReloadViewNode</source>
         <translation>タブを再読み込み</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4213"/>
+        <location filename="../src/ui/treebar.cpp" line="4894"/>
         <source>OpenViewNode</source>
         <translation>タブを開く</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4216"/>
+        <location filename="../src/ui/treebar.cpp" line="4897"/>
         <source>OpenViewNodeOnNewWindow</source>
         <translation>タブを新しいウィンドウで開く</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4196"/>
-        <location filename="../src/ui/treebar.cpp" line="4257"/>
+        <location filename="../src/ui/treebar.cpp" line="4877"/>
+        <location filename="../src/ui/treebar.cpp" line="4941"/>
         <source>DeleteViewNode</source>
         <translation>削除（タブ/ディレクトリ）</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4269"/>
+        <location filename="../src/ui/treebar.cpp" line="4953"/>
         <source>DeleteViewNodesTogether</source>
         <translation>まとめて削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4260"/>
-        <location filename="../src/ui/treebar.cpp" line="4271"/>
+        <location filename="../src/ui/treebar.cpp" line="4944"/>
+        <location filename="../src/ui/treebar.cpp" line="4955"/>
         <source>DeleteRightViewNode</source>
         <translation>右側のタブ/ディレクトリを削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4260"/>
-        <location filename="../src/ui/treebar.cpp" line="4271"/>
+        <location filename="../src/ui/treebar.cpp" line="4930"/>
+        <location filename="../src/app/receiver.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1435"/>
+        <source>UnpinNode</source>
+        <translation>タブのピン留めを外す</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/treebar.cpp" line="4930"/>
+        <location filename="../src/app/receiver.cpp" line="1274"/>
+        <location filename="../src/gadgets/gadgets.cpp" line="1435"/>
+        <source>PinNode</source>
+        <translation>タブをピン留め</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/treebar.cpp" line="4944"/>
+        <location filename="../src/ui/treebar.cpp" line="4955"/>
         <source>DeleteLowerViewNode</source>
         <translation>下側のタブ/ディレクトリを削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4264"/>
-        <location filename="../src/ui/treebar.cpp" line="4274"/>
+        <location filename="../src/ui/treebar.cpp" line="4948"/>
+        <location filename="../src/ui/treebar.cpp" line="4958"/>
         <source>DeleteLeftViewNode</source>
         <translation>左側のタブ/ディレクトリを削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4264"/>
-        <location filename="../src/ui/treebar.cpp" line="4274"/>
+        <location filename="../src/ui/treebar.cpp" line="4948"/>
+        <location filename="../src/ui/treebar.cpp" line="4958"/>
         <source>DeleteUpperViewNode</source>
         <translation>上側のタブ/ディレクトリを削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4267"/>
-        <location filename="../src/ui/treebar.cpp" line="4276"/>
+        <location filename="../src/ui/treebar.cpp" line="4951"/>
+        <location filename="../src/ui/treebar.cpp" line="4960"/>
         <source>DeleteOtherViewNode</source>
         <translation>他のタブ/ディレクトリを削除</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4282"/>
+        <location filename="../src/ui/treebar.cpp" line="4966"/>
         <source>RecentlyClosedViewNode</source>
         <translation>最近閉じたタブ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4251"/>
+        <location filename="../src/ui/treebar.cpp" line="4935"/>
         <source>MakeDirectory</source>
         <translation>新規ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4253"/>
+        <location filename="../src/ui/treebar.cpp" line="4937"/>
         <source>MakeDirectoryWithSelectedNode</source>
         <translation>このタブでディレクトリ作成</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="4255"/>
+        <location filename="../src/ui/treebar.cpp" line="4939"/>
         <source>MakeDirectoryWithSameDomainNode</source>
         <translation>ドメインごとにディレクトリ作成</translation>
     </message>
@@ -4171,8 +4195,8 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>QuickWebEngineView</name>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1237"/>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1243"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1239"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1245"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation>ズーム %1 %</translation>
     </message>
@@ -4262,18 +4286,18 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>描画プロセスが停止しました。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1061"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1063"/>
         <source>This page becomes full screen mode.</source>
         <translation>フルスクリーンモードに移行しました。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1062"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1064"/>
         <source>Press Esc to exit.</source>
         <translation>終了するには Esc キーを押してください。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1440"/>
-        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1485"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1442"/>
+        <location filename="../src/view/webengine/quickwebengineview.cpp" line="1487"/>
         <source>NoAction</source>
         <translation>未定義</translation>
     </message>
@@ -4281,257 +4305,257 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>Receiver</name>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1809"/>
+        <location filename="../src/app/receiversuggest.cpp" line="571"/>
         <source>Input Query.</source>
         <translation>検索</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1810"/>
+        <location filename="../src/app/receiversuggest.cpp" line="572"/>
         <source>Enter a URL.</source>
         <translation>URL を入力</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1811"/>
+        <location filename="../src/app/receiversuggest.cpp" line="573"/>
         <source>Incremental Search</source>
         <translation>ページ内検索</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1835"/>
-        <location filename="../src/app/receiver.cpp" line="2603"/>
-        <location filename="../src/app/receiver.cpp" line="2790"/>
+        <location filename="../src/app/receiver.cpp" line="1267"/>
+        <location filename="../src/app/receiver.cpp" line="1472"/>
+        <location filename="../src/app/receiversuggest.cpp" line="597"/>
         <source>Open addresses</source>
         <translation>アドレスを開く</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2791"/>
+        <location filename="../src/app/receiver.cpp" line="1473"/>
         <source>Load an address here</source>
         <translation>このタブでアドレスを読み込む</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1824"/>
-        <location filename="../src/app/receiver.cpp" line="1838"/>
-        <location filename="../src/app/receiver.cpp" line="2603"/>
-        <location filename="../src/app/receiver.cpp" line="2792"/>
+        <location filename="../src/app/receiver.cpp" line="1267"/>
+        <location filename="../src/app/receiver.cpp" line="1474"/>
+        <location filename="../src/app/receiversuggest.cpp" line="586"/>
+        <location filename="../src/app/receiversuggest.cpp" line="600"/>
         <source>Search the web</source>
         <translation>Web を検索</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2793"/>
+        <location filename="../src/app/receiver.cpp" line="1475"/>
         <source>Download to a file</source>
         <translation>ファイルへダウンロード</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2794"/>
+        <location filename="../src/app/receiver.cpp" line="1476"/>
         <source>Search in the page</source>
         <translation>ページ内を検索</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2795"/>
+        <location filename="../src/app/receiver.cpp" line="1477"/>
         <source>Change a setting</source>
         <translation>設定を変更</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2612"/>
-        <location filename="../src/app/receiver.cpp" line="2796"/>
+        <location filename="../src/app/receiver.cpp" line="1278"/>
+        <location filename="../src/app/receiver.cpp" line="1478"/>
         <source>Reset a setting</source>
         <translation>設定を既定に戻す</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2797"/>
+        <location filename="../src/app/receiver.cpp" line="1479"/>
         <source>Send a key</source>
         <translation>キーを送る</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2798"/>
+        <location filename="../src/app/receiver.cpp" line="1480"/>
         <source>Open a blank page</source>
         <translation>空白のページを開く</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1661"/>
+        <location filename="../src/app/receiversuggest.cpp" line="423"/>
         <source>Commands</source>
         <translation>コマンド</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1662"/>
+        <location filename="../src/app/receiversuggest.cpp" line="424"/>
         <source>Tabs</source>
         <translation>タブ</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1664"/>
+        <location filename="../src/app/receiversuggest.cpp" line="426"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1665"/>
+        <location filename="../src/app/receiversuggest.cpp" line="427"/>
         <source>Web</source>
         <translation>Web</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1663"/>
+        <location filename="../src/app/receiversuggest.cpp" line="425"/>
         <source>Trash</source>
         <translation>ゴミ箱</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1806"/>
-        <location filename="../src/app/receiver.cpp" line="3155"/>
+        <location filename="../src/app/receiver.cpp" line="1837"/>
+        <location filename="../src/app/receiversuggest.cpp" line="568"/>
         <source>All</source>
         <translation>すべて</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2799"/>
+        <location filename="../src/app/receiver.cpp" line="1481"/>
         <source>Read the settings again</source>
         <translation>設定を読み直す</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2810"/>
+        <location filename="../src/app/receiver.cpp" line="1492"/>
         <source>Search %1</source>
         <translation>%1 で検索</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2812"/>
+        <location filename="../src/app/receiver.cpp" line="1494"/>
         <source>Run the bookmarklet</source>
         <translation>ブックマークレットを実行</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2597"/>
+        <location filename="../src/app/receiver.cpp" line="1261"/>
         <source>Switch to the tab</source>
         <translation>タブへ切り替える</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="3016"/>
+        <location filename="../src/app/receiver.cpp" line="1698"/>
         <source>Cannot change this setting.</source>
         <translation>この設定は変更できません。</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1632"/>
+        <location filename="../src/app/receiversuggest.cpp" line="394"/>
         <source>There is no setting &quot;%1&quot;.</source>
         <translation>「%1」という設定はありません。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/receiver.cpp" line="1064"/>
+        <location filename="../src/app/receivertarget.cpp" line="149"/>
         <source>%n tab(s)</source>
         <translation>
             <numerusform>%n 個のタブ</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1625"/>
+        <location filename="../src/app/receiversuggest.cpp" line="387"/>
         <source>No such setting</source>
         <translation>存在しない設定です</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1627"/>
+        <location filename="../src/app/receiversuggest.cpp" line="389"/>
         <source>Not a value it takes</source>
         <translation>設定できない値です</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1633"/>
+        <location filename="../src/app/receiversuggest.cpp" line="395"/>
         <source>&quot;%1&quot; cannot be set to &quot;%2&quot;.</source>
         <translation>「%1」に「%2」は設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1642"/>
+        <location filename="../src/app/receiversuggest.cpp" line="404"/>
         <source>It takes one of: %1</source>
         <translation>設定できる値：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1645"/>
+        <location filename="../src/app/receiversuggest.cpp" line="407"/>
         <source>It takes a whole number.</source>
         <translation>整数を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1646"/>
+        <location filename="../src/app/receiversuggest.cpp" line="408"/>
         <source>It takes a colour as #rrggbb, or nothing.</source>
         <translation>色を #rrggbb の形で指定するか、空にしてください。</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1647"/>
+        <location filename="../src/app/receiversuggest.cpp" line="409"/>
         <source>It is a list: change it on the settings page.</source>
         <translation>一覧の設定です。設定ページで変更してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="1812"/>
+        <location filename="../src/app/receiversuggest.cpp" line="574"/>
         <source>What to do with it</source>
         <translation>これに対するコマンド</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2187"/>
+        <location filename="../src/app/receivertarget.cpp" line="271"/>
         <source>Link</source>
         <translation>リンク</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2188"/>
+        <location filename="../src/app/receivertarget.cpp" line="272"/>
         <source>Image</source>
         <translation>画像</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2189"/>
+        <location filename="../src/app/receivertarget.cpp" line="273"/>
         <source>Video and audio</source>
         <translation>動画・音声</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2190"/>
+        <location filename="../src/app/receivertarget.cpp" line="274"/>
         <source>Selection</source>
         <translation>選択</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2191"/>
+        <location filename="../src/app/receivertarget.cpp" line="275"/>
         <source>Element</source>
         <translation>要素</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2192"/>
+        <location filename="../src/app/receivertarget.cpp" line="276"/>
         <source>Tab</source>
         <translation>タブ</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2193"/>
+        <location filename="../src/app/receivertarget.cpp" line="277"/>
         <source>Text field</source>
         <translation>入力欄</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2598"/>
+        <location filename="../src/app/receiver.cpp" line="1262"/>
         <source>Restore the tab</source>
         <translation>タブを復元</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2599"/>
+        <location filename="../src/app/receiver.cpp" line="1263"/>
         <source>Run</source>
         <translation>実行</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2601"/>
-        <location filename="../src/app/receiver.cpp" line="2610"/>
+        <location filename="../src/app/receiver.cpp" line="1265"/>
+        <location filename="../src/app/receiver.cpp" line="1276"/>
         <source>Change the assignment</source>
         <translation>割り当てを変更</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2601"/>
+        <location filename="../src/app/receiver.cpp" line="1265"/>
         <source>Edit the value</source>
         <translation>値を編集</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2606"/>
+        <location filename="../src/app/receiver.cpp" line="1270"/>
         <source>Close the tab</source>
         <translation>タブを閉じる</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2607"/>
+        <location filename="../src/app/receiver.cpp" line="1271"/>
         <source>Delete for good</source>
         <translation>完全に削除</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2608"/>
+        <location filename="../src/app/receiver.cpp" line="1272"/>
         <source>Copy the address</source>
         <translation>URL をコピー</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2609"/>
+        <location filename="../src/app/receiver.cpp" line="1275"/>
         <source>Copy the words</source>
         <translation>文字列をコピー</translation>
     </message>
     <message>
-        <location filename="../src/app/receiver.cpp" line="2611"/>
+        <location filename="../src/app/receiver.cpp" line="1277"/>
         <source>Open in the settings</source>
         <translation>設定画面で開く</translation>
     </message>
@@ -4552,107 +4576,107 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1867"/>
+        <location filename="../src/core/settingsschema.cpp" line="1921"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1869"/>
+        <location filename="../src/core/settingsschema.cpp" line="1923"/>
         <source>Search settings</source>
         <translation>設定を検索</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1871"/>
+        <location filename="../src/core/settingsschema.cpp" line="1925"/>
         <source>Reset</source>
         <translation>既定値に戻す</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1873"/>
+        <location filename="../src/core/settingsschema.cpp" line="1927"/>
         <source>Back to the default</source>
         <translation>既定値に戻す</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1875"/>
+        <location filename="../src/core/settingsschema.cpp" line="1929"/>
         <source>Browse...</source>
         <translation>参照…</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1879"/>
+        <location filename="../src/core/settingsschema.cpp" line="1933"/>
         <source>System</source>
         <translation>システム</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1881"/>
+        <location filename="../src/core/settingsschema.cpp" line="1935"/>
         <source>Choose...</source>
         <translation>色の選択…</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1883"/>
+        <location filename="../src/core/settingsschema.cpp" line="1937"/>
         <source>Saved</source>
         <translation>保存しました</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1885"/>
+        <location filename="../src/core/settingsschema.cpp" line="1939"/>
         <source>Saved. Takes effect on the next launch.</source>
         <translation>保存しました。次回の起動から反映されます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1887"/>
+        <location filename="../src/core/settingsschema.cpp" line="1941"/>
         <source>Not saved</source>
         <translation>保存できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1889"/>
+        <location filename="../src/core/settingsschema.cpp" line="1943"/>
         <source>restart</source>
         <translation>要再起動</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1894"/>
+        <location filename="../src/core/settingsschema.cpp" line="1948"/>
         <source>Not used while %1.</source>
         <translation>%1の間は使われません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1896"/>
+        <location filename="../src/core/settingsschema.cpp" line="1950"/>
         <source>&apos;%1&apos; is on</source>
         <translation>「%1」がオン</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1898"/>
+        <location filename="../src/core/settingsschema.cpp" line="1952"/>
         <source>&apos;%1&apos; is off</source>
         <translation>「%1」がオフ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1900"/>
+        <location filename="../src/core/settingsschema.cpp" line="1954"/>
         <source>&apos;%1&apos; is not &apos;%2&apos;</source>
         <translation>「%1」が「%2」以外</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1902"/>
+        <location filename="../src/core/settingsschema.cpp" line="1956"/>
         <source> and </source>
         <translation>で、</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1904"/>
+        <location filename="../src/core/settingsschema.cpp" line="1958"/>
         <source>Nothing matches.</source>
         <translation>一致する項目がありません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1906"/>
+        <location filename="../src/core/settingsschema.cpp" line="1960"/>
         <source>Could not load the settings: </source>
         <translation>設定を読み込めませんでした：</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1909"/>
+        <location filename="../src/core/settingsschema.cpp" line="1963"/>
         <source>See the saved passwords</source>
         <translation>保存したパスワードを表示</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1912"/>
+        <location filename="../src/core/settingsschema.cpp" line="1966"/>
         <source>See the site permissions</source>
         <translation>サイトのアクセス許可を表示</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1915"/>
+        <location filename="../src/core/settingsschema.cpp" line="1969"/>
         <source>Changes are saved as they are made. Text is saved when its box is left.</source>
         <translation>変更はその場で保存されます。入力した文字は入力欄から離れたときに保存されます。</translation>
     </message>
@@ -4796,87 +4820,87 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>https://example.com のようなサイトのアドレスを入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1530"/>
+        <location filename="../src/app/settingspage.cpp" line="1534"/>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1531"/>
+        <location filename="../src/app/settingspage.cpp" line="1535"/>
         <source>Location</source>
         <translation>位置情報</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1532"/>
+        <location filename="../src/app/settingspage.cpp" line="1536"/>
         <source>Microphone</source>
         <translation>マイク</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1533"/>
+        <location filename="../src/app/settingspage.cpp" line="1537"/>
         <source>Camera</source>
         <translation>カメラ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1534"/>
+        <location filename="../src/app/settingspage.cpp" line="1538"/>
         <source>Fonts on this device</source>
         <translation>このデバイスのフォント</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1535"/>
+        <location filename="../src/app/settingspage.cpp" line="1539"/>
         <source>Clipboard (read and write)</source>
         <translation>クリップボード（読み書き）</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1536"/>
+        <location filename="../src/app/settingspage.cpp" line="1540"/>
         <source>Mouse lock</source>
         <translation>マウスのロック</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1537"/>
+        <location filename="../src/app/settingspage.cpp" line="1541"/>
         <source>Screen</source>
         <translation>画面</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1538"/>
+        <location filename="../src/app/settingspage.cpp" line="1542"/>
         <source>Screen and audio</source>
         <translation>画面と音声</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1539"/>
+        <location filename="../src/app/settingspage.cpp" line="1543"/>
         <source>Clipboard (read)</source>
         <translation>クリップボード（読み取り）</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1540"/>
+        <location filename="../src/app/settingspage.cpp" line="1544"/>
         <source>Motion and other sensors</source>
         <translation>モーションとその他のセンサー</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1541"/>
+        <location filename="../src/app/settingspage.cpp" line="1545"/>
         <source>Automatic downloads</source>
         <translation>自動ダウンロード</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1542"/>
+        <location filename="../src/app/settingspage.cpp" line="1546"/>
         <source>Files and folders</source>
         <translation>ファイルとフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1543"/>
+        <location filename="../src/app/settingspage.cpp" line="1547"/>
         <source>Autoplay</source>
         <translation>自動再生</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1544"/>
+        <location filename="../src/app/settingspage.cpp" line="1548"/>
         <source>MIDI devices</source>
         <translation>MIDI デバイス</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1545"/>
+        <location filename="../src/app/settingspage.cpp" line="1549"/>
         <source>Window management</source>
         <translation>ウィンドウの管理</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1546"/>
+        <location filename="../src/app/settingspage.cpp" line="1550"/>
         <source>Persistent storage</source>
         <translation>永続ストレージ</translation>
     </message>
@@ -4961,7 +4985,7 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>いま再起動しますか？</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1735"/>
+        <location filename="../src/app/settingspage.cpp" line="1739"/>
         <source>Select a Chrome extension folder</source>
         <translation>Chrome 拡張機能のフォルダを選択</translation>
     </message>
@@ -5059,7 +5083,7 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>同時に読み込んでおくページ数</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="208"/>
+        <location filename="../src/core/settingsschema.cpp" line="217"/>
         <source>Entries kept in the wastebasket</source>
         <translation>ゴミ箱に残す項目数</translation>
     </message>
@@ -5089,409 +5113,409 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>コマンドバーを独立したウィンドウにする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="882"/>
+        <location filename="../src/core/settingsschema.cpp" line="891"/>
         <source>Tab list drawing surface</source>
         <translation>タブ一覧の描画方式</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="883"/>
+        <location filename="../src/core/settingsschema.cpp" line="892"/>
         <source>What the tab list and the access key labels are drawn on; the page is not. While the window is translucent, they are drawn on &apos;Widget&apos; whatever is chosen here.</source>
         <translation>タブ一覧とアクセスキーのラベルを描く面です（ページには関係しません）。ウィンドウを半透明にしている間は、ここでの選択にかかわらず「Widget」で描きます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="231"/>
+        <location filename="../src/core/settingsschema.cpp" line="240"/>
         <source>Close button on a thumbnail</source>
         <translation>サムネイルに閉じるボタンを表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="181"/>
+        <location filename="../src/core/settingsschema.cpp" line="190"/>
         <source>&apos;Freeze&apos; and &apos;Discard&apos; do nothing while a tab is loading, playing sound, or sharing its process.
 An Edge view treats &apos;Discard&apos; as &apos;Freeze&apos;.</source>
         <translation>読み込み中、音声出力中、プロセス共有中のタブには「凍結する」と「破棄する」は効果がありません。
 「破棄する」は Edge のビューでは「凍結する」と同じ動作になります。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="186"/>
+        <location filename="../src/core/settingsschema.cpp" line="195"/>
         <source>&apos;Freeze&apos; and &apos;Discard&apos; do nothing while a tab is loading, playing sound, or sharing its process.</source>
         <translation>読み込み中、音声出力中、プロセス共有中のタブには「凍結する」と「破棄する」は効果がありません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="235"/>
+        <location filename="../src/core/settingsschema.cpp" line="244"/>
         <source>Duplicate button on a thumbnail</source>
         <translation>サムネイルに複製ボタンを表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="239"/>
+        <location filename="../src/core/settingsschema.cpp" line="248"/>
         <source>Animate the tab list</source>
         <translation>タブ一覧をアニメーションさせる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="242"/>
+        <location filename="../src/core/settingsschema.cpp" line="251"/>
         <source>Blur the page behind the tab list</source>
         <translation>タブ一覧の背景のページをぼかす</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="247"/>
+        <location filename="../src/core/settingsschema.cpp" line="256"/>
         <source>Show the frame rate on the tab list</source>
         <translation>タブ一覧にフレームレートを表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="269"/>
+        <location filename="../src/core/settingsschema.cpp" line="278"/>
         <source>Back and forward guess the page when there is no history</source>
         <translation>履歴が無いとき、戻る・進むで前後のページを推測する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="271"/>
+        <location filename="../src/core/settingsschema.cpp" line="280"/>
         <source>From a &apos;previous&apos; or &apos;next&apos; link in the page, or a number in the address. On, the rewind and fast forward buttons are hidden.</source>
         <translation>ページ内の「前へ」「次へ」のリンクや、アドレス中の番号から推測します。オンのときは巻き戻し・早送りのボタンを隠します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="508"/>
+        <location filename="../src/core/settingsschema.cpp" line="517"/>
         <source>Shortcuts on a single key</source>
         <translation>単独キーのショートカット</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="640"/>
+        <location filename="../src/core/settingsschema.cpp" line="649"/>
         <source>Offer to save passwords</source>
         <translation>パスワードの保存を確認する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="600"/>
+        <location filename="../src/core/settingsschema.cpp" line="609"/>
         <source>Tabs shown to extensions</source>
         <translation>拡張機能に見せるタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="601"/>
+        <location filename="../src/core/settingsschema.cpp" line="610"/>
         <source>Which tabs an extension&apos;s tab list, tab events and tab actions cover. Bookmarks and history still cover the whole tree.
 Content scripts still run on every page they match, so this does not hide pages from an extension.</source>
         <translation>拡張機能のタブ一覧・タブイベント・タブ操作が対象にするタブです。ブックマークと履歴は、引き続きツリー全体が対象です。
 コンテンツスクリプトは条件に合うすべてのページで動くので、この設定でページを拡張機能から隠すことはできません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="713"/>
+        <location filename="../src/core/settingsschema.cpp" line="722"/>
         <source>Tracking prevention</source>
         <translation>トラッキング防止</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="719"/>
+        <location filename="../src/core/settingsschema.cpp" line="728"/>
         <source>Microsoft Defender SmartScreen</source>
         <translation>Microsoft Defender SmartScreen</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1005"/>
+        <location filename="../src/core/settingsschema.cpp" line="1014"/>
         <source>What a directory which names the browser (&apos;;useragent firefox&apos; and the like) sends, in the tabs opened after the change. Empty, the built in one; %SYSTEM% and %CHROMIUM% are filled in.</source>
         <translation>そのブラウザを名乗るディレクトリ（「;useragent firefox」など）が送るユーザーエージェントです。変更後に開いたタブから使います。空なら組み込みのものを使います。%SYSTEM% と %CHROMIUM% は自動で埋めます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1062"/>
+        <location filename="../src/core/settingsschema.cpp" line="1071"/>
         <source>Tab bar</source>
         <translation>タブバー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1064"/>
+        <location filename="../src/core/settingsschema.cpp" line="1073"/>
         <source>Tree</source>
         <translation>ツリー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1066"/>
+        <location filename="../src/core/settingsschema.cpp" line="1075"/>
         <source>Loading and limits</source>
         <translation>読み込みと上限</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1069"/>
+        <location filename="../src/core/settingsschema.cpp" line="1078"/>
         <source>Links and new tabs</source>
         <translation>リンクと新しいタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1071"/>
+        <location filename="../src/core/settingsschema.cpp" line="1080"/>
         <source>Keys and typing</source>
         <translation>キーと入力</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1073"/>
+        <location filename="../src/core/settingsschema.cpp" line="1082"/>
         <source>Display</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1075"/>
+        <location filename="../src/core/settingsschema.cpp" line="1084"/>
         <source>Fonts</source>
         <translation>フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1077"/>
+        <location filename="../src/core/settingsschema.cpp" line="1086"/>
         <source>What a page may do</source>
         <translation>ページの動作許可</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1079"/>
+        <location filename="../src/core/settingsschema.cpp" line="1088"/>
         <source>Saving and printing</source>
         <translation>保存と印刷</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1081"/>
+        <location filename="../src/core/settingsschema.cpp" line="1090"/>
         <source>Local view</source>
         <translation>ローカルビュー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1087"/>
+        <location filename="../src/core/settingsschema.cpp" line="1096"/>
         <source>Gestures and single keys</source>
         <translation>ジェスチャと単独キー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1089"/>
+        <location filename="../src/core/settingsschema.cpp" line="1098"/>
         <source>Where files go</source>
         <translation>保存先</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1092"/>
+        <location filename="../src/core/settingsschema.cpp" line="1101"/>
         <source>Requests</source>
         <translation>リクエスト</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1094"/>
+        <location filename="../src/core/settingsschema.cpp" line="1103"/>
         <source>Certificates</source>
         <translation>証明書</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1096"/>
+        <location filename="../src/core/settingsschema.cpp" line="1105"/>
         <source>DNS</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1159"/>
+        <location filename="../src/core/settingsschema.cpp" line="1168"/>
         <source>Directory</source>
         <translation>ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1172"/>
+        <location filename="../src/core/settingsschema.cpp" line="1181"/>
         <source>Downloads</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1180"/>
+        <location filename="../src/core/settingsschema.cpp" line="1189"/>
         <source>Saved passwords</source>
         <translation>保存したパスワード</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1184"/>
+        <location filename="../src/core/settingsschema.cpp" line="1193"/>
         <source>Site permissions</source>
         <translation>サイトのアクセス許可</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1193"/>
+        <location filename="../src/core/settingsschema.cpp" line="1202"/>
         <source>Saving and backups</source>
         <translation>保存とバックアップ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1195"/>
+        <location filename="../src/core/settingsschema.cpp" line="1204"/>
         <source>Rendering and engine</source>
         <translation>描画とエンジン</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1169"/>
+        <location filename="../src/core/settingsschema.cpp" line="1178"/>
         <source>Context menus</source>
         <translation>右クリックメニュー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1200"/>
+        <location filename="../src/core/settingsschema.cpp" line="1209"/>
         <source>Other settings</source>
         <translation>その他の設定</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1224"/>
-        <location filename="../src/core/settingsschema.cpp" line="1413"/>
+        <location filename="../src/core/settingsschema.cpp" line="1233"/>
+        <location filename="../src/core/settingsschema.cpp" line="1422"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1225"/>
+        <location filename="../src/core/settingsschema.cpp" line="1234"/>
         <source>Light</source>
         <translation>ライト</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1226"/>
+        <location filename="../src/core/settingsschema.cpp" line="1235"/>
         <source>Dark</source>
         <translation>ダーク</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1235"/>
+        <location filename="../src/core/settingsschema.cpp" line="1244"/>
         <source>All tabs</source>
         <translation>すべてのタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1236"/>
+        <location filename="../src/core/settingsschema.cpp" line="1245"/>
         <source>Tabs in the current tab&apos;s directory</source>
         <translation>現在のタブと同じディレクトリのタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1237"/>
+        <location filename="../src/core/settingsschema.cpp" line="1246"/>
         <source>Loaded tabs</source>
         <translation>読み込み済みのタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1240"/>
+        <location filename="../src/core/settingsschema.cpp" line="1249"/>
         <source>Flat</source>
         <translation>Flat</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1241"/>
+        <location filename="../src/core/settingsschema.cpp" line="1250"/>
         <source>Glass</source>
         <translation>Glass</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1239"/>
+        <location filename="../src/core/settingsschema.cpp" line="1248"/>
         <source>Plain</source>
         <translation>Plain</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="720"/>
+        <location filename="../src/core/settingsschema.cpp" line="729"/>
         <source>Enabled in Edge.</source>
         <translation>Edge で有効です。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="976"/>
+        <location filename="../src/core/settingsschema.cpp" line="985"/>
         <source>Empty, the system&apos;s own.</source>
         <translation>空ならシステムのフォントを使います。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1243"/>
+        <location filename="../src/core/settingsschema.cpp" line="1252"/>
         <source>Widget</source>
         <translation>Widget</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1244"/>
+        <location filename="../src/core/settingsschema.cpp" line="1253"/>
         <source>OpenGLWidget</source>
         <translation>OpenGLWidget</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1254"/>
-        <location filename="../src/core/settingsschema.cpp" line="1267"/>
+        <location filename="../src/core/settingsschema.cpp" line="1263"/>
+        <location filename="../src/core/settingsschema.cpp" line="1276"/>
         <source>At the right end</source>
         <translation>右端</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1256"/>
-        <location filename="../src/core/settingsschema.cpp" line="1269"/>
+        <location filename="../src/core/settingsschema.cpp" line="1265"/>
+        <location filename="../src/core/settingsschema.cpp" line="1278"/>
         <source>At the left end</source>
         <translation>左端</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1258"/>
-        <location filename="../src/core/settingsschema.cpp" line="1271"/>
+        <location filename="../src/core/settingsschema.cpp" line="1267"/>
+        <location filename="../src/core/settingsschema.cpp" line="1280"/>
         <source>Right of the current tab</source>
         <translation>現在のタブの右</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1260"/>
-        <location filename="../src/core/settingsschema.cpp" line="1273"/>
+        <location filename="../src/core/settingsschema.cpp" line="1269"/>
+        <location filename="../src/core/settingsschema.cpp" line="1282"/>
         <source>Left of the current tab</source>
         <translation>現在のタブの左</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1262"/>
-        <location filename="../src/core/settingsschema.cpp" line="1275"/>
+        <location filename="../src/core/settingsschema.cpp" line="1271"/>
+        <location filename="../src/core/settingsschema.cpp" line="1284"/>
         <source>After the unread tabs to the right of the current one</source>
         <translation>現在のタブの右にある未読タブの後</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1264"/>
-        <location filename="../src/core/settingsschema.cpp" line="1277"/>
+        <location filename="../src/core/settingsschema.cpp" line="1273"/>
+        <location filename="../src/core/settingsschema.cpp" line="1286"/>
         <source>Before the unread tabs to the left of the current one</source>
         <translation>現在のタブの左にある未読タブの前</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1279"/>
+        <location filename="../src/core/settingsschema.cpp" line="1288"/>
         <source>Keep running</source>
         <translation>動作を続ける</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1280"/>
+        <location filename="../src/core/settingsschema.cpp" line="1289"/>
         <source>Freeze</source>
         <translation>凍結する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1281"/>
+        <location filename="../src/core/settingsschema.cpp" line="1290"/>
         <source>Discard</source>
         <translation>破棄する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1284"/>
+        <location filename="../src/core/settingsschema.cpp" line="1293"/>
         <source>Normal</source>
         <translation>現在のディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1286"/>
+        <location filename="../src/core/settingsschema.cpp" line="1295"/>
         <source>Recursive</source>
         <translation>配下すべて（全展開）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1288"/>
+        <location filename="../src/core/settingsschema.cpp" line="1297"/>
         <source>Expandable</source>
         <translation>配下すべて（展開可）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1298"/>
+        <location filename="../src/core/settingsschema.cpp" line="1307"/>
         <source>In a new tab</source>
         <translation>新しいタブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1300"/>
+        <location filename="../src/core/settingsschema.cpp" line="1309"/>
         <source>In a new directory</source>
         <translation>新しいディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1302"/>
+        <location filename="../src/core/settingsschema.cpp" line="1311"/>
         <source>At the top level</source>
         <translation>最上層</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1304"/>
+        <location filename="../src/core/settingsschema.cpp" line="1313"/>
         <source>In a new tab, in the background</source>
         <translation>新しいタブ（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1306"/>
+        <location filename="../src/core/settingsschema.cpp" line="1315"/>
         <source>In a new directory, in the background</source>
         <translation>新しいディレクトリ（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1308"/>
+        <location filename="../src/core/settingsschema.cpp" line="1317"/>
         <source>At the top level, in the background</source>
         <translation>最上層（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1317"/>
+        <location filename="../src/core/settingsschema.cpp" line="1326"/>
         <source>One .mhtml file</source>
         <translation>1 つの .mhtml ファイル</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1319"/>
+        <location filename="../src/core/settingsschema.cpp" line="1328"/>
         <source>.html and a folder of its files</source>
         <translation>.html と参照先のフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1321"/>
+        <location filename="../src/core/settingsschema.cpp" line="1330"/>
         <source>.html only</source>
         <translation>.html だけ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1323"/>
+        <location filename="../src/core/settingsschema.cpp" line="1332"/>
         <source>Both hands</source>
         <translation>両手</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1324"/>
+        <location filename="../src/core/settingsschema.cpp" line="1333"/>
         <source>Left hand</source>
         <translation>左手</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1325"/>
+        <location filename="../src/core/settingsschema.cpp" line="1334"/>
         <source>Right hand</source>
         <translation>右手</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1037"/>
-        <location filename="../src/core/settingsschema.cpp" line="1326"/>
+        <location filename="../src/core/settingsschema.cpp" line="1046"/>
+        <location filename="../src/core/settingsschema.cpp" line="1335"/>
         <source>Custom</source>
         <translation>独自</translation>
     </message>
@@ -5511,509 +5535,519 @@ Content scripts still run on every page they match, so this does not hide pages 
         <translation>ページ自体の背景は変更しません。必要に応じて拡張機能やユーザースタイルを適用してください。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="227"/>
+        <location filename="../src/core/settingsschema.cpp" line="176"/>
+        <source>Keep pinned tabs&apos; pages loaded</source>
+        <translation>ピン留めしたタブのページを解放しない</translation>
+    </message>
+    <message>
+        <location filename="../src/core/settingsschema.cpp" line="177"/>
+        <source>Pinned tabs do not count toward &apos;Pages kept loaded at once&apos; and are not released, frozen or discarded while hidden.</source>
+        <translation>ピン留めしたタブは「同時に読み込んでおくページ数」に含めず、非表示になっても解放・凍結・破棄しません。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/settingsschema.cpp" line="236"/>
         <source>What a paste does when nothing was copied or cut: Copy duplicates the selected nodes, Cut moves them.</source>
         <translation>コピーも切り取りもしていないときの貼り付けの動作です（「コピー」は複製、「切り取り」は移動）。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="914"/>
+        <location filename="../src/core/settingsschema.cpp" line="923"/>
         <source>Run HTTP content in an HTTPS page</source>
         <translation>HTTPS のページで HTTP のコンテンツを実行する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="915"/>
+        <location filename="../src/core/settingsschema.cpp" line="924"/>
         <source>Only the WebEngine views read the settings in this section and the next.</source>
         <translation>この節と次の節の設定は WebEngine のビューだけで有効です。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="919"/>
+        <location filename="../src/core/settingsschema.cpp" line="928"/>
         <source>Let an HTTP page ask for the location</source>
         <translation>HTTP のページにも位置情報の要求を許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="923"/>
+        <location filename="../src/core/settingsschema.cpp" line="932"/>
         <source>Let a local file read other local files</source>
         <translation>ローカルファイルにほかのローカルファイルの読み込みを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="927"/>
+        <location filename="../src/core/settingsschema.cpp" line="936"/>
         <source>Let a local file read from the network</source>
         <translation>ローカルファイルにネットワークからの読み込みを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="931"/>
+        <location filename="../src/core/settingsschema.cpp" line="940"/>
         <source>Let scripts use the clipboard without asking</source>
         <translation>確認なしでクリップボードを使うことをスクリプトに許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="935"/>
+        <location filename="../src/core/settingsschema.cpp" line="944"/>
         <source>Let scripts paste</source>
         <translation>スクリプトによる貼り付けを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="939"/>
+        <location filename="../src/core/settingsschema.cpp" line="948"/>
         <source>Let a page bring its window to the front</source>
         <translation>ページが自分のウィンドウを前面に出せるようにする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="943"/>
+        <location filename="../src/core/settingsschema.cpp" line="952"/>
         <source>Let scripts open windows</source>
         <translation>スクリプトがウィンドウを開くのを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="947"/>
+        <location filename="../src/core/settingsschema.cpp" line="956"/>
         <source>Send the pings of links (&lt;a ping&gt;)</source>
         <translation>リンクの ping（&lt;a ping&gt;）を送信する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="951"/>
+        <location filename="../src/core/settingsschema.cpp" line="960"/>
         <source>WebRTC uses the public network interface only</source>
         <translation>WebRTC で公開ネットワークインターフェースだけを使用する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="955"/>
+        <location filename="../src/core/settingsschema.cpp" line="964"/>
         <source>Look up host names ahead of a click</source>
         <translation>クリックの前にホスト名を解決しておく（DNS プリフェッチ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="959"/>
+        <location filename="../src/core/settingsschema.cpp" line="968"/>
         <source>Draw 2D canvases on the GPU</source>
         <translation>2D キャンバスを GPU で描画する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="963"/>
+        <location filename="../src/core/settingsschema.cpp" line="972"/>
         <source>Show the engine&apos;s own error pages</source>
         <translation>エンジン自身のエラーページを表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="967"/>
+        <location filename="../src/core/settingsschema.cpp" line="976"/>
         <source>Text encoding of a page which names none</source>
         <translation>文字コードの指定がないページに使う文字コード</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="971"/>
+        <location filename="../src/core/settingsschema.cpp" line="980"/>
         <source>Addresses of a scheme the engine does not know</source>
         <translation>エンジンが認識できないスキームのアドレス</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="975"/>
+        <location filename="../src/core/settingsschema.cpp" line="984"/>
         <source>Serif font</source>
         <translation>Serif フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="980"/>
+        <location filename="../src/core/settingsschema.cpp" line="989"/>
         <source>Sans serif font</source>
         <translation>Sans-serif フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="984"/>
+        <location filename="../src/core/settingsschema.cpp" line="993"/>
         <source>Cursive font</source>
         <translation>Cursive フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="988"/>
+        <location filename="../src/core/settingsschema.cpp" line="997"/>
         <source>Fantasy font</source>
         <translation>Fantasy フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="992"/>
+        <location filename="../src/core/settingsschema.cpp" line="1001"/>
         <source>Pictograph font</source>
         <translation>絵文字フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="996"/>
+        <location filename="../src/core/settingsschema.cpp" line="1005"/>
         <source>Minimum logical font size</source>
         <translation>最小論理フォントサイズ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1004"/>
+        <location filename="../src/core/settingsschema.cpp" line="1013"/>
         <source>Edge</source>
         <translation>Edge</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1009"/>
+        <location filename="../src/core/settingsschema.cpp" line="1018"/>
         <source>Firefox</source>
         <translation>Firefox</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1013"/>
+        <location filename="../src/core/settingsschema.cpp" line="1022"/>
         <source>OPR</source>
         <translation>OPR</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1017"/>
+        <location filename="../src/core/settingsschema.cpp" line="1026"/>
         <source>Safari</source>
         <translation>Safari</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1021"/>
+        <location filename="../src/core/settingsschema.cpp" line="1030"/>
         <source>Chrome</source>
         <translation>Chrome</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1025"/>
+        <location filename="../src/core/settingsschema.cpp" line="1034"/>
         <source>Sleipnir</source>
         <translation>Sleipnir</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1029"/>
+        <location filename="../src/core/settingsschema.cpp" line="1038"/>
         <source>Vivaldi</source>
         <translation>Vivaldi</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1033"/>
+        <location filename="../src/core/settingsschema.cpp" line="1042"/>
         <source>Gecko</source>
         <translation>Gecko</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1038"/>
+        <location filename="../src/core/settingsschema.cpp" line="1047"/>
         <source>What &apos;;useragent custom&apos; sends. Empty, the engine&apos;s own.</source>
         <translation>「;useragent custom」で送るユーザーエージェントです。空ならエンジン自身のものを使います。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1045"/>
+        <location filename="../src/core/settingsschema.cpp" line="1054"/>
         <source>Show the minimap&apos;s timings</source>
         <translation>ミニマップに時間の内訳を表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1046"/>
+        <location filename="../src/core/settingsschema.cpp" line="1055"/>
         <source>Over the foot of the minimap: how long the page took to collect the blocks, the round trip to the engine, the reading of the answer and the last paint, with the blocks and the nodes looked at.</source>
         <translation>ミニマップの下端に、ページがブロックを集める時間、エンジンとの往復時間、応答の解析時間、最後の描画時間と、ブロック数・調べたノード数を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1099"/>
+        <location filename="../src/core/settingsschema.cpp" line="1108"/>
         <source>What a page is normally kept from</source>
         <translation>通常はページに許可しないこと</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1101"/>
+        <location filename="../src/core/settingsschema.cpp" line="1110"/>
         <source>Engine switches</source>
         <translation>エンジンの機能の切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1103"/>
+        <location filename="../src/core/settingsschema.cpp" line="1112"/>
         <source>Generic fonts</source>
         <translation>総称フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1105"/>
+        <location filename="../src/core/settingsschema.cpp" line="1114"/>
         <source>User agents</source>
         <translation>ユーザーエージェント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1107"/>
+        <location filename="../src/core/settingsschema.cpp" line="1116"/>
         <source>Diagnostics</source>
         <translation>診断</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1228"/>
+        <location filename="../src/core/settingsschema.cpp" line="1237"/>
         <source>Four</source>
         <translation>4 方向</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1229"/>
+        <location filename="../src/core/settingsschema.cpp" line="1238"/>
         <source>Eight</source>
         <translation>8 方向</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1247"/>
+        <location filename="../src/core/settingsschema.cpp" line="1256"/>
         <source>Never open</source>
         <translation>開かない</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1249"/>
+        <location filename="../src/core/settingsschema.cpp" line="1258"/>
         <source>Open when clicked</source>
         <translation>クリックしたときだけ開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1251"/>
+        <location filename="../src/core/settingsschema.cpp" line="1260"/>
         <source>Always open</source>
         <translation>常に開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1310"/>
+        <location filename="../src/core/settingsschema.cpp" line="1319"/>
         <source>In a new tab, in a new window</source>
         <translation>新しいタブ（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1312"/>
+        <location filename="../src/core/settingsschema.cpp" line="1321"/>
         <source>In a new directory, in a new window</source>
         <translation>新しいディレクトリ（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1314"/>
+        <location filename="../src/core/settingsschema.cpp" line="1323"/>
         <source>At the top level, in a new window</source>
         <translation>最上層（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1329"/>
+        <location filename="../src/core/settingsschema.cpp" line="1338"/>
         <source>Open a menu</source>
         <translation>メニューを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1331"/>
+        <location filename="../src/core/settingsschema.cpp" line="1340"/>
         <source>Click it</source>
         <translation>クリック</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1333"/>
+        <location filename="../src/core/settingsschema.cpp" line="1342"/>
         <source>Focus it</source>
         <translation>フォーカス</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1335"/>
+        <location filename="../src/core/settingsschema.cpp" line="1344"/>
         <source>Hover over it</source>
         <translation>ホバー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1337"/>
+        <location filename="../src/core/settingsschema.cpp" line="1346"/>
         <source>Open in a new tab</source>
         <translation>新しいタブで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1339"/>
+        <location filename="../src/core/settingsschema.cpp" line="1348"/>
         <source>Open in a new directory</source>
         <translation>新しいディレクトリで開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1341"/>
+        <location filename="../src/core/settingsschema.cpp" line="1350"/>
         <source>Open at the top level</source>
         <translation>最上層で開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1343"/>
+        <location filename="../src/core/settingsschema.cpp" line="1352"/>
         <source>Open in a new tab, in the background</source>
         <translation>新しいタブで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1345"/>
+        <location filename="../src/core/settingsschema.cpp" line="1354"/>
         <source>Open in a new directory, in the background</source>
         <translation>新しいディレクトリで開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1347"/>
+        <location filename="../src/core/settingsschema.cpp" line="1356"/>
         <source>Open at the top level, in the background</source>
         <translation>最上層で開く（バックグラウンド）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1349"/>
+        <location filename="../src/core/settingsschema.cpp" line="1358"/>
         <source>Open in a new tab, in a new window</source>
         <translation>新しいタブで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1351"/>
+        <location filename="../src/core/settingsschema.cpp" line="1360"/>
         <source>Open in a new directory, in a new window</source>
         <translation>新しいディレクトリで開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1353"/>
+        <location filename="../src/core/settingsschema.cpp" line="1362"/>
         <source>Open at the top level, in a new window</source>
         <translation>最上層で開く（新しいウィンドウ）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1355"/>
+        <location filename="../src/core/settingsschema.cpp" line="1364"/>
         <source>Open the command bar for it</source>
         <translation>対象のコマンドバーを開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1358"/>
+        <location filename="../src/core/settingsschema.cpp" line="1367"/>
         <source>A number</source>
         <translation>数字</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1360"/>
+        <location filename="../src/core/settingsschema.cpp" line="1369"/>
         <source>Shift and a letter</source>
         <translation>Shift + 文字</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1362"/>
+        <location filename="../src/core/settingsschema.cpp" line="1371"/>
         <source>Ctrl and a letter</source>
         <translation>Ctrl + 文字</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1364"/>
+        <location filename="../src/core/settingsschema.cpp" line="1373"/>
         <source>Alt and a letter</source>
         <translation>Alt + 文字</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1366"/>
+        <location filename="../src/core/settingsschema.cpp" line="1375"/>
         <source>Meta and a letter</source>
         <translation>Meta + 文字</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1369"/>
+        <location filename="../src/core/settingsschema.cpp" line="1378"/>
         <source>Top to bottom</source>
         <translation>上から下</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1371"/>
+        <location filename="../src/core/settingsschema.cpp" line="1380"/>
         <source>Left to right</source>
         <translation>左から右</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1373"/>
+        <location filename="../src/core/settingsschema.cpp" line="1382"/>
         <source>On disk</source>
         <translation>ディスク</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1374"/>
+        <location filename="../src/core/settingsschema.cpp" line="1383"/>
         <source>In memory</source>
         <translation>メモリ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1375"/>
+        <location filename="../src/core/settingsschema.cpp" line="1384"/>
         <source>No cache</source>
         <translation>キャッシュなし</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1378"/>
+        <location filename="../src/core/settingsschema.cpp" line="1387"/>
         <source>Not decided yet (asks at the next download)</source>
         <translation>まだ決めていない（次のダウンロードで尋ねる）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1380"/>
+        <location filename="../src/core/settingsschema.cpp" line="1389"/>
         <source>The folder below</source>
         <translation>下のフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1382"/>
+        <location filename="../src/core/settingsschema.cpp" line="1391"/>
         <source>The system&apos;s Downloads folder</source>
         <translation>システムのダウンロードフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1384"/>
+        <location filename="../src/core/settingsschema.cpp" line="1393"/>
         <source>Ask for each download</source>
         <translation>ダウンロードごとに尋ねる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1387"/>
+        <location filename="../src/core/settingsschema.cpp" line="1396"/>
         <source>Not decided yet (asks at the next error)</source>
         <translation>まだ決めていない（次のエラーで尋ねる）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1389"/>
+        <location filename="../src/core/settingsschema.cpp" line="1398"/>
         <source>Block the page</source>
         <translation>ページを遮断する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1391"/>
+        <location filename="../src/core/settingsschema.cpp" line="1400"/>
         <source>Ignore the error</source>
         <translation>エラーを無視する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1393"/>
+        <location filename="../src/core/settingsschema.cpp" line="1402"/>
         <source>Ask every time</source>
         <translation>毎回尋ねる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1395"/>
+        <location filename="../src/core/settingsschema.cpp" line="1404"/>
         <source>Ask once per host</source>
         <translation>ホストごとに 1 回尋ねる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1397"/>
+        <location filename="../src/core/settingsschema.cpp" line="1406"/>
         <source>Ask once per certificate</source>
         <translation>証明書ごとに 1 回尋ねる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1400"/>
+        <location filename="../src/core/settingsschema.cpp" line="1409"/>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1401"/>
+        <location filename="../src/core/settingsschema.cpp" line="1410"/>
         <source>Basic</source>
         <translation>基本</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1402"/>
+        <location filename="../src/core/settingsschema.cpp" line="1411"/>
         <source>Balanced</source>
         <translation>バランス</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1403"/>
+        <location filename="../src/core/settingsschema.cpp" line="1412"/>
         <source>Strict</source>
         <translation>厳重</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1407"/>
+        <location filename="../src/core/settingsschema.cpp" line="1416"/>
         <source>The system&apos;s resolver</source>
         <translation>システムのリゾルバ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1409"/>
+        <location filename="../src/core/settingsschema.cpp" line="1418"/>
         <source>Secure, falling back to the system</source>
         <translation>セキュア（失敗したらシステム）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1411"/>
+        <location filename="../src/core/settingsschema.cpp" line="1420"/>
         <source>Secure only</source>
         <translation>セキュアだけ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1414"/>
+        <location filename="../src/core/settingsschema.cpp" line="1423"/>
         <source>Software</source>
         <translation>Software</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1415"/>
+        <location filename="../src/core/settingsschema.cpp" line="1424"/>
         <source>OpenGL</source>
         <translation>OpenGL</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1416"/>
+        <location filename="../src/core/settingsschema.cpp" line="1425"/>
         <source>Direct3D 11</source>
         <translation>Direct3D 11</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1417"/>
+        <location filename="../src/core/settingsschema.cpp" line="1426"/>
         <source>Direct3D 12</source>
         <translation>Direct3D 12</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1418"/>
+        <location filename="../src/core/settingsschema.cpp" line="1427"/>
         <source>Vulkan</source>
         <translation>Vulkan</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1419"/>
+        <location filename="../src/core/settingsschema.cpp" line="1428"/>
         <source>Metal</source>
         <translation>Metal</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="407"/>
+        <location filename="../src/core/settingsschema.cpp" line="416"/>
         <source>Reading a canvas back is one of the ways a site fingerprints the machine. Off, pages which use a canvas do not work.</source>
         <translation>キャンバスの読み戻しはフィンガープリントに使われます。オフにするとキャンバスを使うページが動作しなくなります。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="418"/>
+        <location filename="../src/core/settingsschema.cpp" line="427"/>
         <source>Until this is changed, the engine answers based on whether a touch screen was found.</source>
         <translation>この設定を変更するまでは、タッチスクリーンの有無でエンジンが判断します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="290"/>
+        <location filename="../src/core/settingsschema.cpp" line="299"/>
         <source>Programs to open a page with</source>
         <translation>ページを開くプログラム</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="291"/>
+        <location filename="../src/core/settingsschema.cpp" line="300"/>
         <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none.
 For example: Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</source>
         <translation>1 行に 1 つ「名前 = コマンド行」の形で書くと、右クリックメニューの「別のブラウザで開く」に項目が加わります。ページのアドレスは %u の位置に入り、%u が無ければ末尾に付きます。
 例：Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="698"/>
+        <location filename="../src/core/settingsschema.cpp" line="707"/>
         <source>Empty means the languages of this machine followed by English, as &apos;ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7&apos;.</source>
         <translation>空なら、この PC の言語のあとに英語を続けた値になります（&apos;ja-JP,ja;q=0.9,en-US;q=0.8,en;q=0.7&apos; のように）。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="831"/>
+        <location filename="../src/core/settingsschema.cpp" line="840"/>
         <source>Graphics API (WebEngineView)</source>
         <translation>描画 API（WebEngineView）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="842"/>
+        <location filename="../src/core/settingsschema.cpp" line="851"/>
         <source>&apos;Auto&apos;: Metal.
 &apos;OpenGL&apos;: choose this if the screen flickers.
 
@@ -6024,7 +6058,7 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 この OS で動作しない方式を選んだ場合は「自動」として扱います。環境変数 QSG_RHI_BACKEND が設定されていればそちらを優先します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="849"/>
+        <location filename="../src/core/settingsschema.cpp" line="858"/>
         <source>&apos;Auto&apos;: OpenGL.
 
 A choice this OS cannot run is treated as &apos;Auto&apos;. The environment variable QSG_RHI_BACKEND wins when it is set.</source>
@@ -6033,197 +6067,197 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 この OS で動作しない方式を選んだ場合は「自動」として扱います。環境変数 QSG_RHI_BACKEND が設定されていればそちらを優先します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="590"/>
+        <location filename="../src/core/settingsschema.cpp" line="599"/>
         <source>Extension compatibility layer (WebEngineView / Edge)</source>
         <translation>拡張機能の互換レイヤー（WebEngine 系・Edge）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1165"/>
+        <location filename="../src/core/settingsschema.cpp" line="1174"/>
         <source>Keys and mouse</source>
         <translation>キーとマウス</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="467"/>
+        <location filename="../src/core/settingsschema.cpp" line="476"/>
         <source>Every link gets a label of its own, typed one key at a time, instead of blocks of one key each.</source>
         <translation>リンクごとに固有のラベルを付け、1 キーずつ入力します。オフにすると 1 キーのブロックに分割します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="473"/>
+        <location filename="../src/core/settingsschema.cpp" line="482"/>
         <source>Which keys label the links</source>
         <translation>リンクに割り当てるキー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="477"/>
+        <location filename="../src/core/settingsschema.cpp" line="486"/>
         <source>Custom key sequence</source>
         <translation>独自のキー列</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="481"/>
+        <location filename="../src/core/settingsschema.cpp" line="490"/>
         <source>What choosing a link does</source>
         <translation>リンクを選んだときの動作</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="490"/>
+        <location filename="../src/core/settingsschema.cpp" line="499"/>
         <source>How a block of links is chosen</source>
         <translation>リンクのブロックを選ぶ方法</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="495"/>
+        <location filename="../src/core/settingsschema.cpp" line="504"/>
         <source>Order the links are labelled in</source>
         <translation>リンクにラベルを振る順序</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="466"/>
+        <location filename="../src/core/settingsschema.cpp" line="475"/>
         <source>Allow multi-stroke labels</source>
         <translation>複数ストロークのラベルを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="214"/>
+        <location filename="../src/core/settingsschema.cpp" line="223"/>
         <source>Display type</source>
         <translation>表示タイプ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="449"/>
+        <location filename="../src/core/settingsschema.cpp" line="458"/>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="453"/>
+        <location filename="../src/core/settingsschema.cpp" line="462"/>
         <source>Start playing when a file is opened</source>
         <translation>ファイルを開いたら再生を始める</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="262"/>
+        <location filename="../src/core/settingsschema.cpp" line="271"/>
         <source>Where a link opens</source>
         <translation>リンクを開く場所</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="282"/>
+        <location filename="../src/core/settingsschema.cpp" line="291"/>
         <source>Switch to a newly opened tab</source>
         <translation>新しく開いたタブに切り替える</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="522"/>
+        <location filename="../src/core/settingsschema.cpp" line="531"/>
         <source>Super drag</source>
         <translation>スーパードラッグ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="303"/>
+        <location filename="../src/core/settingsschema.cpp" line="312"/>
         <source>Dragging a link out downloads it</source>
         <translation>リンクを外へドラッグするとダウンロードする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="368"/>
+        <location filename="../src/core/settingsschema.cpp" line="377"/>
         <source>Open the inspector beside the page</source>
         <translation>インスペクタをページの横に開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="430"/>
+        <location filename="../src/core/settingsschema.cpp" line="439"/>
         <source>How a page is saved</source>
         <translation>ページの保存形式</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="178"/>
+        <location filename="../src/core/settingsschema.cpp" line="187"/>
         <source>Hidden tabs</source>
         <translation>非表示タブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="394"/>
+        <location filename="../src/core/settingsschema.cpp" line="403"/>
         <source>JavaScript</source>
         <translation>JavaScript</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="354"/>
+        <location filename="../src/core/settingsschema.cpp" line="363"/>
         <source>Load images</source>
         <translation>画像を読み込む</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="397"/>
+        <location filename="../src/core/settingsschema.cpp" line="406"/>
         <source>Local storage</source>
         <translation>ローカルストレージ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="400"/>
+        <location filename="../src/core/settingsschema.cpp" line="409"/>
         <source>Plugins</source>
         <translation>プラグイン</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="363"/>
+        <location filename="../src/core/settingsschema.cpp" line="372"/>
         <source>Show PDFs in the page</source>
         <translation>PDF をページ内に表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="342"/>
+        <location filename="../src/core/settingsschema.cpp" line="351"/>
         <source>Allow a page to go full screen</source>
         <translation>ページの全画面表示を許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="335"/>
+        <location filename="../src/core/settingsschema.cpp" line="344"/>
         <source>Smooth scrolling</source>
         <translation>スムーススクロール</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="309"/>
+        <location filename="../src/core/settingsschema.cpp" line="318"/>
         <source>Arrow keys move between links</source>
         <translation>矢印キーでリンク間を移動する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="403"/>
+        <location filename="../src/core/settingsschema.cpp" line="412"/>
         <source>WebGL</source>
         <translation>WebGL</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="413"/>
+        <location filename="../src/core/settingsschema.cpp" line="422"/>
         <source>Allow a page to capture the screen</source>
         <translation>ページによる画面キャプチャを許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="350"/>
+        <location filename="../src/core/settingsschema.cpp" line="359"/>
         <source>Media needs a click before it plays</source>
         <translation>メディアの再生にクリックを必要とする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="435"/>
+        <location filename="../src/core/settingsschema.cpp" line="444"/>
         <source>Print backgrounds</source>
         <translation>背景も印刷する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="330"/>
+        <location filename="../src/core/settingsschema.cpp" line="339"/>
         <source>Show scroll bars</source>
         <translation>スクロールバーを表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="316"/>
+        <location filename="../src/core/settingsschema.cpp" line="325"/>
         <source>Focus the page when it navigates</source>
         <translation>ページ遷移のときページへフォーカスする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="313"/>
+        <location filename="../src/core/settingsschema.cpp" line="322"/>
         <source>Tab key stops on links</source>
         <translation>Tab キーでリンクにも移動する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="357"/>
+        <location filename="../src/core/settingsschema.cpp" line="366"/>
         <source>Load favicons</source>
         <translation>ファビコンを読み込む</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="360"/>
+        <location filename="../src/core/settingsschema.cpp" line="369"/>
         <source>Load touch icons</source>
         <translation>タッチアイコンを読み込む</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="299"/>
+        <location filename="../src/core/settingsschema.cpp" line="308"/>
         <source>Dropping a link on a page opens it there</source>
         <translation>リンクをページにドロップするとその場で開く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="406"/>
+        <location filename="../src/core/settingsschema.cpp" line="415"/>
         <source>Let a page read back its own canvas</source>
         <translation>ページが自分の canvas を読み返せるようにする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="894"/>
+        <location filename="../src/core/settingsschema.cpp" line="903"/>
         <source>Passed to the rendering engine at startup. Separated by spaces or line breaks, each beginning with &apos;--&apos;.
 Put double quotes around a value which has spaces in it: --switch=&quot;a b&quot;.
 A switch it does not accept can stop it from starting; to recover, edit &apos;data/config.json&apos;.</source>
@@ -6232,354 +6266,354 @@ A switch it does not accept can stop it from starting; to recover, edit &apos;da
 エンジンが受け付けない指定があると起動しなくなることがあります。その場合は data/config.json を直接編集して戻します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="321"/>
+        <location filename="../src/core/settingsschema.cpp" line="330"/>
         <source>One name per line, as the &apos;.bdic&apos; file next to the executable is called without its extension (&apos;en-US&apos;). Empty turns spell checking off.</source>
         <translation>1 行に 1 つ、実行ファイルの隣にある .bdic ファイルの名前から拡張子を除いて書きます（en-US など）。空にするとスペルチェックをしません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="611"/>
+        <location filename="../src/core/settingsschema.cpp" line="620"/>
         <source>The engine ships an extension which only Google&apos;s own sites can use. Off, it is kept, which Google Meet may want for sharing a screen.</source>
         <translation>エンジンには Google のサイトだけが使える拡張機能が同梱されています。オフにするとその拡張機能を残します（Google Meet の画面共有で必要になる場合があります）。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="581"/>
+        <location filename="../src/core/settingsschema.cpp" line="590"/>
         <source>Chrome extensions</source>
         <translation>Chrome 拡張機能</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="338"/>
+        <location filename="../src/core/settingsschema.cpp" line="347"/>
         <source>Darken pages which have no dark theme</source>
         <translation>ダークテーマを持たないページを暗くする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="512"/>
+        <location filename="../src/core/settingsschema.cpp" line="521"/>
         <source>Mouse gestures</source>
         <translation>マウスジェスチャ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="518"/>
+        <location filename="../src/core/settingsschema.cpp" line="527"/>
         <source>Gesture directions</source>
         <translation>ジェスチャの方向</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="278"/>
+        <location filename="../src/core/settingsschema.cpp" line="287"/>
         <source>Keep the previous page in memory</source>
         <translation>直前のページをメモリに残す</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="417"/>
+        <location filename="../src/core/settingsschema.cpp" line="426"/>
         <source>Tell pages this machine has a touch screen</source>
         <translation>タッチ画面があるとページに伝える</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="424"/>
+        <location filename="../src/core/settingsschema.cpp" line="433"/>
         <source>Leave element IDs out of the accessibility tree</source>
         <translation>アクセシビリティツリーに要素 ID を含めない</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="438"/>
+        <location filename="../src/core/settingsschema.cpp" line="447"/>
         <source>Print the page title and address in the margin</source>
         <translation>余白にページのタイトルとアドレスを印刷する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="442"/>
+        <location filename="../src/core/settingsschema.cpp" line="451"/>
         <source>Let the page choose the printed margins</source>
         <translation>印刷の余白をページに決めさせる</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="376"/>
+        <location filename="../src/core/settingsschema.cpp" line="385"/>
         <source>Standard font</source>
         <translation>標準フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="379"/>
+        <location filename="../src/core/settingsschema.cpp" line="388"/>
         <source>Fixed width font</source>
         <translation>等幅フォント</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="382"/>
+        <location filename="../src/core/settingsschema.cpp" line="391"/>
         <source>Default font size</source>
         <translation>既定のフォントサイズ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="385"/>
+        <location filename="../src/core/settingsschema.cpp" line="394"/>
         <source>Default fixed width font size</source>
         <translation>既定の等幅フォントサイズ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="389"/>
+        <location filename="../src/core/settingsschema.cpp" line="398"/>
         <source>Minimum font size</source>
         <translation>最小フォントサイズ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="893"/>
+        <location filename="../src/core/settingsschema.cpp" line="902"/>
         <source>Chromium switches</source>
         <translation>Chromium のスイッチ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="555"/>
+        <location filename="../src/core/settingsschema.cpp" line="564"/>
         <source>Where downloads go</source>
         <translation>ダウンロード先の決め方</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="564"/>
+        <location filename="../src/core/settingsschema.cpp" line="573"/>
         <source>Download folder</source>
         <translation>ダウンロードフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="737"/>
+        <location filename="../src/core/settingsschema.cpp" line="746"/>
         <source>On a certificate error</source>
         <translation>証明書エラー時の動作</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="623"/>
+        <location filename="../src/core/settingsschema.cpp" line="632"/>
         <source>Keep session cookies between launches</source>
         <translation>セッション Cookie を保持する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="697"/>
+        <location filename="../src/core/settingsschema.cpp" line="706"/>
         <source>Accept-Language</source>
         <translation>Accept-Language</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="761"/>
+        <location filename="../src/core/settingsschema.cpp" line="770"/>
         <source>Certificates always allowed</source>
         <translation>常に許可する証明書</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="767"/>
+        <location filename="../src/core/settingsschema.cpp" line="776"/>
         <source>Certificates always blocked</source>
         <translation>常に拒否する証明書</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="672"/>
+        <location filename="../src/core/settingsschema.cpp" line="681"/>
         <source>Where the page cache is kept</source>
         <translation>ページキャッシュの置き場</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="673"/>
+        <location filename="../src/core/settingsschema.cpp" line="682"/>
         <source>A private tab always uses memory.</source>
         <translation>プライベートタブは常にメモリを使います。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="677"/>
+        <location filename="../src/core/settingsschema.cpp" line="686"/>
         <source>Cache size limit (MB)</source>
         <translation>キャッシュの上限（MB）</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="678"/>
+        <location filename="../src/core/settingsschema.cpp" line="687"/>
         <source>Zero lets the engine decide.</source>
         <translation>0 でエンジンに任せます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="630"/>
+        <location filename="../src/core/settingsschema.cpp" line="639"/>
         <source>Remember what a site was allowed</source>
         <translation>サイトへの許可を記憶する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="320"/>
+        <location filename="../src/core/settingsschema.cpp" line="329"/>
         <source>Spell checking dictionaries</source>
         <translation>スペルチェックの辞書</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="666"/>
+        <location filename="../src/core/settingsschema.cpp" line="675"/>
         <source>Let a site send push messages</source>
         <translation>サイトからのプッシュ通知を許可する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="610"/>
+        <location filename="../src/core/settingsschema.cpp" line="619"/>
         <source>Remove the built-in Google Hangouts extension</source>
         <translation>同梱の Google Hangouts 拡張機能を外す</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="686"/>
+        <location filename="../src/core/settingsschema.cpp" line="695"/>
         <source>Requests never made</source>
         <translation>送らないリクエスト</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="704"/>
+        <location filename="../src/core/settingsschema.cpp" line="713"/>
         <source>Ask not to be tracked</source>
         <translation>追跡しないよう求める</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="775"/>
+        <location filename="../src/core/settingsschema.cpp" line="784"/>
         <source>DNS over HTTPS</source>
         <translation>DNS over HTTPS</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="781"/>
+        <location filename="../src/core/settingsschema.cpp" line="790"/>
         <source>DNS over HTTPS servers</source>
         <translation>DNS over HTTPS のサーバ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="782"/>
+        <location filename="../src/core/settingsschema.cpp" line="791"/>
         <source>One URI template per line, for example &apos;https://dns.google/dns-query{?dns}&apos;.</source>
         <translation>1 行に 1 つ、URI テンプレートを書きます（例：https://dns.google/dns-query{?dns}）。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="565"/>
+        <location filename="../src/core/settingsschema.cpp" line="574"/>
         <source>Replaced by the folder a file was last saved to.</source>
         <translation>ファイルを最後に保存したフォルダに置き換わります。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="570"/>
+        <location filename="../src/core/settingsschema.cpp" line="579"/>
         <source>Folder a file picker opens in</source>
         <translation>ファイル選択ダイアログを開くフォルダ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="571"/>
+        <location filename="../src/core/settingsschema.cpp" line="580"/>
         <source>Replaced by the folder a file was last chosen from.</source>
         <translation>ファイルを最後に選んだフォルダに置き換わります。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="687"/>
+        <location filename="../src/core/settingsschema.cpp" line="696"/>
         <source>One wildcard per line, matched against the whole address (&apos;*doubleclick.net*&apos;). A line starting with &apos;#&apos; is ignored. A page itself is never blocked, only what it loads.</source>
         <translation>1 行に 1 つ、アドレス全体と照合するワイルドカードを書きます（*doubleclick.net* など）。「#」で始まる行は無視します。ページそのものは遮断せず、ページが読み込むものだけを遮断します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="749"/>
+        <location filename="../src/core/settingsschema.cpp" line="758"/>
         <source>Hosts whose certificate errors are accepted</source>
         <translation>証明書のエラーを許可するホスト</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="755"/>
+        <location filename="../src/core/settingsschema.cpp" line="764"/>
         <source>Hosts whose certificate errors are refused</source>
         <translation>証明書のエラーを拒否するホスト</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="796"/>
+        <location filename="../src/core/settingsschema.cpp" line="805"/>
         <source>Save while running</source>
         <translation>起動中も定期的に保存する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="867"/>
+        <location filename="../src/core/settingsschema.cpp" line="876"/>
         <source>Draw the main window with the graphics API too</source>
         <translation>メインウィンドウも描画 API で描く</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="868"/>
+        <location filename="../src/core/settingsschema.cpp" line="877"/>
         <source>For using Edge and WebEngineView tabs side by side: keeps the main window from flickering once the first time a WebEngineView tab is switched to.
 While on, tools which take GPU-drawn windows for games (such as the GeForce Experience overlay) may react to this application. Not needed when the graphics API is &apos;Software&apos;.</source>
         <translation>Edge と WebEngineView のタブを併用するときのための設定です。最初に WebEngineView のタブに切り替えたときにメインウィンドウが一度ちらつくのを防ぎます。
 オンの場合、GPU 描画のウィンドウをゲームとみなすツール（GeForce Experience のオーバーレイなど）がこのアプリに反応することがあります。描画 API が「Software」のときは不要です。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="802"/>
+        <location filename="../src/core/settingsschema.cpp" line="811"/>
         <source>Save every (ms)</source>
         <translation>保存の間隔 (ms)</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="196"/>
+        <location filename="../src/core/settingsschema.cpp" line="205"/>
         <source>Load tabs ahead in the background</source>
         <translation>タブをバックグラウンドで先読みする</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="197"/>
+        <location filename="../src/core/settingsschema.cpp" line="206"/>
         <source>Only tabs whose directory setting &apos;Auto load&apos; is on.</source>
         <translation>ディレクトリ設定の「オートロード」がオンのタブだけを読み込みます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="204"/>
+        <location filename="../src/core/settingsschema.cpp" line="213"/>
         <source>Load one tab every (ms)</source>
         <translation>1 枚を先読みする間隔 (ms)</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="369"/>
+        <location filename="../src/core/settingsschema.cpp" line="378"/>
         <source>Takes effect the next time the inspector is opened.</source>
         <translation>インスペクタを次に開くときから反映されます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="582"/>
+        <location filename="../src/core/settingsschema.cpp" line="591"/>
         <source>One unpacked extension per line: the folder its &apos;manifest.json&apos; sits in. A line starting with &apos;#&apos; is ignored. Manifest version 3 only.
 Not in private profiles. Reload open pages after a change.</source>
         <translation>展開済みの拡張機能を 1 行に 1 つ、manifest.json があるフォルダのパスで入力します。「#」で始まる行は無視します。Manifest V3 のみに対応します。
 プライベートプロファイルでは使えません。変更したら、開いているページを再読み込みしてください。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="591"/>
+        <location filename="../src/core/settingsschema.cpp" line="600"/>
         <source>WebEngine views leave out parts of the extension platform. On, each extension is loaded as a copy with a script added that fills them in; the folder you registered is not changed.
 An extension the layer cannot help is loaded as it is, and its row says why.</source>
         <translation>WebEngine 系のビューには拡張機能向けの機能が一部欠けています。オンにすると、欠けた機能を補うスクリプトを加えた拡張機能のコピーを読み込みます。登録したフォルダは変更されません。
 機能を補えない拡張機能はそのまま読み込み、一覧にその理由を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="624"/>
+        <location filename="../src/core/settingsschema.cpp" line="633"/>
         <source>Cookies meant to last only until the browser closes, such as a login, are kept too.</source>
         <translation>本来はブラウザを閉じるまでしか残らない Cookie（ログイン状態など）も保存します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="642"/>
+        <location filename="../src/core/settingsschema.cpp" line="651"/>
         <source>An Edge view fills it in the next time. In a WebEngine view (Quick too), click the field and choose the account.</source>
         <translation>Edge のビューは次回からパスワードを自動で入力します。WebEngine のビュー（Quick も同様）では、入力欄をクリックしてアカウントを選ぶと入力されます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="646"/>
+        <location filename="../src/core/settingsschema.cpp" line="655"/>
         <source>An Edge view fills it in the next time. In a WebEngine view, click the field and choose the account.
 Quick views do not save passwords.</source>
         <translation>Edge のビューは次回からパスワードを自動で入力します。WebEngine のビューでは、入力欄をクリックしてアカウントを選ぶと入力されます。
 Quick のビューはパスワードを保存しません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="651"/>
+        <location filename="../src/core/settingsschema.cpp" line="660"/>
         <source>An Edge view fills it in the next time. Other views do not save passwords.</source>
         <translation>Edge のビューは次回からパスワードを自動で入力します。ほかのビューはパスワードを保存しません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="655"/>
+        <location filename="../src/core/settingsschema.cpp" line="664"/>
         <source>Click the field and choose the account to fill it in.</source>
         <translation>入力欄をクリックしてアカウントを選ぶとパスワードが入力されます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="658"/>
+        <location filename="../src/core/settingsschema.cpp" line="667"/>
         <source>Click the field and choose the account to fill it in.
 Quick views do not save passwords.</source>
         <translation>入力欄をクリックしてアカウントを選ぶとパスワードが入力されます。
 Quick のビューはパスワードを保存しません。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="705"/>
+        <location filename="../src/core/settingsschema.cpp" line="714"/>
         <source>Adds the &apos;DNT&apos; and &apos;Sec-GPC&apos; headers.</source>
         <translation>DNT ヘッダと Sec-GPC ヘッダを付けます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="714"/>
+        <location filename="../src/core/settingsschema.cpp" line="723"/>
         <source>Enabled in Edge. Strict may break parts of some sites.</source>
         <translation>Edge で有効です。「厳重」では一部のサイトが正しく動かないことがあります。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="750"/>
-        <location filename="../src/core/settingsschema.cpp" line="756"/>
+        <location filename="../src/core/settingsschema.cpp" line="759"/>
+        <location filename="../src/core/settingsschema.cpp" line="765"/>
         <source>One per line. Answering its question adds a line.</source>
         <translation>1 行に 1 つです。確認に答えると行が追加されます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="762"/>
-        <location filename="../src/core/settingsschema.cpp" line="768"/>
+        <location filename="../src/core/settingsschema.cpp" line="771"/>
+        <location filename="../src/core/settingsschema.cpp" line="777"/>
         <source>One host:SHA-256 identity per line. Remove one to ask again.</source>
         <translation>1 行に 1 つ、host:SHA-256 の形の識別子です。再確認するには行を削除してください。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="776"/>
+        <location filename="../src/core/settingsschema.cpp" line="785"/>
         <source>The two secure modes use the servers below.</source>
         <translation>セキュアな 2 つの方式は下のサーバを使います。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="797"/>
+        <location filename="../src/core/settingsschema.cpp" line="806"/>
         <source>Everything is saved on quitting either way.</source>
         <translation>終了時はこの設定にかかわらずすべて保存します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="806"/>
+        <location filename="../src/core/settingsschema.cpp" line="815"/>
         <source>Backups kept</source>
         <translation>残すバックアップの世代数</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="807"/>
+        <location filename="../src/core/settingsschema.cpp" line="816"/>
         <source>Made at each launch, next to the saved files in the data folder. Older copies than this many are deleted.</source>
         <translation>起動するたびに、データフォルダ内の保存したファイルの隣に作ります。この数を超えた古いものは削除します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="833"/>
+        <location filename="../src/core/settingsschema.cpp" line="842"/>
         <source>&apos;OpenGL&apos;: keeps the translucent window after a WebEngineView tab opens.
 &apos;Auto&apos;: Direct3D 11. Choose this if the screen stays blank or is slow with OpenGL.
 
@@ -6590,97 +6624,97 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 この OS で動作しない方式を選んだ場合は「自動」として扱います。環境変数 QSG_RHI_BACKEND が設定されていればそちらを優先します。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1149"/>
+        <location filename="../src/core/settingsschema.cpp" line="1158"/>
         <source>Appearance</source>
         <translation>外観</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1151"/>
+        <location filename="../src/core/settingsschema.cpp" line="1160"/>
         <source>Tabs</source>
         <translation>タブ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1153"/>
+        <location filename="../src/core/settingsschema.cpp" line="1162"/>
         <source>Tab list</source>
         <translation>タブ一覧</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1155"/>
+        <location filename="../src/core/settingsschema.cpp" line="1164"/>
         <source>Pages</source>
         <translation>ページ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1162"/>
+        <location filename="../src/core/settingsschema.cpp" line="1171"/>
         <source>Access keys</source>
         <translation>アクセスキー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1174"/>
+        <location filename="../src/core/settingsschema.cpp" line="1183"/>
         <source>Extensions</source>
         <translation>拡張機能</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1176"/>
+        <location filename="../src/core/settingsschema.cpp" line="1185"/>
         <source>Site data</source>
         <translation>サイトのデータ</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1189"/>
+        <location filename="../src/core/settingsschema.cpp" line="1198"/>
         <source>Network</source>
         <translation>ネットワーク</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1187"/>
+        <location filename="../src/core/settingsschema.cpp" line="1196"/>
         <source>Profiles</source>
         <translation>プロファイル</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1231"/>
+        <location filename="../src/core/settingsschema.cpp" line="1240"/>
         <source>Google</source>
         <translation>Google</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1232"/>
+        <location filename="../src/core/settingsschema.cpp" line="1241"/>
         <source>Bing</source>
         <translation>Bing</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1233"/>
+        <location filename="../src/core/settingsschema.cpp" line="1242"/>
         <source>DuckDuckGo</source>
         <translation>DuckDuckGo</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="726"/>
+        <location filename="../src/core/settingsschema.cpp" line="735"/>
         <source>Search suggestions while typing</source>
         <translation>入力中に検索の候補を表示する</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="727"/>
+        <location filename="../src/core/settingsschema.cpp" line="736"/>
         <source>What is typed is sent to the service below.</source>
         <translation>入力した内容は下で選んだサービスへ送られます。</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="731"/>
+        <location filename="../src/core/settingsschema.cpp" line="740"/>
         <source>Service for search suggestions</source>
         <translation>検索の候補を取得するサービス</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="226"/>
+        <location filename="../src/core/settingsschema.cpp" line="235"/>
         <source>Pasting selected nodes</source>
         <translation>選択したノードの貼り付け</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1291"/>
+        <location filename="../src/core/settingsschema.cpp" line="1300"/>
         <source>Do nothing</source>
         <translation>何もしない</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1293"/>
+        <location filename="../src/core/settingsschema.cpp" line="1302"/>
         <source>Copy</source>
         <translation>コピー</translation>
     </message>
     <message>
-        <location filename="../src/core/settingsschema.cpp" line="1295"/>
+        <location filename="../src/core/settingsschema.cpp" line="1304"/>
         <source>Cut</source>
         <translation>切り取り</translation>
     </message>
@@ -6844,79 +6878,79 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
         <translation>新規ウィンドウ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1252"/>
-        <location filename="../src/app/settingspage.cpp" line="1502"/>
+        <location filename="../src/app/settingspage.cpp" line="1256"/>
+        <location filename="../src/app/settingspage.cpp" line="1506"/>
         <source>New tab</source>
         <translation>新しいタブ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1254"/>
+        <location filename="../src/app/settingspage.cpp" line="1258"/>
         <source>Search or type a web address</source>
         <translation>検索または Web アドレスを入力</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1280"/>
+        <location filename="../src/app/settingspage.cpp" line="1284"/>
         <source>Recent tabs</source>
         <translation>最近見たタブ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1282"/>
+        <location filename="../src/app/settingspage.cpp" line="1286"/>
         <source>Tabs found</source>
         <translation>見つかったタブ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1284"/>
+        <location filename="../src/app/settingspage.cpp" line="1288"/>
         <source>Move to trash</source>
         <translation>ゴミ箱へ</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1286"/>
+        <location filename="../src/app/settingspage.cpp" line="1290"/>
         <source>Show more</source>
         <translation>もっと見る</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1288"/>
+        <location filename="../src/app/settingspage.cpp" line="1292"/>
         <source>In the trash</source>
         <translation>ゴミ箱</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1290"/>
+        <location filename="../src/app/settingspage.cpp" line="1294"/>
         <source>Restore</source>
         <translation>復元</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1292"/>
-        <location filename="../src/app/settingspage.cpp" line="1383"/>
+        <location filename="../src/app/settingspage.cpp" line="1296"/>
+        <location filename="../src/app/settingspage.cpp" line="1387"/>
         <source>Tab history</source>
         <translation>タブ履歴</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1294"/>
+        <location filename="../src/app/settingspage.cpp" line="1298"/>
         <source>Today</source>
         <translation>今日</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1296"/>
+        <location filename="../src/app/settingspage.cpp" line="1300"/>
         <source>Yesterday</source>
         <translation>昨日</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1298"/>
+        <location filename="../src/app/settingspage.cpp" line="1302"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1300"/>
+        <location filename="../src/app/settingspage.cpp" line="1304"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1302"/>
+        <location filename="../src/app/settingspage.cpp" line="1306"/>
         <source>Back</source>
         <translation>戻る</translation>
     </message>
     <message>
-        <location filename="../src/app/settingspage.cpp" line="1304"/>
+        <location filename="../src/app/settingspage.cpp" line="1308"/>
         <source>Click to restore</source>
         <translation>クリックで復元</translation>
     </message>
@@ -6924,12 +6958,12 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../src/ui/theme.cpp" line="799"/>
+        <location filename="../src/ui/theme.cpp" line="831"/>
         <source>Directory</source>
         <translation>ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/ui/theme.cpp" line="800"/>
+        <location filename="../src/ui/theme.cpp" line="832"/>
         <source>No image</source>
         <translation>画像はありません</translation>
     </message>
@@ -6953,17 +6987,17 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
         <translation>さらに表示</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="488"/>
+        <location filename="../src/ui/toolbar.cpp" line="522"/>
         <source>Address Bar</source>
         <translation>アドレスバー</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="493"/>
+        <location filename="../src/ui/toolbar.cpp" line="527"/>
         <source>Extensions</source>
         <translation>拡張機能</translation>
     </message>
     <message>
-        <location filename="../src/ui/toolbar.cpp" line="495"/>
+        <location filename="../src/ui/toolbar.cpp" line="529"/>
         <source>Downloads</source>
         <translation>ダウンロード</translation>
     </message>
@@ -6971,278 +7005,276 @@ A choice this OS cannot run is treated as &apos;Auto&apos;. The environment vari
 <context>
     <name>TreeBank</name>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="1590"/>
-        <location filename="../src/ui/treebank.cpp" line="1610"/>
+        <location filename="../src/ui/treebank.cpp" line="1635"/>
         <source>Restored from a backup file</source>
         <translation>過去のデータを復元しました</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="470"/>
+        <location filename="../src/ui/treebank.cpp" line="501"/>
         <source>Cannot change to an empty title or use the following characters.</source>
         <translation>空のノード名は指定できません。また、以下の文字は使用できません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="1591"/>
-        <location filename="../src/ui/treebank.cpp" line="1611"/>
+        <location filename="../src/ui/treebank.cpp" line="1636"/>
         <source>Because of a failure to read the latest file, it was restored from a backup file.</source>
         <translation>最新のデータの読み込みに失敗したため、過去のデータから復元しました。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="441"/>
+        <location filename="../src/ui/treebank.cpp" line="472"/>
         <source>Input new node name.</source>
         <translation>新しいノード名を入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="442"/>
+        <location filename="../src/ui/treebank.cpp" line="473"/>
         <source>Node name:</source>
         <translation>ノード名：</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="466"/>
+        <location filename="../src/ui/treebank.cpp" line="497"/>
         <source>Invalid node name.</source>
         <translation>無効なノード名。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="485"/>
+        <location filename="../src/ui/treebank.cpp" line="516"/>
         <source>Invalid directory name.</source>
         <translation>無効なディレクトリ名</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="486"/>
+        <location filename="../src/ui/treebank.cpp" line="517"/>
         <source>A directory name cannot contain &apos;;&apos;. What comes after it is this directory&apos;s settings, which are edited in the DirectorySettings menu.</source>
         <translation>ディレクトリ名に「;」は使えません。「;」の後ろはこのディレクトリの設定になります。設定は「ディレクトリの設定」メニューで編集します。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2037"/>
+        <location filename="../src/ui/treebank.cpp" line="2086"/>
         <source>Delete %1 closed tabs from the wastebasket for good?
 This cannot be undone.</source>
         <translation>閉じたタブ %1 件をゴミ箱から完全に削除しますか？
 この操作は取り消せません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2457"/>
+        <location filename="../src/ui/treebank.cpp" line="2506"/>
         <source>Moved %1 nodes to the trash.</source>
         <translation>%1 個のノードをゴミ箱に移動しました</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2459"/>
+        <location filename="../src/ui/treebank.cpp" line="2508"/>
         <source>They can be restored from the trash.</source>
         <translation>ゴミ箱から復元できます。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="2460"/>
+        <location filename="../src/ui/treebank.cpp" line="2509"/>
         <source>The trash keeps a limited number of items, so the oldest of these are gone.</source>
         <translation>ゴミ箱に残す項目数を超えたため、移動したノードのうち古いものは復元できません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3273"/>
+        <location filename="../src/ui/treebank.cpp" line="3372"/>
         <source>Display</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3394"/>
-        <location filename="../src/ui/treebank.cpp" line="3429"/>
+        <location filename="../src/ui/treebank.cpp" line="3499"/>
+        <location filename="../src/ui/treebank.cpp" line="3534"/>
         <source>Tabs</source>
         <translation>タブ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3398"/>
+        <location filename="../src/ui/treebank.cpp" line="3503"/>
         <source>Search Tabs</source>
         <translation>タブを検索</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3406"/>
+        <location filename="../src/ui/treebank.cpp" line="3511"/>
         <source>Zoom</source>
         <translation>ズーム</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3428"/>
+        <location filename="../src/ui/treebank.cpp" line="3533"/>
         <source>All Menus</source>
         <translation>すべてのメニュー</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3434"/>
+        <location filename="../src/ui/treebank.cpp" line="3539"/>
         <source>Edit</source>
         <translation>編集</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3419"/>
+        <location filename="../src/ui/treebank.cpp" line="3524"/>
         <source>Tools</source>
         <translation>ツール</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4034"/>
+        <location filename="../src/ui/treebank.cpp" line="4139"/>
         <source>Clear cookies.</source>
         <translation>Cookie を消去します。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4035"/>
+        <location filename="../src/ui/treebank.cpp" line="4140"/>
         <source>Every cookie of every network space is deleted.
 Anything a site kept you signed in with goes with them.</source>
         <translation>すべてのネットワーク空間の Cookie を削除します。
 サイトがログイン状態を保つために置いたものも一緒に消えます。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4065"/>
+        <location filename="../src/ui/treebank.cpp" line="4170"/>
         <source>Clear saved passwords.</source>
         <translation>保存したパスワードを消去します。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3251"/>
+        <location filename="../src/ui/treebank.cpp" line="3350"/>
         <source>TabList</source>
         <translation>タブ一覧</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3284"/>
+        <location filename="../src/ui/treebank.cpp" line="3383"/>
         <source>Window</source>
         <translation>ウィンドウ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3303"/>
         <location filename="../src/ui/treebank.cpp" line="3405"/>
-        <location filename="../src/ui/treebank.cpp" line="3432"/>
+        <location filename="../src/ui/treebank.cpp" line="3510"/>
+        <location filename="../src/ui/treebank.cpp" line="3537"/>
         <source>Page</source>
         <translation>ページ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3326"/>
+        <location filename="../src/ui/treebank.cpp" line="3431"/>
         <source>Application</source>
         <translation>アプリケーション</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="3438"/>
+        <location filename="../src/ui/treebank.cpp" line="3543"/>
         <source>More Tools</source>
         <translation>その他のツール</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="4066"/>
+        <location filename="../src/ui/treebank.cpp" line="4171"/>
         <source>Every saved password is deleted.</source>
         <translation>保存したパスワードをすべて削除します。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="685"/>
+        <location filename="../src/ui/treebank.cpp" line="716"/>
         <source>WebEngineView site data</source>
         <translation>WebEngineView のサイトのデータ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="686"/>
+        <location filename="../src/ui/treebank.cpp" line="717"/>
         <source>WebEngineView cache</source>
         <translation>WebEngineView のキャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="687"/>
+        <location filename="../src/ui/treebank.cpp" line="718"/>
         <source>QuickWebEngineView site data</source>
         <translation>QuickWebEngineView のサイトのデータ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="688"/>
+        <location filename="../src/ui/treebank.cpp" line="719"/>
         <source>QuickWebEngineView cache</source>
         <translation>QuickWebEngineView のキャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="689"/>
+        <location filename="../src/ui/treebank.cpp" line="720"/>
         <source>EdgeWebView site data</source>
         <translation>EdgeWebView のサイトのデータ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="690"/>
+        <location filename="../src/ui/treebank.cpp" line="721"/>
         <source>Extension settings</source>
         <translation>拡張機能の設定</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="722"/>
+        <location filename="../src/ui/treebank.cpp" line="753"/>
         <source>Some data was not moved.</source>
         <translation>一部のデータを移せませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="723"/>
+        <location filename="../src/ui/treebank.cpp" line="754"/>
         <source>The directory was renamed to &quot;%1&quot;, but the following could not be moved to the new name and was left where it was. Under the new name, it starts empty.</source>
         <translation>ディレクトリの名前を「%1」に変えましたが、次のデータは新しい名前へ移せず、元の場所に残っています。新しい名前では空の状態から始まります。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="795"/>
-        <location filename="../src/ui/treebank.cpp" line="943"/>
+        <location filename="../src/ui/treebank.cpp" line="826"/>
+        <location filename="../src/ui/treebank.cpp" line="974"/>
         <source>Another directory is still being renamed.</source>
         <translation>別のディレクトリの名前の変更がまだ終わっていません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="798"/>
-        <location filename="../src/ui/treebank.cpp" line="945"/>
+        <location filename="../src/ui/treebank.cpp" line="829"/>
+        <location filename="../src/ui/treebank.cpp" line="976"/>
         <source>A download is in progress. Rename this directory after it has finished.</source>
         <translation>ダウンロード中です。ダウンロードが終わってからこのディレクトリの名前を変えてください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="800"/>
+        <location filename="../src/ui/treebank.cpp" line="831"/>
         <source>Another directory (or one in the trash) is the same network space &quot;%1&quot;. Renaming this one would leave the other without its data.</source>
         <translation>ほかのディレクトリ（ゴミ箱の中のものを含む）も同じネットワーク空間「%1」です。このディレクトリの名前を変えると、もう一方のデータが無くなります。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="808"/>
+        <location filename="../src/ui/treebank.cpp" line="839"/>
         <source>Data of a network space named &quot;%1&quot; is already on disk. Choose another name.</source>
         <translation>「%1」という名前のネットワーク空間のデータがすでにディスクにあります。別の名前を選んでください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="814"/>
-        <location filename="../src/ui/treebank.cpp" line="949"/>
+        <location filename="../src/ui/treebank.cpp" line="845"/>
+        <location filename="../src/ui/treebank.cpp" line="980"/>
         <location filename="../src/app/directorypage.cpp" line="1008"/>
         <source>Cannot rename this directory.</source>
         <translation>このディレクトリの名前を変えられません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="831"/>
+        <location filename="../src/ui/treebank.cpp" line="862"/>
         <source>Moving the data of &quot;%1&quot; to &quot;%2&quot;...</source>
         <translation>「%1」のデータを「%2」へ移しています…</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="720"/>
-        <location filename="../src/ui/treebank.cpp" line="742"/>
+        <location filename="../src/ui/treebank.cpp" line="751"/>
+        <location filename="../src/ui/treebank.cpp" line="773"/>
         <source>Password data: %1</source>
         <translation>パスワード関連のデータ：%1 件</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="574"/>
-        <location filename="../src/ui/treebank.cpp" line="813"/>
+        <location filename="../src/ui/treebank.cpp" line="605"/>
+        <location filename="../src/ui/treebank.cpp" line="844"/>
         <source>Cannot change this directory.</source>
         <translation>このディレクトリを変更できません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="575"/>
-        <location filename="../src/ui/treebank.cpp" line="805"/>
+        <location filename="../src/ui/treebank.cpp" line="606"/>
+        <location filename="../src/ui/treebank.cpp" line="836"/>
         <source>The data of the network space &quot;%1&quot; is still being closed. Wait a moment and try again.</source>
         <translation>ネットワーク空間「%1」のデータを閉じる処理がまだ終わっていません。少し待ってからやり直してください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="797"/>
+        <location filename="../src/ui/treebank.cpp" line="828"/>
         <source>A download is in progress. Change this directory after it has finished.</source>
         <translation>ダウンロード中です。ダウンロードが終わってからこのディレクトリを変更してください。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="830"/>
+        <location filename="../src/ui/treebank.cpp" line="861"/>
         <source>Closing the data of &quot;%1&quot;...</source>
         <translation>「%1」のデータを閉じています…</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="737"/>
+        <location filename="../src/ui/treebank.cpp" line="768"/>
         <source>WebEngineView and QuickWebEngineView site data (sign-ins included): it cannot be carried over.</source>
         <translation>WebEngineView と QuickWebEngineView のサイトのデータ（ログインを含む）：引き継げません。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="740"/>
+        <location filename="../src/ui/treebank.cpp" line="771"/>
         <source>EdgeWebView cookies: they could not be copied.</source>
         <translation>EdgeWebView の Cookie：コピーできませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="745"/>
+        <location filename="../src/ui/treebank.cpp" line="776"/>
         <source>Some data was not carried over.</source>
         <translation>一部のデータを引き継げませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="746"/>
+        <location filename="../src/ui/treebank.cpp" line="777"/>
         <source>&quot;%1&quot; was joined to &quot;%2&quot;, but the following of &quot;%1&quot; was not carried over. It is kept where it was.</source>
         <translation>「%1」を「%2」に併合しましたが、「%1」の次のデータは引き継げませんでした。元の場所に残してあります。</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebank.cpp" line="956"/>
+        <location filename="../src/ui/treebank.cpp" line="987"/>
         <source>Joining &quot;%1&quot; to &quot;%2&quot;...</source>
         <translation>「%1」を「%2」に併合しています…</translation>
     </message>
@@ -7250,37 +7282,37 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>TreeBar</name>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="785"/>
+        <location filename="../src/ui/treebar.cpp" line="787"/>
         <source>TreeBar</source>
         <translation>タブバー</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1143"/>
+        <location filename="../src/ui/treebar.cpp" line="1145"/>
         <source>TreeBarSettings</source>
         <translation>タブバーの設定</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1153"/>
+        <location filename="../src/ui/treebar.cpp" line="1155"/>
         <source>Width</source>
         <translation>幅</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1164"/>
+        <location filename="../src/ui/treebar.cpp" line="1166"/>
         <source>Height</source>
         <translation>高さ</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1183"/>
+        <location filename="../src/ui/treebar.cpp" line="1185"/>
         <source>EnableAnimation</source>
         <translation>アニメーション</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1190"/>
+        <location filename="../src/ui/treebar.cpp" line="1192"/>
         <source>EnableCloseButton</source>
         <translation>閉じるボタン</translation>
     </message>
     <message>
-        <location filename="../src/ui/treebar.cpp" line="1197"/>
+        <location filename="../src/ui/treebar.cpp" line="1199"/>
         <source>EnableCloneButton</source>
         <translation>複製ボタン</translation>
     </message>
@@ -7288,67 +7320,67 @@ Anything a site kept you signed in with goes with them.</source>
 <context>
     <name>VideoItem</name>
     <message>
-        <location filename="../src/view/localview.cpp" line="2397"/>
+        <location filename="../src/view/localview.cpp" line="2360"/>
         <source>play</source>
         <translation>再生</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2402"/>
+        <location filename="../src/view/localview.cpp" line="2365"/>
         <source>pause</source>
         <translation>一時停止</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2407"/>
+        <location filename="../src/view/localview.cpp" line="2370"/>
         <source>stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2412"/>
+        <location filename="../src/view/localview.cpp" line="2375"/>
         <source>volume up</source>
         <translation>音量を上げる</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2417"/>
+        <location filename="../src/view/localview.cpp" line="2380"/>
         <source>volume down</source>
         <translation>音量を下げる</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2444"/>
+        <location filename="../src/view/localview.cpp" line="2407"/>
         <source>10 minutes back</source>
         <translation>10 分戻る</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2451"/>
+        <location filename="../src/view/localview.cpp" line="2414"/>
         <source>10 minutes forward</source>
         <translation>10 分進む</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2457"/>
+        <location filename="../src/view/localview.cpp" line="2420"/>
         <source>5 minutes back</source>
         <translation>5 分戻る</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2463"/>
+        <location filename="../src/view/localview.cpp" line="2426"/>
         <source>5 minutes forward</source>
         <translation>5 分進む</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2469"/>
+        <location filename="../src/view/localview.cpp" line="2432"/>
         <source>1 minute back</source>
         <translation>1 分戻る</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2475"/>
+        <location filename="../src/view/localview.cpp" line="2438"/>
         <source>1 minute forward</source>
         <translation>1 分進む</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2480"/>
+        <location filename="../src/view/localview.cpp" line="2443"/>
         <source>10 seconds back</source>
         <translation>10 秒戻る</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="2485"/>
+        <location filename="../src/view/localview.cpp" line="2448"/>
         <source>10 seconds forward</source>
         <translation>10 秒進む</translation>
     </message>
@@ -7692,75 +7724,75 @@ SSL エラー：%2</translation>
 <context>
     <name>WebEnginePasswords</name>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1326"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1331"/>
         <source>(no username)</source>
         <translation>（ユーザ名なし）</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1161"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1165"/>
         <source>The site could not be remembered.</source>
         <translation>サイトを記録できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="926"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="930"/>
         <source>Username</source>
         <translation>ユーザ名</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="956"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="960"/>
         <source>No password</source>
         <translation>パスワードなし</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="963"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="966"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="991"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="967"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="970"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="995"/>
         <source>Show</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="966"/>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="992"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="970"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="996"/>
         <source>Hide</source>
         <translation>非表示</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1011"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1015"/>
         <source>This account is saved already. Nothing changes.</source>
         <translation>このアカウントは保存済みです。変更はありません。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1014"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1018"/>
         <source>This replaces the saved password.</source>
         <translation>保存済みのパスワードを上書きします。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1015"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1019"/>
         <source>The password is added to this account.</source>
         <translation>このアカウントにパスワードを追加します。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1017"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1021"/>
         <source>The account is saved without a password.</source>
         <translation>パスワードなしでアカウントを保存します。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1224"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1228"/>
         <source>Save the password for %1?</source>
         <translation>%1 のパスワードを保存しますか？</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1223"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1227"/>
         <source>Save password</source>
         <translation>パスワードの保存</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1276"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1280"/>
         <source>Manage passwords</source>
         <translation>パスワードを管理</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1209"/>
+        <location filename="../src/view/webengine/webenginepasswords.cpp" line="1213"/>
         <source>The password could not be saved.</source>
         <translation>パスワードを保存できませんでした。</translation>
     </message>
@@ -7768,34 +7800,34 @@ SSL エラー：%2</translation>
 <context>
     <name>WebEngineView</name>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="777"/>
-        <location filename="../src/view/webengine/webengineview.cpp" line="783"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="779"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="785"/>
         <source>Zoom factor changed to %1 percent</source>
         <translation>ズーム %1 %</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="421"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="423"/>
         <source>Started loading.</source>
         <translation>開始。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="430"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="432"/>
         <source>Loading ... (%1 percent)</source>
         <translation>読み込み中…（%1 %）</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="462"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="464"/>
         <source>Finished loading.</source>
         <translation>完了。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="455"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="457"/>
         <source>Failed to load.</source>
         <translation>失敗。</translation>
     </message>
     <message>
-        <location filename="../src/view/webengine/webengineview.cpp" line="1033"/>
-        <location filename="../src/view/webengine/webengineview.cpp" line="1074"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="1035"/>
+        <location filename="../src/view/webengine/webengineview.cpp" line="1076"/>
         <source>NoAction</source>
         <translation>未定義</translation>
     </message>

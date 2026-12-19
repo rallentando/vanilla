@@ -19,10 +19,18 @@
 #include "lightnode.hpp"
 #include "nodepreview.hpp"
 #include "theme.hpp"
+#include "treebank.hpp"
 #include "treebar.hpp"
 #include "view.hpp"
 
 #include "testsupport.hpp"
+
+static ViewNode *MakeTab(ViewNode *parent, bool pinned){
+    ViewNode *tab = parent->MakeChild();
+    tab->SetHoldView(true);
+    if(pinned) tab->SetPinned(true);
+    return tab;
+}
 
 namespace {
 
@@ -117,7 +125,29 @@ private slots:
     void aButtonsIconSitsInTheMiddleOfItsChip();
     void aThumbnailTooThinToShowKeepsEveryControlOnTheTitleBand();
 
+    void pinnedTabsShareTheRoomOfOneTabAndTheRestFollow();
+    void aRunInOneFrameIsInTheMiddleOfIt();
+    void aRunShortOfALineTakesTheWholeWidth();
+    void aRunPastOneFrameGoesOnAtTheTopOfTheNext();
+    void foldingAwayPinnedChildrenLeavesNoGap();
+    void aTileDraggedAmongItsRunTakesTheNearestSlot();
+    void aSlidingTileStaysOpaque();
+    void aTileDraggedOffItsRunMovesNothingOnTheWay();
+    void aTabCreatedAfterTheTilesGoesBetweenItsNeighbours();
+    void aFolderCreatedAfterTheTilesKeepsItsChildrenInOrder();
+    void aTabPinnedSlidesFromWhereItWasSeen();
+    void aTilesTooltipIsTheTitleOfTheMoment();
+    void aPinnedTabCreatedGrowsFromItsTile();
+    void aTileLetGoOffItsRunAcrossGoesBackToItsSlot();
+    void aWidenedTilesRunReachesNoFurtherThanItsFrames();
+    void aTileLetGoOverAnEmptyLayerGoesIntoItsFolder();
+    void aTileLetGoOverAFolderDownTheBarGoesIntoIt();
+    void aTabDraggedOverARunOfTilesGoesPastAllOfIt();
+    void aTabDraggedUnderAFolderGoesIntoIt();
+
 private:
+    QList<NodeItem*> BuildRun(int pinned, int plain, int height = 96);
+    int TilesInAFrame(NodeItem *tile) const;
     void Build();
     void TearDown();
     NodeItem *AddItem(Node *nd);
@@ -669,7 +699,7 @@ void tst_treebaritem::aPressKeepsThePreviewAwayUntilThePointerMoves(){
     const QPoint pointer = QCursor::pos();
 
     preview->HoldUntilPointerMoves(QPoint(-10000, -10000));
-    preview->Request(QImage(), QStringLiteral("a"), QString(), tab, bar, Qt::RightEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("a"), QString(), tab, bar, Qt::RightEdge, pointer, nullptr);
     QTRY_VERIFY(preview->isVisible());
 
     QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMousePress);
@@ -679,12 +709,12 @@ void tst_treebaritem::aPressKeepsThePreviewAwayUntilThePointerMoves(){
     item->mousePressEvent(&event);
     QVERIFY(!preview->isVisible());
 
-    preview->Request(QImage(), QStringLiteral("a"), QString(), tab, bar, Qt::RightEdge, pointer);
+    preview->Request(QImage(), QStringLiteral("a"), QString(), tab, bar, Qt::RightEdge, pointer, nullptr);
     QVERIFY(!preview->isVisible());
     QVERIFY(!preview->IsAbout(QStringLiteral("a"), tab));
 
     preview->Request(QImage(), QStringLiteral("a"), QString(), tab, bar, Qt::RightEdge,
-                     pointer + QPoint(1, 0));
+                     pointer + QPoint(1, 0), nullptr);
     QVERIFY(!preview->isVisible());
     QVERIFY(preview->IsAbout(QStringLiteral("a"), tab));
     preview->Dismiss();
@@ -1716,6 +1746,539 @@ void tst_treebaritem::aLoadedTabWithNoIconOfItsOwnLooksLoaded(){
     view.SetViewNode(nullptr);
     delete root;
     Theme::ApplyScheme(QStringLiteral("Auto"));
+}
+
+QList<NodeItem*> tst_treebaritem::BuildRun(int pinned, int plain, int height){
+    Build();
+    TreeBar::m_EnableAnimation = false;
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Vertical);}
+    m_Bar->resize(320, 640);
+    m_Bar->m_VerticalNodeHeight = height;
+    m_Bar->m_Scene->setSceneRect(0, 0, 320, 640);
+    QList<NodeItem*> items;
+    for(int i = 0; i < pinned + plain; i++){
+        ViewNode *tab = MakeTab(m_Root, i < pinned);
+        items << m_Layer->CreateNodeItem(tab, i, 0, 0, 300);
+    }
+    m_Layer->PlaceItems();
+    return items;
+}
+
+int tst_treebaritem::TilesInAFrame(NodeItem *tile) const {
+    int columns, lines;
+    Theme::TileGrid(QSizeF(m_Bar->GetVerticalNodeWidth() + 1 - tile->GetRect().left(),
+                           m_Bar->GetVerticalNodeHeight()),
+                    QSizeF(m_Bar->ScaleByDevice(PINNED_TILE_MIN_WIDTH),
+                           m_Bar->ScaleByDevice(PINNED_TILE_MIN_HEIGHT)),
+                    columns, lines);
+    return columns * lines;
+}
+
+void tst_treebaritem::aTilesTooltipIsTheTitleOfTheMoment(){
+    const QList<NodeItem*> items = BuildRun(1, 1);
+    QVERIFY(items[0]->IsTile());
+    items[0]->GetNode()->SetTitle(QStringLiteral("renamed;ID"));
+    QVERIFY(items[0]->toolTip().isEmpty());
+
+    items[0]->UpdateTileToolTip();
+    QCOMPARE(items[0]->toolTip(), QStringLiteral("renamed"));
+
+    items[0]->GetNode()->SetTitle(QStringLiteral("again"));
+    items[0]->UpdateTileToolTip();
+    QCOMPARE(items[0]->toolTip(), QStringLiteral("again"));
+
+    items[1]->UpdateTileToolTip();
+    QVERIFY(items[1]->toolTip().isEmpty());
+    TearDown();
+}
+
+void tst_treebaritem::pinnedTabsShareTheRoomOfOneTabAndTheRestFollow(){
+    const QList<NodeItem*> items = BuildRun(3, 2);
+    QVERIFY(TilesInAFrame(items[0]) >= 3);
+    const qreal height = m_Bar->GetVerticalNodeHeight();
+    const qreal top = items[3]->GetRect().top() - height;
+    for(int i = 0; i < 3; i++){
+        QVERIFY(items[i]->IsTile());
+        QCOMPARE(m_Layer->FrameOf(i), 0);
+        QVERIFY(items[i]->GetRect().top() >= top);
+        QVERIFY(items[i]->GetRect().bottom() <= top + height);
+        QCOMPARE(items[i]->GetRect().size(), items[0]->GetRect().size());
+        QCOMPARE(items[i]->TileSlot(), items[i]->GetRect());
+    }
+    QCOMPARE(items[1]->GetRect().top(), items[0]->GetRect().top());
+    QVERIFY(items[1]->GetRect().left() > items[0]->GetRect().left());
+    QVERIFY(!items[3]->IsTile());
+    QCOMPARE(m_Layer->FrameOf(3), 1);
+    QCOMPARE(m_Layer->FrameOf(4), 2);
+    QCOMPARE(items[4]->GetRect().top(), items[3]->GetRect().top() + height);
+    QCOMPARE(m_Layer->FrameCount(), 3);
+    TearDown();
+}
+
+void tst_treebaritem::aRunInOneFrameIsInTheMiddleOfIt(){
+    const QList<NodeItem*> items = BuildRun(2, 1);
+    const qreal height = m_Bar->GetVerticalNodeHeight();
+    const qreal top = items[2]->GetRect().top() - height;
+    QVERIFY(items[0]->GetRect().height() * 2 <= height);
+    const qreal above = items[0]->GetRect().top() - top;
+    const qreal below = top + height - items[0]->GetRect().bottom();
+    QVERIFY(above > 0);
+    QVERIFY(qAbs(above - below) <= 1.0);
+    TearDown();
+}
+
+void tst_treebaritem::aRunShortOfALineTakesTheWholeWidth(){
+    for(int n : {1, 2}){
+        const QList<NodeItem*> items = BuildRun(n, 1);
+        QVERIFY(TilesInAFrame(items[0]) > 2 * n);
+        const qreal left = items[0]->GetRect().left();
+        const qreal width = m_Bar->GetVerticalNodeWidth() + 1 - left;
+        for(int i = 0; i < n; i++){
+            QCOMPARE(items[i]->GetRect().width(), floor(width / n));
+            QCOMPARE(items[i]->GetRect().left(), left + i * floor(width / n));
+        }
+        TearDown();
+    }
+}
+
+void tst_treebaritem::aRunPastOneFrameGoesOnAtTheTopOfTheNext(){
+    QList<NodeItem*> items = BuildRun(1, 0);
+    const int room = TilesInAFrame(items[0]);
+    TearDown();
+    items = BuildRun(room + 1, 1);
+    const qreal height = m_Bar->GetVerticalNodeHeight();
+    const qreal top = items[room + 1]->GetRect().top() - height * 2;
+    QCOMPARE(m_Layer->FrameOf(room - 1), 0);
+    QCOMPARE(m_Layer->FrameOf(room), 1);
+    QCOMPARE(m_Layer->FrameCount(), 3);
+    QCOMPARE(items[0]->GetRect().top(), top);
+    QCOMPARE(items[room]->GetRect().top(), top + height);
+    QCOMPARE(items[room]->GetRect().size(), items[0]->GetRect().size());
+    TearDown();
+}
+
+void tst_treebaritem::foldingAwayPinnedChildrenLeavesNoGap(){
+    Build();
+    TreeBar::m_EnableAnimation = true;
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Vertical);}
+    m_Bar->resize(320, 640);
+    m_Bar->m_VerticalNodeHeight = 96;
+    m_Bar->m_Scene->setSceneRect(0, 0, 320, 640);
+    ViewNode *pinned = MakeTab(m_Root, true);
+    ViewNode *folder = m_Root->MakeChild();
+    folder->SetFolded(false);
+    for(int i = 0; i < 3; i++){
+        ViewNode *tab = MakeTab(folder, true);
+    }
+    ViewNode *tail = m_Root->MakeChild();
+    tail->SetHoldView(true);
+    ViewNode *last = m_Root->MakeChild();
+    last->SetHoldView(true);
+    m_Layer->CreateNodeItem(pinned, 0, 0, 0, 300);
+    NodeItem *folderItem = m_Layer->CreateNodeItem(folder, 1, 0, 0, 300);
+    for(int i = 0; i < 3; i++) m_Layer->CreateNodeItem(folder->GetChildAt(i), 2 + i, 0, 1, 300);
+    NodeItem *tailItem = m_Layer->CreateNodeItem(tail, 5, 0, 0, 300);
+    m_Layer->CreateNodeItem(last, 6, 0, 0, 300);
+    m_Layer->PlaceItems();
+    const qreal height = m_Bar->GetVerticalNodeHeight();
+    QCOMPARE(tailItem->GetRect().top(), folderItem->GetRect().top() + height * 2);
+
+    folder->SetFolded(true);
+    NodeList changed{folder};
+    m_Bar->OnFoldedChanged(changed);
+    QVERIFY(m_Layer->FinishAnimations());
+    QCOMPARE(tailItem->GetRect().top(), folderItem->GetRect().top() + height);
+    QCOMPARE(m_Layer->FrameCount(), 4);
+    QCOMPARE(m_Layer->GetNodeItems().length(), 4);
+    QCOMPARE(m_Layer->FrameOf(2), 2);
+    QCOMPARE(m_Layer->FrameOf(3), 3);
+    TearDown();
+}
+
+void tst_treebaritem::aTileDraggedAmongItsRunTakesTheNearestSlot(){
+    const QList<NodeItem*> items = BuildRun(4, 1);
+    QVERIFY(TilesInAFrame(items[0]) >= 4);
+    const QRectF slot2 = items[2]->TileSlot();
+    NodeItem *dragged = items[0];
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(slot2.center() - dragged->GetRect().center());
+    m_Layer->CorrectOrder();
+    const QList<NodeItem*> order = m_Layer->GetNodeItems();
+    QCOMPARE(order, (QList<NodeItem*>{items[1], items[2], items[0], items[3], items[4]}));
+    QCOMPARE(dragged->TileSlot(), slot2);
+    QCOMPARE(items[1]->GetRect().topLeft(), QPointF(m_Layer->GetNodeItems()[0]->TileSlot().topLeft()));
+    QCOMPARE(items[1]->TileSlot().left() < items[2]->TileSlot().left(), true);
+    TearDown();
+}
+
+void tst_treebaritem::aSlidingTileStaysOpaque(){
+    const QList<NodeItem*> items = BuildRun(4, 1);
+    QVERIFY(TilesInAFrame(items[0]) >= 4);
+    QVERIFY(items[1]->TileSlot().height() < m_Bar->GetVerticalNodeHeight());
+    TreeBar::m_EnableAnimation = true;
+    const QRectF slot2 = items[2]->TileSlot();
+    NodeItem *dragged = items[0];
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(slot2.center() - dragged->GetRect().center());
+    m_Layer->CorrectOrder();
+    QCOMPARE(items[1]->GetAnimation()->state(), QAbstractAnimation::Running);
+    items[1]->GetAnimation()->setCurrentTime(100);
+    QCOMPARE(items[1]->TransitionRatio(), 1.0);
+    QVERIFY(m_Layer->FinishAnimations());
+    dragged->setSelected(false);
+
+    const QRectF slot = items[3]->TileSlot();
+    items[3]->OnCreated(slot);
+    items[3]->GetAnimation()->setCurrentTime(50);
+    const qreal ratio = items[3]->TransitionRatio();
+    QVERIFY(ratio > 0 && ratio < 1);
+    QCOMPARE(ratio, items[3]->GetRect().height() / slot.height());
+    QVERIFY(m_Layer->FinishAnimations());
+    TearDown();
+}
+
+void tst_treebaritem::aTileDraggedOffItsRunMovesNothingOnTheWay(){
+    const QList<NodeItem*> items = BuildRun(3, 3);
+    QList<QRectF> before;
+    for(NodeItem *item : items) before << item->GetRect();
+    NodeItem *dragged = items[0];
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(items[5]->GetRect().center() - dragged->GetRect().center());
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), items);
+    for(int i = 1; i < items.length(); i++) QCOMPARE(items[i]->GetRect(), before[i]);
+    TearDown();
+}
+
+void tst_treebaritem::aTileLetGoOffItsRunAcrossGoesBackToItsSlot(){
+    Build();
+    TreeBar::m_EnableAnimation = true;
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Horizontal);}
+    m_Bar->resize(1280, 160);
+    m_Bar->m_HorizontalNodeWidth = 160;
+    m_Bar->m_Scene->setSceneRect(0, 0, 1280, 160);
+    QList<NodeItem*> items;
+    for(int i = 0; i < 6; i++){
+        ViewNode *tab = MakeTab(m_Root, i < 3);
+        items << m_Layer->CreateNodeItem(tab, 0, i, 0, 24);
+    }
+    m_Layer->PlaceItems();
+    NodeItem *dragged = items[1];
+    QVERIFY(dragged->IsTile());
+    const QRectF slot = dragged->TileSlot();
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(items[5]->GetRect().center() - dragged->GetRect().center());
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), items);
+    dragged->OnUngrabbed();
+    QCOMPARE(dragged->GetAnimation()->endValue().toRectF(), slot);
+    dragged->GetAnimation()->stop();
+
+    ViewNode *folder = m_Root->MakeChild();
+    ViewNode *inside = folder->MakeChild();
+    inside->SetHoldView(true);
+    auto *second = new LayerItem(nullptr, m_Bar, inside, nullptr, nullptr);
+    m_Bar->m_Scene->addItem(second);
+    m_Bar->m_LayerList << second;
+    m_Layer->PlaceItems();
+    NodeItem *there = second->CreateNodeItem(inside, 1, 0, 0, m_Bar->GetHorizontalNodeHeight());
+    const QRectF stays = there->GetRect();
+    dragged->setPos(QPointF());
+    dragged->setSelected(true);
+    QGraphicsSceneMouseEvent move(QEvent::GraphicsSceneMouseMove);
+    move.setButtons(Qt::LeftButton);
+    move.setButtonDownScenePos(Qt::LeftButton, dragged->sceneBoundingRect().center());
+    move.setLastScenePos(dragged->sceneBoundingRect().center());
+    move.setScenePos(there->GetRect().center());
+    dragged->mouseMoveEvent(&move);
+    dragged->setPos(there->GetRect().center() - dragged->GetRect().center());
+    QVERIFY(dragged->sceneBoundingRect().contains(there->GetRect().center()));
+    m_Layer->CorrectOrder();
+    QCOMPARE(dragged->Layer(), m_Layer);
+    QCOMPARE(there->GetRect(), stays);
+    Node *dir = nullptr;
+    NodeList list;
+    QVERIFY(dragged->TileDropOrder(dragged->sceneBoundingRect().center(), dir, list));
+    QCOMPARE(dir, static_cast<Node*>(folder));
+    QCOMPARE(list, NodeList() << inside << dragged->GetNode());
+    const QPointF gap(there->GetRect().right() + m_Bar->GetHorizontalNodeWidth(), there->GetRect().center().y());
+    QVERIFY(dragged->TileDropOrder(gap, dir, list));
+    QCOMPARE(dir, static_cast<Node*>(folder));
+    QCOMPARE(list, NodeList() << inside << dragged->GetNode());
+    QVERIFY(!dragged->TileDropOrder(items[4]->sceneBoundingRect().center(), dir, list));
+    dragged->setSelected(false);
+    TreeBar::m_EnableAnimation = false;
+    TearDown();
+}
+
+void tst_treebaritem::aWidenedTilesRunReachesNoFurtherThanItsFrames(){
+    Build();
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Horizontal);}
+    m_Bar->resize(1280, 160);
+    m_Bar->m_HorizontalNodeWidth = 160;
+    m_Bar->m_Scene->setSceneRect(0, 0, 1280, 160);
+    QList<NodeItem*> items;
+    for(int i = 0; i < 3; i++){
+        ViewNode *tab = MakeTab(m_Root, i == 0);
+        items << m_Layer->CreateNodeItem(tab, 0, i, 0, 24);
+    }
+    m_Layer->PlaceItems();
+    NodeItem *tile = items[0];
+    QVERIFY(tile->IsTile());
+    const QRectF slot = tile->TileSlot();
+    QCOMPARE(slot.width(), 160.0);
+    const qreal y = slot.center().y();
+    const QPointF within(slot.right() - 2, y), beyond(slot.right() + 2, y);
+    QVERIFY( m_Layer->OverOwnRun(tile, nullptr, nullptr, &within));
+    QVERIFY(!m_Layer->OverOwnRun(tile, nullptr, nullptr, &beyond));
+    TearDown();
+
+    const QList<NodeItem*> items2 = BuildRun(1, 1, 28);
+    QVERIFY(items2[0]->IsTile());
+    const QPointF row = items2[1]->GetRect().center();
+    QVERIFY(items2[0]->TileSlot().bottom() + m_Bar->ScaleByDevice(PINNED_TILE_MIN_HEIGHT) / 2.0 > row.y());
+    QVERIFY(!m_Layer->OverOwnRun(items2[0], nullptr, nullptr, &row));
+    TearDown();
+}
+
+void tst_treebaritem::aTileLetGoOverAnEmptyLayerGoesIntoItsFolder(){
+    Build();
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Horizontal);}
+    m_Bar->resize(1280, 160);
+    m_Bar->m_HorizontalNodeWidth = 160;
+    m_Bar->m_Scene->setSceneRect(0, 0, 1280, 160);
+    ViewNode *tab = MakeTab(m_Root, true);
+    NodeItem *dragged = m_Layer->CreateNodeItem(tab, 0, 0, 0, 24);
+    m_Layer->PlaceItems();
+    QVERIFY(dragged->IsTile());
+    ViewNode *folder = m_Root->MakeChild();
+    auto *empty = new LayerItem(nullptr, m_Bar, nullptr, folder);
+    m_Bar->m_Scene->addItem(empty);
+    m_Bar->m_LayerList << empty;
+    QVERIFY(!empty->GetNode());
+    const QPointF at(600, empty->sceneBoundingRect().center().y());
+    Node *dir = nullptr;
+    NodeList list;
+    QVERIFY(dragged->TileDropOrder(at, dir, list));
+    QCOMPARE(dir, static_cast<Node*>(folder));
+    QCOMPARE(list, NodeList() << tab);
+
+    if(!TreeBank::GetTrashRoot()) TreeBank::Initialize();
+    ViewNode *closed = TreeBank::GetTrashRoot()->MakeChild();
+    m_Bar->m_LayerList.removeOne(empty);
+    delete empty;
+    auto *left = new LayerItem(nullptr, m_Bar, nullptr, closed);
+    m_Bar->m_Scene->addItem(left);
+    m_Bar->m_LayerList << left;
+    QVERIFY(!dragged->TileDropOrder(QPointF(600, left->sceneBoundingRect().center().y()), dir, list));
+    FreeNode(closed);
+    TearDown();
+}
+
+void tst_treebaritem::aTabDraggedOverARunOfTilesGoesPastAllOfIt(){
+    const auto build = [this](int count, int plain){
+        BuildRun(0, 0);
+        QList<NodeItem*> items;
+        for(int i = 0; i < count; i++)
+            items << m_Layer->CreateNodeItem(MakeTab(m_Root, i != plain), i, 0, 0, 300);
+        m_Layer->PlaceItems();
+        return items;
+    };
+    QList<NodeItem*> items = build(4, 1);
+    QCOMPARE(m_Layer->FrameCount(), 3);
+    NodeItem *dragged = items[1];
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(QPointF(0, m_Layer->FrameStart(2) - dragged->GetRect().top()));
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), (QList<NodeItem*>{items[0], items[2], items[3], dragged}));
+    QCOMPARE(dragged->GetNest(), 0);
+    TearDown();
+
+    items = build(3, 2);
+    QCOMPARE(m_Layer->FrameCount(), 2);
+    dragged = items[2];
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(QPointF(0, m_Layer->FrameStart(0) - dragged->GetRect().top()));
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), (QList<NodeItem*>{dragged, items[0], items[1]}));
+    TearDown();
+}
+
+void tst_treebaritem::aTabDraggedUnderAFolderGoesIntoIt(){
+    BuildRun(0, 0);
+    ViewNode *tab = MakeTab(m_Root, false);
+    ViewNode *folder = m_Root->MakeChild();
+    MakeTab(folder, false);
+    NodeItem *dragged = m_Layer->CreateNodeItem(tab, 0, 0, 0, 300);
+    NodeItem *row = m_Layer->CreateNodeItem(folder, 1, 0, 0, 300);
+    QVERIFY(row->GetNode()->IsDirectory());
+    m_Layer->SetFocusedNode(dragged);
+    dragged->setSelected(true);
+    dragged->setPos(QPointF(0, row->GetRect().top() - dragged->GetRect().top()));
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), (QList<NodeItem*>{row, dragged}));
+    QCOMPARE(dragged->GetNest(), 1);
+    dragged->setPos(QPointF(0, row->GetRect().top() - dragged->GetRect().top()));
+    m_Layer->CorrectOrder();
+    QCOMPARE(m_Layer->GetNodeItems(), (QList<NodeItem*>{dragged, row}));
+    QCOMPARE(dragged->GetNest(), 0);
+    TearDown();
+}
+
+void tst_treebaritem::aTileLetGoOverAFolderDownTheBarGoesIntoIt(){
+    QList<NodeItem*> items = BuildRun(2, 1);
+    ViewNode *folder = m_Root->MakeChild();
+    ViewNode *inside = folder->MakeChild();
+    inside->SetHoldView(true);
+    NodeItem *row = m_Layer->CreateNodeItem(folder, 3, 0, 0, 300);
+    m_Layer->PlaceItems();
+    NodeItem *dragged = items[0];
+    dragged->setSelected(true);
+    Node *dir = nullptr;
+    NodeList list;
+    QVERIFY(dragged->TileDropOrder(row->sceneBoundingRect().center(), dir, list));
+    QCOMPARE(dir, static_cast<Node*>(folder));
+    QCOMPARE(list, NodeList() << dragged->GetNode() << inside);
+    QVERIFY(!dragged->TileDropOrder(items[2]->sceneBoundingRect().center(), dir, list));
+    {
+        folder->SetFolded(false);
+        ViewNode *pinned = MakeTab(folder, true);
+        folder->MoveChild(1, 0);
+        NodeItem *tile = m_Layer->CreateNodeItem(pinned, 4, 0, 1, 300);
+        m_Layer->PlaceItems();
+        QVERIFY(tile->IsTile());
+        const QPointF gap(m_Bar->GetVerticalNodeWidth() - 2, tile->GetRect().bottom() + 2);
+        QVERIFY(!tile->sceneBoundingRect().contains(gap));
+        QVERIFY(dragged->TileDropOrder(gap, dir, list));
+        QCOMPARE(dir, static_cast<Node*>(folder));
+        QCOMPARE(list, NodeList() << pinned << inside << dragged->GetNode());
+    }
+    TreeBar::m_EnableAnimation = true;
+    const QRectF slot = dragged->TileSlot();
+    dragged->setPos(items[2]->GetRect().center() - dragged->GetRect().center());
+    dragged->OnUngrabbed();
+    QCOMPARE(m_Layer->GetNodeItems().indexOf(dragged), 0);
+    QCOMPARE(dragged->GetAnimation()->endValue().toRectF(), slot);
+    dragged->GetAnimation()->stop();
+    TreeBar::m_EnableAnimation = false;
+    TearDown();
+}
+
+void tst_treebaritem::aPinnedTabCreatedGrowsFromItsTile(){
+    BuildRun(2, 2);
+    TreeBar::m_EnableAnimation = true;
+    ViewNode *made = MakeTab(m_Root, true);
+    m_Root->MoveChild(4, 2);
+    QCOMPARE(m_Root->ChildrenIndexOf(made), 2);
+    NodeList created{made};
+    m_Bar->OnNodeCreated(created);
+
+    NodeItem *item = nullptr;
+    for(NodeItem *it : m_Layer->GetNodeItems()) if(it->GetNode() == made) item = it;
+    QVERIFY(item);
+    QVERIFY(item->IsTile());
+    QPropertyAnimation *animation = item->GetAnimation();
+    QCOMPARE(animation->state(), QAbstractAnimation::Running);
+    const QRectF slot = item->TileSlot();
+    QCOMPARE(animation->endValue().toRectF(), slot);
+    const QRectF start = animation->startValue().toRectF();
+    QCOMPARE(start.topLeft(), slot.topLeft());
+    QCOMPARE(start.width(), slot.width());
+    QCOMPARE(start.height(), 0.0);
+    animation->stop();
+    TreeBar::m_EnableAnimation = false;
+    TearDown();
+}
+
+void tst_treebaritem::aTabCreatedAfterTheTilesGoesBetweenItsNeighbours(){
+    const QList<NodeItem*> items = BuildRun(3, 2);
+    ViewNode *made = m_Root->MakeChild();
+    made->SetHoldView(true);
+    m_Root->MoveChild(5, 4);
+    NodeList created{made};
+    m_Bar->OnNodeCreated(created);
+    NodeList displayed;
+    for(NodeItem *item : m_Layer->GetNodeItems()) displayed.append(item->GetNode());
+    NodeList expected;
+    for(int i = 0; i < 6; i++) expected << m_Root->GetChildAt(i);
+    QCOMPARE(displayed, expected);
+    const qreal height = m_Bar->GetVerticalNodeHeight();
+    const QList<NodeItem*> now = m_Layer->GetNodeItems();
+    QCOMPARE(now[4]->GetRect().top(), items[3]->GetRect().top() + height);
+    QCOMPARE(items[4]->GetRect().top(), items[3]->GetRect().top() + height * 2);
+    QCOMPARE(m_Layer->FrameCount(), 4);
+    TearDown();
+}
+
+void tst_treebaritem::aFolderCreatedAfterTheTilesKeepsItsChildrenInOrder(){
+    Build();
+    TreeBar::m_EnableAnimation = false;
+    { QSignalBlocker blocker(m_Bar); m_Bar->setOrientation(Qt::Vertical);}
+    m_Bar->resize(320, 640);
+    m_Bar->m_VerticalNodeHeight = 96;
+    m_Bar->m_Scene->setSceneRect(0, 0, 320, 640);
+    ViewNode *shown = m_Root->MakeChild();
+    shown->SetFolded(false);
+    for(int i = 0; i < 4; i++){
+        ViewNode *tab = MakeTab(shown, i < 3);
+    }
+    ViewNode *tail = m_Root->MakeChild();
+    tail->SetHoldView(true);
+    m_Layer->CreateNodeItem(shown, 0, 0, 0, 300);
+    for(int i = 0; i < 4; i++) m_Layer->CreateNodeItem(shown->GetChildAt(i), 1 + i, 0, 1, 300);
+    m_Layer->CreateNodeItem(tail, 5, 0, 0, 300);
+    m_Layer->PlaceItems();
+
+    ViewNode *made = m_Root->MakeChild();
+    made->SetFolded(false);
+    for(int i = 0; i < 3; i++) made->MakeChild()->SetHoldView(true);
+    m_Root->MoveChild(2, 0);
+    NodeList created{made};
+    m_Bar->OnNodeCreated(created);
+    NodeList displayed;
+    for(NodeItem *item : m_Layer->GetNodeItems()) displayed.append(item->GetNode());
+    NodeList expected{made};
+    expected << made->GetChildren() << shown << shown->GetChildren() << tail;
+    QCOMPARE(displayed, expected);
+    TearDown();
+}
+
+void tst_treebaritem::aTabPinnedSlidesFromWhereItWasSeen(){
+    QList<NodeItem*> items = BuildRun(2, 3);
+    TreeBar::m_EnableAnimation = true;
+    const QHash<Node*, QRectF> seen = m_Bar->SeenRects();
+    QCOMPARE(seen.size(), 5);
+    QCOMPARE(seen.value(items[3]->GetNode()), items[3]->GetRect());
+
+    items[3]->GetNode()->ToViewNode()->SetPinned(true);
+    m_Layer->GetNodeItems().move(3, 2);
+    m_Layer->PlaceItems();
+    QList<QRectF> to;
+    for(NodeItem *item : items) to << item->GetRect();
+    QVERIFY(items[3]->IsTile());
+
+    m_Bar->SlideFrom(seen);
+    QPropertyAnimation *pinned = items[3]->GetAnimation();
+    QCOMPARE(pinned->state(), QAbstractAnimation::Running);
+    QCOMPARE(pinned->startValue().toRectF(), seen.value(items[3]->GetNode()));
+    QCOMPARE(pinned->endValue().toRectF(), to[3]);
+    QVERIFY(items[3]->GetRect() != to[3]);
+    QCOMPARE(items[4]->GetAnimation()->state(), QAbstractAnimation::Running);
+    QCOMPARE(items[4]->GetAnimation()->endValue().toRectF(), to[4]);
+    QCOMPARE(items[2]->GetAnimation()->state(), QAbstractAnimation::Stopped);
+    QCOMPARE(items[2]->GetRect(), to[2]);
+    QVERIFY(m_Layer->FinishAnimations());
+    for(int i = 0; i < items.length(); i++) QCOMPARE(items[i]->GetRect(), to[i]);
+
+    TreeBar::m_EnableAnimation = false;
+    QVERIFY(m_Bar->SeenRects().isEmpty());
+    TearDown();
 }
 
 QTEST_MAIN(tst_treebaritem)

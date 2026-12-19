@@ -159,6 +159,8 @@ public:
     static QString RuntimeVersion();
     static void StartExtensionCopiesAhead();
     static void HurryExtensionCopiesAhead();
+    static void PrewarmBrowser();
+    static void DropWarmBrowser();
 
 private:
     void AskAgainAboutAbort(int generation, qint64 after);
@@ -278,7 +280,7 @@ private:
     bool CreateCompositionTree();
     void ReleaseCompositionTree();
 
-    void ApplyCursor(unsigned int systemCursorId);
+    void ApplyCursor(const QCursor &cursor);
 
 public:
     void OnDragEnter(IDataObject *object, unsigned long keyState,
@@ -298,7 +300,7 @@ private:
     void RemoveControllerHandlers();
 
     void Suspend();
-    void WakeUp();
+    void WakeUp() override;
     bool ClearBrowsingData(unsigned int kinds,
                            std::function<void(bool)> completed =
                                std::function<void(bool)>());

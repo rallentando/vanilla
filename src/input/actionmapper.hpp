@@ -59,6 +59,7 @@
     F(LastView)                                 \
     F(NewViewNode)                              \
     F(CloneViewNode)                            \
+    F(TogglePinViewNode)                        \
     F(DisplayAccessKey)                         \
     F(DisplayViewTree)                          \
     F(DisplayTrashTree)                         \
@@ -236,6 +237,7 @@
     F(CopyNodeUrl)                              \
     F(CopyNodeTitle)                            \
     F(CopyNodeAsLink)                           \
+    F(TogglePinNode)                            \
     F(OpenNodeWithDefault)                      \
     F(ToggleTrash)                              \
     F(ScrollUp)                                 \

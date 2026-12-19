@@ -191,7 +191,10 @@ void EdgeWebView::ForgetMissingProfiles(){
 }
 
 QObject *EdgeWebView::BrowserExitIfNoViews(){
+    EdgeEnvironment *environment = EdgeEnvironment::Instance();
+    environment->DropWarm();
     if(!s_Profiles.LiveViews().isEmpty()) return nullptr;
+    if(environment->WarmRequested()) return environment->BrowserExit();
     if(!SpaceRename::BrowserHoldsFolder(QDir::fromNativeSeparators(EdgeEnvironment::UserDataFolder())
                                         + QStringLiteral("/EBWebView/"))) return nullptr;
     return EdgeEnvironment::Instance()->BrowserExit();
@@ -333,6 +336,7 @@ void EdgeWebView::TakeController(EdgeUnadoptedController &made){
     if(m_Impl->m_State.ControllerCreated() != EdgeControllerState::Effect::AdoptController) return;
 
     m_Impl->m_Controller = made.Take();
+    EdgeEnvironment::Instance()->DropWarmLater();
     m_Impl->m_Controller->get_CoreWebView2(&m_Impl->m_WebView);
     SetupExtensions();
     if(m_Impl->m_State.IsRetired()) return;

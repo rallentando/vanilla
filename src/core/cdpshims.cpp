@@ -123,11 +123,18 @@ const char *HOST =
     "  const isTab = (tab) => !!tab && typeof tab === 'object' && Number.isInteger(tab.id) && tab.id > 0\n"
     "                         && Number.isInteger(tab.index) && tab.index >= 0;\n"
     "  const indexes = new Map(), INDEXES_KEPT = 1 << 20;\n"
+    "  const pins = new Set();\n"
+    "  const pin = (tab) => {\n"
+    "    if (!isTab(tab)) return;\n"
+    "    if (tab.pinned !== true) pins.delete(tab.id);\n"
+    "    else if (pins.has(tab.id) || pins.size < INDEXES_KEPT) pins.add(tab.id);\n"
+    "  };\n"
     "  const note = (tab) => {\n"
     "    if (!isTab(tab)) return;\n"
     "    if (indexes.has(tab.id)) indexes.delete(tab.id);\n"
     "    else if (indexes.size >= INDEXES_KEPT) indexes.delete(indexes.keys().next().value);\n"
     "    indexes.set(tab.id, tab.index);\n"
+    "    pin(tab);\n"
     "  };\n"
     "  const noted = (value) => {\n"
     "    for (const one of (Array.isArray(value) ? value : [value])) {\n"
@@ -282,6 +289,7 @@ const char *EVENTS =
     "      listeners.forEach((list, name) => snapshot.set(name, list.slice()));\n"
     "      for (const one of value.events) {\n"
     "        if (!one || typeof one !== 'object' || typeof one.name !== 'string' || !Array.isArray(one.args)) continue;\n"
+    "        if (one.name === 'tabs.onUpdated' || one.name === 'tabs.onCreated') one.args.forEach(pin);\n"
     "        const to = snapshot.get(one.name);\n"
     "        if (!to) continue;\n"
     "        const holder = holders.get(one.name);\n"
@@ -1743,8 +1751,9 @@ const char *ENVELOPE_WORKER =
     "      const tab = { id: tabId };\n"
     "      Object.defineProperty(tab, 'index', { get: () => indexes.has(tabId) ? indexes.get(tabId) : 0,\n"
     "                                            enumerable: true, configurable: true });\n"
+    "      Object.defineProperty(tab, 'pinned', { get: () => pins.has(tabId), enumerable: true, configurable: true });\n"
     "      Object.assign(tab, { windowId: 1, url: from.tabUrl, title: '', active: true, highlighted: true,\n"
-    "                           pinned: false, incognito: false, status: 'complete', groupId: -1 });\n"
+    "                           incognito: false, status: 'complete', groupId: -1 });\n"
     "      return Object.assign({}, sender, { frameId: from.frameId, documentLifecycle: 'active', tab });\n"
     "    };\n"
     "    const plain = (sender, from) => Object.assign({}, sender, { frameId: from.frameId, documentLifecycle: 'active' });\n"
@@ -3302,16 +3311,17 @@ static QString WorkerPieces(const QStringList *permissions, bool askedAlarms){
     const auto asked = [&](const char *permission, const QString &what){
         return !permissions || permissions->contains(QLatin1String(permission)) ? what : QString();
     };
-    return QStringLiteral("(() => {\n"
-                          "  if (self.__vanillaShim) return 'already';\n"
-                          "  self.__vanillaShim = 1;\n"
-                          "  const made = [], refused = [];\n"
-                          "  try {\n"
-                          "    if (typeof self.skipWaiting === 'function' && typeof self.addEventListener === 'function') {\n"
-                          "      self.addEventListener('install', () => { try { Promise.resolve(self.skipWaiting()).catch(() => {}); } catch (e) {} });\n"
-                          "      self.addEventListener('activate', (event) => { try { event.waitUntil(Promise.resolve(self.clients.claim()).catch(() => {})); } catch (e) {} });\n"
-                          "    }\n"
-                          "  } catch (e) { refused.push('skipWaiting'); }\n")
+    return QString::fromLatin1(
+        "(() => {\n"
+        "  if (self.__vanillaShim) return 'already';\n"
+        "  self.__vanillaShim = 1;\n"
+        "  const made = [], refused = [];\n"
+        "  try {\n"
+        "    if (typeof self.skipWaiting === 'function' && typeof self.addEventListener === 'function') {\n"
+        "      self.addEventListener('install', () => { try { Promise.resolve(self.skipWaiting()).catch(() => {}); } catch (e) {} });\n"
+        "      self.addEventListener('activate', (event) => { try { event.waitUntil(Promise.resolve(self.clients.claim()).catch(() => {})); } catch (e) {} });\n"
+        "    }\n"
+        "  } catch (e) { refused.push('skipWaiting'); }\n")
         + QString::fromUtf8(FAILING)
         + QString::fromUtf8(ENGINE)
         + QStringLiteral("  const BY_BRAND = true;\n")
@@ -3346,41 +3356,45 @@ static QString WorkerPieces(const QStringList *permissions, bool askedAlarms){
         + asked("scripting", QString::fromUtf8(ENVELOPE_WORKER_MAIN))
         + asked("scripting", QString::fromUtf8(ENVELOPE_WORKER_SCRIPTS))
         + QString::fromUtf8(ENVELOPE_WORKER_REST)
-        + QStringLiteral("  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
-                         "  try { installMessages(true); } catch (e) { refused.push('i18n'); }\n"
-                         "  try { installAction(); } catch (e) { refused.push('action.setIcon'); }\n"
-                         "  try { installContexts(); } catch (e) { refused.push('runtime.getContexts'); }\n"
-                         "  try { installOptions(); } catch (e) { refused.push('runtime.openOptionsPage'); }\n"
-                         )
+        + QStringLiteral(
+            "  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
+            "  try { installMessages(true); } catch (e) { refused.push('i18n'); }\n"
+            "  try { installAction(); } catch (e) { refused.push('action.setIcon'); }\n"
+            "  try { installContexts(); } catch (e) { refused.push('runtime.getContexts'); }\n"
+            "  try { installOptions(); } catch (e) { refused.push('runtime.openOptionsPage'); }\n")
         + asked("identity", QStringLiteral("  try { installIdentity(true); } catch (e) { refused.push('identity'); }\n"))
         + (askedAlarms ? QStringLiteral("  try { installAskedAlarms(); } catch (e) { refused.push('alarms'); }\n")
                        : asked("alarms", QStringLiteral("  try { installAlarms(); } catch (e) { refused.push('alarms'); }\n")))
         + asked("idle", QStringLiteral("  try { installIdle(); } catch (e) { refused.push('idle'); }\n"))
-        + QStringLiteral("  try { installDownloads(); } catch (e) { refused.push('downloads.download'); }\n"
-                         "  try { installMenuTab(); } catch (e) { refused.push('contextMenus.onClicked'); }\n"
-                         "  try { installScriptingTab(); } catch (e) { refused.push('scripting'); }\n"
-                         "  try { installStandIns(); } catch (e) { refused.push('the stand-ins'); }\n"
-                         "  try { installStorage(false); } catch (e) { refused.push('storage'); }\n"
-                         "  try { installEnvelope(); } catch (e) { refused.push('runtime.onMessage'); }\n"
-                         "  let finishUserScriptMessage = null, finishAskedAlarms = null;\n")
+        + QString::fromLatin1(
+            "  try { installDownloads(); } catch (e) { refused.push('downloads.download'); }\n"
+            "  try { installMenuTab(); } catch (e) { refused.push('contextMenus.onClicked'); }\n"
+            "  try { installScriptingTab(); } catch (e) { refused.push('scripting'); }\n"
+            "  try { installStandIns(); } catch (e) { refused.push('the stand-ins'); }\n"
+            "  try { installStorage(false); } catch (e) { refused.push('storage'); }\n"
+            "  try { installEnvelope(); } catch (e) { refused.push('runtime.onMessage'); }\n"
+            "  let finishUserScriptMessage = null, finishAskedAlarms = null;\n")
         + (askedAlarms ? QStringLiteral("  try { finishAskedAlarms = prepareAskedAlarms(); } catch (e) { refused.push('alarms.onAlarm'); }\n") : QString())
         + asked("userScripts", QStringLiteral("  try { finishUserScriptMessage = prepareUserScriptMessage(); } catch (e) { refused.push('runtime.onUserScriptMessage'); }\n"))
-        + QStringLiteral("  try { installEvents(own); } catch (e) { refused.push('the tab events'); }\n"
-                         "  try { if (finishUserScriptMessage) finishUserScriptMessage(); } catch (e) { refused.push('runtime.onUserScriptMessage'); }\n"
-                         "  try { if (finishAskedAlarms) finishAskedAlarms(); } catch (e) { refused.push('alarms.onAlarm'); }\n"
-                         "  try { installInstalled(); } catch (e) { refused.push('runtime.onInstalled'); }\n"
-                         "  try { installStartup(); } catch (e) { refused.push('runtime.onStartup'); }\n")
+        + QString::fromLatin1(
+            "  try { installEvents(own); } catch (e) { refused.push('the tab events'); }\n"
+            "  try { if (finishUserScriptMessage) finishUserScriptMessage(); } catch (e) { refused.push('runtime.onUserScriptMessage'); }\n"
+            "  try { if (finishAskedAlarms) finishAskedAlarms(); } catch (e) { refused.push('alarms.onAlarm'); }\n"
+            "  try { installInstalled(); } catch (e) { refused.push('runtime.onInstalled'); }\n"
+            "  try { installStartup(); } catch (e) { refused.push('runtime.onStartup'); }\n")
         + QString::fromUtf8(REPORT)
-        + QStringLiteral("  return made.join(',');\n"
-                         "})()\n");
+        + QStringLiteral(
+            "  return made.join(',');\n"
+            "})()\n");
 }
 
 QString ContentShim(){
-    return QStringLiteral("(() => {\n"
-                          "  try { if (typeof chrome !== 'object' || !chrome.runtime || !chrome.runtime.id) return 'not an extension'; } catch (e) { return 'not an extension'; }\n"
-                          "  if (self.__vanillaContentShim) return 'already';\n"
-                          "  self.__vanillaContentShim = 1;\n"
-                          "  const made = [], refused = [];\n")
+    return QStringLiteral(
+        "(() => {\n"
+        "  try { if (typeof chrome !== 'object' || !chrome.runtime || !chrome.runtime.id) return 'not an extension'; } catch (e) { return 'not an extension'; }\n"
+        "  if (self.__vanillaContentShim) return 'already';\n"
+        "  self.__vanillaContentShim = 1;\n"
+        "  const made = [], refused = [];\n")
         + QString::fromUtf8(FAILING)
         + QStringLiteral("  const BY_BRAND = false, EDGE = false;\n")
         + QString::fromUtf8(EXTENSION_NS)
@@ -3393,25 +3407,28 @@ QString ContentShim(){
         + QString::fromUtf8(ENVELOPE_CONTENT_RUN)
         + QString::fromUtf8(ENVELOPE_CONTENT_LINK_REST)
         + QString::fromUtf8(ENVELOPE_CONTENT_NAV)
-        + QStringLiteral("  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
-                         "  try { installMessages(false); } catch (e) { refused.push('i18n'); }\n"
-                         "  try { installStorage(true); } catch (e) { refused.push('storage'); }\n"
-                         "  try { installEnvelope(); } catch (e) { refused.push('runtime.sendMessage'); }\n")
+        + QStringLiteral(
+            "  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
+            "  try { installMessages(false); } catch (e) { refused.push('i18n'); }\n"
+            "  try { installStorage(true); } catch (e) { refused.push('storage'); }\n"
+            "  try { installEnvelope(); } catch (e) { refused.push('runtime.sendMessage'); }\n")
         + QString::fromUtf8(REPORT)
-        + QStringLiteral("  return made.join(',');\n"
-                         "})()\n");
+        + QStringLiteral(
+            "  return made.join(',');\n"
+            "})()\n");
 }
 
 QString PageShim(bool askedAlarms){
-    return QStringLiteral("(() => {\n"
-                          "  try {\n"
-                          "    if (typeof chrome !== 'object' || !chrome.runtime || !chrome.runtime.id) return 'not an extension';\n"
-                          "    if (typeof location !== 'object' || !location || location.protocol !== 'chrome-extension:') return 'not an extension';\n"
-                          "    if (typeof document !== 'object' || !document) return 'not an extension';\n"
-                          "  } catch (e) { return 'not an extension'; }\n"
-                          "  if (self.__vanillaPageShim) return 'already';\n"
-                          "  self.__vanillaPageShim = 1;\n"
-                          "  const made = [], refused = [];\n")
+    return QString::fromLatin1(
+        "(() => {\n"
+        "  try {\n"
+        "    if (typeof chrome !== 'object' || !chrome.runtime || !chrome.runtime.id) return 'not an extension';\n"
+        "    if (typeof location !== 'object' || !location || location.protocol !== 'chrome-extension:') return 'not an extension';\n"
+        "    if (typeof document !== 'object' || !document) return 'not an extension';\n"
+        "  } catch (e) { return 'not an extension'; }\n"
+        "  if (self.__vanillaPageShim) return 'already';\n"
+        "  self.__vanillaPageShim = 1;\n"
+        "  const made = [], refused = [];\n")
         + QString::fromUtf8(FAILING)
         + QString::fromUtf8(ENGINE)
         + QStringLiteral("  const BY_BRAND = true;\n")
@@ -3430,20 +3447,22 @@ QString PageShim(bool askedAlarms){
         + QString::fromUtf8(PAGE_RELAY)
         + QString::fromUtf8(STORAGE)
         + QString::fromUtf8(STORAGE_LATCH)
-        + QStringLiteral("  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
-                         "  try { installMessages(true); } catch (e) { refused.push('i18n'); }\n"
-                         "  try { installAction(); } catch (e) { refused.push('action.setIcon'); }\n"
-                         "  try { installOptions(); } catch (e) { refused.push('runtime.openOptionsPage'); }\n"
-                         "  try { installIdentity(false); } catch (e) { refused.push('identity'); }\n"
-                         )
+        + QStringLiteral(
+            "  try { installExtension(); } catch (e) { refused.push('extension'); }\n"
+            "  try { installMessages(true); } catch (e) { refused.push('i18n'); }\n"
+            "  try { installAction(); } catch (e) { refused.push('action.setIcon'); }\n"
+            "  try { installOptions(); } catch (e) { refused.push('runtime.openOptionsPage'); }\n"
+            "  try { installIdentity(false); } catch (e) { refused.push('identity'); }\n")
         + (askedAlarms ? QStringLiteral("  try { installAskedAlarms(); } catch (e) { refused.push('alarms'); }\n") : QString())
-        + QStringLiteral("  try { installStandIns(); } catch (e) { refused.push('the stand-ins'); }\n"
-                         "  try { installStorage(true); } catch (e) { refused.push('storage'); }\n")
+        + QStringLiteral(
+            "  try { installStandIns(); } catch (e) { refused.push('the stand-ins'); }\n"
+            "  try { installStorage(true); } catch (e) { refused.push('storage'); }\n")
         + QString::fromUtf8(ENVELOPE_CONTENT)
         + QString::fromUtf8(ENVELOPE_PAGE_END)
         + QString::fromUtf8(REPORT)
-        + QStringLiteral("  return made.join(',');\n"
-                         "})()\n");
+        + QStringLiteral(
+            "  return made.join(',');\n"
+            "})()\n");
 }
 
 QString WorkerShim(){

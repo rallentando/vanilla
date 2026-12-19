@@ -95,6 +95,7 @@ private:
     QJsonObject Perform(const Pending &pending);
     QJsonObject Create(const ExtensionHostWire::Act &act, const ExtensionHostWire::Sight &sight);
     QJsonObject Update(const ExtensionHostWire::Act &act, const ExtensionHostWire::Sight &sight);
+    bool Pin(qint64 id, bool pinned);
     QJsonObject Remove(const ExtensionHostWire::Act &act, bool whatever);
     QJsonObject Reload(const ExtensionHostWire::Act &act);
     QJsonObject Search(const ExtensionHostWire::Act &act, const ExtensionHostWire::Sight &sight);

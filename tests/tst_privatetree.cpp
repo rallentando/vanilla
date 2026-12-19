@@ -3,6 +3,7 @@
 
 #include <QtTest>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QScopeGuard>
 #include <memory>
 
@@ -28,6 +29,7 @@ private slots:
     void theSweepMarksThePrivateNodesAndOnlyThose();
     void aNodeMovedIntoAPrivateDirectoryIsMarkedAtOnce();
     void theSavedTreeNamesNoFileOfAPrivateNode();
+    void oneFailedTreeDoesNotReplaceItOrBlockTheOther();
     void aPrivateTabClosesWithoutTheTrash();
     void anOrdinaryTabStillGoesToTheTrash();
     void aMixedDirectoryLeavesItsPrivatePartOutOfTheTrash();
@@ -199,6 +201,33 @@ void tst_privatetree::theSavedTreeNamesNoFileOfAPrivateNode(){
     QVERIFY(!insideRecord.contains(QStringLiteral("\"thumb\"")));
     QVERIFY(!insideRecord.contains(QStringLiteral("\"history\"")));
     QVERIFY(plainRecord.contains(QStringLiteral("\"thumb\"")));
+}
+
+void tst_privatetree::oneFailedTreeDoesNotReplaceItOrBlockTheOther(){
+    ViewNode *main = Directory(TreeBank::GetViewRoot(), QStringLiteral("old-main"));
+    ViewNode *trash = Directory(TreeBank::GetTrashRoot(), QStringLiteral("old-trash"));
+    const QString dir = Application::StateDirectory();
+    const auto saved = [&](bool primary){
+        QFile file(dir + (primary ? Application::PrimaryTreeFileName() : Application::SecondaryTreeFileName()));
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    for(bool blockMain : {true, false}){
+        main->SetTitle(QStringLiteral("old-main"));
+        trash->SetTitle(QStringLiteral("old-trash"));
+        QVERIFY(TreeBank::SaveTree({}));
+        const QByteArray before = saved(blockMain);
+        QVERIFY(before.contains(blockMain ? "old-main" : "old-trash"));
+
+        const QString blocked = dir + (blockMain ? Application::PrimaryTreeFileName(true)
+                                                : Application::SecondaryTreeFileName(true));
+        QVERIFY(QDir().mkdir(blocked));
+        const auto cleanup = qScopeGuard([&](){ QDir().rmdir(blocked); });
+        main->SetTitle(QStringLiteral("new-main"));
+        trash->SetTitle(QStringLiteral("new-trash"));
+        QVERIFY(!TreeBank::SaveTree({}));
+        QCOMPARE(saved(blockMain), before);
+        QVERIFY(saved(!blockMain).contains(blockMain ? "new-trash" : "new-main"));
+    }
 }
 
 void tst_privatetree::aPrivateTabClosesWithoutTheTrash(){

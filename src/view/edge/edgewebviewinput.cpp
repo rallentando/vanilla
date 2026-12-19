@@ -517,15 +517,33 @@ static int DoubleKindOf(Qt::MouseButton button){
     }
 }
 
-static Qt::MouseButtons QtButtonsOf(int ledgerButtons){
-    Qt::MouseButtons buttons = Qt::NoButton;
-    if(ledgerButtons & EdgeInputLedger::LeftButton)   buttons |= Qt::LeftButton;
-    if(ledgerButtons & EdgeInputLedger::RightButton)  buttons |= Qt::RightButton;
-    if(ledgerButtons & EdgeInputLedger::MiddleButton) buttons |= Qt::MiddleButton;
-    if(ledgerButtons & EdgeInputLedger::XButton1)     buttons |= Qt::XButton1;
-    if(ledgerButtons & EdgeInputLedger::XButton2)     buttons |= Qt::XButton2;
-    return buttons;
+static int AnnouncedBy(int kind, unsigned int data){
+    switch(kind){
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN:
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOUBLE_CLICK:
+        return EdgeInputLedger::LeftButton;
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN:
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOUBLE_CLICK:
+        return EdgeInputLedger::RightButton;
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN:
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOUBLE_CLICK:
+        return EdgeInputLedger::MiddleButton;
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_X_BUTTON_DOWN:
+    case COREWEBVIEW2_MOUSE_EVENT_KIND_X_BUTTON_DOUBLE_CLICK:
+        return data == 1 ? EdgeInputLedger::XButton1
+             : data == 2 ? EdgeInputLedger::XButton2 : EdgeInputLedger::NoButton;
+    default:
+        return EdgeInputLedger::NoButton;
+    }
 }
+
+static_assert(EdgeMouseKeyLeft     == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_LEFT_BUTTON);
+static_assert(EdgeMouseKeyRight    == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_RIGHT_BUTTON);
+static_assert(EdgeMouseKeyShift    == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_SHIFT);
+static_assert(EdgeMouseKeyControl  == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_CONTROL);
+static_assert(EdgeMouseKeyMiddle   == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_MIDDLE_BUTTON);
+static_assert(EdgeMouseKeyXButton1 == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_X_BUTTON1);
+static_assert(EdgeMouseKeyXButton2 == COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_X_BUTTON2);
 
 static int UpKindOf(Qt::MouseButton button){
     switch(button){
@@ -555,14 +573,8 @@ void EdgeWebView::SendMouse(int kind, unsigned int data, const QPointF &pos,
     point.x = static_cast<LONG>(qRound(pos.x() * ratio));
     point.y = static_cast<LONG>(qRound(pos.y() * ratio));
 
-    buttons &= ~QtButtonsOf(m_Impl->m_Input.Kept());
-
-    unsigned int keys = COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE;
-    if(modifiers & Qt::ControlModifier) keys |= COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_CONTROL;
-    if(modifiers & Qt::ShiftModifier)   keys |= COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_SHIFT;
-    if(buttons & Qt::LeftButton)        keys |= COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_LEFT_BUTTON;
-    if(buttons & Qt::RightButton)       keys |= COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_RIGHT_BUTTON;
-    if(buttons & Qt::MiddleButton)      keys |= COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_MIDDLE_BUTTON;
+    unsigned int keys = EdgeMouseVirtualKeys
+        (modifiers, buttons, m_Impl->m_Input.Forwarded() | AnnouncedBy(kind, data));
 
     if(kind == COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE){
         point = POINT{0, 0};
@@ -579,10 +591,9 @@ void EdgeWebView::SendMouse(int kind, unsigned int data, const QPointF &pos,
                        kind, keys, point.x, point.y, static_cast<unsigned long>(hr));
 }
 
-void EdgeWebView::ApplyCursor(unsigned int systemCursorId){
-    const Qt::CursorShape shape = EdgeCursorShape(systemCursorId);
-    if(m_Impl->m_HostWindow) m_Impl->m_HostWindow->setCursor(QCursor(shape));
-    if(m_Impl->m_Container) m_Impl->m_Container->setCursor(QCursor(shape));
+void EdgeWebView::ApplyCursor(const QCursor &cursor){
+    if(m_Impl->m_HostWindow) m_Impl->m_HostWindow->setCursor(cursor);
+    if(m_Impl->m_Container) m_Impl->m_Container->setCursor(cursor);
 }
 
 void EdgeWebView::AbandonMouse(){
@@ -740,10 +751,12 @@ bool EdgeWebView::ForwardMouseEvent(QEvent *ev){
         QWheelEvent *we = static_cast<QWheelEvent*>(ev);
 
         QString name;
-        Application::AddModifiersToString(name, we->modifiers());
-        Application::AddMouseButtonsToString(name, we->buttons());
-        Application::AddWheelDirectionToString(name, Application::WheelWentUp(we));
-        const QString action = m_MouseMap.value(name);
+        if(Application::WheelIsVertical(we)){
+            Application::AddModifiersToString(name, we->modifiers());
+            Application::AddMouseButtonsToString(name, we->buttons());
+            Application::AddWheelDirectionToString(name, Application::WheelWentUp(we));
+        }
+        const QString action = name.isEmpty() ? QString() : m_MouseMap.value(name);
         if(!action.isEmpty() && CanCompleteAction(action)){
             if(const int kept = m_Impl->m_Input.Kept()){
                 m_Impl->m_Input.Drop(kept);
@@ -755,14 +768,14 @@ bool EdgeWebView::ForwardMouseEvent(QEvent *ev){
 
         if(m_Impl->m_Input.Wheel() != EdgeInputLedger::Send::ToBackend) return true;
 
-        const QPoint angle = we->angleDelta();
+        const QPoint angle = Application::WheelAngle(we);
         if(angle.y() != 0)
             SendMouse(COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL,
                       static_cast<unsigned int>(angle.y()),
                       we->position(), we->modifiers(), we->buttons());
         if(angle.x() != 0)
             SendMouse(COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL,
-                      static_cast<unsigned int>(angle.x()),
+                      static_cast<unsigned int>(EdgeHorizontalWheelData(angle.x())),
                       we->position(), we->modifiers(), we->buttons());
         return true;
     }

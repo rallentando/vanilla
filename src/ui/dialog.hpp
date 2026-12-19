@@ -143,10 +143,7 @@ protected:
     void keyPressEvent(QKeyEvent *ev) override;
     void paintEvent(QPaintEvent *ev) override;
     void showEvent(QShowEvent *ev) override;
-    bool event(QEvent *ev) override;
     void mousePressEvent(QMouseEvent *ev) override;
-    void mouseMoveEvent(QMouseEvent *ev) override;
-    void mouseReleaseEvent(QMouseEvent *ev) override;
 
 signals:
     void Returned();
@@ -161,8 +158,6 @@ private:
     void Answer(Dialog::Button button);
 
     Type m_Type;
-    QPoint m_HotSpot;
-    bool m_Dragging = false;
     Dialog::Buttons m_Buttons;
     Dialog::Button m_ClickedButton;
     Dialog::Button m_DefaultButton;

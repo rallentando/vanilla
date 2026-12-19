@@ -28,6 +28,7 @@ private slots:
     void writesTheModifiersOfAGesture();
     void writesTheButtonsOfAGesture();
     void writesTheWheelDirectionOfAGesture();
+    void onlyAWheelTurnedUpOrDownHasADirection();
 
     void translatesJavascriptKeyCodes();
 
@@ -180,6 +181,46 @@ void tst_inputmapping::writesTheWheelDirectionOfAGesture(){
     str = QStringLiteral("Ctrl");
     Application::AddWheelDirectionToString(str, true);
     QCOMPARE(str, QStringLiteral("Ctrl+WheelUp"));
+}
+
+void tst_inputmapping::onlyAWheelTurnedUpOrDownHasADirection(){
+    auto wheel = [](QPoint angle, QPoint pixels = QPoint(),
+                    Qt::KeyboardModifiers modifiers = Qt::NoModifier){
+        return QWheelEvent(QPointF(1, 1), QPointF(1, 1), pixels, angle, Qt::NoButton,
+                           modifiers, Qt::NoScrollPhase, false);
+    };
+    const QWheelEvent up = wheel(QPoint(0, 120));
+    const QWheelEvent down = wheel(QPoint(0, -120));
+    QVERIFY(Application::WheelIsVertical(&up));
+    QVERIFY(Application::WheelWentUp(&up));
+    QVERIFY(Application::WheelIsVertical(&down));
+    QVERIFY(!Application::WheelWentUp(&down));
+
+    const QWheelEvent pad = wheel(QPoint(), QPoint(0, 8));
+    QVERIFY(Application::WheelIsVertical(&pad));
+    QVERIFY(Application::WheelWentUp(&pad));
+
+    for(const QPoint angle : { QPoint(120, 0), QPoint(-120, 0), QPoint() }){
+        const QWheelEvent side = wheel(angle);
+        QVERIFY(!Application::WheelIsVertical(&side));
+    }
+    const QWheelEvent sidePad = wheel(QPoint(), QPoint(-8, 0));
+    QVERIFY(!Application::WheelIsVertical(&sidePad));
+
+    const QWheelEvent both = wheel(QPoint(-120, 120));
+    QVERIFY(Application::WheelIsVertical(&both));
+    QVERIFY(Application::WheelWentUp(&both));
+
+    const QWheelEvent altUp = wheel(QPoint(120, 0), QPoint(), Qt::AltModifier);
+    const QWheelEvent altDown = wheel(QPoint(-120, 0), QPoint(), Qt::AltModifier);
+    QCOMPARE(Application::WheelAngle(&altUp), QPoint(0, 120));
+    QVERIFY(Application::WheelIsVertical(&altUp));
+    QVERIFY(Application::WheelWentUp(&altUp));
+    QVERIFY(Application::WheelIsVertical(&altDown));
+    QVERIFY(!Application::WheelWentUp(&altDown));
+    const QWheelEvent altPad = wheel(QPoint(), QPoint(-8, 0), Qt::AltModifier);
+    QCOMPARE(Application::WheelPixels(&altPad), QPoint(0, -8));
+    QVERIFY(!Application::WheelWentUp(&altPad));
 }
 
 void tst_inputmapping::translatesJavascriptKeyCodes(){

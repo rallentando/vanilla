@@ -125,6 +125,10 @@ public:
 
 public slots:
     void CollectNodes();
+    void CollectNodesSliding();
+    QHash<Node*, QRectF> SeenRects() const;
+    void SlideFrom(const QHash<Node*, QRectF> &seen);
+    void RetargetTiles();
     void OnTreeStructureChanged();
     void OnNodeCreated(NodeList &nds);
     void OnNodeDeleted(NodeList &nds);
@@ -217,7 +221,9 @@ public:
     qreal GetScroll() const;
     void SetScroll(qreal scroll);
     void Scroll(qreal delta);
-    void ScrollForDelete(int count);
+    void ScrollForDelete(const QList<NodeItem*> &leaving);
+    void ScrollWithTheItems(qreal delta);
+    void ScrollToTheEndWithTheItems(bool keepingStart);
     void LockWhileAnimating();
     bool FinishAnimations();
     void ResetTargetScroll();
@@ -233,6 +239,23 @@ public:
 
     void Adjust(qreal scroll = -DBL_MAX);
     void OnScrolled();
+
+    void PlaceItems(bool moving = false);
+    bool HasPinnedItem() const;
+    bool OverOwnRun(NodeItem *item, int *start = nullptr, int *end = nullptr,
+                    const QPointF *at = nullptr) const;
+    void RunAround(int index, int &first, int &last) const;
+    void MoveToFrameOf(NodeItem *item, int index);
+    int FrameCount() const;
+    int FrameOf(int index) const;
+    QRectF FrameRect(int frame, int nest = 0) const;
+    int FrameSize() const;
+    qreal FrameStart(qreal frame) const;
+    qreal FrameAt(qreal along) const;
+    qreal CentringScroll(int index) const;
+    QRectF Seen(const QRectF &rect) const;
+    QRectF Unseen(const QRectF &rect) const;
+    QSizeF LeastTile() const;
 
     NodeItem *GetFocusedNode() const;
     void SetFocusedNode(NodeItem *item);
@@ -282,6 +305,8 @@ private:
     QGraphicsItem *m_NextScrollButton;
     QGraphicsItem *m_InsertPosition;
     QList<NodeItem*> m_NodeItems;
+    QList<int> m_ItemFrame;
+    int m_FrameCount = 0;
     QGraphicsLineItem *m_Line;
     QPropertyAnimation *m_Animation;
 
@@ -317,6 +342,14 @@ public:
 
     int GetNest() const;
     void SetNest(int);
+    bool IsTile() const { return m_IsTile;}
+    bool IsLeaving() const;
+    void AnimateRect(const QRectF &from, const QRectF &to);
+    void SetTile(bool tile);
+    void UpdateTileToolTip();
+    bool TileDropOrder(const QPointF &at, Node *&dir, NodeList &list) const;
+    QRectF TileSlot() const { return m_TileSlot;}
+    void SetTileSlot(const QRectF &slot){ m_TileSlot = slot;}
 
     void SetFocused(bool);
 
@@ -345,7 +378,7 @@ public:
     void OnNestChanged();
     void OnUngrabbed();
     void Slide(int step);
-    bool OutOfSight(const QRectF &rect) const;
+    bool OutOfSight(const QRectF &rect, bool alongTheScroll = true) const;
 
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
@@ -366,6 +399,7 @@ public:
 public slots:
     void NewViewNode();
     void CloneViewNode();
+    void TogglePinViewNode();
     void RenameViewNode();
     void ReloadViewNode();
     void OpenViewNode();
@@ -404,6 +438,8 @@ private:
     TreeBar *m_TreeBar;
     Node *m_Node;
     int m_Nest;
+    bool m_IsTile = false;
+    QRectF m_TileSlot;
     QRectF m_Rect;
     bool m_IsFocused;
     bool m_IsHovered;

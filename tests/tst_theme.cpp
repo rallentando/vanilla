@@ -3,6 +3,7 @@
 #include <QtTest>
 #include <QImage>
 #include <QPainter>
+#include <QIconEngine>
 
 #include "theme.hpp"
 
@@ -14,6 +15,12 @@ class tst_theme : public QObject {
 private slots:
     void initTestCase();
     void init();
+    void aTileGridTakesWhatTheLeastTileLeavesRoomFor_data();
+    void aTileGridTakesWhatTheLeastTileLeavesRoomFor();
+    void aTileRectIsTheSameRuleForTheBarAndTheOverview_data();
+    void aTileRectIsTheSameRuleForTheBarAndTheOverview();
+    void aTileRectIsWholePixels();
+    void aMissingIconIsNoneOrAPlaceholder();
 
     void lightColorsAreTheOnesTheCallSitesUsedToHold();
     void lightColorsAreTheOnesTheCallSitesUsedToHold_data();
@@ -766,6 +773,74 @@ void tst_theme::barHandleRoundsTheWayTheIconsRound(){
     const QRect ink = InkBounds(HandleDrawn(handle, Qt::Vertical, 3, 19), Qt::magenta);
     QCOMPARE(ink.left(), qRound(20.0 - 19 / 2.0));
     QCOMPARE(ink.width(), 19);
+}
+
+void tst_theme::aTileGridTakesWhatTheLeastTileLeavesRoomFor_data(){
+    QTest::addColumn<QSizeF>("frame");
+    QTest::addColumn<int>("columns");
+    QTest::addColumn<int>("lines");
+    QTest::newRow("a tab") << QSizeF(250, 96) << 6 << 3;
+    QTest::newRow("just") << QSizeF(80, 64) << 2 << 2;
+    QTest::newRow("short tab") << QSizeF(150, 28) << 3 << 1;
+    QTest::newRow("narrower than one") << QSizeF(20, 10) << 1 << 1;
+    QTest::newRow("nothing") << QSizeF(0, 0) << 1 << 1;
+}
+
+void tst_theme::aTileGridTakesWhatTheLeastTileLeavesRoomFor(){
+    QFETCH(QSizeF, frame);
+    QFETCH(int, columns);
+    QFETCH(int, lines);
+    int c = 0, l = 0;
+    Theme::TileGrid(frame, QSizeF(40, 32), c, l);
+    QCOMPARE(c, columns);
+    QCOMPARE(l, lines);
+}
+
+void tst_theme::aTileRectIsTheSameRuleForTheBarAndTheOverview_data(){
+    QTest::addColumn<int>("count");
+    QTest::addColumn<int>("index");
+    QTest::addColumn<QRectF>("rect");
+    QTest::newRow("lone") << 1 << 0 << QRectF(10, 35, 120, 30);
+    QTest::newRow("two") << 2 << 1 << QRectF(70, 35, 60, 30);
+    QTest::newRow("four, the fourth") << 4 << 3 << QRectF(10, 50, 40, 30);
+    QTest::newRow("three") << 3 << 2 << QRectF(90, 35, 40, 30);
+    QTest::newRow("going on") << 6 << 1 << QRectF(50, 20, 40, 30);
+    QTest::newRow("more than the room") << 9 << 0 << QRectF(10, 20, 40, 30);
+}
+
+void tst_theme::aTileRectIsTheSameRuleForTheBarAndTheOverview(){
+    QFETCH(int, count);
+    QFETCH(int, index);
+    QFETCH(QRectF, rect);
+    QCOMPARE(Theme::TileRect(QRectF(10, 20, 120, 60), 3, 2, count, index), rect);
+}
+
+void tst_theme::aTileRectIsWholePixels(){
+    QCOMPARE(Theme::TileRect(QRectF(10, 20, 125, 61), 3, 2, 2, 1), QRectF(72, 35, 62, 30));
+}
+
+namespace {
+class AnySizeEngine : public QIconEngine {
+public:
+    void paint(QPainter *, const QRect &, QIcon::Mode, QIcon::State) override {}
+    QIconEngine *clone() const override { return new AnySizeEngine;}
+};
+QIcon Square(int side){
+    QPixmap pixmap(side, side);
+    pixmap.fill(Qt::red);
+    return QIcon(pixmap);
+}
+}
+
+void tst_theme::aMissingIconIsNoneOrAPlaceholder(){
+    QVERIFY(Theme::IsNoIcon(QIcon()));
+    QVERIFY(Theme::IsNoIcon(Square(1)));
+    QVERIFY(Theme::IsNoIcon(Square(2)));
+    QVERIFY(!Theme::IsNoIcon(Square(3)));
+    QVERIFY(!Theme::IsNoIcon(Square(16)));
+    const QIcon anySize(new AnySizeEngine);
+    QVERIFY(anySize.availableSizes().isEmpty());
+    QVERIFY(!Theme::IsNoIcon(anySize));
 }
 
 QTEST_MAIN(tst_theme)

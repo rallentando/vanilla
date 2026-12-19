@@ -7,6 +7,8 @@
 
 #include "gadgetsstyle.hpp"
 #include "graphicstableview.hpp"
+#include "lightnode.hpp"
+#include "theme.hpp"
 
 Thumbnail::Thumbnail(Node *nd, int nest, QGraphicsItem *parent)
     : AbstractNodeItem(nd, nest, parent)
@@ -55,7 +57,14 @@ void Thumbnail::ApplyChildrenOrder(QPointF pos){
 
 void Thumbnail::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget){
     Q_UNUSED(option) Q_UNUSED(widget)
+    if(m_TableView->IsTileCard(m_Index)){
+        m_TableView->GetStyle()->RenderTile(this, painter);
+        return;
+    }
     m_TableView->GetStyle()->Render(this, painter);
+    if(GetNode() && GetNode()->IsPinned())
+        Theme::DrawPinnedMark(painter, m_TableView->GetStyle()->ThumbnailHitRect(this),
+                              m_TableView->ScaleByDevice(10.0));
 }
 
 QRectF Thumbnail::boundingRect() const {
@@ -66,6 +75,11 @@ QRectF Thumbnail::boundingRect() const {
 
 QPainterPath Thumbnail::shape() const {
     QPainterPath path;
+    if(m_TableView->IsTileCard(m_Index)){
+        const qreal margin = m_TableView->ScaleByDevice(3);
+        path.addRect(boundingRect().adjusted(margin, margin, -margin, -margin));
+        return path;
+    }
     path.addRect(m_TableView->GetStyle()->ThumbnailHitRect(this));
     return path;
 }

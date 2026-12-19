@@ -55,6 +55,63 @@ void EdgeSettleControllerArrival(const ViewPointer &view, bool succeeded,
     adopt(made);
 }
 
+template <class Controller>
+class EdgeWarmControllerOf {
+public:
+    enum class Window { Keep, Destroy };
+
+    bool Begin(){
+        if(m_Stopped || m_Begun) return false;
+        m_Begun = true;
+        m_Requesting = true;
+        m_WindowUp = true;
+        return true;
+    }
+
+    Window RequestFailed(){
+        m_Requesting = false;
+        m_Stopped = true;
+        return LetWindowGo();
+    }
+
+    Window Arrived(EdgeUnadoptedControllerOf<Controller> &made){
+        m_Requesting = false;
+        if(m_Stopped || !made.IsHeld()){
+            m_Stopped = true;
+            return LetWindowGo();
+        }
+        m_Held = made.Take();
+        return Window::Keep;
+    }
+
+    Window Stop(){
+        m_Stopped = true;
+        if(m_Requesting) return Window::Keep;
+        Microsoft::WRL::ComPtr<Controller> held;
+        held.Swap(m_Held);
+        const Window window = LetWindowGo();
+        if(held) held->Close();
+        return window;
+    }
+
+    bool IsStopped() const { return m_Stopped;}
+    bool IsRequesting() const { return m_Requesting;}
+    bool IsHeld() const { return m_Held;}
+
+private:
+    Window LetWindowGo(){
+        if(!m_WindowUp) return Window::Keep;
+        m_WindowUp = false;
+        return Window::Destroy;
+    }
+
+    Microsoft::WRL::ComPtr<Controller> m_Held;
+    bool m_Begun = false;
+    bool m_Requesting = false;
+    bool m_Stopped = false;
+    bool m_WindowUp = false;
+};
+
 #endif
 
 #endif

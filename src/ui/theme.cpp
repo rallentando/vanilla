@@ -559,6 +559,38 @@ QIcon Icon(const QString &path){
     return icon;
 }
 
+void DrawPinnedMark(QPainter *painter, const QRectF &rect, qreal side){
+    side = qMin(side, qMin(rect.width(), rect.height()));
+    const QPointF corner = rect.topLeft();
+    const QPointF ear[] = { corner, corner + QPointF(side, 0), corner + QPointF(0, side) };
+    painter->save();
+    painter->setBrush(Brush(BarTabCurrentAccent));
+    painter->setPen(Qt::NoPen);
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->drawPolygon(ear, 3);
+    painter->restore();
+}
+
+void TileGrid(const QSizeF &frame, const QSizeF &least, int &columns, int &lines){
+    columns = qMax(1, static_cast<int>(frame.width()  / qMax<qreal>(1.0, least.width())));
+    lines   = qMax(1, static_cast<int>(frame.height() / qMax<qreal>(1.0, least.height())));
+}
+
+bool IsNoIcon(const QIcon &icon){
+    if(icon.isNull()) return true;
+    const QList<QSize> sizes = icon.availableSizes();
+    return !sizes.isEmpty() && sizes.first().width() <= 2;
+}
+
+QRectF TileRect(const QRectF &cell, int columns, int lines, int count, int index){
+    const int room = columns * lines;
+    if(count > 0 && count < columns) columns = count;
+    const qreal w = floor(cell.width() / columns);
+    const qreal h = floor(cell.height() / lines);
+    const qreal middle = count < room ? floor((lines - (count + columns - 1) / columns) * h / 2.0) : 0.0;
+    return QRectF(cell.left() + (index % columns) * w, cell.top() + middle + (index / columns) * h, w, h);
+}
+
 void DrawEmptyThumbnail(QPainter *painter, const QRectF &rect,
                         Role fill, Role text, bool isDirectory,
                         const QRectF &captionRect){

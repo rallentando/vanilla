@@ -260,8 +260,8 @@ class NetworkController : public QObject {
     Q_OBJECT
 
 public:
-    NetworkController();
-    ~NetworkController();
+    NetworkController() = delete;
+    static void Initialize();
 
     enum DownloadType {
         SelectedDirectory,

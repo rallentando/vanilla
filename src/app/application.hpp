@@ -23,7 +23,6 @@ class QIODevice;
 
 class MainWindow;
 class TreeBank;
-class NetworkController;
 class AutoSaver;
 class ModelessDialogFrame;
 
@@ -67,7 +66,6 @@ public:
     static void Quit();
     static void Restart();
     static void RelaunchIfRequested();
-    static void TakeDown();
     static void CloseAllPopups();
     int Run();
 
@@ -79,7 +77,6 @@ public:
     }
 private:
     static Application *m_Instance;
-    static NetworkController *m_NetworkController;
     static AutoSaver *m_AutoSaver;
     static quint64 m_SerialStart;
     static void SeedSerials();
@@ -87,6 +84,7 @@ private:
     static bool m_Quitting;
     static bool m_RestartRequested;
     static ShutdownFlow m_ShutdownFlow;
+    static void TakeDown();
     static void QueueTakeDown();
     static void WaitForPredecessor(int argc, char **argv);
     static void WaitForPriorSave();
@@ -129,7 +127,6 @@ public:
     static QString ColorScheme();
     static void SetColorScheme(const QString &scheme);
     static void UpdateAllWidgets();
-    static bool EnableAutoSave();
     static bool EnableAutoLoad();
 private:
     friend class tst_treebaritem;
@@ -198,6 +195,7 @@ public:
     static bool IsQuitting();
     static QString LocalServerName();
     static QString SharedMemoryKey();
+    static QString InstallationId();
     static QString EventToken();
     static QString EdgeEventToken();
     static QString ProductVersion();
@@ -236,12 +234,15 @@ public:
 
     static bool IsRestoringWindows(){ return m_RestoringWindows;}
     static void SetRestoringWindows(bool on){ m_RestoringWindows = on;}
+    static bool IsQuitHeld(){ return m_QuitHeld;}
+    static bool TakeHeldQuit(){ const bool held = m_QuitHeld; m_QuitHeld = false; return held;}
     static bool SwallowsDuringRestore(QObject *receiver, QEvent *ev);
     static QList<int> SavedWindowIds(const Settings &s);
     static void SweepWindowSettings(Settings &s, const QList<int> &ids);
     static void DropIdleShells(const QSet<int> &restored, MainWindow *lastRestored);
 private:
     static bool m_RestoringWindows;
+    static bool m_QuitHeld;
     static WindowLedger<MainWindow> &Windows();
 
     static ModelessDialogFrame *m_TemporaryDialogFrame;
@@ -253,6 +254,11 @@ public:
     static QString DataDirectory();
 
     static QString StateDirectory();
+
+    static QByteArray StartHintBytes(bool edge);
+    static bool StartHintSaysEdge(const QByteArray &bytes);
+    static bool ReadStartHint();
+    static void WriteStartHint(const QByteArray &bytes);
 
     static QString ThumbnailDirectory();
     static QString HistoryDirectory();
@@ -557,9 +563,21 @@ public:
         }
     }
 
+    static inline QPoint WheelAngle(const QWheelEvent *ev){
+        return (ev->modifiers() & Qt::AltModifier)
+            ? ev->angleDelta().transposed() : ev->angleDelta();
+    }
+    static inline QPoint WheelPixels(const QWheelEvent *ev){
+        return (ev->modifiers() & Qt::AltModifier)
+            ? ev->pixelDelta().transposed() : ev->pixelDelta();
+    }
     static inline bool WheelWentUp(const QWheelEvent *ev){
-        const int angle = ev->angleDelta().y();
-        return angle != 0 ? angle > 0 : ev->pixelDelta().y() > 0;
+        const int angle = WheelAngle(ev).y();
+        return angle != 0 ? angle > 0 : WheelPixels(ev).y() > 0;
+    }
+
+    static inline bool WheelIsVertical(const QWheelEvent *ev){
+        return WheelAngle(ev).y() != 0 || WheelPixels(ev).y() != 0;
     }
 
     static inline void AddWheelDirectionToString(QString &str, bool up){

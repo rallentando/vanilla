@@ -246,7 +246,21 @@ EdgePermissionSyncLedger::Settle EdgePermissionSyncLedger::Finished(const QStrin
 EdgeEnvironmentState::EdgeEnvironmentState()
     : m_State(State::Idle)
     , m_Waiters(QList<int>())
+    , m_ByPrewarm(false)
 {
+}
+
+bool EdgeEnvironmentState::Prewarm(){
+    if(m_State != State::Idle) return false;
+    m_State = State::Creating;
+    m_ByPrewarm = true;
+    return true;
+}
+
+bool EdgeEnvironmentState::RetryAfterPrewarm(){
+    if(m_State != State::Creating || !m_ByPrewarm || m_Waiters.isEmpty()) return false;
+    m_ByPrewarm = false;
+    return true;
 }
 
 EdgeEnvironmentState::Effect EdgeEnvironmentState::AddWaiter(int token){
@@ -273,6 +287,7 @@ void EdgeEnvironmentState::RemoveWaiter(int token){
 
 QList<int> EdgeEnvironmentState::CreationSucceeded(){
     m_State = State::Ready;
+    m_ByPrewarm = false;
     const QList<int> waiters = m_Waiters;
     m_Waiters.clear();
     return waiters;
@@ -280,6 +295,7 @@ QList<int> EdgeEnvironmentState::CreationSucceeded(){
 
 QList<int> EdgeEnvironmentState::CreationFailed(){
     m_State = State::Failed;
+    m_ByPrewarm = false;
     const QList<int> waiters = m_Waiters;
     m_Waiters.clear();
     return waiters;
@@ -634,6 +650,22 @@ Qt::CursorShape EdgeCursorShape(unsigned int systemCursorId){
     case 32651: return Qt::WhatsThisCursor;
     default:    return Qt::ArrowCursor;
     }
+}
+
+unsigned int EdgeMouseVirtualKeys(Qt::KeyboardModifiers modifiers,
+                                  Qt::MouseButtons held, int heard){
+    unsigned int keys = 0;
+    if(modifiers & Qt::ControlModifier) keys |= EdgeMouseKeyControl;
+    if(modifiers & Qt::ShiftModifier)   keys |= EdgeMouseKeyShift;
+    auto down = [&](Qt::MouseButton button, int bit){
+        return (held & button) && (heard & bit);
+    };
+    if(down(Qt::LeftButton,   EdgeInputLedger::LeftButton))   keys |= EdgeMouseKeyLeft;
+    if(down(Qt::RightButton,  EdgeInputLedger::RightButton))  keys |= EdgeMouseKeyRight;
+    if(down(Qt::MiddleButton, EdgeInputLedger::MiddleButton)) keys |= EdgeMouseKeyMiddle;
+    if(down(Qt::XButton1,     EdgeInputLedger::XButton1))     keys |= EdgeMouseKeyXButton1;
+    if(down(Qt::XButton2,     EdgeInputLedger::XButton2))     keys |= EdgeMouseKeyXButton2;
+    return keys;
 }
 
 void AddEdgeMenuItems(QMenu *menu, const QList<EdgeMenuItem> &items,

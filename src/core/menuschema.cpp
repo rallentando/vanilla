@@ -60,7 +60,7 @@ const QStringList &NodeNames(){
     static const QStringList names = QStringList()
         << QStringLiteral("OpenNode") << QStringLiteral("OpenNodeOnNewWindow")
         << QStringLiteral("OpenNodeWithDefault") << QStringLiteral("RenameNode")
-        << QStringLiteral("CopyNodeUrl") << QStringLiteral("CloneNode")
+        << QStringLiteral("CopyNodeUrl") << QStringLiteral("CloneNode") << QStringLiteral("TogglePinNode")
         << QStringLiteral("NewNode") << QStringLiteral("MakeDirectory")
         << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("PasteNode")
         << QStringLiteral("MakeDirectoryWithSelectedNode") << QStringLiteral("MakeDirectoryWithSameDomainNode")
@@ -97,9 +97,9 @@ const QList<Table> &Tables(){
           QStringLiteral(
               "LinkUrl,"
               "OpenLink,"
+              "OpenLinkWithOtherBrowser,"
               "DownloadLink,"
-              "CopyLinkUrl,"
-              "OpenLinkWithOtherBrowser") },
+              "CopyLinkUrl") },
         { "ImageMenu", "webview/menu/ImageMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Page: image"),
           "",
@@ -107,10 +107,10 @@ const QList<Table> &Tables(){
           QStringLiteral(
               "ImageUrl,"
               "OpenImage,"
+              "OpenImageWithOtherBrowser,"
               "DownloadImage,"
               "CopyImage,"
-              "CopyImageUrl,"
-              "OpenImageWithOtherBrowser") },
+              "CopyImageUrl") },
         { "MediaMenu", "webview/menu/MediaMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Page: video and audio"),
           "",
@@ -122,9 +122,9 @@ const QList<Table> &Tables(){
               "ToggleMediaLoop,"
               "Separator,"
               "OpenMedia,"
+              "OpenMediaWithOtherBrowser,"
               "DownloadMedia,"
-              "CopyMediaUrl,"
-              "OpenMediaWithOtherBrowser") },
+              "CopyMediaUrl") },
         { "TextMenu", "webview/menu/TextMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Page: text field"),
           QT_TRANSLATE_NOOP("MenuSchema", "The address bar, the command bar and the like follow it too."),
@@ -132,9 +132,11 @@ const QList<Table> &Tables(){
           QStringLiteral(
               "Undo,"
               "Redo,"
-              "SelectAll,"
+              "Separator,"
+              "Cut,"
               "Paste,"
-              "Cut") },
+              "Separator,"
+              "SelectAll") },
         { "SelectionMenu", "webview/menu/SelectionMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Page: selection"),
           "",
@@ -157,6 +159,7 @@ const QList<Table> &Tables(){
               "Separator,"
               "RenameNode,"
               "CopyNodeUrl,"
+              "TogglePinNode,"
               "DirectorySettings,"
               "ReloadNode,"
               "Separator,"
@@ -174,8 +177,9 @@ const QList<Table> &Tables(){
           "",
           QStringList() << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu"),
           QStringLiteral(
-              "MakeDirectory,"
               "PasteNode,"
+              "Separator,"
+              "MakeDirectory,"
               "MakeDirectoryWithSameDomainNode,"
               "Separator,"
               "UpDirectory,"
@@ -205,6 +209,7 @@ const QList<Table> &Tables(){
               "Separator,"
               "RenameNode,"
               "CopyNodeUrl,"
+              "TogglePinNode,"
               "DirectorySettings,"
               "Separator,"
               "CutNode,"
@@ -217,10 +222,14 @@ const QList<Table> &Tables(){
           "",
           QStringList(),
           QStringLiteral(
+              "TogglePinNode,"
+              "Separator,"
               "CutNode,"
               "CopyNode,"
+              "Separator,"
               "MakeDirectoryWithSelectedNode"),
           QStringList() << QStringLiteral("CutNode") << QStringLiteral("CopyNode") << QStringLiteral("PasteNode")
+                        << QStringLiteral("TogglePinNode")
                         << QStringLiteral("MakeDirectoryWithSelectedNode") << QStringLiteral("CloneNode")
                         << QStringLiteral("DeleteNode") << QStringLiteral("RestoreNode") },
 

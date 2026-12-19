@@ -214,6 +214,8 @@ public:
         return m_SuspendHiddenViews != QStringLiteral("Frozen") &&
                m_SuspendHiddenViews != QStringLiteral("Discarded");
     }
+    bool StaysActiveWhenHidden() const;
+    virtual void WakeUp(){}
 
     static bool SavePasswords(){ return m_SavePasswords;}
     static QString TrackingPrevention(){ return m_TrackingPrevention;}
