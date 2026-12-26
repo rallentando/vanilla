@@ -34,6 +34,7 @@ private slots:
     void init(){
         m_Notifier->m_LinkTimer->stop();
         m_Notifier->m_LinkTimer->setInterval(10);
+        m_Notifier->m_WindowTimer->setInterval(50);
         m_Notifier->ResetLink();
         m_Notifier->SetStatus(QString(), QString());
         SetScrollArea(false);
@@ -245,7 +246,15 @@ private slots:
         QVERIFY(m_Notifier->IsPurged());
         QVERIFY(tb->mapToGlobal(QPoint(0, 0)) != QPoint(0, 0));
         m_Notifier->SetStatus(QStringLiteral("a"));
-        QVERIFY(m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isWindow());
+        QVERIFY(m_Notifier->m_WindowTimer->isActive());
+        const int id = m_Notifier->m_WindowTimer->timerId();
+        m_Notifier->SetStatus(QStringLiteral("a longer one"));
+        QCOMPARE(m_Notifier->m_WindowTimer->timerId(), id);
+        m_Notifier->setGeometry(0, 0, 1, 1);
+        QTRY_VERIFY(m_Notifier->isVisible());
+        QCOMPARE(m_Notifier->m_UpperText, QStringLiteral("a longer one"));
         QVERIFY(m_Notifier->isWindow());
         QCOMPARE(m_Notifier->parentWidget(), static_cast<QWidget*>(m_Window.data()));
         QVERIFY(m_Notifier->windowFlags() & Qt::Tool);
@@ -258,6 +267,30 @@ private slots:
         m_Notifier->Join();
         QVERIFY(!m_Notifier->isWindow());
         QVERIFY(!m_Notifier->IsPurged());
+    }
+
+    void aWaitingCardNoLongerWantedIsNotMadeAWindow(){
+        m_Notifier->Purge();
+        m_Notifier->SetStatus(QStringLiteral("a"));
+        QVERIFY(m_Notifier->m_WindowTimer->isActive());
+        m_Notifier->SetStatus(QString());
+        QVERIFY(!m_Notifier->m_WindowTimer->isActive());
+        QVERIFY(!m_Notifier->isWindow());
+        QVERIFY(m_Notifier->IsPurged());
+
+        m_Notifier->SetStatus(QStringLiteral("a"));
+        m_Notifier->hide();
+        QVERIFY(!m_Notifier->m_WindowTimer->isActive());
+        QVERIFY(!m_Notifier->isWindow());
+        m_Notifier->ResizeNotify(m_Window->GetTreeBank()->size());
+        QVERIFY(m_Notifier->m_WindowTimer->isActive());
+        QVERIFY(!m_Notifier->isWindow());
+
+        m_Notifier->Join();
+        QVERIFY(!m_Notifier->m_WindowTimer->isActive());
+        m_Notifier->ResizeNotify(m_Window->GetTreeBank()->size());
+        QVERIFY(m_Notifier->isVisible());
+        QVERIFY(!m_Notifier->isWindow());
     }
 
     void aHiddenCardJoinedAgainIsNeverAWindow(){

@@ -14,6 +14,8 @@
 #include <QGraphicsSceneContextMenuEvent>
 #include <QNetworkAccessManager>
 #include <QFile>
+#include <QFuture>
+#include <QImage>
 
 #include <memory>
 
@@ -144,7 +146,7 @@ public:
     virtual void DeleteLater();
 
     void Orphan();
-    void ForgetViewNode(ViewNode *vn){ if(m_ViewNode == vn) m_ViewNode = nullptr;}
+    void ForgetViewNode(ViewNode *vn){ if(m_ViewNode == vn){ FinishThumbnail(); m_ViewNode = nullptr;}}
 
     virtual bool KeepForDownloads(){ return false;}
 
@@ -152,13 +154,11 @@ public:
     ViewNode  *GetViewNode() const;
     WeakView   GetThis() const;
     WeakView   GetMaster() const;
-    WeakView   GetSlave() const;
 
     void SetTreeBank(TreeBank*);
     void SetViewNode(ViewNode*);
     void SetThis(WeakView);
     void SetMaster(WeakView);
-    void SetSlave(WeakView);
 
     void FollowInferedUrl(const QUrl &target);
     virtual void GoBackToInferedUrl();
@@ -193,6 +193,9 @@ public:
     void SetDisplayObscured(bool obscured){ m_DisplayObscured = obscured;}
 
     static void LoadSettings();
+#ifdef WEBENGINEVIEW
+    static void LoadEngineSettings();
+#endif
     static void SaveSettings();
     virtual void ApplySpecificSettings(QStringList set);
     QStringList SpecificSettings() const { return m_SpecificSettings;}
@@ -200,7 +203,17 @@ public:
     virtual bool IsOffTheRecord();
     virtual QObject *EngineProfile(){ return nullptr;}
     virtual QString EngineProfileName(){ return QString();}
+
+    virtual void DressRequest(QNetworkRequest&){}
+    virtual void WithDressedRequest(const QNetworkRequest &request,
+                                    const std::function<void(const QNetworkRequest&)> &then){
+        QNetworkRequest dressed(request);
+        DressRequest(dressed);
+        then(dressed);
+    }
+    QNetworkRequest RequestFor(const QUrl &url);
     bool KeepsOffDisk();
+    void FetchIcon(NetworkAccessManager *nam, const QUrl &iconUrl, QIcon *icon);
 
     static bool ActivateNewViewDefault(){ return m_ActivateNewViewDefault;}
     static bool EnableSingleKeyShortcut(){ return m_EnableSingleKeyShortcut;}
@@ -259,7 +272,6 @@ public:
     }
 
     virtual QUrl url(){ return QUrl();}
-    virtual QString html(){ return QString();}
     virtual TreeBank *parent(){ return 0;}
     virtual void setUrl(const QUrl&){}
     virtual void setHtml(const QString&, const QUrl&){}
@@ -305,6 +317,8 @@ public:
 
     virtual void UpdateThumbnail();
     void SetThumbnailFrom(const QImage &image);
+    void FinishThumbnail();
+    void DropThumbnail(){ m_ThumbnailOwed.reset();}
 
     virtual bool ForbidToOverlap(){ return false;}
 
@@ -436,11 +450,6 @@ public:
         callBack(QVariant());
     }
 
-    QString WholeHtml(){
-        return WaitForResult<QString>([&](StringCallBack callBack){
-            CallWithWholeHtml(callBack);});
-    }
-
     virtual QSize size() = 0;
     virtual void resize(QSize) = 0;
     virtual void show() = 0;
@@ -469,7 +478,6 @@ public:
     virtual void OnSetViewNode(ViewNode*){}
     virtual void OnSetThis(WeakView){}
     virtual void OnSetMaster(WeakView){}
-    virtual void OnSetSlave(WeakView){}
     virtual void OnLoadStarted();
     virtual void OnLoadProgress(int){}
     virtual void OnLoadFinished(bool ok);
@@ -498,6 +506,7 @@ public:
     virtual bool SaveHistory(){ return false;}
     virtual bool RestoreHistory(){ return false;}
     void RestoreHistoryOrLoad(const QNetworkRequest &request);
+    bool RecreatedFor(const QUrl &url);
     virtual bool SaveMediaTime(VoidCallBack settled = VoidCallBack()){
         if(settled) settled();
         return false;
@@ -703,30 +712,6 @@ public:
 
 private:
 
-    template <class T>
-    T WaitForResult(std::function<void(std::function<void(T)>)> callBack){
-        T result;
-        QTimer timer;
-        QEventLoop loop;
-        bool called = false;
-
-        timer.setSingleShot(true);
-        QObject::connect(base(), &QObject::destroyed, &loop, &QEventLoop::quit);
-        QObject::connect(&timer, &QTimer::timeout,    &loop, &QEventLoop::quit);
-
-        callBack([&](T t){
-            result = t;
-            called = true;
-            loop.quit();
-        });
-        if(!called){
-            timer.start(10000);
-            loop.exec();
-        } else {
-        }
-        return result;
-    }
-
 protected:
     static SharedWebElement m_ClickedElement;
     static QRegion m_SelectionRegion;
@@ -783,8 +768,10 @@ protected:
     ViewNode *m_ViewNode;
     WeakView  m_This;
     WeakView  m_Master;
-    WeakView  m_Slave;
     QObject  *m_Page;
+    QFuture<QImage> m_Thumbnail;
+    std::shared_ptr<char> m_ThumbnailOwed;
+    bool m_ThumbnailOffRecord = false;
     bool m_IsLoading;
     quint64 m_LoadSerial = 0;
     bool m_DisplayObscured;

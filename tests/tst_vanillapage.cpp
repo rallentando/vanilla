@@ -68,6 +68,7 @@ private slots:
     void theDirectoryNamingTheNativeViewHandsThesePagesToTheEngine();
     void theSettingsTabIsTheSameWhicheverCategoryItShows();
     void theKindOfViewTheSettingsTabKeepsIsTheDirectorys();
+    void aNativeDirectorysTabLeavesTheApplicationsPageForItsOwnKind();
     void thePageCarriesItsSchemaAheadOfItsScript();
     void thePageCarriesItsSheetAndItsScriptInIt();
 };
@@ -143,6 +144,13 @@ void tst_vanillapage::everyEndpointTakesOneMethodAndNoOther(){
                  VanillaPage::SettingsUrl()).m_Status, 403);
     QCOMPARE(Get(Settings(QStringLiteral("/api/pick-directory")),
                  VanillaPage::SettingsUrl()).m_Status, 403);
+
+    QCOMPARE(Post(Settings(QStringLiteral("/api/engines")), QByteArray(),
+                  VanillaPage::SettingsUrl()).m_Status, 403);
+    for(const char *writes : { "/api/engine-set", "/api/engine-remove", "/api/engine-primary", "/api/engine-move" })
+        QCOMPARE(Get(Settings(QString::fromLatin1(writes)), VanillaPage::SettingsUrl()).m_Status, 403);
+    QVERIFY(Post(Settings(QStringLiteral("/api/engine-remove")), QByteArrayLiteral("{}"),
+                 VanillaPage::SettingsUrl()).m_Body.contains("\"error\":\"unknown\""));
 
     const VanillaPageResponse picker = Post
         (Settings(QStringLiteral("/api/pick-directory")),
@@ -551,6 +559,36 @@ void tst_vanillapage::theDirectoryNamingTheNativeViewHandsThesePagesToTheEngine(
                 QStringList(QStringLiteral("nativeweb"))));
 }
 
+void tst_vanillapage::aNativeDirectorysTabLeavesTheApplicationsPageForItsOwnKind(){
+    ViewNode root;
+    ViewNode *native = root.MakeChild();
+    native->SetTitle(QStringLiteral("n;nwv"));
+    ViewNode *tab = native->MakeChild();
+    ViewNode *engine = root.MakeChild();
+    engine->SetTitle(QStringLiteral("e;edge"));
+    ViewNode *other = engine->MakeChild();
+    const QUrl start(QStringLiteral("vanilla://start/"));
+    const QUrl search(QStringLiteral("https://example.com/?q=x"));
+    tab->SetUrl(start);
+    other->SetUrl(start);
+#ifdef NATIVEWEBVIEW
+    QVERIFY(TreeBank::LeavesForItsOwnKind(tab, search));
+    tab->SetUrl(VanillaPage::SettingsUrl());
+    QVERIFY(TreeBank::LeavesForItsOwnKind(tab, search));
+#endif
+    tab->SetUrl(start);
+    native->SetTitle(QStringLiteral("n;nwv;private"));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(tab, search));
+    native->SetTitle(QStringLiteral("n;nwv"));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(tab, VanillaPage::SettingsUrl()));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(tab, QUrl(QStringLiteral("javascript:void(0)"))));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(tab, BLANK_URL));
+    tab->SetUrl(QUrl(QStringLiteral("https://example.com/")));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(tab, search));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(other, search));
+    QVERIFY(!TreeBank::LeavesForItsOwnKind(nullptr, search));
+}
+
 void tst_vanillapage::theKindOfViewTheSettingsTabKeepsIsTheDirectorys(){
     const QUrl settings = VanillaPage::SettingsUrl();
     const QUrl ordinary(QStringLiteral("https://example.com/"));
@@ -575,7 +613,8 @@ void tst_vanillapage::theKindOfViewTheSettingsTabKeepsIsTheDirectorys(){
 #endif
 #if defined(NATIVEWEBVIEW) && defined(WEBENGINEVIEW)
     foreach(const QString &name, QStringList() << QStringLiteral("nwv") << QStringLiteral("quicknativewebview")){
-        QCOMPARE(TreeBank::ViewKindFor(settings, QStringList(name)), TreeBank::WebEngineKind);
+        QCOMPARE(TreeBank::ViewKindFor(settings, QStringList(name)), TreeBank::ViewKindFor(settings, QStringList()));
+        QVERIFY(TreeBank::ViewKindFor(settings, QStringList(name)) != TreeBank::QuickNativeKind);
         QCOMPARE(TreeBank::ViewKindFor(ordinary, QStringList(name)), TreeBank::QuickNativeKind);
     }
 #endif
@@ -586,10 +625,19 @@ void tst_vanillapage::theKindOfViewTheSettingsTabKeepsIsTheDirectorys(){
         QCOMPARE(TreeBank::ViewKindFor(settings, QStringList(name)), TreeBank::EdgeKind);
     }
 #endif
+#ifdef LOCALVIEW
+    const QUrl pdf = QUrl::fromLocalFile(QStringLiteral("C:/nowhere/pages.pdf"));
+    QCOMPARE(TreeBank::ViewKindFor(QUrl::fromLocalFile(QStringLiteral("C:/nowhere/notes.txt")), QStringList(QStringLiteral("local"))), TreeBank::LocalKind);
+    QCOMPARE(TreeBank::ViewKindFor(pdf, QStringList(QStringLiteral("local"))), TreeBank::ViewKindFor(pdf, QStringList()));
+    QVERIFY(TreeBank::ViewKindFor(pdf, QStringList()) != TreeBank::LocalKind);
+#endif
     const TreeBank::ViewKind fallback = TreeBank::ViewKindFor(settings, QStringList());
     QVERIFY(fallback != TreeBank::NoView);
     QCOMPARE(TreeBank::ViewKindFor(ordinary, QStringList(QStringLiteral("id"))), fallback);
-#if defined(EDGEWEBVIEW)
+#if defined(EDGEWEBVIEW) && !defined(WEBENGINEVIEW)
+    QCOMPARE(fallback, TreeBank::EdgeKind);
+    QCOMPARE(TreeBank::ViewKindFor(ordinary, QStringList(QStringLiteral("we"))), TreeBank::EdgeKind);
+#elif defined(EDGEWEBVIEW)
     QVERIFY(fallback == TreeBank::EdgeKind || fallback == TreeBank::WebEngineKind);
 #elif defined(WEBENGINEVIEW)
     QCOMPARE(fallback, TreeBank::WebEngineKind);

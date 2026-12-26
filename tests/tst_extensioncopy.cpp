@@ -36,6 +36,9 @@ private slots:
     void aFourthNumberOfTheVersionGivesWayToTheStamp();
     void theCopyHasTheShimsAndTheOriginalIsUntouched();
     void aCopyAlreadyMadeIsUsedAndAnOldOneRemoved();
+    void everyFileIsThereWhenTheCopyIsAnswered();
+    void theFirstFileWhichIsNotCopiedIsNamedAndNothingIsLeft();
+    void aCopyWhichCannotGoWholeIsNoCopyAnyMore();
     void whatGoesWrongAnswersWithTheOriginal();
     void whatHasNoScriptIsLoadedAsItIsAndNothingIsSaid();
     void theStampFollowsWhatTheCopyIsMadeOf();
@@ -310,6 +313,67 @@ void tst_extensioncopy::aCopyAlreadyMadeIsUsedAndAnOldOneRemoved(){
     QVERIFY(QFile::exists(dir.filePath(QStringLiteral("copies/another/1/manifest.json"))));
     QVERIFY(QFile::exists(dir.filePath(QStringLiteral("beside.txt"))));
     QVERIFY(QFile::exists(source + QStringLiteral("/lib/types.js")));
+}
+
+void tst_extensioncopy::everyFileIsThereWhenTheCopyIsAnswered(){
+    QTemporaryDir dir;
+    const QString source = dir.filePath(QStringLiteral("ext")), root = dir.filePath(QStringLiteral("copies"));
+    Extension(source);
+    const auto bytes = [](int i){ return QByteArray::number(i) + QByteArray(i * 700, char('a' + i % 26)); };
+    for(int i = 0; i < 200; i++) Write(source + QStringLiteral("/many/%1/%2.js").arg(i % 7).arg(i), bytes(i));
+    const QString copy = ExtensionCopy::Make(source, root, QStringLiteral("idid")).path;
+    QVERIFY(copy != source);
+    for(int i = 0; i < 200; i++) QCOMPARE(Read(copy + QStringLiteral("/many/%1/%2.js").arg(i % 7).arg(i)), bytes(i));
+}
+
+void tst_extensioncopy::theFirstFileWhichIsNotCopiedIsNamedAndNothingIsLeft(){
+#ifndef Q_OS_WIN
+    QSKIP("a file nobody else may read while it is open is Windows' own");
+#else
+    QTemporaryDir dir;
+    const QString source = dir.filePath(QStringLiteral("ext")), root = dir.filePath(QStringLiteral("copies"));
+    Extension(source);
+    for(int i = 0; i < 40; i++) Write(source + QStringLiteral("/many/%1.js").arg(i), "x");
+    const QString held = QDir::toNativeSeparators(source + QStringLiteral("/many/7.js"));
+    const HANDLE handle = CreateFileW(reinterpret_cast<LPCWSTR>(held.utf16()), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    QVERIFY(handle != INVALID_HANDLE_VALUE);
+    const ExtensionCopy::Made made = ExtensionCopy::Make(source, root, QStringLiteral("idid"));
+    CloseHandle(handle);
+    QCOMPARE(made.path, source);
+    QCOMPARE(made.note, QStringLiteral("a file could not be copied (%1)"));
+    QCOMPARE(made.detail, QStringLiteral("many/7.js"));
+    QVERIFY(QDir(root + QStringLiteral("/idid")).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+    QVERIFY(ExtensionCopy::Make(source, root, QStringLiteral("idid")).path != source);
+#endif
+}
+
+void tst_extensioncopy::aCopyWhichCannotGoWholeIsNoCopyAnyMore(){
+#ifndef Q_OS_WIN
+    QSKIP("an open file keeps its folder's name on Windows alone");
+#else
+    for(const bool held : { false, true }){
+        QTemporaryDir dir;
+        const QString source = dir.filePath(QStringLiteral("ext")), root = dir.filePath(QStringLiteral("copies"));
+        Extension(source);
+        const QString first = ExtensionCopy::Make(source, root, QStringLiteral("idid")).path;
+        const QString mark = first + QStringLiteral("/.vanilla-copy-complete"), shim = first + QStringLiteral("/lib/types.js");
+        const QString open = QDir::toNativeSeparators(held ? mark : shim);
+        const HANDLE handle = CreateFileW(reinterpret_cast<LPCWSTR>(open.utf16()), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+        QVERIFY(handle != INVALID_HANDLE_VALUE);
+        ExtensionCopy::ForgetForTesting();
+        QJsonObject changed = Manifest(); changed[QStringLiteral("version")] = QStringLiteral("2.4.3");
+        Write(source + QStringLiteral("/manifest.json"), QJsonDocument(changed).toJson());
+        QVERIFY(ExtensionCopy::Make(source, root, QStringLiteral("idid")).path != first);
+        QCOMPARE(QFile::exists(mark), held);
+        QCOMPARE(QFile::exists(first + QStringLiteral("/manifest.json")), held);
+        CloseHandle(handle);
+        ExtensionCopy::ForgetForTesting();
+        ExtensionCopy::Make(source, root, QStringLiteral("idid"));
+        QVERIFY(!QFile::exists(first));
+        ExtensionCopy::ForgetForTesting();
+        QCOMPARE(QDir(root + QStringLiteral("/idid")).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).size(), 1);
+    }
+#endif
 }
 
 void tst_extensioncopy::whatGoesWrongAnswersWithTheOriginal(){

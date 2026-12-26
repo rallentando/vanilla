@@ -1,16 +1,20 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "theme.hpp"
+#include "menuloop.hpp"
 
 #include "page.hpp"
 #include "actiontext.hpp"
+#include "commandmap.hpp"
 
 #include <QClipboard>
 #include <QList>
 #include <QSet>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QStyle>
 #include <QTimer>
+#include <QDesktopServices>
 
 #include "view.hpp"
 #include "webengineview.hpp"
@@ -32,6 +36,7 @@
 #undef LoadImage
 
 QMap<QString, SearchEngine> Page::m_SearchEngineMap = QMap<QString, SearchEngine>();
+QStringList Page::m_SearchEngineOrder;
 QMap<QString, Bookmarklet> Page::m_BookmarkletMap = QMap<QString, Bookmarklet>();
 
 Page::OpenCommandOperation Page::m_OpenCommandOperation = Page::InNewViewNode;
@@ -368,7 +373,7 @@ Bookmarklet Page::GetBookmarklet(QString key){
 
 void Page::RegisterDefaultSearchEngines(){
     SearchEngine google;
-    google << tr("https://www.google.com/search?c&q=%1&ie=UTF-8&oe=UTF-8") << QStringLiteral("UTF-8") << QStringLiteral("true");
+    google << QStringLiteral("https://www.google.com/search?q=%1&ie=UTF-8&oe=UTF-8") << QStringLiteral("UTF-8") << QStringLiteral("true");
     SearchEngine yahoo;
     yahoo << tr("https://search.yahoo.com/search?ei=UTF-8&p=%1") << QStringLiteral("UTF-8") << QStringLiteral("false");
     SearchEngine bing;
@@ -408,6 +413,7 @@ void Page::RemoveSearchEngine(QString key){
 
 void Page::ClearSearchEngine(){
     m_SearchEngineMap.clear();
+    m_SearchEngineOrder.clear();
 }
 
 QMap<QString, SearchEngine> Page::GetSearchEngineMap(){
@@ -416,6 +422,114 @@ QMap<QString, SearchEngine> Page::GetSearchEngineMap(){
 
 SearchEngine Page::GetSearchEngine(QString key){
     return m_SearchEngineMap.value(key);
+}
+
+QStringList Page::SearchEngineNames(){
+    QStringList names;
+    for(const QString &name : std::as_const(m_SearchEngineOrder))
+        if(m_SearchEngineMap.contains(name) && !names.contains(name)) names << name;
+    for(const QString &name : m_SearchEngineMap.keys())
+        if(!names.contains(name)) names << name;
+    return names;
+}
+
+void Page::OrderSearchEngines(const QStringList &names){
+    m_SearchEngineOrder = names;
+}
+
+QString Page::MoveSearchEngine(const QString &name, int step){
+    QStringList names = SearchEngineNames();
+    const int from = names.indexOf(name);
+    if(from < 0 || step == 0) return QStringLiteral("unknown");
+    names.move(from, from + qBound(-from, step, static_cast<int>(names.size()) - 1 - from));
+    m_SearchEngineOrder = names;
+    return QString();
+}
+
+QString Page::SearchTemplate(const QString &url){
+    QString text = url.trimmed();
+    if(!text.contains(QStringLiteral("%1")))
+        text.replace(QStringLiteral("%s"), QStringLiteral("%1"));
+
+    QString format;
+    for(const char c : text.toUtf8()){
+        const uchar byte = static_cast<uchar>(c);
+        if(byte > 0x20 && byte < 0x7f) format += QLatin1Char(c);
+        else format += QStringLiteral("%") +
+                 QString::number(byte, 16).toUpper().rightJustified(2, QLatin1Char('0'));
+    }
+
+    static const QRegularExpression place(QStringLiteral("%1(?![0-9])"));
+    const QString words = QStringLiteral("vanillawords");
+    if(!format.contains(place) || format.arg(words) != QString(format).replace(place, words))
+        return QString();
+
+    const QUrl made = CreateQueryUrl(SearchEngine() << format, words);
+    const QString scheme = made.scheme();
+    if(!made.isValid() || made.host().isEmpty() ||
+       (scheme != QStringLiteral("http") && scheme != QStringLiteral("https")) ||
+       made.authority().contains(words))
+        return QString();
+    return format;
+}
+
+bool Page::IsSearchEngineName(const QString &name){
+    static const QRegularExpression unfit(QStringLiteral("[\\s/\\\\]"));
+    return !name.isEmpty() && !name.contains(unfit) &&
+        CommandMap::Resolve(name) == CommandMap::NotACommand;
+}
+
+QString Page::ChangeSearchEngine(const QString &from, const QString &to, const QString &url){
+    const bool adding = from.isEmpty();
+    if(!adding && !m_SearchEngineMap.contains(from)) return QStringLiteral("unknown");
+    SearchEngine engine = m_SearchEngineMap.value(from);
+
+    if(adding || to != from){
+        if(!IsSearchEngineName(to)) return QStringLiteral("badName");
+        if(m_SearchEngineMap.contains(to)) return QStringLiteral("taken");
+    }
+
+    QString format = url;
+    if(adding || format != engine.value(0)){
+        format = SearchTemplate(url);
+        if(format.isEmpty()) return QStringLiteral("badUrl");
+    }
+
+    if(engine.isEmpty()) engine << format << QStringLiteral("UTF-8") << QStringLiteral("false");
+    else engine[0] = format;
+    QStringList names = SearchEngineNames();
+    if(adding) names << to;
+    else names[names.indexOf(from)] = to;
+    if(!adding && to != from) m_SearchEngineMap.remove(from);
+    m_SearchEngineMap[to] = engine;
+    m_SearchEngineOrder = names;
+    return QString();
+}
+
+QString Page::DropSearchEngine(const QString &name){
+    if(!m_SearchEngineMap.contains(name)) return QStringLiteral("unknown");
+    if(m_SearchEngineMap.size() == 1) return QStringLiteral("last");
+    m_SearchEngineMap.remove(name);
+    return QString();
+}
+
+QString Page::MarkPrimarySearchEngine(const QString &name){
+    if(!m_SearchEngineMap.contains(name)) return QStringLiteral("unknown");
+    for(auto it = m_SearchEngineMap.begin(); it != m_SearchEngineMap.end(); ++it){
+        SearchEngine &engine = it.value();
+        if(engine.length() < 2) engine << QStringLiteral("UTF-8");
+        if(engine.length() < 3) engine << QString();
+        engine[2] = it.key() == name ? QStringLiteral("true") : QStringLiteral("false");
+    }
+    return QString();
+}
+
+void Page::StoreSearchEngines(Settings &settings){
+    const QString group = QStringLiteral("webview/searchengine/");
+    for(const QString &key : settings.allKeys(group)) settings.remove(key);
+    for(auto it = m_SearchEngineMap.cbegin(); it != m_SearchEngineMap.cend(); ++it)
+        settings.setValue(group + it.key(), it.value());
+    settings.setValue(QStringLiteral("webview/@SearchEngineOrder"), SearchEngineNames());
 }
 
 SearchEngine Page::PrimarySearchEngine(){
@@ -474,21 +588,18 @@ void Page::Download(const QNetworkRequest &req,
     NetworkAccessManager::SetRequestPurpose(navigation,
                                             NetworkAccessManager::Navigation);
 
-    DownloadItem *item = 0;
-
     const QUrl source = m_View->url();
     const bool offTheRecord = OffTheRecord(m_View);
     NetworkAccessManager::SetRequestOffTheRecord(navigation, offTheRecord);
-    if(file.isEmpty()){
-        item = NetworkController::Download(nam, navigation);
-        if(item) item->SetSource(source, offTheRecord);
-    } else {
-        item = NetworkController::Download(nam, navigation, NetworkController::SelectedDirectory);
-        if(item){
-            item->SetSource(source, offTheRecord);
-            item->SetPathAndReady(file);
-        }
-    }
+
+    const QPointer<NetworkAccessManager> manager(nam);
+    m_View->WithDressedRequest(navigation, [=](const QNetworkRequest &dressed){
+        if(!manager) return;
+        DownloadItem *item = NetworkController::Download(manager, dressed);
+        if(!item) return;
+        item->SetSource(source, offTheRecord);
+        if(!file.isEmpty()) item->SetPathAndReady(file);
+    });
 }
 
 void Page::Download(const QUrl &target,
@@ -510,10 +621,9 @@ void Page::Download(const QString &url,
 void Page::SetSource(const QUrl &url){
     m_View->GetViewNode()->SetUrl(QUrl());
     QUrl other = QUrl::fromEncoded(url.toEncoded().mid(12));
-    QNetworkRequest req(other);
+    QNetworkRequest req = m_View->RequestFor(other);
     req.setRawHeader("Referer", other.toEncoded());
     NetworkAccessManager::SetRequestPurpose(req, NetworkAccessManager::Navigation);
-    NetworkAccessManager::SetRequestOffTheRecord(req, OffTheRecord(m_View));
     NetworkAccessManager *nam = GetNetworkAccessManager();
     if(!nam) return;
     DownloadItem *item =
@@ -658,24 +768,18 @@ void Page::Quit(){
 }
 
 void Page::ClearCookies(){
-#ifdef WEBENGINEVIEW
     if(!ModalDialog::Question(tr("Clear cookies."),
                               tr("Every cookie of every network space is deleted.\n"
                                  "Anything a site kept you signed in with goes with them."))) return;
     NetworkController::ClearCookies();
-#endif
 }
 
 void Page::ClearHttpCache(){
-#ifdef WEBENGINEVIEW
     NetworkController::ClearHttpCache();
-#endif
 }
 
 void Page::ClearVisitedLinks(){
-#ifdef WEBENGINEVIEW
     NetworkController::ClearVisitedLinks();
-#endif
 }
 
 void Page::OpenPasswords(){
@@ -1052,7 +1156,6 @@ void Page::ViewSource(){
     }
 
     newView->SetMaster(m_View->GetThis());
-    m_View->SetSlave(newView->GetThis());
 }
 
 void Page::ApplySource(){
@@ -1210,12 +1313,17 @@ void Page::AddSearchEngineAt(QPoint pos){
         }
     }
 
-    tag = ModalDialog::GetText
-        (tr("Search tag"),
-         tr("Input search tag.(It will be used as command)"),
-         tag, &ok);
-
-    if(!ok || tag.isEmpty()) return;
+    const QStringList names = Page::SearchEngineNames();
+    QString about = tr("Input search tag.(It will be used as command)");
+    do {
+        tag = ModalDialog::GetText(tr("Search tag"), about, tag, &ok).trimmed();
+        if(!ok || tag.isEmpty()) return;
+        about = names.contains(tag)
+            ? QCoreApplication::translate("SettingsPage",
+                "There is already a search engine with that name")
+            : QCoreApplication::translate("SettingsPage",
+                "This name cannot be used: it must not contain spaces, / or \\, or be the same as a command");
+    } while(names.contains(tag) || !IsSearchEngineName(tag));
 
     QStringList format;
 
@@ -1227,6 +1335,8 @@ void Page::AddSearchEngineAt(QPoint pos){
         << encode << QStringLiteral("false");
 
     Page::RegisterSearchEngine(tag, format);
+    Page::OrderSearchEngines(names + QStringList(tag));
+    Page::StoreSearchEngines(Application::GlobalSettings());
     });});});
 }
 
@@ -1764,6 +1874,36 @@ void Page::OpenHeldUrls(HeldUrls kind, const QString &held, const QUrl &base, co
 });
 }
 
+void Page::OpenHeldFiles(const QString &name, const QString &command, const QList<QUrl> &files,
+                         const std::function<bool()> &still){
+    const auto open = AsAskedBy([this, name](QList<QNetworkRequest> reqs){
+        const bool newWindow = name.endsWith(QStringLiteral("NewWindow"));
+        const bool thisWindow = name.endsWith(QStringLiteral("ThisWindow"));
+        const bool front =
+            newWindow || name.endsWith(QStringLiteral("Foreground")) ? true :
+            name.endsWith(QStringLiteral("Background")) ? ShiftMod() :
+            thisWindow ? Activate() : Activate() || ShiftMod();
+        ViewNode *node = m_View->GetViewNode();
+        TreeBank *tb = newWindow ? MakeTB() : thisWindow ? GetTB() : SuitTB();
+        if(name.startsWith(QStringLiteral("OpenInNewViewNode")))
+            tb->OpenInNewViewNode(reqs, front, node);
+        else if(name.startsWith(QStringLiteral("OpenInNewDirectory")))
+            tb->OpenInNewDirectory(reqs, front, node);
+        else
+            tb->OpenOnSuitableNode(reqs, front);
+    });
+    CountCheck(files.length(), tr("Too many files."), [this, open, name, command, files, still](bool result){
+        if(!result || !still()) return;
+        if(name == QStringLiteral("OpenWithCommand")){
+            for(const QUrl &file : files) Application::RunExternalCommand(command, file);
+        } else if(name == QStringLiteral("OpenFileWithDefault")){
+            for(const QUrl &file : files) QDesktopServices::openUrl(file);
+        } else {
+            open(RequestsFor(files, false));
+        }
+    });
+}
+
 void Page::SaveHeldUrls(HeldUrls kind, const QString &held, const QUrl &base){
     DownloadInto(HeldUrlList(kind, held, base), kind != AddressesOfText);
 }
@@ -2046,17 +2186,15 @@ void Page::DisplayContextMenu(QWidget *parent, SharedWebElement elem,
     m_MenuTarget.type = type;
     m_MenuTarget.load = load;
     const QPointer<Page> alive(this);
-    menu->exec(globalPos);
+    MenuLoop::Exec(menu, globalPos);
     if(alive) m_MenuTarget = MenuTarget();
     delete menu;
 }
 
 void Page::DownloadSuggest(const QUrl& url){
-    QNetworkRequest req(url);
-    NetworkAccessManager::SetRequestOffTheRecord(req, OffTheRecord(m_View));
     DownloadItem *item =
         NetworkController::Download(GetNetworkAccessManager(),
-                                    req, NetworkController::ToVariable);
+                                    m_View->RequestFor(url), NetworkController::ToVariable);
 
     if(!item) return;
 
@@ -2209,9 +2347,12 @@ void Page::ImageReq(QAction *action,
 }
 
 void Page::UrlCountCheck(int count, BoolCallBack callBack){
+    CountCheck(count, tr("Too many links or images."), callBack);
+}
+
+void Page::CountCheck(int count, const QString &title, BoolCallBack callBack){
     if(count > OPEN_LINK_WARNING_THRESHOLD){
-        ModelessDialog::Question
-            (tr("Too many links or images."), tr("Open anyway?"), callBack, this);
+        ModelessDialog::Question(title, tr("Open anyway?"), callBack, this);
     } else {
         callBack(true);
     }

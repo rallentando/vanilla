@@ -1,6 +1,7 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "theme.hpp"
+#include "menuloop.hpp"
 
 #include "graphicstableview.hpp"
 
@@ -33,7 +34,7 @@ namespace {
     }
 }
 
-NodeList GraphicsTableView::m_NodesRegister = NodeList();
+NodeList GraphicsTableView::m_SharedSelection = NodeList();
 
 GadgetsStyle *GraphicsTableView::m_Style = nullptr;
 
@@ -46,8 +47,9 @@ QString GraphicsTableView::m_SelectionOperation   = QStringLiteral("None");
 bool GraphicsTableView::m_EnableAnimation         = false;
 bool GraphicsTableView::m_EnableFrameRate         = false;
 
-GraphicsTableView::GraphicsTableView(TreeBank *parent)
+GraphicsTableView::GraphicsTableView(TreeBank *parent, bool ownSelection)
     : QGraphicsObject(nullptr)
+    , m_NodesRegister(ownSelection ? m_OwnSelection : m_SharedSelection)
 {
     m_TreeBank = parent;
 
@@ -341,18 +343,22 @@ void GraphicsTableView::CollectNodes(Node *nd){
         emit urlChanged(url);
     }
 
-    std::function<void(Node*, int)> convertOneNode = [filter, this](Node *nd, int nest){
-        if(!filter.isEmpty()){
-            if(filter.startsWith(QStringLiteral("/")) && filter.endsWith(QStringLiteral("/"))){
-                QRegularExpression reg = QRegularExpression(filter.mid(1, filter.length() - 2));
-                if(!nd->GetTitle().contains(reg))
+    const bool filterIsPattern =
+        filter.startsWith(QStringLiteral("/")) && filter.endsWith(QStringLiteral("/"));
+    const QRegularExpression filterPattern(filterIsPattern ? filter.mid(1, filter.length() - 2) : QString());
+    QStringList filterKeys;
+    if(!filter.isEmpty() && !filterIsPattern)
+        filterKeys = filter.toLower().split(QRegularExpression(QStringLiteral("[\n\r\t ]+")));
+
+    std::function<void(Node*, int)> convertOneNode = [&](Node *nd, int nest){
+        if(filterIsPattern){
+            if(!nd->GetTitle().contains(filterPattern))
+                return;
+        } else if(!filterKeys.isEmpty()){
+            const QString title = nd->GetTitle().toLower();
+            for(const QString &key : std::as_const(filterKeys)){
+                if(!title.contains(key))
                     return;
-            } else {
-                QStringList keys = filter.split(QRegularExpression(QStringLiteral("[\n\r\t ]+")));
-                for(QString key : std::as_const(keys)){
-                    if(!nd->GetTitle().toLower().contains(key.toLower()))
-                        return;
-                }
             }
         }
         Thumbnail *thumb = nullptr;
@@ -1614,6 +1620,7 @@ bool GraphicsTableView::TransferTo(bool toRight, bool basedOnScroll,
 
 std::optional<QImage> GraphicsTableView::RenderedImage(QSize size){
     QImage image(size, QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
     QPainter painter(&image);
     paint(&painter);
 
@@ -1998,9 +2005,11 @@ void GraphicsTableView::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
 
         if(menu){
             m_MenuPos = ev->pos();
-            menu->exec(ev->screenPos());
-            m_MenuPos.reset();
-            delete menu;
+            const QPointer<GraphicsTableView> self(this);
+            const QPointer<QMenu> shown(menu);
+            MenuLoop::Exec(menu, ev->screenPos());
+            if(self) m_MenuPos.reset();
+            delete shown;
             ev->setAccepted(true);
         }
 
@@ -2433,6 +2442,7 @@ bool GraphicsTableView::PasteNodeAt(const QPointF &pos){
     if(!m_CurrentNode || !IsDisplayingViewNode() || m_DisplayType == TrashTree)
         return false;
 
+    FinishFoldAnimation();
     TakeSelectionForPaste();
 
     Node *anchor = GetHoveredNode();
@@ -2750,18 +2760,18 @@ NodeList GraphicsTableView::PinTargets(){
     return list;
 }
 
-void GraphicsTableView::RefreshSliding(const std::function<void()> &change){
-    FinishFoldAnimation();
-    QHash<QGraphicsItem*, QRectF> oldRects;
+QHash<QGraphicsItem*, QRectF> GraphicsTableView::ShownRects() const {
+    QHash<QGraphicsItem*, QRectF> rects;
     auto capture = [&](const auto &items){
         for(auto *item : items)
-            oldRects.insert(item, item->boundingRect().translated(item->pos()));
+            rects.insert(item, item->boundingRect().translated(item->pos()));
     };
     capture(m_DisplayThumbnails);
     capture(m_DisplayNodeTitles);
+    return rects;
+}
 
-    change();
-    ThumbList_RefreshNoScroll();
+void GraphicsTableView::SlideFrom(const QHash<QGraphicsItem*, QRectF> &oldRects, int mostCards){
     if(!isVisible()) return;
 
     const QRectF viewport(QPointF(), Size());
@@ -2769,19 +2779,31 @@ void GraphicsTableView::RefreshSliding(const std::function<void()> &change){
         for(auto *item : items){
             const auto it = oldRects.constFind(item);
             if(it == oldRects.constEnd()) continue;
-            const QRectF from = it.value();
+            const QRectF from = it.value().translated(-item->pos());
             const QRectF to = item->boundingRect();
             if(from != to && (from.intersects(viewport) || to.intersects(viewport)))
                 m_FoldTransitions.append({item, from, to, item->opacity(), false, false});
         }
     };
     slide(m_DisplayThumbnails);
+    if(mostCards >= 0 && m_FoldTransitions.length() > mostCards){
+        m_FoldTransitions.clear();
+        return;
+    }
     slide(m_DisplayNodeTitles);
     if(m_FoldTransitions.isEmpty()) return;
     for(const FoldTransition &entry : m_FoldTransitions)
         static_cast<AbstractNodeItem*>(entry.item)->SetTransitionRect(entry.from);
     m_FoldAnimation->start();
     m_FoldAnimation->setCurrentTime(16);
+}
+
+void GraphicsTableView::RefreshSliding(const std::function<void()> &change){
+    FinishFoldAnimation();
+    const auto oldRects = ShownRects();
+    change();
+    ThumbList_RefreshNoScroll();
+    SlideFrom(oldRects);
 }
 
 bool GraphicsTableView::ThumbList_TogglePinNode(){
@@ -2898,6 +2920,8 @@ bool GraphicsTableView::ThumbList_ApplyChildrenOrder(DisplayArea area, QPointF b
         ThumbList_RefreshNoScroll();
         return false;
     }
+
+    FinishFoldAnimation();
 
     m_NodesRegister = QSet<Node*>(m_NodesRegister.begin(), m_NodesRegister.end()).values();
 
@@ -3312,6 +3336,24 @@ bool GraphicsTableView::ThumbList_PrevPage(){
     return ThumbList_MoveToPrevPage();
 }
 
+static const int ZOOM_ANIMATION_MOST_CARDS = 300;
+
+void GraphicsTableView::ZoomTo(float zoom){
+    m_CurrentThumbnailZoomFactor = zoom;
+    int columns = 0, lines = 0, width = 0, height = 0;
+    GetStyle()->ComputeContentsLayout(this, columns, lines, width, height);
+    if(columns != m_CurrentThumbnailColumnCount || lines != m_CurrentThumbnailLineCount ||
+       width != m_CurrentThumbnailWidth || height != m_CurrentThumbnailHeight){
+        const auto oldRects = ShownRects();
+        RelocateContents();
+        RelocateScrollBar();
+        SlideFrom(oldRects, ZOOM_ANIMATION_MOST_CARDS);
+        Update();
+    }
+    if(!StatusBarMessageIsSuspended())
+        emit statusBarMessage(tr("Zoom factor changed to %1 percent").arg(zoom*100.0));
+}
+
 bool GraphicsTableView::ThumbList_ZoomIn(){
     if(!m_CurrentNode || !IsDisplayingNode()) return false;
     static const float eps = 0.01f;
@@ -3328,12 +3370,7 @@ bool GraphicsTableView::ThumbList_ZoomIn(){
     } else {
         zoom = View::GetZoomFactorLevels()[level];
     }
-    m_CurrentThumbnailZoomFactor = zoom;
-    RelocateContents();
-    RelocateScrollBar();
-    if(!StatusBarMessageIsSuspended())
-        emit statusBarMessage(tr("Zoom factor changed to %1 percent").arg(zoom*100.0));
-    Update();
+    ZoomTo(zoom);
     return true;
 }
 
@@ -3353,12 +3390,7 @@ bool GraphicsTableView::ThumbList_ZoomOut(){
     } else {
         zoom = View::GetZoomFactorLevels()[level];
     }
-    m_CurrentThumbnailZoomFactor = zoom;
-    RelocateContents();
-    RelocateScrollBar();
-    if(!StatusBarMessageIsSuspended())
-        emit statusBarMessage(tr("Zoom factor changed to %1 percent").arg(zoom*100.0));
-    Update();
+    ZoomTo(zoom);
     return true;
 }
 

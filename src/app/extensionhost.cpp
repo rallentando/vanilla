@@ -2180,8 +2180,10 @@ QJsonObject ExtensionHost::DownloadCall(const ExtensionHostWire::Call &asked, co
     if(asked.api == QStringLiteral("downloads.erase")){
         QJsonArray erased;
         foreach(qint64 gone, m_Downloads.Erase(id, details)){
+#ifdef WEBENGINEVIEW
             if(QWebEngineDownloadRequest *request = qobject_cast<QWebEngineDownloadRequest*>(m_Requests.take(gone).data()))
                 if(!request->isFinished()) request->cancel();
+#endif
             erased.append(gone);
             Fire(id, QStringLiteral("downloads.onErased"), QJsonArray() << gone, 0);
         }
@@ -2191,12 +2193,16 @@ QJsonObject ExtensionHost::DownloadCall(const ExtensionHostWire::Call &asked, co
     static const QStringList acts = QStringList() << QStringLiteral("downloads.cancel") << QStringLiteral("downloads.pause")
         << QStringLiteral("downloads.resume") << QStringLiteral("downloads.show");
     if(acts.contains(asked.api)){
+#ifndef WEBENGINEVIEW
+        if(asked.api != QStringLiteral("downloads.show")) return Refused(NotAvailable(asked.api));
+#endif
         bool whole = false;
         const qint64 which = asked.args.isEmpty() ? 0 : ExtensionUi::TabIdOf(asked.args.at(0), &whole);
         if(!whole) return Refused(QStringLiteral("Invalid download id"));
         const ExtensionUi::DownloadRecord *record = m_Downloads.RecordOf(id, which);
         const QString why = ExtensionUi::WhyNotDownloadAct(asked.api, record);
         if(!why.isEmpty()) return Refused(why);
+#ifdef WEBENGINEVIEW
         QWebEngineDownloadRequest *request = record ? qobject_cast<QWebEngineDownloadRequest*>(m_Requests.value(which).data()) : nullptr;
         if(asked.api == QStringLiteral("downloads.cancel")){
             if(request && !request->isFinished()) request->cancel();
@@ -2207,7 +2213,9 @@ QJsonObject ExtensionHost::DownloadCall(const ExtensionHostWire::Call &asked, co
             if(pausing) request->pause(); else request->resume();
             const QJsonObject delta = m_Downloads.Paused(which, pausing);
             if(!delta.isEmpty()) Fire(id, QStringLiteral("downloads.onChanged"), QJsonArray() << delta, 0);
-        } else {
+        } else
+#endif
+        {
             const QString folder = QFileInfo(record->filename).absolutePath();
             if(folder.startsWith(QStringLiteral("//")) || folder.startsWith(QStringLiteral("\\\\")) || !QFileInfo(folder).isDir())
                 return Refused(QStringLiteral("Invalid download id"));
@@ -2224,12 +2232,14 @@ QJsonObject ExtensionHost::DownloadCall(const ExtensionHostWire::Call &asked, co
     if(!ExtensionUi::AcceptsDownloadFilename(name)) return Refused(QStringLiteral("Invalid filename"));
     QWebEnginePage *page = Downloader();
     if(!page) return Refused(QStringLiteral("chrome.downloads.download is not available in this view"));
+#ifdef WEBENGINEVIEW
     reply[QStringLiteral("value")] = m_Downloads.Expect(id, url, name, Now());
     page->download(url, name);
     QTimer::singleShot(ExtensionUi::DOWNLOADS_EXPECTED_MS + 500, this, [this](){
         foreach(const ExtensionUi::Downloads::Gone &gone, m_Downloads.Expired(Now()))
             Fire(gone.extension, QStringLiteral("downloads.onChanged"), QJsonArray() << gone.delta, 0);
     });
+#endif
     return reply;
 }
 

@@ -234,6 +234,8 @@ void DrawEmptyThumbnail(QPainter *painter, const QRectF &rect,
 
 bool IsNoIcon(const QIcon &icon);
 
+const QIcon &NodeMark(bool isDirectory, bool loaded, bool foldable, bool folded, bool lightInk);
+
 void DrawPinnedMark(QPainter *painter, const QRectF &rect, qreal side);
 
 void TileGrid(const QSizeF &frame, const QSizeF &least, int &columns, int &lines);

@@ -69,7 +69,8 @@ QPointF EdgeScrollRatio(const QPointF &scroll, const QSizeF &contents,
 
 QNetworkCookie EdgeCookieFromParts(const QString &name, const QString &value,
                                    const QString &domain, const QString &path,
-                                   double expires, bool httpOnly, bool secure){
+                                   double expires, bool httpOnly, bool secure,
+                                   QNetworkCookie::SameSite sameSite){
     QNetworkCookie made;
     made.setName(name.toLatin1());
     made.setValue(value.toLatin1());
@@ -82,8 +83,16 @@ QNetworkCookie EdgeCookieFromParts(const QString &name, const QString &value,
 
     made.setHttpOnly(httpOnly);
     made.setSecure(secure);
+    made.setSameSitePolicy(sameSite);
 
     return made;
+}
+
+QString EdgeUserAgentOf(const QString &version){
+    const QString major = version.section(QLatin1Char('.'), 0, 0);
+    if(major.isEmpty()) return QString();
+    return QStringLiteral("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/%1.0.0.0 Safari/537.36 Edg/%1.0.0.0").arg(major);
 }
 
 EdgeControllerState::EdgeControllerState()

@@ -1,6 +1,9 @@
 #include "switch.hpp"
 
 #include "application.hpp"
+#ifdef LOCALVIEW
+#  include "localview.hpp"
+#endif
 
 #ifdef WEBENGINEVIEW
 #  include <QtWebEngineQuick>
@@ -46,6 +49,9 @@ static int _main(int argc, char **argv){
     Application a(argc, argv);
     Application::BootApplication(argc, argv, &a);
     const int code = a.Run();
+#ifdef LOCALVIEW
+    LocalView::EndCollecting();
+#endif
     Application::RelaunchIfRequested();
     return code;
 }

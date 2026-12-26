@@ -32,11 +32,13 @@
 #include "mediatype.hpp"
 #include "notifier.hpp"
 #include "receiver.hpp"
+#include "actiontext.hpp"
 #include "thumbnail.hpp"
 #include "nodetitle.hpp"
 #include "networkcontroller.hpp"
 #include "mainwindow.hpp"
 #include "menukeys.hpp"
+#include "menuiconrow.hpp"
 #include "treebar.hpp"
 #include "toolbar.hpp"
 #include "gadgetsstyle.hpp"
@@ -46,7 +48,7 @@ int LocalView::m_MediaVolume = 50;
 bool LocalView::m_AutoPlayMedia = true;
 
 LocalView::LocalView(TreeBank *parent, QString id, QStringList set)
-    : GraphicsTableView(parent)
+    : GraphicsTableView(parent, true)
     , View(parent)
 {
     Initialize();
@@ -107,7 +109,8 @@ LocalView::LocalView(TreeBank *parent, QString id, QStringList set)
 }
 
 LocalView::~LocalView(){
-    foreach(Node *nd, m_ParentNode->GetChildren()) m_NodesRegister.removeAll(nd);
+    StopImageCollector();
+    m_NodesRegister.clear();
     m_ParentNode->Delete();
     m_DummyLocalNode->Delete();
 }
@@ -158,10 +161,8 @@ void LocalView::Load(const QUrl &url){
 
     m_DisplayType = LocalFolderTree;
 
-    foreach(Node *nd, m_ParentNode->GetChildren()){
-        m_NodesRegister.removeAll(nd);
-        nd->Delete();
-    }
+    m_NodesRegister.clear();
+    foreach(Node *nd, m_ParentNode->GetChildren()) nd->Delete();
     m_ParentNode->ClearChildren();
     m_ParentNode->SetUrl(directory);
     ResetFilter();
@@ -201,6 +202,7 @@ void LocalView::Load(const QNetworkRequest &req){
 
 void LocalView::Resize(QSizeF size){
     GraphicsTableView::Resize(size);
+    StartImageCollector(false);
     Node *nd = m_CurrentNode;
     if(!nd || nd->IsDummy()) return;
 
@@ -221,6 +223,7 @@ QMenu *LocalView::CreateNodeMenu(){
 
     QMenu *menu = new QMenu(GetTreeBank());
     menu->setToolTipsVisible(true);
+    (new MenuIconRow(menu))->Install();
 
     const bool hovered = m_HoveredItemIndex != -1 &&
         m_HoveredItemIndex < m_DisplayThumbnails.length();
@@ -247,60 +250,38 @@ QMenu *LocalView::CreateNodeMenu(){
     }
     menu->addMenu(CreateSortMenu(menu));
     menu->addAction(Action(Gadgets::_Refresh));
-    if(GetMaster().lock()){
-        menu->addSeparator();
-        menu->addAction(Action(Gadgets::_Deactivate));
-    }
+    menu->addSeparator();
+    menu->addAction(Action(Gadgets::_Close));
     MenuKeys::Show(menu, InputMap::ShownKeys(View::KeyLayers()));
+
+    QAction *card = new QAction(ActionText::MenuLabel(QStringLiteral("OpenCommand")), menu);
+    connect(card, &QAction::triggered, this, &LocalView::OpenFileTargetCommand);
+    View::AddMenuCommandCell(menu, card);
     return menu;
 }
 
-void LocalView::RenderBackground(QPainter *painter){
-    if(!GetTreeBank()) return;
+QList<QUrl> LocalView::HeldFiles() const {
+    const QSet<Node*> chosen(m_NodesRegister.begin(), m_NodesRegister.end());
+    QList<QUrl> files;
+    for(Thumbnail *thumb : m_DisplayThumbnails)
+        if(chosen.contains(thumb->GetNode())) files << thumb->GetNode()->GetUrl();
+    if(files.isEmpty())
+        if(Thumbnail *thumb = GetHoveredThumbnail()) files << thumb->GetNode()->GetUrl();
+    return files;
+}
 
-    if(GetStyle()->CoversViewBehind(this)){
-        GraphicsTableView::RenderBackground(painter);
-        return;
-    }
-
-    const bool nativeMasterBehind =
-        TreeBank::HasWindowOfItsOwn(GetMaster().lock().get());
-    if(!dynamic_cast<FlatStyle*>(GetStyle())
-       && !nativeMasterBehind){
-        GraphicsTableView::RenderBackground(painter);
-        return;
-    }
-
-    View *view = 0;
-
-    if(SharedView master = GetMaster().lock()){
-        if(master->IsRenderable()){
-            view = master.get();
-        }
-    }
-
-    if(!view && GetTreeBank()->GetCurrentView()){
-        if(TreeBank::IsWebView(GetTreeBank()->GetCurrentView().get()))
-            view = GetTreeBank()->GetCurrentView().get();
-    }
-
-    if(view){
-        if(!view->visible())
-            view->SetViewportSize(Size().toSize());
-
-        int width_diff  = Size().width()  - view->GetViewportSize().width();
-        int height_diff = Size().height() - view->GetViewportSize().height();
-
-        painter->save();
-
-        if(width_diff != 0 || height_diff != 0)
-            painter->translate(width_diff / 2.0, height_diff / 2.0);
-        view->Render(painter);
-
-        painter->restore();
-    }
-
-    GraphicsTableView::RenderBackground(painter);
+void LocalView::OpenFileTargetCommand(){
+    TreeBank *tb = GetTreeBank();
+    if(!tb || !tb->GetReceiver()) return;
+    Receiver::TargetArgs target;
+    target.files = HeldFiles();
+    target.view = GetThis();
+    const QPointer<Receiver> receiver = tb->GetReceiver();
+    QTimer::singleShot(0, receiver, [receiver, target](){
+        if(!receiver) return;
+        if(target.files.isEmpty()) receiver->OpenCommand();
+        else receiver->OpenTarget(target);
+    });
 }
 
 bool LocalView::IsSupported(QUrl url){
@@ -357,8 +338,7 @@ void LocalView::RegisterNodes(const QUrl &url){
         QStringList list = dir.entryList(QDir::NoDotAndDotDot|QDir::AllEntries|QDir::Hidden);
 
         int cost = qMin(list.length(), MAXIMUM_LOCALVIEW_MAX_FILEIMAGE);
-        if(LocalNode::m_FileImageCache.maxCost() < cost)
-            LocalNode::m_FileImageCache.setMaxCost(cost);
+        LocalNode::RaiseFileImageLimit(cost);
 
         for(int i = 0; i < list.length(); i++){
             QString file = list[i];
@@ -377,25 +357,8 @@ void LocalView::Activate(DisplayType type){
     show();
 }
 
-void LocalView::Deactivate(){
-    if(!GetMaster().lock()) return;
-    UpdateThumbnail();
-    GraphicsTableView::Deactivate();
-
-    if(GetTreeBank()){
-        if(SharedView master = GetMaster().lock()){
-            GetTreeBank()->SetCurrent(master);
-
-            if(GetThis().lock() == master->GetSlave().lock())
-                master->SetSlave(WeakView());
-            SetMaster(WeakView());
-
-            master->OnAfterFinishingDisplayGadgets();
-        }
-    }
-}
-
 void LocalView::show(){
+    setOpacity(1.0);
     QGraphicsObject::show();
     setFocus(Qt::OtherFocusReason);
     setCursor(Qt::ArrowCursor);
@@ -432,6 +395,7 @@ void LocalView::hide(){
 
     StopFrameRateTimer();
     StopAutoUpdateTimer();
+    StopImageCollector();
 
     QGraphicsObject::hide();
     m_NodesRegister.clear();
@@ -439,7 +403,7 @@ void LocalView::hide(){
 }
 
 void LocalView::ClearCache(){
-    LocalNode::m_FileImageCache.clear();
+    LocalNode::ClearFileImages();
 }
 
 void LocalView::LoadSettings(){
@@ -657,6 +621,8 @@ QAction *LocalView::Action(Gadgets::GadgetsAction a){
     }
 
     switch(a){
+    case Gadgets::_Deactivate:
+    case Gadgets::_MakeDirectoryWithSameDomainNode:
     case Gadgets::_RestoreNode:
     case Gadgets::_NewViewNode:
     case Gadgets::_CloneViewNode:
@@ -697,8 +663,6 @@ bool LocalView::ThumbList_Refresh(){
     if(!IsDisplayingNode()) return false;
 
     Load(m_ParentNode->GetUrl());
-
-    m_NodesRegister.clear();
     return true;
 }
 
@@ -711,8 +675,6 @@ bool LocalView::ThumbList_RefreshNoScroll(){
     if(!hovered) m_HoveredItemIndex = scroll;
 
     Load(m_ParentNode->GetUrl());
-
-    m_NodesRegister.clear();
     return true;
 }
 
@@ -789,13 +751,12 @@ bool LocalView::ThumbList_DeleteLeftNode(){
 bool LocalView::ThumbList_DeleteOtherNode(){
     if(!IsDisplayingNode()) return false;
 
-    QSet<Node*> keep;
-
-    if(!m_NodesRegister.isEmpty()){
-        keep = QSet<Node*>(m_NodesRegister.begin(), m_NodesRegister.end());
-    } else if(Node *hovered = GetHoveredNode()){
+    QSet<Node*> keep(m_NodesRegister.begin(), m_NodesRegister.end());
+    if(keep.isEmpty()){
+        Node *hovered = GetHoveredNode();
+        if(!hovered) return false;
         keep << hovered;
-    } else return false;
+    }
 
     NodeList list;
     for(int i = 0; i < m_DisplayThumbnails.length(); i++){
@@ -859,23 +820,16 @@ bool LocalView::ThumbList_RestoreNode(){
 bool LocalView::ThumbList_NewNode(){
     if(!IsDisplayingNode()) return false;
 
-    if(Node *nd = GetHoveredNode()){
-        NewNode(nd);
-        Load(m_ParentNode->GetUrl());
-        return true;
-    }
-    return false;
+    if(!GetHoveredNode() || !NewNode()) return false;
+    Load(m_ParentNode->GetUrl());
+    return true;
 }
 
 bool LocalView::ThumbList_CloneNode(){
     if(!IsDisplayingNode()) return false;
 
-    if(Node *nd = GetHoveredNode()){
-        CloneNode(nd);
-        Load(m_ParentNode->GetUrl());
-        return true;
-    }
-    return false;
+    Node *nd = GetHoveredNode();
+    return nd && CloneNode(nd);
 }
 
 QString LocalView::UpDirectoryPath(const QString &path){
@@ -986,36 +940,37 @@ bool LocalView::ThumbList_MakeLocalNode(){
 bool LocalView::ThumbList_MakeDirectory(){
     if(!IsDisplayingNode()) return false;
 
-    if(Node *nd = GetHoveredNode()){
-        MakeDirectory(nd);
-
-        Load(m_ParentNode->GetUrl());
-        return true;
-    }
-    return false;
+    if(!GetHoveredNode() || MakeDirectory().isEmpty()) return false;
+    Load(m_ParentNode->GetUrl());
+    return true;
 }
 
 bool LocalView::ThumbList_MakeDirectoryWithSelectedNode(){
     if(!IsDisplayingNode()) return false;
 
-    if(Node *nd = GetHoveredNode()){
-        MakeDirectory(nd);
+    QStringList sources;
+    for(Node *nd : QSet<Node*>(m_NodesRegister.begin(), m_NodesRegister.end()))
+        sources << nd->GetUrl().toLocalFile();
+    if(sources.isEmpty()) return false;
 
-        Load(m_ParentNode->GetUrl());
-        return true;
-    }
-    return false;
+    const QString directory = MakeDirectory();
+    if(directory.isEmpty()) return false;
+
+    StartFileOperation
+        (tr("Moving..."),
+         [directory, sources](){
+             QStringList failed;
+             for(const QString &source : sources)
+                 FileOperation::Move
+                     (source, directory + QLatin1Char('/') + QFileInfo(source).fileName(), &failed);
+             return failed;
+         },
+         tr("Could not move."),
+         tr("These could not be moved:\n%1"));
+    return true;
 }
 
 bool LocalView::ThumbList_MakeDirectoryWithSameDomainNode(){
-    if(!IsDisplayingNode()) return false;
-
-    if(Node *nd = GetHoveredNode()){
-        MakeDirectory(nd);
-
-        Load(m_ParentNode->GetUrl());
-        return true;
-    }
     return false;
 }
 
@@ -1029,27 +984,63 @@ bool LocalView::ThumbList_ApplyChildrenOrder(DisplayArea area, QPointF basepos){
     return false;
 }
 
+namespace {
+    QThreadPool *CollectorPool(){
+        static QThreadPool pool;
+        return &pool;
+    }
+    std::atomic_bool g_CollectingEnded(false);
+    std::atomic_int g_NewestCollection(0);
+}
+
+int LocalView::NewCollection(){
+    return ++g_NewestCollection;
+}
+
+void LocalView::EndCollecting(){
+    g_CollectingEnded.store(true);
+    CollectorPool()->waitForDone();
+}
+
 void LocalView::StartImageCollector(bool reverse){
-    m_CollectingFuture = reverse
-        ? QtConcurrent::run(&LocalView::LoadImageRequestReverse, this,
-                            m_CurrentScroll)
-        : QtConcurrent::run(&LocalView::LoadImageRequest, this,
-                            m_CurrentScroll);
+    StopImageCollector();
+    if(g_CollectingEnded.load()) return;
+    if(!isVisible()) return;
+    if(GetTreeBank() && GetTreeBank()->GetCurrentView().get() != static_cast<View*>(this)) return;
+
+    const int breath = m_CurrentThumbnailColumnCount * m_CurrentThumbnailLineCount;
+    const int scope = static_cast<int>(m_CurrentScroll);
+    const int past = qMax(static_cast<int>(breath*0.5), 2 * m_CurrentThumbnailColumnCount);
+    const int min = qMax(scope - past, 0);
+    const int max = qMin(scope + breath + past,
+                         static_cast<int>(m_DisplayThumbnails.length()));
+    QStringList paths;
+    for(int i = min; i < max; i++){
+        const QUrl url = m_DisplayThumbnails[i]->GetNode()->GetUrl();
+        if(!url.isEmpty()) paths << url.toLocalFile();
+    }
+    if(paths.isEmpty()) return;
+    if(reverse) std::reverse(paths.begin(), paths.end());
+
+    LocalNode::RaiseFileImageLimit(qMax(2 * breath, max - min));
+
+    m_CollectingCancelled = std::make_shared<std::atomic_bool>(false);
+    (void)QtConcurrent::run(CollectorPool(), &LocalView::CollectImages, paths,
+                            IconSideFor(m_CurrentThumbnailWidth, m_CurrentThumbnailHeight),
+                            NewCollection(),
+                            m_CollectingCancelled);
 }
 
 void LocalView::StopImageCollector(){
-    if(m_CollectingFuture.isRunning())
-        m_CollectingFuture.cancel();
+    if(m_CollectingCancelled) m_CollectingCancelled->store(true);
+    m_CollectingCancelled.reset();
 }
 
-void LocalView::RestartImageCollector(){
-    StopImageCollector();
-    StartImageCollector();
-}
-
-void LocalView::RaiseMaxCostIfNeed(){
-    if (LocalNode::m_FileImageCache.maxCost()<(2 * m_CurrentThumbnailColumnCount * m_CurrentThumbnailLineCount))
-        LocalNode::m_FileImageCache.setMaxCost(2 * m_CurrentThumbnailColumnCount * m_CurrentThumbnailLineCount);
+int LocalView::IconSideFor(int cardWidth, int cardHeight){
+    const int side = qMin(cardWidth, cardHeight);
+    if(side <= MediaType::FileIconSize / 4) return MediaType::FileIconSize / 4;
+    if(side <= MediaType::FileIconSize / 2) return MediaType::FileIconSize / 2;
+    return MediaType::FileIconSize;
 }
 
 bool LocalView::SelectMediaItem(int index, std::function<void()> defaultAction){
@@ -1223,6 +1214,7 @@ bool LocalView::ThumbList_TransferToDownDirectory(){
 bool LocalView::ThumbList_ZoomIn(){
     bool result = GraphicsTableView::ThumbList_ZoomIn();
     GetViewNode()->SetZoom(m_CurrentThumbnailZoomFactor);
+    if(result) StartImageCollector(false);
     return result;
 }
 
@@ -1231,8 +1223,7 @@ bool LocalView::ThumbList_ZoomOut(){
     GetViewNode()->SetZoom(m_CurrentThumbnailZoomFactor);
     if(!result) return false;
 
-    RaiseMaxCostIfNeed();
-    RestartImageCollector();
+    StartImageCollector(false);
 
     return result;
 }
@@ -1242,7 +1233,7 @@ void LocalView::OpenNode(Node *nd){
         m_ScrollIndicator->setSelected(false);
         GraphicsTableView::SetScroll(m_HoveredItemIndex);
         SwapMediaItem(m_HoveredItemIndex);
-    } else if(nd->IsDirectory()){
+    } else if(nd->IsDirectory() || MediaType::IsPdf(nd->GetUrl().toLocalFile())){
         GetTreeBank()->OpenInNewViewNode(nd->GetUrl(), true, m_ViewNode);
     } else {
         QDesktopServices::openUrl(nd->GetUrl());
@@ -1273,7 +1264,11 @@ void LocalView::DeleteNodes(NodeList list){
 
     emit statusBarMessage(tr("Looking at what would be deleted..."));
     m_ReachWatcher.setFuture
-        (QtConcurrent::run(&FileOperation::ReachOf, paths));
+        (QtConcurrent::run([paths](){
+            FileOperation::Reach reach = FileOperation::ReachOf(paths);
+            reach.trash = FileOperation::HasTrash(paths);
+            return reach;
+        }));
 }
 
 void LocalView::AskThenDelete(){
@@ -1285,16 +1280,16 @@ void LocalView::AskThenDelete(){
         return;
     }
 
-    const QString question = reach.directories == 0
-        ? tr("Are you sure you want to delete these?\n"
-             "Files: %1\n"
-             "In: %2")
-          .arg(reach.files).arg(m_PendingDirectory)
-        : tr("Are you sure you want to delete these?\n"
-             "Directories: %1 (everything inside them is deleted as well)\n"
-             "Files: %2\n"
-             "In: %3")
-          .arg(reach.directories).arg(reach.files).arg(m_PendingDirectory);
+    const bool trash = reach.trash;
+    QString question = trash
+        ? tr("Move these to the system trash?")
+        : tr("The system trash cannot be used here. Delete these permanently?");
+    question += QLatin1Char('\n');
+    if(reach.directories != 0)
+        question += tr("Directories: %1 (with everything inside them)")
+            .arg(reach.directories) + QLatin1Char('\n');
+    question += tr("Files: %1").arg(reach.files) + QLatin1Char('\n');
+    question += tr("In: %1").arg(m_PendingDirectory);
 
     ModalDialog *dialog = new ModalDialog();
     dialog->SetTitle(tr("Delete Files."));
@@ -1324,12 +1319,15 @@ void LocalView::AskThenDelete(){
     }
 
     const QStringList paths = m_PendingPaths;
+    const quintptr window = GetTreeBank() ? GetTreeBank()->window()->effectiveWinId() : 0;
     StartFileOperation
         (tr("Deleting..."),
-         [paths](){
+         [paths, trash, window](){
              QStringList failed;
-             for(const QString &path : paths)
-                 FileOperation::Remove(path, &failed);
+             for(const QString &path : paths){
+                 if(trash) FileOperation::MoveToTrash(path, window, &failed);
+                 else FileOperation::Remove(path, &failed);
+             }
              return failed;
          },
          tr("Could not delete."),
@@ -1373,134 +1371,118 @@ void LocalView::EndFileOperation(){
     emit statusBarMessage(QString());
 }
 
-void LocalView::NewNode(Node *ln){
-    if(ln->IsRoot()) return;
-    bool ok;
-    QString parent = ln->GetParent()->GetUrl().toLocalFile();
-    QString name = ModalDialog::GetText
-        (tr("Input file name."),
-         tr("Input new file name."),
-         QString(), &ok);
-    if(!ok) return;
+bool LocalView::AskName(const QString &title, const QString &caption, const QString &text,
+                        QString *name){
+#ifdef Q_OS_WIN
+    if(m_ParentNode->GetUrl().toString() == QStringLiteral("file:///")) return false;
+#endif
+    if(m_FileOperationRunning){
+        emit statusBarMessage(tr("Another file operation is still running."));
+        return false;
+    }
+    const QPointer<LocalView> self(this);
+    const QUrl directory = m_ParentNode->GetUrl();
+    bool ok = false;
+    *name = ModalDialog::GetText(title, caption, text, &ok);
+    return ok && self && !m_FileOperationRunning && m_ParentNode->GetUrl() == directory;
+}
+
+bool LocalView::NewNode(){
+    const QString parent = m_ParentNode->GetUrl().toLocalFile();
+    QString name;
+    if(!AskName(tr("Input file name."), tr("Input new file name."), QString(), &name)) return false;
     QFile file(parent + QStringLiteral("/") + name);
-    if(name.isEmpty() || !file.open(QIODevice::WriteOnly | QIODevice::NewOnly)){
+    if(!FileOperation::CanTakeName(parent, name) ||
+       !file.open(QIODevice::WriteOnly | QIODevice::NewOnly)){
         ModelessDialog::Information
             (tr("Invalid file name."),
              tr("Cannot make file with such name."), this);
-        return;
+        return false;
     }
     file.close();
+    return true;
 }
 
-void LocalView::CloneNode(Node *ln){
-    if(ln->IsRoot()) return;
-    bool ok;
-    QString parent = ln->GetParent()->GetUrl().toLocalFile();
-    QString base = ln->GetUrl().toLocalFile().split(QStringLiteral("/")).last();
-    QString name = ModalDialog::GetText
-        (tr("Input file name."),
-         tr("Input clone file name."),
-         base, &ok);
-    if(!ok) return;
-    if(name.isEmpty() || name == base){
+bool LocalView::CloneNode(Node *ln){
+    const bool directory = ln->IsDirectory();
+    const QString parent = m_ParentNode->GetUrl().toLocalFile();
+    const QString source = ln->GetUrl().toLocalFile();
+    QString name;
+    if(!AskName(tr("Input file name."), tr("Input clone file name."),
+                QFileInfo(source).fileName(), &name)) return false;
+    if(!FileOperation::CanTakeName(parent, name)){
         ModelessDialog::Information
-            (tr("Invalid file name."),
-             tr("Cannot make file with such name."), this);
-        return;
+            (directory ? tr("Invalid directory name.") : tr("Invalid file name."),
+             directory ? tr("Cannot make directory with such name.")
+                       : tr("Cannot make file with such name."), this);
+        return false;
     }
-
-    QFile file(parent + QStringLiteral("/") + base);
-    file.copy(parent + QStringLiteral("/") + name);
+    const QString destination = parent + QStringLiteral("/") + name;
+    StartFileOperation
+        (tr("Copying..."),
+         [source, destination](){
+             QStringList failed;
+             FileOperation::Copy(source, destination, &failed);
+             return failed;
+         },
+         tr("Could not copy."),
+         tr("These could not be copied:\n%1"));
+    return true;
 }
 
-void LocalView::MakeDirectory(Node *ln){
-    if(ln->IsRoot()) return;
-    bool ok;
-    QString parent = ln->GetParent()->GetUrl().toLocalFile();
-    QString name = ModalDialog::GetText
-        (tr("Input directory name."),
-         tr("Input new directory name."),
-         QString(), &ok);
-    if(name.isEmpty()){
+QString LocalView::MakeDirectory(){
+    const QString parent = m_ParentNode->GetUrl().toLocalFile();
+    QString name;
+    if(!AskName(tr("Input directory name."), tr("Input new directory name."), QString(), &name))
+        return QString();
+    if(!FileOperation::CanTakeName(parent, name) || !QDir(parent).mkdir(name)){
         ModelessDialog::Information
             (tr("Invalid directory name."),
              tr("Cannot make directory with such name."), this);
+        return QString();
+    }
+    return parent + QStringLiteral("/") + name;
+}
+
+void LocalView::CollectImages(const QStringList &paths, int iconSide, int collection,
+                              std::shared_ptr<std::atomic_bool> cancelled){
+    for(const QString &path : paths){
+        QMutexLocker locker(&LocalNode::m_DiskAccessMutex);
+        if(cancelled->load() || g_CollectingEnded.load()) return;
+        CollectImage(path, iconSide, collection == g_NewestCollection.load());
+    }
+}
+
+void LocalView::CollectImage(const QString &path, int iconSide, bool mayShrink){
+    LocalNode::FileImage found = LocalNode::GetFileImage(path);
+    if(!found.image.isNull()){
+        if(found.iconSide == 0 || found.iconSide == iconSide) return;
+        if(found.iconSide > iconSide){
+            if(!mayShrink) return;
+            LocalNode::SetFileImage(path, { ShrinkIcon(found.image, iconSide), iconSide });
+            return;
+        }
+    } else if(MediaType::IsDecodableImage(path)){
+        const QImage image = MediaType::Thumbnail(path, SAVING_THUMBNAIL_SIZE);
+        if(!image.isNull()){
+            LocalNode::SetFileImage(path, { image, 0 });
+            return;
+        }
+    }
+
+    const QSize size(MediaType::FileIconSize, MediaType::FileIconSize);
+    const QIcon icon = QFileIconProvider().icon(QFileInfo(path));
+    if(icon.isNull()){
         return;
     }
-
-    QDir(parent).mkdir(name);
+    const QImage image = MediaType::TrimFileIcon(icon.pixmap(size, 1.0).toImage());
+    if(!image.isNull())
+        LocalNode::SetFileImage(path, { ShrinkIcon(image, iconSide), iconSide });
 }
 
-void LocalView::LoadImageRequest(int scope){
-    int breath = m_CurrentThumbnailColumnCount * m_CurrentThumbnailLineCount;
-    int min = qMax(scope - static_cast<int>(breath*0.5), 0);
-    int max = qMin(scope + static_cast<int>(breath*1.5), m_DisplayThumbnails.length());
-
-    for(int i = min; i < max; i++){
-        if(i < m_DisplayThumbnails.length()
-           && m_DisplayThumbnails[i]->GetNode()->GetImage().isNull()){
-
-            LoadImageToCache(m_DisplayThumbnails[i]->GetNode());
-        }
-    }
-}
-
-void LocalView::LoadImageRequestReverse(int scope){
-    int breath = m_CurrentThumbnailColumnCount * m_CurrentThumbnailLineCount;
-    int min = qMax(scope - static_cast<int>(breath*0.5), 0);
-    int max = qMin(scope + static_cast<int>(breath*1.5), m_DisplayThumbnails.length());
-
-    for(int i = max; i > min; i--){
-        if(i < m_DisplayThumbnails.length()
-           && m_DisplayThumbnails[i]->GetNode()->GetImage().isNull()){
-
-            LoadImageToCache(m_DisplayThumbnails[i]->GetNode());
-        }
-    }
-}
-
-void LocalView::LoadImageToCache(Node *nd){
-    if(nd->GetUrl().isEmpty() || !nd->GetImage().isNull() ||
-       !m_ParentNode->ChildrenContains(nd))
-        return;
-    LoadImageToCache(nd->GetUrl().toLocalFile());
-}
-
-void LocalView::LoadImageToCache(const QString &path){
-
-    if(LocalNode::m_FileImageCache.object(path)) return;
-
-    if(LocalNode::m_FileImageCache.count()     > LocalNode::m_FileImageCache.maxCost() ||
-       LocalNode::m_FileImageCache.totalCost() > LocalNode::m_FileImageCache.maxCost()){
-
-        LocalNode::m_FileImageCache.setMaxCost(LocalNode::m_FileImageCache.totalCost());
-    }
-    if(LocalNode::m_FileImageCache.count()     <= LocalNode::m_FileImageCache.maxCost() &&
-       LocalNode::m_FileImageCache.totalCost() <= LocalNode::m_FileImageCache.maxCost()){
-
-        LocalNode::m_DiskAccessMutex.lock();
-
-        if(IsSupportedImage(path)){
-            QImage image = QImage(path);
-            if(!image.isNull()){
-                image = image.scaled(SAVING_THUMBNAIL_SIZE,
-                                     Qt::KeepAspectRatio,
-                                     Qt::SmoothTransformation);
-                LocalNode::m_FileImageCache.insert(path, new QImage(image));
-                LocalNode::m_DiskAccessMutex.unlock();
-                return;
-            }
-        }
-
-        QSize size = QSize(ScaleByDevice(48), ScaleByDevice(48));
-        QIcon icon = QFileIconProvider().icon(QFileInfo(path));
-        if(!icon.isNull()){
-            QImage *image = new QImage(icon.pixmap(size).toImage());
-            LocalNode::m_FileImageCache.insert(path, image);
-        } else {
-        }
-        LocalNode::m_DiskAccessMutex.unlock();
-    }
+QImage LocalView::ShrinkIcon(const QImage &icon, int side){
+    if(icon.width() <= side && icon.height() <= side) return icon;
+    return icon.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 }
 
 void LocalView::StopPlayback(){
@@ -1661,10 +1643,6 @@ void LocalView::OnSetViewNode(ViewNode*){}
 
 void LocalView::OnSetThis(WeakView){}
 
-void LocalView::OnSetMaster(WeakView){}
-
-void LocalView::OnSetSlave(WeakView){}
-
 void LocalView::OnLoadStarted(){
     if(!GetViewNode()) return;
 
@@ -1692,7 +1670,7 @@ void LocalView::OnViewChanged(){
 }
 
 void LocalView::OnScrollChanged(){
-    RestartImageCollector();
+    StartImageCollector();
     SaveScroll();
 }
 
@@ -1736,8 +1714,7 @@ bool LocalView::RestoreZoom(){
     RelocateContents();
     RelocateScrollBar();
 
-    RaiseMaxCostIfNeed();
-    RestartImageCollector();
+    StartImageCollector(false);
 
     return true;
 }
@@ -1753,10 +1730,24 @@ void LocalView::SeekText(const QString &text, View::FindFlags flags){
     SetFilter(text);
 }
 
+void LocalView::OnBeforeStartingDisplayGadgets(){
+    StopImageCollector();
+    for(Thumbnail *thumb : std::as_const(m_DisplayThumbnails)) thumb->setSelected(false);
+    for(NodeTitle *title : std::as_const(m_DisplayNodeTitles)) title->setSelected(false);
+    m_NodesRegister.clear();
+    setOpacity(0.0);
+}
+
+void LocalView::OnAfterFinishingDisplayGadgets(){
+    setOpacity(1.0);
+    StartImageCollector(false);
+}
+
 void LocalView::OnFilterChanged(){
     if(!m_CurrentNode) return;
     GraphicsTableView::OnFilterChanged();
-    RestartImageCollector();
+    m_NodesRegister.clear();
+    StartImageCollector();
 }
 
 void LocalView::KeyEvent(QString str){
@@ -1864,11 +1855,12 @@ void LocalView::mousePressEvent(QGraphicsSceneMouseEvent *ev){
         QString str = Gadgets::GetMouseMap()[mouse];
         if(!str.isEmpty()){
 
+            const QPointer<LocalView> self(this);
             if(!TriggerAction(str, ev->pos().toPoint())){
                 ev->setAccepted(false);
                 return;
             }
-            GestureAborted();
+            if(self) GestureAborted();
             ev->setAccepted(true);
             return;
         }
@@ -1944,8 +1936,13 @@ void LocalView::wheelEvent(QGraphicsSceneWheelEvent *ev){
 
                 GestureAborted();
 
+                const QPointer<LocalView> self(this);
                 if(!TriggerAction(str, ev->pos().toPoint())){
                     ev->setAccepted(false);
+                    return;
+                }
+                if(!self || !scene()){
+                    ev->setAccepted(true);
                     return;
                 }
             }

@@ -83,6 +83,7 @@ public:
     Node *ImageOwner();
     QImage VisibleImage();
     QImage VisibleLargeImage();
+    QStringList ChildTitlesLastOpenedFirst(int max);
     QIcon GetIcon();
 
     virtual bool IsRoot(){ return false;}
@@ -436,7 +437,16 @@ public:
     bool m_Checked;
     bool m_DirFlag;
     static QMutex m_DiskAccessMutex;
-    static QCache<QString, QImage> m_FileImageCache;
+
+    struct FileImage {
+        QImage image;
+        int iconSide = 0;
+    };
+    static FileImage GetFileImage(const QString &path);
+    static void SetFileImage(const QString &path, const FileImage &image);
+    static void RemoveFileImage(const QString &path);
+    static void ClearFileImages();
+    static void RaiseFileImageLimit(int count);
 
     QDateTime m_CreateDate;
     QDateTime m_LastUpdateDate;

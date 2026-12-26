@@ -498,6 +498,15 @@ QJsonObject DescribeTable(const SettingsIO::Map &settings, const Table &table){
         entries.append(entry);
     }
 
+    QStringList missing;
+    for(const Pairs::value_type &pair : defaults){
+        const bool held = std::any_of(current.begin(), current.end(),
+                                      [&](const Pairs::value_type &p){ return p.first == pair.first; });
+        if(!held)
+            missing << QCoreApplication::translate("InputMapSchema", "%1 (%2)")
+                           .arg(Shown(table, pair.first), ActionLabel(table.vocabulary, pair.second));
+    }
+
     QSet<QPair<QString, QString> > a(defaults.begin(), defaults.end());
     QSet<QPair<QString, QString> > b(current.begin(), current.end());
 
@@ -509,6 +518,12 @@ QJsonObject DescribeTable(const SettingsIO::Map &settings, const Table &table){
     object[QStringLiteral("hint")]  = QCoreApplication::translate("InputMapSchema", table.hint);
     object[QStringLiteral("singleKeysHeld")] = table.singleKeysHeld;
     object[QStringLiteral("changed")] = a != b;
+    object[QStringLiteral("missing")] = missing.isEmpty() ? QString()
+        : QCoreApplication::translate("InputMapSchema", "Removed: %1")
+              .arg(missing.join(QCoreApplication::translate("InputMapSchema", ", ")));
+    object[QStringLiteral("removed")] = QJsonArray::fromStringList(missing);
+    object[QStringLiteral("removedLead")] =
+        QCoreApplication::translate("InputMapSchema", "Removed: %1").arg(QString()).trimmed();
     object[QStringLiteral("entries")] = entries;
     return object;
 }
@@ -556,6 +571,12 @@ QJsonObject Describe(const SettingsIO::Map &settings){
         QCoreApplication::translate("InputMapSchema", "Remove");
     strings[QStringLiteral("add")] =
         QCoreApplication::translate("InputMapSchema", "Add");
+    strings[QStringLiteral("taken")] =
+        QCoreApplication::translate("InputMapSchema", "Already assigned to '%1'. Adding replaces it.");
+    strings[QStringLiteral("more")] =
+        QCoreApplication::translate("InputMapSchema", "%1 more");
+    strings[QStringLiteral("less")] =
+        QCoreApplication::translate("InputMapSchema", "Show less");
     strings[QStringLiteral("pressKey")] =
         QCoreApplication::translate("InputMapSchema", "Click, then press the keys");
     strings[QStringLiteral("recording")] =

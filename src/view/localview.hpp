@@ -13,7 +13,9 @@
 #include <QGraphicsVideoItem>
 #include <QFutureWatcher>
 
+#include <atomic>
 #include <functional>
+#include <memory>
 
 #include "fileoperation.hpp"
 
@@ -30,6 +32,7 @@ class VideoItem;
 
 class LocalView : public GraphicsTableView , public View {
     Q_OBJECT
+    friend class tst_gadgetsframe;
 
 public:
     LocalView(TreeBank *parent = 0, QString id = QString(), QStringList set = QStringList());
@@ -61,7 +64,6 @@ public:
 
     virtual QMenu *CreateNodeMenu() override;
     virtual bool DirectoriesFirst() const override { return true;}
-    virtual void RenderBackground(QPainter *painter) override;
 
     static bool IsSupported(QUrl url);
     static bool IsSupportedImage(QUrl url);
@@ -86,7 +88,7 @@ public:
     }
 
     virtual void Activate(DisplayType type) override;
-    virtual void Deactivate() override;
+    virtual void Deactivate() override {}
 
     virtual void show() override;
     virtual void hide() override;
@@ -100,11 +102,19 @@ public:
 
 public:
     static void ClearCache();
+    QList<QUrl> HeldFiles() const;
+    static void EndCollecting();
+
+    static int NewCollection();
+    static void CollectImages(const QStringList &paths, int iconSide, int collection,
+                              std::shared_ptr<std::atomic_bool> cancelled);
+    static void CollectImage(const QString &path, int iconSide, bool mayShrink = true);
+    static int IconSideFor(int cardWidth, int cardHeight);
     static void LoadSettings();
     void SwapMediaItem(int index);
 
-    void OnBeforeStartingDisplayGadgets() override {}
-    void OnAfterFinishingDisplayGadgets() override {}
+    void OnBeforeStartingDisplayGadgets() override;
+    void OnAfterFinishingDisplayGadgets() override;
 
     void Connect(TreeBank*) override;
     void Disconnect(TreeBank*) override;
@@ -261,8 +271,6 @@ public:
 public slots:
     void OnSetViewNode(ViewNode*) override;
     void OnSetThis(WeakView) override;
-    void OnSetMaster(WeakView) override;
-    void OnSetSlave(WeakView) override;
     void OnLoadStarted() override;
     void OnLoadProgress(int) override;
     void OnLoadFinished(bool) override;
@@ -286,6 +294,7 @@ public slots:
     void Download(QString, QString);
     void SeekText(const QString&, View::FindFlags);
     void KeyEvent(QString);
+    void OpenFileTargetCommand();
 
     void UpKey       ();
     void DownKey     ();
@@ -305,7 +314,7 @@ private:
 
     QMap<Gadgets::GadgetsAction, QAction*> m_ActionTable;
 
-    QFuture<void> m_CollectingFuture;
+    std::shared_ptr<std::atomic_bool> m_CollectingCancelled;
 
     QFutureWatcher<FileOperation::Reach> m_ReachWatcher;
     QFutureWatcher<QStringList> m_WorkWatcher;
@@ -328,14 +337,10 @@ private:
     virtual void OpenNode(Node *ln);
     virtual void DeleteNode(Node *ln);
     virtual void DeleteNodes(NodeList list);
-    virtual void NewNode(Node *ln);
-    virtual void CloneNode(Node *ln);
-    virtual void MakeDirectory(Node *ln);
-
-    void LoadImageRequest(int scope);
-    void LoadImageRequestReverse(int scope);
-    virtual void LoadImageToCache(Node *nd);
-    virtual void LoadImageToCache(const QString &path);
+    bool NewNode();
+    bool CloneNode(Node *ln);
+    QString MakeDirectory();
+    bool AskName(const QString &title, const QString &caption, const QString &text, QString *name);
 
     void StartFileOperation(const QString &status,
                             std::function<QStringList()> work,
@@ -347,8 +352,7 @@ private:
 
     void StartImageCollector(bool reverse = true);
     void StopImageCollector();
-    void RestartImageCollector();
-    void RaiseMaxCostIfNeed();
+    static QImage ShrinkIcon(const QImage &icon, int side);
 
     bool SelectMediaItem(int index, std::function<void()> defaultAction);
 

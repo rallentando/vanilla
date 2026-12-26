@@ -565,18 +565,27 @@ using Theme::IsNoIcon;
         return QRectF(QPointF((image.width() - size.width()) / 2.0, 0.0), size);
     }
 
-    QPixmap CardIconPixmap(GraphicsTableView *gtv, Node *nd, const QSize &size){
-        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blank.png"));
-        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/page.png"));
-        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folder.png"));
-        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/folded.png"));
-        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfolded.png"));
-        static QIcon blankw    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        static QIcon pagew     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
-        static QIcon folderw   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
-        static QIcon foldedw   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
-        static QIcon unfoldedw = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
-        const bool lightInk = Theme::IsDark();
+    bool IsFileIcon(const Node *nd, const QImage &image){
+        return !nd->IsViewNode() && !image.isNull()
+            && image.width()  < SAVING_THUMBNAIL_SIZE.width()
+            && image.height() < SAVING_THUMBNAIL_SIZE.height();
+    }
+
+    void DrawFileIcon(QPainter *painter, const QRect &box, const QImage &icon){
+        const int inset = qMin(box.width(), box.height()) / 12;
+        const QSize size = icon.size().scaled(box.size() - QSize(inset, inset) * 2,
+                                              Qt::KeepAspectRatio);
+        if(size.isEmpty()) return;
+        const QRect at(box.left() + (box.width()  - size.width())  / 2,
+                       box.top()  + (box.height() - size.height()) / 2,
+                       size.width(), size.height());
+        painter->save();
+        painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+        painter->drawImage(at, icon);
+        painter->restore();
+    }
+
+    QPixmap CardIconPixmap(GraphicsTableView *gtv, Node *nd, const QSize &size, bool lightInk){
         const bool isDir = nd->IsDirectory();
         const bool foldable = gtv->GetNodeCollectionType() == GraphicsTableView::Foldable;
         const bool isFolded = nd->GetFolded();
@@ -589,9 +598,7 @@ using Theme::IsNoIcon;
             icon = nd->GetIcon();
         }
         if(IsNoIcon(icon)){
-            icon = lightInk
-                ? (!isDir ? (view ? pagew : blankw) : !foldable ? folderw : isFolded ? foldedw : unfoldedw)
-                : (!isDir ? (view ? page  : blank)  : !foldable ? folder  : isFolded ? folded  : unfolded);
+            icon = Theme::NodeMark(isDir, view, foldable, isFolded, lightInk);
         }
         return icon.pixmap(size, (view || isDir) ? QIcon::Normal : QIcon::Disabled);
     }
@@ -724,7 +731,7 @@ void GadgetsStyle::RenderTile(Thumbnail *thumb, QPainter *painter) const {
     const int side = qBound(gtv->ScaleByDevice(16),
                             qMin(plate.width(), plate.height()) / 2,
                             gtv->ScaleByDevice(32));
-    const QPixmap pixmap = CardIconPixmap(gtv, nd, QSize(side, side));
+    const QPixmap pixmap = CardIconPixmap(gtv, nd, QSize(side, side), Theme::IsDark());
     if(pixmap.isNull()) return;
     const QRect at(plate.center().x() - side / 2 + 1, plate.center().y() - side / 2 + 1, side, side);
     painter->save();
@@ -802,7 +809,9 @@ void GlassStyle::Render(Thumbnail *thumb, QPainter *painter) const {
     title_rect.moveTop(image_rect.bottom());
     title_rect.setHeight(gtv->ScaleByDevice(m_ThumbnailTitleHeight));
 
-    if(!image.isNull()){
+    if(IsFileIcon(nd, image)){
+        DrawFileIcon(painter, image_rect.toRect(), image);
+    } else if(!image.isNull()){
         QSizeF size = image.size();
         size.scale(image_rect.size(), Qt::KeepAspectRatio);
         QPointF diff = QPointF(image_rect.width()  - size.width(),
@@ -821,25 +830,8 @@ void GlassStyle::Render(Thumbnail *thumb, QPainter *painter) const {
     title_rect.setBottom(title_rect.bottom() - 1.0);
 
     {
-        QIcon icon;
-        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
-        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
-        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
-        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
-        bool foldable = gtv->GetNodeCollectionType() == GraphicsTableView::Foldable;
-        bool isFolded = nd->GetFolded();
-        if(view){
-            icon = view->GetIcon();
-        }
-        if(IsNoIcon(icon)){
-            icon = nd->GetIcon();
-        }
-        if(IsNoIcon(icon)){
-            icon = !isDir ? (view ? page : blank) : !foldable ? folder : isFolded ? folded : unfolded;
-        }
-        QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
-        QPixmap pixmap = icon.pixmap(iconSize, (view || isDir) ? QIcon::Normal : QIcon::Disabled);
+        const QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
+        const QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize, true);
         if(pixmap.width() > 2){
             painter->drawPixmap(QRect(title_rect.topLeft().toPoint() + QPoint(0, 2), iconSize),
                                 pixmap, QRect(QPoint(), pixmap.size()));
@@ -883,7 +875,6 @@ void GlassStyle::Render(NodeTitle *title, QPainter *painter) const {
         painter->setClipRect(bound.intersected(port));
 
     View *view = nd->GetView();
-    bool isDir = nd->IsDirectory();
 
     const qreal start = bound.top();
     const qreal stop  = bound.bottom();
@@ -915,25 +906,8 @@ void GlassStyle::Render(NodeTitle *title, QPainter *painter) const {
     title_rect.setLeft(bound.left() + gtv->ScaleByDevice(title->GetNest() * 20 + 5));
 
     {
-        QIcon icon;
-        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
-        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
-        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
-        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
-        bool foldable = gtv->GetNodeCollectionType() == GraphicsTableView::Foldable;
-        bool isFolded = nd->GetFolded();
-        if(view){
-            icon = view->GetIcon();
-        }
-        if(IsNoIcon(icon)){
-            icon = nd->GetIcon();
-        }
-        if(IsNoIcon(icon)){
-            icon = !isDir ? (view ? page : blank) : !foldable ? folder : isFolded ? folded : unfolded;
-        }
-        QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
-        QPixmap pixmap = icon.pixmap(iconSize, (view || isDir) ? QIcon::Normal : QIcon::Disabled);
+        const QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
+        const QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize, true);
         if(pixmap.width() > 2){
             painter->drawPixmap(QRect(title_rect.topLeft().toPoint() + QPoint(0, 1), iconSize),
                                 pixmap, QRect(QPoint(), pixmap.size()));
@@ -1066,7 +1040,9 @@ void GlassStyle::Render(InPlaceNotifier *notifier, QPainter *painter) const {
                        gtv->ScaleByDevice(m_ThumbnailPaddingY)),
                QSizeF(gtv->ScaleByDevice(DEFAULT_THUMBNAIL_SIZE)));
 
-    if(!image.isNull()){
+    if(IsFileIcon(nd, image)){
+        DrawFileIcon(painter, image_rect.toRect(), image);
+    } else if(!image.isNull()){
         QSizeF size = image.size();
         size.scale(image_rect.size(), Qt::KeepAspectRatio);
         QPointF diff = QPointF(image_rect.width()  - size.width(),
@@ -1462,7 +1438,11 @@ void FlatStyle::Render(Thumbnail *thumb, QPainter *painter) const {
                thumb->IsPrimary() ? Theme::FlatShadowPrimary : Theme::FlatShadow,
                gtv->ScaleByDevice(SHADOW_BASE_RADIUS));
 
-    if(!image.isNull()){
+    if(IsFileIcon(nd, image)){
+        QRectF icon_rect = image_rect;
+        icon_rect.setBottom(title_rect.top());
+        DrawFileIcon(painter, icon_rect.toRect(), image);
+    } else if(!image.isNull()){
         QSizeF size = image.size();
         size.scale(image_rect.size(), Qt::KeepAspectRatio);
         QPointF diff = QPointF(image_rect.width()  - size.width(),
@@ -1491,7 +1471,7 @@ void FlatStyle::Render(Thumbnail *thumb, QPainter *painter) const {
 
     {
         QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
-        QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize);
+        QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize, Theme::IsDark());
         if(pixmap.width() > 2){
             painter->drawPixmap(QRect(title_rect.topLeft().toPoint() + QPoint(0, 2), iconSize),
                                 pixmap, QRect(QPoint(), pixmap.size()));
@@ -1815,6 +1795,7 @@ void PlainStyle::Render(Thumbnail *thumb, QPainter *painter) const {
         const int growth = hovered ? gtv->ScaleByDevice(m_HoverGrowth) : 0;
         const QRect picture = box.adjusted(-growth, -growth, growth, growth);
         const QImage image = nd->VisibleImage();
+        const bool isIcon = IsFileIcon(nd, image);
         const bool isDir = nd->IsDirectory();
         const Theme::Role placeholder = isDir ? Theme::PlainPlaceholderDirectory
                                               : Theme::PlainPlaceholderPage;
@@ -1823,13 +1804,18 @@ void PlainStyle::Render(Thumbnail *thumb, QPainter *painter) const {
         const int edgeWidth = gtv->ScaleByDevice(ringed ? m_RingWidth : m_EdgeWidth);
         if(shaped){
             DrawRoundedCard(painter, picture,
-                            image.isNull() ? Theme::Brush(placeholder)
+                            isIcon ? QBrush(Qt::NoBrush)
+                            : image.isNull() ? Theme::Brush(placeholder)
                             : CardPictureBrush(image, CoverSource(image.size(), picture.size()), picture),
                             edge, radius, edgeWidth);
-            if(image.isNull())
+            if(isIcon)
+                DrawFileIcon(painter, picture, image);
+            else if(image.isNull())
                 Theme::DrawEmptyThumbnail(painter, picture, Theme::Transparent, Theme::PlainText, isDir);
         } else {
-            if(!image.isNull())
+            if(isIcon)
+                DrawFileIcon(painter, picture, image);
+            else if(!image.isNull())
                 painter->drawImage(picture, image, CoverSource(image.size(), picture.size()));
             else
                 Theme::DrawEmptyThumbnail(painter, picture, placeholder, Theme::PlainText, isDir);
@@ -1841,7 +1827,7 @@ void PlainStyle::Render(Thumbnail *thumb, QPainter *painter) const {
     if(titleRect.width() > 0 && titleRect.top() >= plate.top()){
         int elideWidth = gtv->m_CurrentThumbnailWidth - (margin + padding) * 2;
         const QSize iconSize = gtv->ScaleByDevice(QSize(16, 16));
-        const QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize);
+        const QPixmap pixmap = CardIconPixmap(gtv, nd, iconSize, Theme::IsDark());
         if(pixmap.width() > 2){
             const QPoint at(qRound(titleRect.left()),
                             qRound(titleRect.center().y() - iconSize.height() / 2.0));

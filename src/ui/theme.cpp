@@ -582,6 +582,23 @@ bool IsNoIcon(const QIcon &icon){
     return !sizes.isEmpty() && sizes.first().width() <= 2;
 }
 
+const QIcon &NodeMark(bool isDirectory, bool loaded, bool foldable, bool folded, bool lightInk){
+    static const QIcon blank     = Icon(QStringLiteral(":/resources/blank.png"));
+    static const QIcon page      = Icon(QStringLiteral(":/resources/page.png"));
+    static const QIcon folder    = Icon(QStringLiteral(":/resources/folder.png"));
+    static const QIcon shut      = Icon(QStringLiteral(":/resources/folded.png"));
+    static const QIcon open      = Icon(QStringLiteral(":/resources/unfolded.png"));
+    static const QIcon blankw    = Icon(QStringLiteral(":/resources/blankw.png"));
+    static const QIcon pagew     = Icon(QStringLiteral(":/resources/pagew.png"));
+    static const QIcon folderw   = Icon(QStringLiteral(":/resources/folderw.png"));
+    static const QIcon shutw     = Icon(QStringLiteral(":/resources/foldedw.png"));
+    static const QIcon openw     = Icon(QStringLiteral(":/resources/unfoldedw.png"));
+
+    if(!isDirectory) return loaded ? (lightInk ? pagew : page) : (lightInk ? blankw : blank);
+    if(!foldable) return lightInk ? folderw : folder;
+    return folded ? (lightInk ? shutw : shut) : (lightInk ? openw : open);
+}
+
 QRectF TileRect(const QRectF &cell, int columns, int lines, int count, int index){
     const int room = columns * lines;
     if(count > 0 && count < columns) columns = count;

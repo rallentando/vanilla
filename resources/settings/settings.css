@@ -505,7 +505,7 @@ mark {
 .input-contents {
     position: sticky;
     top: 66px;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -546,7 +546,37 @@ mark {
 #input-toggle[hidden] { display: none; }
 #input-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
-.input-table { scroll-margin-top: 124px; }
+.input-table { scroll-margin-top: var(--pin-top, 124px); }
+
+@media (min-width: 641px) and (min-height: 520px) {
+    .table-pin {
+        position: sticky;
+        top: calc(var(--pin-top, 124px) - 1px);
+        z-index: 1;
+        container-type: scroll-state;
+    }
+    html.translucent .table-bar { background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(30px); }
+}
+.table-bar { margin-inline: -28px; padding: 1px 28px 0; border-bottom: 1px solid var(--line); }
+html:not(.translucent) .table-bar { background: var(--bg); }
+.table-bar > .input-head { margin-top: 8px; }
+.table-bar > .binding.adding { border-bottom: 0; }
+@supports (container-type: scroll-state) {
+    @container not scroll-state(stuck: top) {
+        html.translucent .table-bar { background: none; backdrop-filter: none; }
+    }
+}
+.table-pin ~ .hint { margin-top: 8px; }
+
+.binding .taken { color: var(--fg-dim); font-size: 13px; }
+.binding { transition: background .5s; }
+.binding.spot { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.removed { display: flex; align-items: flex-start; gap: 12px; padding: 0 6px 8px; color: var(--fg-dim); font-size: 13px; line-height: 20px; }
+.removed .items { display: flex; flex-wrap: wrap; column-gap: 12px; min-width: 0; max-height: 20px; overflow: hidden; }
+.removed.open .items { max-height: 25vh; overflow-y: auto; }
+.removed .link { flex: none; border: none; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+.removed .link:hover { text-decoration: underline; }
 
 .input-head { display: flex; align-items: center; gap: 12px; margin: 12px 0 2px; }
 
@@ -584,6 +614,7 @@ mark {
 }
 
 .binding.changed { box-shadow: inset 3px 0 0 var(--accent); }
+.input-table .hint.difference { color: var(--fg-dim); font-size: 13px; margin: 6px 0 0; }
 
 .binding.inactive .input,
 .binding.inactive .does,
@@ -628,7 +659,7 @@ kbd {
 
 .bindings:has(.action) { columns: auto; }
 
-.bindings:has(.action), .input-table > .binding.adding {
+.bindings:has(.action), .table-bar > .binding.adding {
     width: fit-content;
     max-width: 100%;
 }
@@ -697,6 +728,7 @@ kbd {
     grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
     column-gap: 24px;
 }
+.menu-blocks:not(:has(.action)) .binding { padding-left: 14px; }
 .binding.separator { min-height: 18px; }
 .binding.separator, .binding:has(+ .separator) { border-bottom-color: transparent; }
 .binding.separator hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--fg-dim) 40%, transparent); margin: 0; width: 100%; }
@@ -704,6 +736,38 @@ kbd {
 .binding .action.rule { display: flex; align-items: center; align-self: stretch; border-color: transparent; background: none; cursor: default; }
 .binding .action.rule::after { content: none; }
 .arrow:disabled { opacity: .45; cursor: default; }
+
+.grip {
+    flex: none;
+    width: 24px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--fg-dim);
+    font: inherit;
+    line-height: 1;
+    padding: 5px 0;
+    cursor: grab;
+    touch-action: none;
+}
+.menu-items > .binding.adding { padding-left: 42px; }
+.grip:hover { background: var(--bg-sunken); color: var(--fg); }
+.grip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.grip:disabled { opacity: .45; cursor: default; }
+.dragging, .dragging .grip { cursor: grabbing; }
+.dragged {
+    position: relative;
+    z-index: 1;
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.binding.changed.dragged {
+    box-shadow: inset 3px 0 0 var(--accent), 0 2px 8px color-mix(in srgb, var(--fg) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dragging > :not(.dragged) { transition: transform .12s; }
+}
 
 .recorder { min-width: 180px; font-family: var(--font-mono); font-size: 13px; }
 .recorder.recording { outline: 2px solid var(--accent); outline-offset: -1px; }
@@ -713,6 +777,22 @@ kbd {
 .builder { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .builder label { display: inline-flex; align-items: center; gap: 4px; }
 .builder .preview { min-width: 80px; font-size: 16px; }
+
+.engine {
+    display: grid;
+    grid-template-columns: 26px 56px minmax(80px, 150px) 1fr 76px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--line);
+}
+.engine:last-child { border-bottom: none; }
+.engine.head { color: var(--fg-dim); font-size: 13px; }
+.engine input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; }
+.engine input[type="text"].invalid { border-color: var(--invalid); }
+.engine input[type="radio"] { justify-self: center; margin: 0; accent-color: var(--accent); }
+.engine .remove { justify-self: end; }
+.engine .remove:disabled { opacity: .45; cursor: default; }
 
 @media (max-width: 900px) {
     .row:not(:has(input[type="checkbox"], input[type="number"])) {
@@ -737,11 +817,15 @@ kbd {
 
 @media (max-width: 640px) {
     .row:has(input[type="number"]) { flex-direction: column; align-items: stretch; }
+    .engine { grid-template-columns: 26px 40px 1fr auto; }
+    .engine > :nth-child(4) { grid-column: 3 / -1; grid-row: 2; }
+    .engine.head { display: none; }
     header { padding: 14px 16px; gap: 10px; }
     #nav { width: 150px; padding: 16px 4px; }
     #nav button { padding: 8px 8px; }
     #main { padding: 8px 16px 40px; }
     .input-contents { margin-inline: -16px; padding-inline: 20px; }
+    .table-bar { margin-inline: -20px; padding-inline: 20px; }
 }
 
 @media (max-width: 480px) {
@@ -766,4 +850,6 @@ kbd {
     header, #nav, .input-toolbar, #input-toggle, #toast { display: none; }
     #layout { margin-top: 0; }
     .binding { break-inside: avoid; }
+    .removed .items, .removed.open .items { max-height: none; }
+    .removed .link { display: none; }
 }

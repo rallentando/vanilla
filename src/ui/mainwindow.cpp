@@ -4,6 +4,7 @@
 #include "blurbehind.hpp"
 #include "ownedraise.hpp"
 #include "settingsschema.hpp"
+#include "menuloop.hpp"
 
 #include "mainwindow.hpp"
 
@@ -71,7 +72,6 @@ MainWindow::MainWindow(int id, QPoint pos, bool showNow, QWidget *parent)
     , m_InspectorDock(nullptr)
     , m_SidePanels(nullptr)
     , m_InspectorDockClosed(false)
-    , m_InspectorDockSuspended(false)
     , m_InspectorDockPlaced(false)
     , m_TitleBar(nullptr)
     , m_TitleStrip(nullptr)
@@ -454,16 +454,9 @@ void MainWindow::CloseInspectorPane(){
     m_InspectorDock->close();
 }
 
-void MainWindow::SuspendInspectorPane(bool suspend){
-    if(m_InspectorDockSuspended == suspend) return;
-    m_InspectorDockSuspended = suspend;
-    UpdateInspectorDock();
-}
-
 void MainWindow::UpdateInspectorDock(){
     const bool visible = m_InspectorDock->widget()
-        && !m_InspectorDockClosed
-        && !m_InspectorDockSuspended;
+        && !m_InspectorDockClosed;
 
     if(visible == m_InspectorDock->isVisible()) return;
     if(visible) m_InspectorDock->show();
@@ -1126,7 +1119,7 @@ void MainWindow::ExecApplicationMenu(QWidget *opener, const QRect &area, bool al
     if(alignRight) at.rx() += area.width() - menu->sizeHint().width();
     std::weak_ptr<View> held = GetTreeBank()->GetCurrentView();
     if(SharedView view = held.lock()) view->HoldKeyboardForMenu(true);
-    menu->exec(at);
+    MenuLoop::Exec(menu, at);
     delete menu;
     if(SharedView view = held.lock()) view->HoldKeyboardForMenu(false);
     Receiver *receiver = GetTreeBank()->GetReceiver();
@@ -1344,6 +1337,19 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, qintptr
 void MainWindow::closeEvent(QCloseEvent *ev){
     if(Application::IsRestoringWindows()){
         ev->ignore();
+        return;
+    }
+    if(TreeBank::InNestedLoop()){
+        ev->ignore();
+        if(Application::GetMainWindows().count() == 1){
+            Application::Quit();
+            return;
+        }
+        MenuLoop::CloseAll();
+        const QPointer<MainWindow> self(this);
+        TreeBank::WhenItMayChange([self](){
+            if(self && !Application::IsQuitting()) self->close();
+        });
         return;
     }
     if(m_SidePanels) m_SidePanels->ShutdownPages();

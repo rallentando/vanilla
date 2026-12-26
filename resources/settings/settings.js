@@ -16,6 +16,7 @@ const state = {
     menus: null,
     inputEditing: false,
     inputBusy: false,
+    engines: null,
     passwords: null,
     profiles: null,
     permissions: null,
@@ -422,6 +423,7 @@ function actionSelect(table, value) {
     button.type = 'button';
     button.className = 'action';
     button.setAttribute('aria-haspopup', 'listbox');
+    button.setAttribute('aria-expanded', 'false');
     button.value = value || 'NoAction';
     button.textContent = button.value;
     for (const group of actionGroups(table)) {
@@ -429,7 +431,10 @@ function actionSelect(table, value) {
             if (action.name === button.value) button.textContent = action.label;
         }
     }
-    button.addEventListener('click', () => openActionPicker(button, table));
+    button.addEventListener('click', () => {
+        if (button.getAttribute('aria-expanded') === 'true') closeActionPicker();
+        else openActionPicker(button, table);
+    });
     button.addEventListener('keydown', e => {
         if (e.key !== 'ArrowDown') return;
         e.preventDefault();
@@ -464,12 +469,13 @@ function openActionPicker(button, table) {
 
     const close = () => {
         closeActionPicker = null;
+        button.setAttribute('aria-expanded', 'false');
         picker.remove();
         document.removeEventListener('pointerdown', onOutside, true);
         window.removeEventListener('scroll', onScroll, true);
         window.removeEventListener('resize', close);
     };
-    const onOutside = e => { if (!picker.contains(e.target)) close(); };
+    const onOutside = e => { if (e.target !== button && !picker.contains(e.target)) close(); };
     const onScroll = e => { if (!picker.contains(e.target)) close(); };
     const choose = action => {
         close();
@@ -549,6 +555,7 @@ function openActionPicker(button, table) {
     setActive(options.findIndex(o => o.action.name === button.value));
     field.focus();
     closeActionPicker = close;
+    button.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', onOutside, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
@@ -562,11 +569,19 @@ function heldBack(table, entry) {
     return '';
 }
 
+function inputKey(input) {
+    const parts = input.endsWith('+') ? [...input.slice(0, -2).split('+'), '+'] : input.split('+');
+    const last = parts.pop();
+    return parts.sort().concat(last).join('+');
+}
+
 function replaceTable(described) {
     const tables = state.inputs.tables;
     const i = tables.findIndex(t => t.group === described.group);
     if (i >= 0) tables[i] = described;
 }
+
+let inputWrites = 0;
 
 function holdInputs() {
     if (closeActionPicker) closeActionPicker();
@@ -577,6 +592,7 @@ function holdInputs() {
 
 async function writeTable(table, entries) {
     if (state.inputBusy) return false;
+    ++inputWrites;
     holdInputs();
     try {
         const reply = await api('input-set', {
@@ -598,6 +614,7 @@ async function writeTable(table, entries) {
 
 async function resetTable(table) {
     if (state.inputBusy) return;
+    ++inputWrites;
     holdInputs();
     try {
         const reply = await api('input-reset', {group: table.group});
@@ -612,10 +629,26 @@ async function resetTable(table) {
     }
 }
 
+function refocus(node) {
+    if (node && (!document.activeElement || document.activeElement === document.body))
+        node.focus({preventScroll: true});
+}
+
+function refocusRemoval(rows, at, adder) {
+    const row = rows[Math.min(at, rows.length - 1)];
+    const cross = row && row.querySelector('.remove');
+    refocus(cross && !cross.disabled ? cross : adder && adder.querySelector('button, input'));
+}
+
+const inputTable = group => el.main.querySelector(`.input-table[data-group="${group}"]`);
+const bindingRows = group => [...el.main.querySelectorAll(`.input-table[data-group="${group}"] .bindings > .binding`)];
+const bindingOf = (group, input) => bindingRows(group).find(row => inputKey(row.dataset.input) === inputKey(input));
+
 function bindingRow(table, entry, index) {
     const words = state.inputs.strings;
     const row = document.createElement('div');
     row.className = 'binding';
+    row.dataset.input = entry.input;
     if (!entry.isDefault) row.classList.add('changed');
     if (!entry.known) row.title = words.unknown;
 
@@ -629,10 +662,12 @@ function bindingRow(table, entry, index) {
 
     if (state.inputEditing) {
         const select = actionSelect(table, entry.action);
-        select.addEventListener('change', () => {
+        select.addEventListener('change', async () => {
             const entries = table.entries.slice();
             entries[index] = {input: entry.input, action: select.value};
-            writeTable(table, entries);
+            if (await writeTable(table, entries)) showBinding(table.group, entry.input);
+            const now = bindingOf(table.group, entry.input);
+            refocus(now && now.querySelector('.action'));
         });
         row.appendChild(select);
 
@@ -642,8 +677,11 @@ function bindingRow(table, entry, index) {
         remove.textContent = '×';
         remove.title = words.remove;
         remove.setAttribute('aria-label', words.remove);
-        remove.addEventListener('click', () => {
-            writeTable(table, table.entries.filter((_, i) => i !== index));
+        remove.addEventListener('click', async () => {
+            const at = bindingRows(table.group).indexOf(row);
+            await writeTable(table, table.entries.filter((_, i) => i !== index));
+            const section = inputTable(table.group);
+            refocusRemoval(bindingRows(table.group), at, section && section.querySelector('.adding'));
         });
         row.appendChild(remove);
     } else {
@@ -814,6 +852,10 @@ function addRow(table) {
     const row = document.createElement('div');
     row.className = 'binding adding';
 
+    const taken = document.createElement('span');
+    taken.className = 'taken';
+    taken.setAttribute('role', 'status');
+
     let input = '';
     const add = document.createElement('button');
     add.type = 'button';
@@ -824,19 +866,98 @@ function addRow(table) {
     const onChange = (value) => {
         input = value;
         add.disabled = !value;
+        const held = value && table.entries.find(e => inputKey(e.input) === inputKey(value));
+        taken.textContent = held ? words.taken.replace('%1', () => held.label || held.action) : '';
     };
     const builder = table.kind === 'keys'  ? keyRecorder(onChange)
                   : table.kind === 'mouse' ? mouseBuilder(onChange)
                   : gestureBuilder(onChange);
     const select = actionSelect(table, 'NoAction');
 
-    add.addEventListener('click', () => {
+    add.addEventListener('click', async () => {
         if (!input) return;
-        writeTable(table, table.entries.concat([{input: input, action: select.value}]));
+        if (await writeTable(table, table.entries.concat([{input: input, action: select.value}])))
+            showBinding(table.group, input);
+        const section = inputTable(table.group);
+        const adder = section && section.querySelector('.adding');
+        refocus(adder && adder.querySelector('button, input'));
     });
 
-    row.append(builder, select, add);
+    row.append(builder, select, add, taken);
     return row;
+}
+
+function showBinding(group, input) {
+    const row = bindingOf(group, input);
+    if (!row) return;
+    const section = inputTable(group);
+    const over = () => Math.max(...[...document.querySelectorAll('header, .input-contents'), section.querySelector('.table-pin')]
+        .map(node => node ? node.getBoundingClientRect().bottom : 0)) - row.getBoundingClientRect().top;
+    if (over() > 0 || row.getBoundingClientRect().bottom > window.innerHeight) {
+        row.scrollIntoView({block: 'center'});
+        if (over() > 0) window.scrollBy(0, -over());
+    }
+    row.classList.add('spot');
+    setTimeout(() => row.classList.remove('spot'), 1800);
+}
+
+const removedOpen = new Set();
+
+function removedLine(table) {
+    const words = state.inputs.strings;
+    const line = document.createElement('div');
+    line.className = 'removed';
+    const items = document.createElement('div');
+    items.className = 'items';
+    for (const text of [table.removedLead, ...table.removed]) {
+        const item = document.createElement('span');
+        item.textContent = text;
+        items.appendChild(item);
+    }
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'link';
+    more.hidden = true;
+    line.append(items, more);
+
+    const fit = () => {
+        const open = removedOpen.has(table.group);
+        line.classList.toggle('open', open);
+        more.setAttribute('aria-expanded', String(open));
+        const left = () => [...items.children].filter(i => i.offsetTop > items.firstChild.offsetTop).length;
+        more.hidden = true;
+        more.hidden = !left();
+        more.textContent = open ? words.less : words.more.replace('%1', left());
+        if (!open && !more.hidden) more.textContent = words.more.replace('%1', left());
+    };
+    more.addEventListener('click', () => {
+        if (!removedOpen.delete(table.group)) removedOpen.add(table.group);
+        fit();
+    });
+    new ResizeObserver(fit).observe(line);
+    return line;
+}
+
+const pinned = new ResizeObserver(([entry]) => placePins(entry.target));
+
+function placePins(contents) {
+    document.documentElement.style.setProperty('--pin-top',
+        document.querySelector('header').offsetHeight + contents.offsetHeight + 'px');
+}
+
+function watchPins(contents) {
+    placePins(contents);
+    pinned.observe(contents);
+}
+
+function appendDifferences(section, table) {
+    for (const text of [table.moved, table.missing]) {
+        if (!text) continue;
+        const line = document.createElement('p');
+        line.className = 'hint difference';
+        line.textContent = text;
+        section.appendChild(line);
+    }
 }
 
 function inputSection(table, query) {
@@ -868,7 +989,19 @@ function inputSection(table, query) {
         reset.addEventListener('click', () => resetTable(table));
         head.appendChild(reset);
     }
-    section.appendChild(head);
+    const editing = state.inputEditing && !query;
+    if (editing) {
+        const pin = document.createElement('div');
+        pin.className = 'table-pin';
+        const bar = document.createElement('div');
+        bar.className = 'table-bar';
+        bar.append(head, addRow(table));
+        if (table.removed.length) bar.appendChild(removedLine(table));
+        pin.appendChild(bar);
+        section.appendChild(pin);
+    } else {
+        section.appendChild(head);
+    }
 
     if (table.hint) {
         const hint = document.createElement('p');
@@ -898,8 +1031,6 @@ function inputSection(table, query) {
         section.appendChild(legend);
     }
 
-    if (state.inputEditing && !query) section.appendChild(addRow(table));
-
     const list = document.createElement('div');
     list.className = 'bindings';
     for (const {entry, index} of shown) list.appendChild(bindingRow(table, entry, index));
@@ -910,6 +1041,7 @@ function inputSection(table, query) {
         list.appendChild(empty);
     }
     section.appendChild(list);
+    if (!query && !editing) appendDifferences(section, table);
     return {section, count: shown.length};
 }
 
@@ -1016,8 +1148,10 @@ function renderInputs(query, searching, label, headed) {
     }
     const toolbar = inputToolbar();
     el.main.appendChild(toolbar);
-    if (sections.length > 1) el.main.appendChild(inputContents(sections));
+    const contents = sections.length > 1 ? inputContents(sections) : null;
+    if (contents) el.main.appendChild(contents);
     for (const section of sections) el.main.appendChild(section);
+    if (contents && !searching) watchPins(contents);
     watchFloatingToggle(toolbar);
     if (state.inputBusy) holdInputs();
     return Math.max(shown, 1);
@@ -1025,7 +1159,10 @@ function renderInputs(query, searching, label, headed) {
 
 async function refreshInputs() {
     try {
-        state.inputs = await api('inputs');
+        const writes = inputWrites;
+        const inputs = await api('inputs');
+        if (inputWrites !== writes) return;
+        state.inputs = inputs;
         render();
     } catch (e) {
     }
@@ -1044,7 +1181,7 @@ function replaceMenu(described) {
 }
 
 async function sendMenu(endpoint, bodies) {
-    if (state.inputBusy) return;
+    if (state.inputBusy) return false;
     holdInputs();
     try {
         for (const body of bodies) {
@@ -1053,8 +1190,10 @@ async function sendMenu(endpoint, bodies) {
             replaceMenu(reply);
         }
         toast(state.strings.saved);
+        return true;
     } catch (e) {
         toast(state.strings.failed);
+        return false;
     } finally {
         state.inputBusy = false;
         render();
@@ -1080,21 +1219,186 @@ function menuButton(className, text, title, onClick) {
     return button;
 }
 
-function menuRow(table, entry, index) {
+const MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+let stopDrag = null;
+let moving = false;
+
+function rowsWithGrip(list) {
+    return [...list.children].filter(row => row.querySelector(':scope > .grip'));
+}
+
+function focusGrip(list, at) {
+    const row = list && rowsWithGrip(list)[at];
+    if (row) row.querySelector(':scope > .grip').focus();
+}
+
+function gripButton(row, name, title, onMove) {
+    const grip = menuButton('grip', '⠿', title, () => {});
+    grip.setAttribute('aria-label', name + ': ' + title);
+
+    const commit = async (from, to) => {
+        const swallow = e => { if (MOVE_KEYS.includes(e.key)) e.preventDefault(); };
+        window.addEventListener('keydown', swallow, true);
+        moving = true;
+        try {
+            await onMove(from, to);
+        } finally {
+            moving = false;
+            window.removeEventListener('keydown', swallow, true);
+        }
+    };
+
+    grip.addEventListener('keydown', e => {
+        if (!MOVE_KEYS.includes(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        if (stopDrag || moving) return;
+        const rows = rowsWithGrip(row.parentElement);
+        const from = rows.indexOf(row);
+        const last = rows.length - 1;
+        const to = e.key === 'Home' ? 0 : e.key === 'End' ? last
+            : Math.max(0, Math.min(last, from + (e.key === 'ArrowUp' ? -1 : 1)));
+        if (to !== from) commit(from, to);
+    });
+
+    grip.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || stopDrag || moving) return;
+        e.preventDefault();
+        grip.focus({preventScroll: true});
+        dragRow(grip, row, e, commit);
+    });
+    return grip;
+}
+
+function dragRow(grip, row, down, commit) {
+    const rows = rowsWithGrip(row.parentElement);
+    const from = rows.indexOf(row);
+    const boxes = rows.map(r => {
+        const rect = r.getBoundingClientRect();
+        return {top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY};
+    });
+    const own = boxes[from];
+    const height = own.bottom - own.top;
+    const highest = boxes[0].top - own.top;
+    const lowest = boxes[boxes.length - 1].bottom - own.bottom;
+    const startY = down.clientY + window.scrollY;
+    let pointerY = down.clientY;
+    let to = from;
+    let frame = 0;
+
+    const place = () => {
+        const shift = Math.max(highest, Math.min(lowest, pointerY + window.scrollY - startY));
+        const middle = i => (boxes[i].top + boxes[i].bottom) / 2;
+        to = from;
+        while (to < rows.length - 1 && own.bottom + shift > middle(to + 1)) ++to;
+        if (to === from) while (to > 0 && own.top + shift < middle(to - 1)) --to;
+        rows.forEach((r, i) => {
+            const by = i === from ? shift
+                : i > from && i <= to ? -height
+                : i < from && i >= to ? height : 0;
+            r.style.transform = by ? `translateY(${by}px)` : '';
+        });
+        return shift;
+    };
+    const top = () => 36 + Math.max(...[...document.querySelectorAll('header, .input-contents')]
+        .map(node => node.getBoundingClientRect().bottom));
+    const scroll = () => {
+        const shift = place();
+        const over = pointerY < down.clientY ? Math.min(0, pointerY - top())
+            : pointerY > down.clientY ? Math.max(0, pointerY - (window.innerHeight - 48)) : 0;
+        if ((over < 0 && shift > highest) || (over > 0 && shift < lowest))
+            window.scrollBy(0, Math.max(-16, Math.min(16, over / 4)));
+        frame = requestAnimationFrame(scroll);
+    };
+    const clear = () => {
+        for (const r of rows) r.style.transform = '';
+        row.classList.remove('dragged');
+        row.parentElement?.classList.remove('dragging');
+    };
+    const stop = () => {
+        stopDrag = null;
+        cancelAnimationFrame(frame);
+        grip.removeEventListener('pointermove', onMove);
+        grip.removeEventListener('pointerup', onUp);
+        grip.removeEventListener('pointercancel', onLost);
+        grip.removeEventListener('lostpointercapture', onLost);
+        window.removeEventListener('keydown', onKey, true);
+        if (grip.hasPointerCapture(down.pointerId)) grip.releasePointerCapture(down.pointerId);
+    };
+    const cancel = () => { stop(); clear(); };
+    const onLost = e => { if (e.pointerId === down.pointerId) cancel(); };
+    const onMove = e => { if (e.pointerId === down.pointerId) pointerY = e.clientY; };
+    const onUp = async e => {
+        if (e.pointerId !== down.pointerId) return;
+        pointerY = e.clientY;
+        place();
+        stop();
+        if (to === from) return clear();
+        const rest = to > from ? boxes[to].bottom - own.bottom : boxes[to].top - own.top;
+        row.style.transform = `translateY(${rest}px)`;
+        await commit(from, to);
+        clear();
+    };
+    const onKey = e => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        cancel();
+    };
+
+    grip.setPointerCapture(down.pointerId);
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onUp);
+    grip.addEventListener('pointercancel', onLost);
+    grip.addEventListener('lostpointercapture', onLost);
+    window.addEventListener('keydown', onKey, true);
+    row.classList.add('dragged');
+    row.parentElement.classList.add('dragging');
+    stopDrag = cancel;
+    frame = requestAnimationFrame(scroll);
+}
+
+function moved(list, from, to) {
+    const result = list.slice();
+    result.splice(to, 0, ...result.splice(from, 1));
+    return result;
+}
+
+const menuRows = group => [...el.main.querySelectorAll(`.menu-part[data-group="${group}"] .binding:not(.adding)`)];
+const menuAdder = group => el.main.querySelector(`.menu-part[data-group="${group}"] .adding`);
+
+function menuRow(table, entry, index, searching) {
     const words = state.menus.strings;
     const names = table.entries.map(e => e.name);
     const row = document.createElement('div');
     row.className = 'binding';
     const separator = entry.name === 'Separator';
     if (separator) row.classList.add('separator');
+    if (entry.mark) {
+        row.classList.add('changed');
+        row.title = words[entry.mark];
+    }
     if (!entry.known) row.title = words.unknown;
+
+    if (state.inputEditing && !searching) {
+        const name = separator ? words.separator : entry.label || entry.name;
+        const grip = gripButton(row, name, words.move, async (from, to) => {
+            const at = await writeMenu(table, moved(names, from, to)) ? to : from;
+            const part = [...el.main.querySelectorAll('.menu-part')].find(p => p.dataset.group === table.group);
+            focusGrip(part && part.querySelector('.menu-items'), at);
+        });
+        grip.disabled = names.length < 2;
+        row.appendChild(grip);
+    }
 
     if (state.inputEditing && !separator) {
         const select = actionSelect(table, entry.name);
-        select.addEventListener('change', () => {
+        select.addEventListener('change', async () => {
             const changed = names.slice();
             changed[index] = select.value;
-            writeMenu(table, changed);
+            const at = menuRows(table.group).indexOf(row);
+            await writeMenu(table, changed);
+            const now = menuRows(table.group)[at];
+            refocus(now && now.querySelector('button.action'));
         });
         row.appendChild(select);
     } else {
@@ -1102,7 +1406,7 @@ function menuRow(table, entry, index) {
         label.className = state.inputEditing ? 'action rule' : 'does';
         if (separator) {
             label.appendChild(document.createElement('hr'));
-            label.title = words.separator;
+            label.title = row.title ? `${words.separator}: ${row.title}` : words.separator;
         } else {
             label.textContent = entry.label || entry.name;
         }
@@ -1110,18 +1414,12 @@ function menuRow(table, entry, index) {
     }
 
     if (state.inputEditing) {
-        const move = step => () => {
-            const moved = names.slice();
-            [moved[index], moved[index + step]] = [moved[index + step], moved[index]];
-            writeMenu(table, moved);
-        };
-        const up = menuButton('arrow', '↑', words.moveUp, move(-1));
-        up.disabled = index === 0;
-        const down = menuButton('arrow', '↓', words.moveDown, move(1));
-        down.disabled = index === names.length - 1;
-        const remove = menuButton('remove', '×', state.inputs.strings.remove,
-                                  () => writeMenu(table, names.filter((_, i) => i !== index)));
-        row.append(up, down, remove);
+        const remove = menuButton('remove', '×', state.inputs.strings.remove, async () => {
+            const at = menuRows(table.group).indexOf(row);
+            await writeMenu(table, names.filter((_, i) => i !== index));
+            refocusRemoval(menuRows(table.group), at, menuAdder(table.group));
+        });
+        row.appendChild(remove);
     }
     return row;
 }
@@ -1133,9 +1431,13 @@ function menuAddRow(table) {
     row.className = 'binding adding';
     const select = actionSelect(table, '');
     select.textContent = state.inputs.strings.add;
-    select.addEventListener('change', () => writeMenu(table, names.concat([select.value])));
-    const separator = menuButton('arrow', words.addSeparator, words.addSeparator,
-                                 () => writeMenu(table, names.concat(['Separator'])));
+    const add = async (name, button) => {
+        await writeMenu(table, names.concat([name]));
+        const adder = menuAdder(table.group);
+        refocus(adder && adder.querySelector(button));
+    };
+    select.addEventListener('change', () => add(select.value, '.action'));
+    const separator = menuButton('arrow', words.addSeparator, words.addSeparator, () => add('Separator', '.arrow'));
     row.append(select, separator);
     return row;
 }
@@ -1165,7 +1467,7 @@ function menuSection(table, query) {
 
     const list = document.createElement('div');
     list.className = 'bindings menu-items';
-    for (const {entry, index} of (query ? shown : indexed)) list.appendChild(menuRow(table, entry, index));
+    for (const {entry, index} of (query ? shown : indexed)) list.appendChild(menuRow(table, entry, index, !!query));
     if (!table.entries.length) {
         const empty = document.createElement('p');
         empty.className = 'hint';
@@ -1174,6 +1476,7 @@ function menuSection(table, query) {
     }
     if (state.inputEditing && !query) list.appendChild(menuAddRow(table));
     section.appendChild(list);
+    if (!query) appendDifferences(section, table);
     return {section, count: shown.length};
 }
 
@@ -1237,11 +1540,13 @@ function renderMenus(query, searching, label) {
     }
     const toolbar = inputToolbar(state.menus.strings.menus);
     el.main.appendChild(toolbar);
-    if (sections.length > 1) el.main.appendChild(inputContents(sections));
+    const contents = sections.length > 1 ? inputContents(sections) : null;
+    if (contents) el.main.appendChild(contents);
     const blocks = document.createElement('section');
     blocks.className = 'menu-blocks';
     blocks.append(...sections);
     el.main.appendChild(blocks);
+    if (contents && !searching) watchPins(contents);
     watchFloatingToggle(toolbar);
     if (state.inputBusy) holdInputs();
     return Math.max(shown, 1);
@@ -1253,6 +1558,188 @@ async function refreshMenus() {
         render();
     } catch (e) {
     }
+}
+
+let engineQueue = Promise.resolve();
+
+function sendEngine(endpoint, body) {
+    const sent = engineQueue.then(async () => {
+        const words = state.engines.strings;
+        try {
+            const reply = await api(endpoint, body());
+            if (reply.error) {
+                toast(words[reply.error] || state.strings.failed);
+                return null;
+            }
+            state.engines = reply;
+            toast(state.strings.saved);
+            return reply;
+        } catch (e) {
+            toast(state.strings.failed);
+            return null;
+        }
+    });
+    engineQueue = sent;
+    return sent;
+}
+
+async function sendAndDrawEngines(endpoint, body) {
+    const section = el.main.querySelector('.engines');
+    const focused = document.activeElement;
+    section.inert = true;
+    const reply = await sendEngine(endpoint, body);
+    if (reply) {
+        render();
+    } else {
+        section.inert = false;
+        focused.focus();
+    }
+    return reply;
+}
+
+function engineBox(value, title) {
+    const box = document.createElement('input');
+    box.type = 'text';
+    box.spellcheck = false;
+    box.value = value;
+    box.placeholder = title;
+    box.setAttribute('aria-label', title);
+    return box;
+}
+
+const engineRows = () => [...el.main.querySelectorAll('.engine:not(.head):not(.adding)')];
+
+function engineRow(entry, searching) {
+    const words = state.engines.strings;
+    const row = document.createElement('div');
+    row.className = 'engine';
+    let held = entry;
+
+    const primary = document.createElement('input');
+    primary.type = 'radio';
+    primary.name = 'primary-engine';
+    primary.defaultChecked = entry.primary;
+    primary.title = words.primary;
+    primary.setAttribute('aria-label', words.primary + ': ' + entry.name);
+    primary.addEventListener('change', async () => {
+        const reply = await sendEngine('engine-primary', () => ({name: held.name}));
+        for (const other of row.parentElement.querySelectorAll('input[type="radio"]')) {
+            if (reply) other.defaultChecked = other === primary;
+            else other.checked = other.defaultChecked;
+        }
+    });
+
+    const name = engineBox(entry.name, words.name);
+    const url = engineBox(entry.url, words.url);
+    const save = async (box, field) => {
+        const typed = box.value;
+        const reply = await sendEngine('engine-set', () => (
+            {from: held.name, [field]: typed}));
+        box.classList.toggle('invalid', !reply);
+        if (!reply) return;
+        held = reply.engines.find(e => e.name === reply.name) || held;
+        if (box.value === typed) box.value = held[field];
+    };
+    name.addEventListener('change', () => save(name, 'name'));
+    url.addEventListener('change', () => save(url, 'url'));
+
+    const remove = menuButton('remove', '×', words.remove, async () => {
+        const at = engineRows().indexOf(row);
+        if (await sendAndDrawEngines('engine-remove', () => ({name: held.name})))
+            refocusRemoval(engineRows(), at, el.main.querySelector('.engine.adding'));
+    });
+    remove.disabled = state.engines.engines.length < 2;
+
+    let grip = document.createElement('span');
+    if (!searching) {
+        grip = gripButton(row, entry.name, words.move, async (from, to) => {
+            const reply = await sendAndDrawEngines('engine-move', () => ({name: held.name, step: to - from}));
+            if (reply) focusGrip(el.main.querySelector('.engines .card'), reply.engines.findIndex(e => e.name === held.name));
+        });
+        grip.disabled = state.engines.engines.length < 2;
+    }
+    row.append(grip, primary, name, url, remove);
+    return row;
+}
+
+let engineDraft = {name: '', url: ''};
+
+function engineAddRow() {
+    const words = state.engines.strings;
+    const row = document.createElement('div');
+    row.className = 'engine adding';
+    const name = engineBox(engineDraft.name, words.name);
+    const url = engineBox(engineDraft.url, words.url);
+    const keep = () => { engineDraft = {name: name.value, url: url.value}; };
+    name.addEventListener('input', keep);
+    url.addEventListener('input', keep);
+    const add = async () => {
+        engineDraft = {name: '', url: ''};
+        const reply = await sendAndDrawEngines('engine-set', () => ({from: '', name: name.value, url: url.value}));
+        if (reply) refocus(el.main.querySelector('.engine.adding input'));
+        else keep();
+    };
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'browse';
+    button.textContent = words.add;
+    button.addEventListener('click', add);
+    for (const box of [name, url])
+        box.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) add();
+        });
+    row.append(document.createElement('span'), document.createElement('span'), name, url, button);
+    return row;
+}
+
+function renderEngines(query, searching, label) {
+    const data = state.engines;
+    if (!data) return 0;
+    const entries = data.engines.filter(entry => {
+        const haystack = (entry.name + ' ' + entry.url + ' ' + label).toLowerCase();
+        return query.split(/\s+/).every(word => haystack.includes(word));
+    });
+    if (searching && !entries.length) return 0;
+
+    const words = data.strings;
+    const section = document.createElement('section');
+    section.className = 'engines';
+    const heading = document.createElement(searching ? 'h2' : 'h3');
+    if (!searching) heading.className = 'group';
+    heading.textContent = label;
+    section.appendChild(heading);
+    section.appendChild(noticeLine(words.about));
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    const head = document.createElement('div');
+    head.className = 'engine head';
+    for (const text of ['', words.primary, words.name, words.url, '']) {
+        const cell = document.createElement('span');
+        cell.textContent = text;
+        head.appendChild(cell);
+    }
+    card.appendChild(head);
+    for (const entry of entries) card.appendChild(engineRow(entry, searching));
+    if (!searching) card.appendChild(engineAddRow());
+    section.appendChild(card);
+    el.main.appendChild(section);
+    return entries.length;
+}
+
+async function refreshEngines() {
+    const writing = () => !!document.activeElement.closest('.engine input[type="text"]');
+    if (writing()) return;
+    const asked = engineQueue.then(async () => {
+        try {
+            state.engines = await api('engines');
+            return true;
+        } catch (e) {
+            return false;
+        }
+    });
+    engineQueue = asked;
+    if (await asked && engineQueue === asked && !writing()) render();
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -2459,8 +2946,11 @@ function renderRows(category, query, searching) {
 
 function render() {
     if (stopRecording) stopRecording();
+    if (stopDrag) stopDrag();
     if (closeActionPicker) closeActionPicker();
     hideFloatingToggle();
+    pinned.disconnect();
+    document.documentElement.style.removeProperty('--pin-top');
     const query = state.query.trim().toLowerCase();
     const searching = query !== '';
 
@@ -2483,6 +2973,10 @@ function render() {
         }
         if (state.menus && category.name === state.menus.category) {
             shown += renderMenus(query, searching, category.label);
+            continue;
+        }
+        if (category.name === 'searchengines') {
+            shown += renderEngines(query, searching, category.label);
             continue;
         }
         if (category.name === 'passwords') {
@@ -2551,6 +3045,7 @@ function showCategory(name) {
     }
     if (state.inputs && name === state.inputs.category) refreshInputs();
     if (state.menus && name === state.menus.category) refreshMenus();
+    if (name === 'searchengines') refreshEngines();
     if (name === 'passwords') refreshPasswords();
     if (name === 'permissions') refreshPermissions();
     if (name === 'profiles') refreshProfiles();
@@ -2626,6 +3121,7 @@ async function refreshValues() {
         render();
     if (!state.inputBusy && state.inputs && state.current === state.inputs.category) refreshInputs();
     if (!state.inputBusy && state.menus && state.current === state.menus.category) refreshMenus();
+    if (state.current === 'searchengines') refreshEngines();
 }
 
 async function main() {
@@ -2638,6 +3134,7 @@ async function main() {
     state.items = schema.items;
     state.inputs = schema.inputs || null;
     state.menus = schema.menus || null;
+    state.engines = schema.engines || null;
     state.current = categoryOfFragment();
 
     document.title = state.strings.title;

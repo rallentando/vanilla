@@ -112,6 +112,9 @@ void tst_settingsschema::everyCategoryHasARowAndTheTableKeepsTheirOrder(){
     typedef QPair<QString, QString> Pair;
     foreach(const Pair &pair, SettingsSchema::Categories())
         order << pair.first;
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
+    QVERIFY(order.contains(QStringLiteral("directory")));
+#endif
 
     QStringList seen;
     foreach(const SettingsSchema::Item &item, SettingsSchema::Items()){
@@ -129,6 +132,7 @@ void tst_settingsschema::everyCategoryHasARowAndTheTableKeepsTheirOrder(){
     expected.removeOne(QStringLiteral("profiles"));
     expected.removeOne(QStringLiteral("directory"));
     expected.removeOne(QStringLiteral("menu"));
+    expected.removeOne(QStringLiteral("searchengines"));
     QCOMPARE(seen, expected);
 }
 
@@ -725,6 +729,7 @@ void tst_settingsschema::unknownKeysAreDroppedAndKnownOnesKept(){
         << QStringLiteral("gadgets/thumblist/keymap/,")
         << QStringLiteral("webview/rightgesture/D,L")
         << QStringLiteral("webview/searchengine/brave")
+        << QStringLiteral("webview/@SearchEngineOrder")
         << QStringLiteral("webview/bookmarklet/x")
         << QStringLiteral("mainwindow/geometry4293");
     const QStringList dead = QStringList()
@@ -767,6 +772,7 @@ void tst_settingsschema::everyKeyTheSourcesSpellIsKnown(){
     const QStringList mime = QStringList()
         << QStringLiteral("application/javascript") << QStringLiteral("application/json")
         << QStringLiteral("application/mxf") << QStringLiteral("application/ogg")
+        << QStringLiteral("application/pdf")
         << QStringLiteral("application/vnd.ms-asf") << QStringLiteral("application/vnd.rn-realmedia")
         << QStringLiteral("application/x-executable") << QStringLiteral("application/x-matroska")
         << QStringLiteral("application/x-ms-dos-executable") << QStringLiteral("application/x-msdownload")
@@ -1134,6 +1140,14 @@ void tst_settingsschema::theMainWindowIsAnRhiWindowOnlyWhenAskedFor(){
     const bool hadBackend = qEnvironmentVariableIsSet("QT_WIDGETS_RHI_BACKEND");
     qunsetenv("QT_WIDGETS_RHI");
     qunsetenv("QT_WIDGETS_RHI_BACKEND");
+
+    QVERIFY(!Application::MainWindowWantsRhi(false, false, QSGRendererInterface::OpenGL, false));
+    QVERIFY(Application::MainWindowWantsRhi(false, true, QSGRendererInterface::OpenGL, false));
+    QVERIFY(!Application::MainWindowWantsRhi(false, true, QSGRendererInterface::Direct3D11, false));
+    QVERIFY(!Application::MainWindowWantsRhi(false, true, QSGRendererInterface::Unknown, false));
+    QVERIFY(Application::MainWindowWantsRhi(true, false, QSGRendererInterface::Direct3D11, false));
+    QVERIFY(!Application::MainWindowWantsRhi(false, true, QSGRendererInterface::OpenGL, true));
+    QVERIFY(Application::MainWindowWantsRhi(true, true, QSGRendererInterface::OpenGL, true));
 
     Application::ApplyWidgetsRhi(false, QSGRendererInterface::Direct3D11, false);
     QVERIFY(!qEnvironmentVariableIsSet("QT_WIDGETS_RHI"));

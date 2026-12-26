@@ -240,8 +240,8 @@ public:
     static Restoration LoadTree();
     static MainWindow *RestoreIntoWindow(ViewNode *nd, int id);
     static WindowIndexMap WindowIndexSnapshot();
-    static bool EdgeAtNextStart(const WindowIndexMap &windowIndices,
-                                const QSet<quint64> &leftOut);
+    static Application::StartHint KindsAtNextStart(const WindowIndexMap &windowIndices,
+                                                   const QSet<quint64> &leftOut);
     static void LeaveOutOfSaves(quint64 serial);
     static void PutBackIntoSaves(quint64 serial);
     static QSet<quint64> LeftOutOfSaves();
@@ -290,6 +290,7 @@ public:
         static int m_Depth;
     };
     static bool MayChangeFromOutside();
+    static bool InNestedLoop();
     static void WhenItMayChange(std::function<void()> action, int milliseconds = 0);
     static bool IsLive(TreeBank *bank);
 
@@ -600,6 +601,8 @@ public:
     static void DeleteView(View *view);
     static SharedView CreateView(QNetworkRequest req, ViewNode *vn);
     static bool NeedsEngineForVanillaPage(const QUrl &url, const QStringList &set);
+    static bool LeavesForItsOwnKind(ViewNode *vn, const QUrl &url);
+    void RecreateAt(ViewNode *vn, const QUrl &url);
     enum ViewKind { NoView, LocalKind, WebEngineKind, QuickWebEngineKind, QuickNativeKind, EdgeKind };
     static ViewKind ViewKindFor(const QUrl &url, const QStringList &set);
     static ViewKind ViewKindNamedIn(const QStringList &set);

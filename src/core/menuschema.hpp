@@ -40,6 +40,8 @@ QString Label(const QString &name);
 QString Write(SettingsIO::Map &settings, const Table &table, const QJsonArray &names);
 void Reset(SettingsIO::Map &settings, const Table &table);
 
+QStringList Marks(const QStringList &defaults, const QStringList &current);
+
 QJsonObject DescribeTable(const SettingsIO::Map &settings, const Table &table);
 QJsonObject Describe(const SettingsIO::Map &settings);
 

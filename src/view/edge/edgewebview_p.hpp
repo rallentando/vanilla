@@ -190,7 +190,6 @@ struct EdgeWebView::Private {
     QPointer<ExtensionController> m_Extensions;
     bool m_ActualPrivate;
     bool m_ProfileMeasured;
-    QStringList m_SpecificSet;
 
     bool m_BypassCacheOnce;
 

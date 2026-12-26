@@ -44,6 +44,8 @@ int StateIn(const QStringList &set, const QString &pattern);
 
 bool SaysPrivate(const QStringList &set);
 
+bool JavascriptEnabled(const QStringList &set);
+
 QStringList ChangedWords(const QString &before, const QString &after);
 
 QString TitleFollowing(const QString &title, const QStringList &changed);

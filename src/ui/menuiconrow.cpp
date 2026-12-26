@@ -254,6 +254,18 @@ QWidgetAction *MenuIconRow::Append(){
     return m_Action;
 }
 
+QWidgetAction *MenuIconRow::AppendZoom(QMenu *menu, QAction *out, QAction *in, QAction *full,
+                                       const std::function<QString()> &level, bool enabled){
+    MenuIconRow *row = new MenuIconRow(menu);
+    row->SetLook(Control, tr("Zoom"));
+    row->AddStayingCell(QStringLiteral("ZoomOut"), out, QStringLiteral("Minus"), enabled);
+    row->AddReadout(level);
+    row->AddStayingCell(QStringLiteral("ZoomIn"), in, QStringLiteral("New"), enabled);
+    row->AddDivider();
+    row->AddCell(QStringLiteral("ToggleFullScreen"), full, QStringLiteral("FullScreen"));
+    return row->Append();
+}
+
 void MenuIconRow::SetLook(Look look, const QString &label){
     m_Look = look;
     m_Label = label;

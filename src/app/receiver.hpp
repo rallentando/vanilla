@@ -132,6 +132,8 @@ public:
         QList<quint64> nodes;
         QString nodeTable;
         bool trash = false;
+        QList<QUrl> files;
+        QStringList idle;
     };
     void OpenTarget(const TargetArgs &target);
     void OpenTargetWhenFocused(const TargetArgs &target, QWidget *view);
@@ -195,6 +197,8 @@ private:
     bool m_Previewing = false;
     bool m_SettingNoted = false;
     int SuggestAt(const QPoint &pos) const;
+    bool RowEnabled(int index) const;
+    int NearestEnabledRow(int index, int first, int last) const;
 
     void SeekFromField(const QString &words);
 
@@ -249,11 +253,12 @@ private:
         QString key;
         QStringList inputs;
         bool pinned = false;
+        bool enabled = true;
     };
     typedef QVector<SuggestRow> SuggestRows;
 
     enum TargetPart { TargetLink, TargetImage, TargetSelection, TargetMedia, TargetElement, TargetNode,
-                      TargetField };
+                      TargetField, TargetFile };
     struct TargetTables {
         QString node;
         QString link;
@@ -268,6 +273,7 @@ private:
     static SuggestRows TargetRows(const TargetArgs &target, const TargetTables &tables,
                                   const QString &typed);
     static QString TargetPartName(TargetPart part);
+    static QStringList IdleActions(const TargetArgs &target);
     static bool TargetHits(const QString &action);
     static bool IsSameTarget(const WebElement &held, const WebElement &found);
     static bool IsSameField(const WebElement &held, const WebElement &found);
@@ -276,6 +282,7 @@ private:
     static bool IsLiveTarget(const View *held, const View *nodeView, const View *current,
                              quint64 heldLoad, quint64 loadNow);
     void RunTargetRow(const SuggestRow &row);
+    static void RunFileRow(const SuggestRow &row, const TargetArgs &target, QPointer<TreeBank> bank);
     void RunNodeRow(const SuggestRow &row, const TargetArgs &target, quint64 request);
     void TakeSelectionHtml(quint64 request, const QString &html);
     static ViewNode *HeldNode(quint64 serial);

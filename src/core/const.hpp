@@ -192,6 +192,7 @@ static const int NOTIFIER_PADDING_Y = 6;
 static const int NOTIFIER_LINE_HEIGHT = 20;
 static const int NOTIFIER_STATUS_DURATION = 3000;
 static const int NOTIFIER_LINK_LINGER = 500;
+static const int NOTIFIER_WINDOW_DELAY = 300;
 
 inline const QFont &ReceiverFont(){ return DefaultFont();}
 

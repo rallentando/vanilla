@@ -205,7 +205,8 @@ namespace {
           QT_TRANSLATE_NOOP("SettingsSchema",
               "Each line adds an item to the right-click menu 'Open with "
               "other browser', as 'name = command line'. The page's address "
-              "goes where '%u' is, or at the end when there is none.\n"
+              "goes where '%u' is, or at the end when there is none. "
+              "A file on this computer is given as its path.\n"
               "For example: Firefox = \"C:\\Program Files\\Mozilla Firefox\\firefox.exe\" %u"),
           "", "", false },
 
@@ -893,7 +894,9 @@ QList<QPair<QString, QString> > Categories(){
                       QCoreApplication::translate("SettingsSchema", "Tab list"));
     list << qMakePair(QStringLiteral("page"),
                       QCoreApplication::translate("SettingsSchema", "Pages"));
-#ifdef WEBENGINEVIEW
+    list << qMakePair(QStringLiteral("searchengines"),
+                      QCoreApplication::translate("SettingsSchema", "Search engines"));
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
     list << qMakePair(QStringLiteral("directory"),
                       QCoreApplication::translate("SettingsSchema", "Directory"));
 #endif
@@ -1383,6 +1386,7 @@ QStringList UnlistedKeys(){
         << QStringLiteral("application/@RootName")
         << QStringLiteral("network/@DisabledExtensions")
         << QStringLiteral("network/@PinnedExtensions")
+        << QStringLiteral("webview/@SearchEngineOrder")
         << QStringLiteral("webview/@EnableScrollGesture")
         << QStringLiteral("webview/@SavePasswords")
         << QStringLiteral("webview/@TrackingPrevention")

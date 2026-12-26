@@ -208,7 +208,8 @@ private slots:
                 QTRY_VERIFY(content->windowTitle().startsWith("probe:"));
                 qInfo() << kind << "API" << content->windowTitle();
                 const auto api = QJsonDocument::fromJson(content->windowTitle().mid(6).toUtf8()).object();
-                QEXPECT_FAIL("", "Qt 6.11.2 returns an empty extension message catalog (D-313).", Continue);
+                if (QVersionNumber::fromString(QLatin1String(qWebEngineVersion())) < QVersionNumber(6, 140, 1))
+                    QEXPECT_FAIL("", "Qt WebEngine before 6.140.1 returns an empty extension message catalog (D-313).", Continue);
                 QCOMPARE(api.value("message").toString(), QStringLiteral("Localized fixture"));
             } else {
                 QTRY_VERIFY(!Script(view.get(), "document.documentElement.dataset.apiProbe || ''").isEmpty());

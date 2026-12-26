@@ -107,6 +107,7 @@ private slots:
 
     void theSectionShowsASubjectAndTheWayDown();
     void whatWasLeftToShowIsTakenOnce();
+    void scriptsRunByTheNearestWordOrTheSetting();
 };
 
 class DirectoryDefaultsHarness : public View {
@@ -126,24 +127,16 @@ void tst_directorypage::everyDefaultIsResolved(){
     const auto restoreGestures = qScopeGuard([=](){
         DirectoryDefaultsHarness::SetGestures(oldRight, oldDrag);
     });
-#ifdef WEBENGINEVIEW
-    auto *settings = QWebEngineProfile::defaultProfile()->settings();
-    const bool oldImage = settings->testAttribute(QWebEngineSettings::AutoLoadImages);
-    const bool oldScript = settings->testAttribute(QWebEngineSettings::JavascriptEnabled);
-    const bool oldPlugins = settings->testAttribute(QWebEngineSettings::PluginsEnabled);
-    const auto restoreAttributes = qScopeGuard([=](){
-        settings->setAttribute(QWebEngineSettings::AutoLoadImages, oldImage);
-        settings->setAttribute(QWebEngineSettings::JavascriptEnabled, oldScript);
-        settings->setAttribute(QWebEngineSettings::PluginsEnabled, oldPlugins);
-    });
-#endif
+    Settings &settings = Application::GlobalSettings();
+    const QStringList keys = {QStringLiteral("webview/preferences/AutoLoadImages"),
+                              QStringLiteral("webview/preferences/JavascriptEnabled"),
+                              QStringLiteral("webview/preferences/PluginsEnabled")};
+    const auto restoreKeys = qScopeGuard([&](){ for(const QString &key : keys) settings.remove(key);});
     for(bool enabled : {false, true}){
         DirectoryDefaultsHarness::SetGestures(enabled, !enabled);
-#ifdef WEBENGINEVIEW
-        settings->setAttribute(QWebEngineSettings::AutoLoadImages, enabled);
-        settings->setAttribute(QWebEngineSettings::JavascriptEnabled, !enabled);
-        settings->setAttribute(QWebEngineSettings::PluginsEnabled, enabled);
-#endif
+        settings.setValue(keys[0], enabled);
+        settings.setValue(keys[1], !enabled);
+        settings.setValue(keys[2], enabled);
         QMap<QString, int> defaults;
         for(const QJsonValue &value : Describe().value("switches").toArray()){
             const auto object = value.toObject();
@@ -155,11 +148,27 @@ void tst_directorypage::everyDefaultIsResolved(){
         QCOMPARE(defaults.value("autoload", -1), 0);
         QCOMPARE(defaults.value("rightgesture", -1), int(enabled));
         QCOMPARE(defaults.value("draggesture", -1), int(!enabled));
-#ifdef WEBENGINEVIEW
         QCOMPARE(defaults.value("image", -1), int(enabled));
         QCOMPARE(defaults.value("javascript", -1), int(!enabled));
         QCOMPARE(defaults.value("plugins", -1), int(enabled));
-#endif
+    }
+}
+
+void tst_directorypage::scriptsRunByTheNearestWordOrTheSetting(){
+    Settings &settings = Application::GlobalSettings();
+    const QString key = QStringLiteral("webview/preferences/JavascriptEnabled");
+    const auto restore = qScopeGuard([&](){ settings.remove(key);});
+    settings.remove(key);
+    QVERIFY(JavascriptEnabled({}));
+    for(bool global : {false, true}){
+        settings.setValue(key, global);
+        QCOMPARE(JavascriptEnabled({}), global);
+        QCOMPARE(JavascriptEnabled({QStringLiteral("Image"), QStringLiteral("javascripts")}), global);
+        QVERIFY(JavascriptEnabled({QStringLiteral("js")}));
+        QVERIFY(!JavascriptEnabled({QStringLiteral("!Javascript")}));
+        QVERIFY(!JavascriptEnabled({QStringLiteral("js"), QStringLiteral("!Javascript")}));
+        QVERIFY(!JavascriptEnabled({QStringLiteral("!Javascript"), QStringLiteral("js")}));
+        QVERIFY(JavascriptEnabled(InheritTokens({QStringLiteral("a;js"), QStringLiteral("b;!js")})));
     }
 }
 

@@ -1,5 +1,6 @@
 #include "switch.hpp"
 #include "const.hpp"
+#include "menuloop.hpp"
 
 #include "abstractnodeitem.hpp"
 
@@ -185,7 +186,7 @@ void AbstractNodeItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
 
         if(QMenu *menu = m_TableView->CreateNodeMenu()){
 
-            menu->exec(ev->screenPos());
+            MenuLoop::Exec(menu, ev->screenPos());
             delete menu;
             ev->setAccepted(true);
         }

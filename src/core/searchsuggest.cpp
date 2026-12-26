@@ -23,7 +23,7 @@ QUrl SearchSuggest::Url(const QString &engine, const QString &words){
         query.addQueryItem(QStringLiteral("q"), encoded);
         query.addQueryItem(QStringLiteral("type"), QStringLiteral("list"));
     } else {
-        url = QUrl(QCoreApplication::translate("SearchSuggest", "https://www.google.com/complete/search"));
+        url = QUrl(QStringLiteral("https://www.google.com/complete/search"));
         query.addQueryItem(QStringLiteral("q"), encoded);
         query.addQueryItem(QStringLiteral("output"), QStringLiteral("toolbar"));
         query.addQueryItem(QStringLiteral("hl"), language);

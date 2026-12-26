@@ -216,6 +216,45 @@ private slots:
         QVERIFY(!menu.isVisible());
     }
 
+    void theZoomsLineIsTheSameInEveryMenu(){
+        for(bool enabled : { true, false }){
+            QMenu menu;
+            MenuIconRow *icons = new MenuIconRow(&menu);
+            icons->Install();
+            QAction *out = new QAction(QStringLiteral("ZoomOut"), &menu);
+            QAction *in = new QAction(QStringLiteral("ZoomIn"), &menu);
+            QAction *full = new QAction(QStringLiteral("ToggleFullScreen"), &menu);
+            int level = 100, reads = 0;
+            connect(out, &QAction::triggered, this, [&level](){ level -= 10; });
+            QWidgetAction *line = MenuIconRow::AppendZoom(&menu, out, in, full, [&level, &reads](){
+                ++reads;
+                return QString::number(level) + QLatin1Char('%');
+            }, enabled);
+            QCOMPARE(menu.actions().last(), line);
+            QCOMPARE(MenuIconRow::Of(&menu), icons);
+            MenuIconRow *row = qobject_cast<MenuIconRow*>(line->defaultWidget());
+            QVERIFY(row);
+            QCOMPARE(row->actions(), QList<QAction*>() << out << in << full);
+
+            menu.popup(QPoint(0, 0));
+            QVERIFY(QTest::qWaitForWindowExposed(&menu));
+            menu.setActiveAction(line);
+            row->setFocus();
+            row->grab();
+            const int before = reads;
+            QTest::keyClick(row, Qt::Key_Return);
+            if(enabled){
+                QCOMPARE(level, 90);
+                QVERIFY(menu.isVisible());
+                row->grab();
+                QVERIFY(reads > before);
+            } else {
+                QCOMPARE(level, 100);
+                QVERIFY(!menu.isVisible());
+            }
+        }
+    }
+
     void aLabeledRowPutsWhatFollowsADividerAtTheRightEnd(){
         QMenu menu;
         MenuIconRow *row = new MenuIconRow(&menu);

@@ -296,9 +296,9 @@ void tst_profilepair::aFetchByAddressSaysWhetherAPrivateViewAsked(){
         NetworkController::GetNetworkAccessManager(QStringLiteral("pair-fetch"));
     foreach(const bool offTheRecord, QList<bool>() << true << false){
         const QList<QNetworkReply*> before = nam->findChildren<QNetworkReply*>();
-        DownloadItem *item = NetworkController::Download
-            (nam, QUrl(QStringLiteral("data:text/plain,x")), QUrl(),
-             NetworkController::ToVariable, offTheRecord);
+        QNetworkRequest request(QUrl(QStringLiteral("data:text/plain,x")));
+        NetworkAccessManager::SetRequestOffTheRecord(request, offTheRecord);
+        DownloadItem *item = NetworkController::Download(nam, request, NetworkController::ToVariable);
         QList<QNetworkReply*> made;
         foreach(QNetworkReply *reply, nam->findChildren<QNetworkReply*>())
             if(!before.contains(reply)) made << reply;

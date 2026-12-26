@@ -45,7 +45,7 @@ class GraphicsTableView : public QGraphicsObject {
     friend class tst_gadgetsframe;
 
 public:
-    GraphicsTableView(TreeBank *parent = 0);
+    GraphicsTableView(TreeBank *parent = 0, bool ownSelection = false);
     virtual ~GraphicsTableView();
 
     void SetTreeBank(TreeBank *tb){ m_TreeBank = tb;}
@@ -251,6 +251,9 @@ private:
 protected:
     NodeList PinTargets();
     void RefreshSliding(const std::function<void()> &change);
+    QHash<QGraphicsItem*, QRectF> ShownRects() const;
+    void SlideFrom(const QHash<QGraphicsItem*, QRectF> &oldRects, int mostCards = -1);
+    void ZoomTo(float zoom);
     QMenu *CreateSortMenu(QWidget *parent = nullptr);
     QMenu *CreateNodeCollectionTypeMenu(QWidget *parent = nullptr);
     void SetSortPredicate();
@@ -483,7 +486,9 @@ protected:
     QGraphicsRectItem *m_SelectRect;
     SpentButtons m_TakenButtons;
 
-    static NodeList m_NodesRegister;
+    static NodeList m_SharedSelection;
+    NodeList m_OwnSelection;
+    NodeList &m_NodesRegister;
 
     QList<Thumbnail*> m_DisplayThumbnails;
     QList<NodeTitle*> m_DisplayNodeTitles;

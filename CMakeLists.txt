@@ -9,7 +9,7 @@ endif()
 
 project(vanilla VERSION ${CMAKE_MATCH_1} LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS
+find_package(Qt6 6.8 REQUIRED COMPONENTS
     Core Gui Widgets Xml Network
     OpenGL OpenGLWidgets
     WebChannel
@@ -18,9 +18,18 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS
     LinguistTools)
 
 # optional in the same sense as 'qtHaveModule()' in the '.pro'.
-find_package(Qt6 6.5 QUIET COMPONENTS PrintSupport WebEngineCore WebEngineWidgets WebEngineQuick)
+find_package(Qt6 6.8 QUIET COMPONENTS PrintSupport)
 
-qt_standard_project_setup(REQUIRES 6.5)
+# a build which draws pages with Edge WebView2 and nothing else (D-779): no
+# Qt WebEngine, and no Qt WebView either, whose plugins would bring it back
+# into the package.
+option(VANILLA_EDGE_ONLY
+    "Build with Edge WebView2 as the only web view, without Qt WebEngine and Qt WebView (Windows x64)" OFF)
+if(NOT VANILLA_EDGE_ONLY)
+    find_package(Qt6 6.8 QUIET COMPONENTS WebEngineCore WebEngineWidgets WebEngineQuick)
+endif()
+
+qt_standard_project_setup(REQUIRES 6.8)
 
 # the '.qrc' files are compiled where they sit, the same way qmake did it.
 set(CMAKE_AUTORCC ON)
@@ -195,6 +204,7 @@ set(VANILLA_SOURCES
     src/ui/notifier.cpp
     src/ui/downloadbar.cpp
     src/ui/minimap.cpp
+    src/ui/minimapjs.cpp
     src/ui/nodepreview.cpp
     src/app/networkcontroller.cpp
     src/app/passwordstore.cpp
@@ -217,6 +227,7 @@ set(VANILLA_SOURCES
     src/ui/menukeys.cpp
     src/ui/menuiconrow.cpp
     src/ui/menucards.cpp
+    src/ui/menuloop.hpp
     src/view/view.cpp
     src/view/viewjscode.cpp
     src/view/page.cpp
@@ -300,7 +311,7 @@ if(TARGET Qt6::WebEngineWidgets)
     target_compile_definitions(vanilla_core PUBLIC WEBENGINEVIEW)
     target_link_libraries(vanilla_core PUBLIC
         Qt6::WebEngineCore Qt6::WebEngineWidgets Qt6::WebEngineQuick)
-else()
+elseif(NOT VANILLA_EDGE_ONLY)
     message(WARNING "Qt WebEngine was not found. building without the default view.")
 endif()
 
@@ -417,7 +428,9 @@ endif()
 # iOS, and Qt WebEngine underneath on the desktop. It used to be built only
 # for the two mobile targets, which meant the desktop had no second engine to
 # fall back on; it is built wherever the module is installed now (D-062).
-find_package(Qt6 6.5 QUIET COMPONENTS WebView)
+if(NOT VANILLA_EDGE_ONLY)
+    find_package(Qt6 6.8 QUIET COMPONENTS WebView)
+endif()
 if(TARGET Qt6::WebView)
     target_compile_definitions(vanilla_core PUBLIC NATIVEWEBVIEW)
     target_link_libraries(vanilla_core PUBLIC Qt6::WebView)
@@ -431,7 +444,9 @@ endif()
 # everything else still builds.
 set(VANILLA_WEBVIEW2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2")
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
+   NOT CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "ARM64" AND
    EXISTS "${VANILLA_WEBVIEW2_DIR}/include/WebView2.h" AND
+   EXISTS "${VANILLA_WEBVIEW2_DIR}/x64/WebView2Loader.dll" AND
    EXISTS "${VANILLA_WEBVIEW2_DIR}/x64/WebView2Loader.dll.lib")
 
     target_compile_definitions(vanilla_core PUBLIC EDGEWEBVIEW)
@@ -445,6 +460,8 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND
     # this side's own (C-7 e). 'shlwapi' comes with it for the stream the
     # backend writes its own screenshot into.
     target_link_libraries(vanilla_core PUBLIC dcomp shlwapi)
+elseif(VANILLA_EDGE_ONLY)
+    message(FATAL_ERROR "VANILLA_EDGE_ONLY needs Windows x64 and the WebView2 SDK in 'third_party/webview2'.")
 else()
     message(STATUS "the WebView2 SDK was not found. building without EdgeWebView.")
 endif()
@@ -539,7 +556,10 @@ qt_add_lrelease(
 list(APPEND VANILLA_QM_FILES ${VANILLA_CUSTOM_QM_FILES})
 
 # put them next to the executable, so that running from the build directory
-# shows the translated UI.
+# shows the translated UI. made before it is linked: a command run after the
+# link takes no files to wait for, and a fresh parallel build could come to
+# the copy with no '.qm' there yet (D-812).
+add_dependencies(vanilla release_translations)
 add_custom_command(TARGET vanilla POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory
         "$<TARGET_FILE_DIR:vanilla>/translations"
@@ -629,20 +649,32 @@ endif()
 # ships, under which licence, and where its source is.
 set(VANILLA_QT_LICENSE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/qt")
 
-install(FILES "${VANILLA_QT_LICENSE_DIR}/NOTICE.txt"
-              "${VANILLA_QT_LICENSE_DIR}/LGPL-3.0-only.txt"
+# a package without Qt WebEngine has a notice of its own, which names neither
+# it nor Chromium (D-779).
+if(VANILLA_EDGE_ONLY)
+    set(VANILLA_QT_NOTICE_FILE "${VANILLA_QT_LICENSE_DIR}/NOTICE-edge-only.txt")
+else()
+    set(VANILLA_QT_NOTICE_FILE "${VANILLA_QT_LICENSE_DIR}/NOTICE.txt")
+    install(FILES "${VANILLA_QT_LICENSE_DIR}/LICENSE.Chromium"
+                  "${VANILLA_QT_LICENSE_DIR}/THIRD-PARTY-CHROMIUM.txt"
+        DESTINATION ${VANILLA_INSTALL_RUNTIME_DIR}/licenses/qt)
+endif()
+install(FILES "${VANILLA_QT_LICENSE_DIR}/LGPL-3.0-only.txt"
               "${VANILLA_QT_LICENSE_DIR}/GPL-3.0-only.txt"
-              "${VANILLA_QT_LICENSE_DIR}/LICENSE.Chromium"
+              "${VANILLA_QT_LICENSE_DIR}/THIRD-PARTY-QT.txt"
+              "${VANILLA_QT_LICENSE_DIR}/THIRD-PARTY-GRAPHICS.txt"
     DESTINATION ${VANILLA_INSTALL_RUNTIME_DIR}/licenses/qt)
+install(FILES "${VANILLA_QT_NOTICE_FILE}"
+    DESTINATION ${VANILLA_INSTALL_RUNTIME_DIR}/licenses/qt RENAME NOTICE.txt)
 
 # the notice carries a version number, so it can go stale without anything
 # else changing. a build against another Qt would ship a notice which does
 # not describe what it carries.
-file(READ "${VANILLA_QT_LICENSE_DIR}/NOTICE.txt" VANILLA_QT_NOTICE)
+file(READ "${VANILLA_QT_NOTICE_FILE}" VANILLA_QT_NOTICE)
 string(REGEX MATCH "Qt ([0-9]+\.[0-9]+\.[0-9]+)" _ "${VANILLA_QT_NOTICE}")
 if(NOT CMAKE_MATCH_1 STREQUAL Qt6_VERSION)
     message(WARNING
-        "'third_party/qt/NOTICE.txt' names Qt ${CMAKE_MATCH_1}, but this builds "
+        "'${VANILLA_QT_NOTICE_FILE}' names Qt ${CMAKE_MATCH_1}, but this builds "
         "against Qt ${Qt6_VERSION}. update the notice and 'third_party/qt/README.md' "
         "before shipping this build.")
 endif()
@@ -661,8 +693,13 @@ endif()
 # windeployqt / macdeployqt bring the Qt libraries, the plugins, the QML
 # modules and the WebEngine resources. the '--qmldir' is what lets the tool
 # see the imports of 'src/view/webengine/quickwebengineview6.qml', which lives in a resource
-# rather than in a QML module.
-set(VANILLA_DEPLOY_OPTIONS --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/src/view")
+# rather than in a QML module. Every QML file here belongs to a view an Edge
+# only build leaves out, and their imports would bring Qt WebEngine along.
+if(VANILLA_EDGE_ONLY)
+    set(VANILLA_DEPLOY_OPTIONS --no-quick-import)
+else()
+    set(VANILLA_DEPLOY_OPTIONS --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/src/view")
+endif()
 
 if(WIN32)
     # FFmpeg is not redistributed (D-241). '--no-ffmpeg' leaves its
@@ -676,16 +713,26 @@ if(WIN32)
         "Ship Qt Multimedia's FFmpeg backend in the package (local packages only; a distributed package excludes it, D-241)"
         OFF)
     # the PDF image format plugin is deployed whenever Qt PDF is installed
-    # beside Qt, and it brings 'Qt6Pdf.dll' with it; nothing in vanilla reads
-    # a PDF as an image (D-714). '--exclude-plugins' takes one list, so the
-    # plugins left out are gathered here.
-    set(VANILLA_EXCLUDED_PLUGINS qpdf)
+    # beside Qt, and it brings 'Qt6Pdf.dll' with it: with them 'LocalView'
+    # has the first page of a PDF as its thumbnail, without them a file
+    # icon (D-783). The Edge-only package does without: PDFium comes from Qt
+    # WebEngine's source, and nothing of that is in it (D-779).
+    # '--exclude-plugins' takes one list, so the plugins left out are
+    # gathered here.
+    set(VANILLA_EXCLUDED_PLUGINS)
+    if(VANILLA_EDGE_ONLY)
+        list(APPEND VANILLA_EXCLUDED_PLUGINS qpdf)
+    elseif(NOT EXISTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}/imageformats/qpdf.dll")
+        message(WARNING "Qt PDF is not installed beside Qt: the package will have no thumbnails of PDF files (D-783).")
+    endif()
     if(NOT VANILLA_PACKAGE_FFMPEG)
         list(APPEND VANILLA_DEPLOY_OPTIONS --no-ffmpeg)
         list(APPEND VANILLA_EXCLUDED_PLUGINS ffmpegmediaplugin)
     endif()
-    list(JOIN VANILLA_EXCLUDED_PLUGINS "," VANILLA_EXCLUDED_PLUGINS)
-    list(APPEND VANILLA_DEPLOY_OPTIONS --exclude-plugins ${VANILLA_EXCLUDED_PLUGINS})
+    if(VANILLA_EXCLUDED_PLUGINS)
+        list(JOIN VANILLA_EXCLUDED_PLUGINS "," VANILLA_EXCLUDED_PLUGINS)
+        list(APPEND VANILLA_DEPLOY_OPTIONS --exclude-plugins ${VANILLA_EXCLUDED_PLUGINS})
+    endif()
 
     # 'vc_redist.x64.exe' belongs in the package (D-241). the tool deploys
     # it by default, so this only says so out loud -- it does NOT make a

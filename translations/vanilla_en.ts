@@ -1825,6 +1825,13 @@ A name can be turned off by writing it with a &apos;!&apos; in front.</translati
         <translation>The Edge WebView2 view could not be created.</translation>
     </message>
     <message>
+        <location filename="../src/view/edge/edgewebview.cpp" line="435"/>
+        <source>The Microsoft Edge WebView2 Runtime is not installed.
+Install it from Microsoft&apos;s website, then restart vanilla.</source>
+        <translation>The Microsoft Edge WebView2 Runtime is not installed.
+Install it from Microsoft&apos;s website, then restart vanilla.</translation>
+    </message>
+    <message>
         <location filename="../src/view/edge/edgewebview.cpp" line="433"/>
         <source>The Edge WebView2 runtime could not be started (0x%1).</source>
         <translation>The Edge WebView2 runtime could not be started (0x%1).</translation>
@@ -2746,6 +2753,21 @@ Some extensions may not work fully.</translation>
         <translation>Does nothing</translation>
     </message>
     <message>
+        <location filename="../src/core/inputmapschema.cpp" line="546"/>
+        <source>%1 (%2)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="562"/>
+        <source>Removed: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="563"/>
+        <source>, </source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/core/inputmapschema.cpp" line="584"/>
         <source>Edit</source>
         <translation>Edit</translation>
@@ -2784,6 +2806,21 @@ Some extensions may not work fully.</translation>
         <location filename="../src/core/inputmapschema.cpp" line="600"/>
         <source>Add</source>
         <translation>Add</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="622"/>
+        <source>Already assigned to &apos;%1&apos;. Adding replaces it.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="624"/>
+        <source>%1 more</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="626"/>
+        <source>Show less</source>
+        <translation></translation>
     </message>
     <message>
         <location filename="../src/core/inputmapschema.cpp" line="602"/>
@@ -2947,6 +2984,38 @@ Some extensions may not work fully.</translation>
 <context>
     <name>LocalView</name>
     <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Copying...</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Could not copy.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>These could not be copied:
+%1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Moving...</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Could not move.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>These could not be moved:
+%1</source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/view/localview.cpp" line="1494"/>
         <source>Delete Files.</source>
         <translation></translation>
@@ -3052,19 +3121,29 @@ Some extensions may not work fully.</translation>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1478"/>
-        <source>Are you sure you want to delete these?
-Files: %1
-In: %2</source>
-        <translation></translation>
+        <location filename="../src/view/localview.cpp" line="1531"/>
+        <source>Move these to the system trash?</source>
+        <translation>Move these to the system trash?</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1482"/>
-        <source>Are you sure you want to delete these?
-Directories: %1 (everything inside them is deleted as well)
-Files: %2
-In: %3</source>
-        <translation></translation>
+        <location filename="../src/view/localview.cpp" line="1532"/>
+        <source>The system trash cannot be used here. Delete these permanently?</source>
+        <translation>The system trash cannot be used here. Delete these permanently?</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1535"/>
+        <source>Directories: %1 (with everything inside them)</source>
+        <translation>Directories: %1 (with everything inside them)</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1537"/>
+        <source>Files: %1</source>
+        <translation>Files: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1538"/>
+        <source>In: %1</source>
+        <translation>In: %1</translation>
     </message>
     <message>
         <location filename="../src/view/localview.cpp" line="1523"/>
@@ -3100,6 +3179,14 @@ In: %3</source>
         <location filename="../src/ui/mainwindow.cpp" line="695"/>
         <source>Inspector</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>MenuIconRow</name>
+    <message>
+        <location filename="../src/ui/menuiconrow.cpp" line="288"/>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
     </message>
 </context>
 <context>
@@ -3154,6 +3241,11 @@ In: %3</source>
         <location filename="../src/core/menuschema.cpp" line="34"/>
         <source>Bookmarklets (submenu)</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="35"/>
+        <source>Zoom and full screen</source>
+        <translation>Zoom and full screen</translation>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="35"/>
@@ -3286,6 +3378,21 @@ In: %3</source>
         <translation></translation>
     </message>
     <message>
+        <location filename="../src/core/menuschema.cpp" line="481"/>
+        <source>Moved: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="490"/>
+        <source>Removed: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="482"/>
+        <source>, </source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/core/menuschema.cpp" line="477"/>
         <source>The line of icons at the top of the menu</source>
         <translation></translation>
@@ -3347,17 +3454,22 @@ In: %3</source>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="485"/>
-        <source>Move up</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../src/core/menuschema.cpp" line="487"/>
-        <source>Move down</source>
+        <source>Drag, or press the up or down arrow key, to reorder</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="489"/>
         <source>The menu has nothing of its own.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="533"/>
+        <source>Added item</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="535"/>
+        <source>Moved item</source>
         <translation></translation>
     </message>
     <message>
@@ -3533,6 +3645,17 @@ In: %3</source>
     </message>
 </context>
 <context>
+    <name>NodePreview</name>
+    <message numerus="yes">
+        <location filename="../src/ui/nodepreview.cpp" line="350"/>
+        <source>and %n more</source>
+        <translation>
+            <numerusform>and %n more</numerusform>
+            <numerusform>and %n more</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Notifier</name>
     <message>
         <location filename="../src/ui/notifier.cpp" line="177"/>
@@ -3585,6 +3708,11 @@ In: %3</source>
         <translation></translation>
     </message>
     <message>
+        <location filename="../src/view/page.cpp" line="1"/>
+        <source>Too many files.</source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/view/page.cpp" line="2363"/>
         <source>Too many links or images.</source>
         <translation></translation>
@@ -3597,11 +3725,6 @@ In: %3</source>
     <message>
         <location filename="../src/view/page.cpp" line="732"/>
         <source>Every saved password is deleted.</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../src/view/page.cpp" line="382"/>
-        <source>https://www.google.com/search?c&amp;q=%1&amp;ie=UTF-8&amp;oe=UTF-8</source>
         <translation></translation>
     </message>
     <message>
@@ -4411,6 +4534,24 @@ Anything a site kept you signed in with goes with them.</source>
         <source>There is no setting &quot;%1&quot;.</source>
         <translation></translation>
     </message>
+    <message>
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>File</source>
+        <translation></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>%n item(s)</source>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>OpenFileWithDefault</source>
+        <translation>Open with Associated Application</translation>
+    </message>
     <message numerus="yes">
         <location filename="../src/app/receivertarget.cpp" line="149"/>
         <source>%n tab(s)</source>
@@ -4548,11 +4689,6 @@ Anything a site kept you signed in with goes with them.</source>
         <source>en</source>
         <translation></translation>
     </message>
-    <message>
-        <location filename="../src/core/searchsuggest.cpp" line="27"/>
-        <source>https://www.google.com/complete/search</source>
-        <translation></translation>
-    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -4688,6 +4824,21 @@ Anything a site kept you signed in with goes with them.</source>
         <translation></translation>
     </message>
     <message>
+        <location filename="../src/app/settingspage.cpp" line="217"/>
+        <source>URL</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="223"/>
+        <source>The name is shown in the menu, and is also the command that searches with that engine. %1 in the URL is where the search words go.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="229"/>
+        <source>This URL cannot be used to search: it must begin with https:// or http://, and have %1 where the search words go</source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/app/settingspage.cpp" line="218"/>
         <location filename="../src/app/settingspage.cpp" line="330"/>
         <source>Remove all</source>
@@ -4793,6 +4944,26 @@ Anything a site kept you signed in with goes with them.</source>
     <message>
         <location filename="../src/app/settingspage.cpp" line="343"/>
         <source>Add</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="213"/>
+        <source>Default</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="215"/>
+        <source>Name</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="225"/>
+        <source>This name cannot be used: it must not contain spaces, / or \, or be the same as a command</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="227"/>
+        <source>There is already a search engine with that name</source>
         <translation></translation>
     </message>
     <message>
@@ -5719,6 +5890,11 @@ Content scripts still run on every page they match, so this does not hide pages 
         <translation></translation>
     </message>
     <message>
+        <location filename="../src/core/settingsschema.cpp" line="1167"/>
+        <source>Search engines</source>
+        <translation></translation>
+    </message>
+    <message>
         <location filename="../src/core/settingsschema.cpp" line="1237"/>
         <source>Four</source>
         <translation></translation>
@@ -6010,7 +6186,7 @@ Content scripts still run on every page they match, so this does not hide pages 
     </message>
     <message>
         <location filename="../src/core/settingsschema.cpp" line="300"/>
-        <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none.
+        <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none. A file on this computer is given as its path.
 For example: Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</source>
         <translation></translation>
     </message>
@@ -7074,11 +7250,6 @@ This cannot be undone.</source>
         <location filename="../src/ui/treebank.cpp" line="3503"/>
         <source>Search Tabs</source>
         <translation>Search Tabs</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/treebank.cpp" line="3511"/>
-        <source>Zoom</source>
-        <translation>Zoom</translation>
     </message>
     <message>
         <location filename="../src/ui/treebank.cpp" line="3539"/>

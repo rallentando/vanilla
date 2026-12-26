@@ -26,7 +26,7 @@ it aims to keep large numbers of pages open while preserving their structure.
 
 | Item | Details |
 |---|---|
-| Qt | **Tested with Qt 6.12.1 + Qt WebEngine 6.140.0 (Windows) and Qt 6.10.2 (Linux)** (the CMake build requires Qt 6.5 or later). Does not work with Qt 5 |
+| Qt | **Tested with Qt 6.12.1 + Qt WebEngine 6.140.1 (Windows) and Qt 6.10.2 (Linux)** (the CMake build requires Qt 6.8 or later). Does not work with Qt 5 |
 | Compiler | Tested with **MSVC 2022 (Windows)** and **GCC 15 (Linux)**. Not yet built on macOS |
 | Required Qt modules | Core, Gui, Widgets, Network, Xml, OpenGL(+Widgets), WebChannel, Multimedia(+Widgets), Qml, Quick(+Widgets). LinguistTools at build time only |
 | Optional Qt modules | **WebEngine** (the default view outside Windows), PrintSupport, WebView (enables `QuickNativeWebView`) |
@@ -47,11 +47,15 @@ The documents below are written in Japanese.
 
 - Releases are on [GitHub Releases](https://github.com/rallentando/vanilla/releases) as a portable
   zip archive. Settings and sessions are created in `data/` next to the executable
+- Releases after 0.3.9 have two zips for Windows x64:
+  - `vanilla-<version>-x64.zip` — all the rendering engines
+  - `vanilla-<version>-x64-edge.zip` — the Edge view only. It leaves out Qt WebEngine and Qt WebView, and takes about 110 MB extracted instead of about 420 MB.
+    It needs the Microsoft Edge WebView2 Runtime. Directories set to another web engine open in the Edge view
 - Licence notices for the bundled Qt, Qt WebEngine, and Edge WebView2 loader are in `licenses/` in the zip
 - The executable is **not code-signed**. Windows SmartScreen may warn on first launch
   (choose "More info" and then "Run anyway").
   The SHA-256 checksum of the zip is published in the release notes, so please verify it before running the executable
-- In Qt WebEngine views, some extension features (such as Vimium's vomnibar) need a patched Qt WebEngine, which the releases do not include.
+- In Qt WebEngine views, some extension features (such as saving with SingleFile and typing Japanese in Vimium's Vomnibar) need a patched Qt WebEngine, which the releases do not include.
   Edge views do not need the patch. See "Qt WebEngine へのパッチ" in [docs/BUILD.md](docs/BUILD.md) to build one yourself
 
 ### If Qt WebEngine views display incorrectly
@@ -99,7 +103,7 @@ BSD 3-Clause License. Copyright (c) 2016, rallentando. See [LICENSE](LICENSE) fo
 
 | 項目 | 内容 |
 |---|---|
-| Qt | Qt 6.12.1 + Qt WebEngine 6.140.0（Windows）と Qt 6.10.2（Linux）で動作確認済み（CMake の要求は Qt 6.5 以上）。Qt 5 では動かない |
+| Qt | Qt 6.12.1 + Qt WebEngine 6.140.1（Windows）と Qt 6.10.2（Linux）で動作確認済み（CMake の要求は Qt 6.8 以上）。Qt 5 では動かない |
 | コンパイラ | MSVC 2022（Windows）と GCC 15（Linux）で確認済み。macOS はまだビルドしていない |
 | 必須 Qt モジュール | Core, Gui, Widgets, Network, Xml, OpenGL(+Widgets), WebChannel, Multimedia(+Widgets), Qml, Quick(+Widgets)。ビルド時のみ LinguistTools |
 | 任意 Qt モジュール | WebEngine（Windows 以外の既定のビュー）, PrintSupport, WebView（`QuickNativeWebView` が有効になる） |
@@ -118,11 +122,15 @@ BSD 3-Clause License. Copyright (c) 2016, rallentando. See [LICENSE](LICENSE) fo
 
 - 配布は [GitHub の Releases](https://github.com/rallentando/vanilla/releases) で行う。zip 形式の
   ポータブル構成で、設定とセッションは実行ファイルの隣の `data/` に作られる
+- 0.3.9 より後のリリースには、Windows x64 用の zip が 2 つある
+  - `vanilla-<バージョン>-x64.zip`：すべてのレンダリングエンジンが入っている
+  - `vanilla-<バージョン>-x64-edge.zip`：Edge のビューだけが入っている。Qt WebEngine と Qt WebView を含まず、展開後のサイズは約 110 MB（すべてのエンジンが入った zip では約 420 MB）。
+    Microsoft Edge WebView2 ランタイムが必要。ほかの Web エンジンを指定したディレクトリも Edge のビューで開く
 - 同梱している Qt / Qt WebEngine / Edge WebView2 ローダのライセンス通知は zip の `licenses/` にある
 - 実行ファイルは**コード署名をしていない**。初回起動時に Windows の SmartScreen が
   警告を出すことがある（「詳細情報」→「実行」で起動できる）。
   配布 zip の SHA-256 をリリースノートで公開するので、照合のうえ実行してほしい
-- Qt WebEngine のビューで拡張の一部の機能（Vimium の vomnibar など）を使うには、パッチを当てた Qt WebEngine が必要で、配布物には入っていない。
+- Qt WebEngine のビューで拡張の一部の機能（SingleFile での保存、Vimium の Vomnibar への日本語入力など）を使うには、パッチを当てた Qt WebEngine が必要で、配布物には入っていない。
   Edge のビューではパッチは不要。自分でビルドする場合は [docs/BUILD.md](docs/BUILD.md)「Qt WebEngine へのパッチ」を参照
 
 #### Qt WebEngine のビューが正常に表示されない場合

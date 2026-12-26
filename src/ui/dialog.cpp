@@ -101,6 +101,8 @@ void ModalDialog::Answer(Dialog::Button button){
 void ModalDialog::AbortAll(){
     foreach(ModalDialog *dialog, QList<ModalDialog*>(m_Running))
         emit dialog->Aborted();
+    if(InFileDialog())
+        if(QWidget *dialog = QApplication::activeModalWidget()) dialog->close();
 }
 
 bool ModalDialog::AnyRunning(){
@@ -402,6 +404,7 @@ namespace {
         FileDialogScope(){ fileDialogs++;}
         ~FileDialogScope(){ fileDialogs--;}
     };
+    QWidget *SystemDialogParent(){ return Application::GetCurrentWindow();}
 }
 
 bool ModalDialog::InFileDialog(){
@@ -410,27 +413,32 @@ bool ModalDialog::InFileDialog(){
 
 QString ModalDialog::GetExistingDirectory(const QString &caption, const QString &dir, QFileDialog::Options options){
     FileDialogScope shown;
-    return QFileDialog::getExistingDirectory(Application::CurrentWidget(), caption, dir, options);
+    return QFileDialog::getExistingDirectory(SystemDialogParent(), caption, dir, options);
+}
+
+void ModalDialog::AboutQt(){
+    FileDialogScope shown;
+    QMessageBox::aboutQt(SystemDialogParent());
 }
 
 QColor ModalDialog::GetColor(const QColor &initial, const QString &caption){
     FileDialogScope shown;
-    return QColorDialog::getColor(initial, Application::CurrentWidget(), caption);
+    return QColorDialog::getColor(initial, SystemDialogParent(), caption);
 }
 
 QString ModalDialog::GetSaveFileName_(const QString &caption, const QString &dir, const QString &filter, QString *selectedFilter, QFileDialog::Options options){
     FileDialogScope shown;
-    return QFileDialog::getSaveFileName(Application::CurrentWidget(), caption, dir, filter, selectedFilter, options);
+    return QFileDialog::getSaveFileName(SystemDialogParent(), caption, dir, filter, selectedFilter, options);
 }
 
 QString ModalDialog::GetOpenFileName_(const QString &caption, const QString &dir, const QString &filter, QString *selectedFilter, QFileDialog::Options options){
     FileDialogScope shown;
-    return QFileDialog::getOpenFileName(Application::CurrentWidget(), caption, dir, filter, selectedFilter, options);
+    return QFileDialog::getOpenFileName(SystemDialogParent(), caption, dir, filter, selectedFilter, options);
 }
 
 QStringList ModalDialog::GetOpenFileNames(const QString &caption, const QString &dir, const QString &filter, QString *selectedFilter, QFileDialog::Options options){
     FileDialogScope shown;
-    return QFileDialog::getOpenFileNames(Application::CurrentWidget(), caption, dir, filter, selectedFilter, options);
+    return QFileDialog::getOpenFileNames(SystemDialogParent(), caption, dir, filter, selectedFilter, options);
 }
 
 void ModalDialog::Information(const QString &title, const QString &text, const QString &icon){

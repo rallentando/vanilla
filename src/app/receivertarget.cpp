@@ -11,6 +11,8 @@
 #include <QShowEvent>
 #include <QKeyEvent>
 #include <QClipboard>
+#include <QMimeData>
+#include <QRegularExpression>
 #include <QContextMenuEvent>
 #include <QMenu>
 #include <QFocusEvent>
@@ -25,6 +27,7 @@
 #include "searchsuggest.hpp"
 #include "actiontext.hpp"
 #include <QDomElement>
+#include <QFileInfo>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -79,7 +82,7 @@ Receiver::TargetTables Receiver::CurrentTargetTables(const TargetArgs &target){
         if(const MenuSchema::Table *table = MenuSchema::Find(part))
             names << MenuSchema::Current(Application::GlobalSettings(), *table);
     tables.node = names.join(QLatin1Char(','));
-    tables.engines = Page::GetSearchEngineMap().keys();
+    tables.engines = Page::SearchEngineNames();
     for(const auto &command : Application::ExternalCommands()) tables.commands << command.first;
     return tables;
 }
@@ -91,6 +94,7 @@ void Receiver::OpenTarget(const TargetArgs &target){
     }
     if(isVisible()) Dismiss();
     m_Target = target;
+    m_Target.idle = IdleActions(m_Target);
     const quint64 request = ++m_TargetRequest;
     InitializeDisplay(Target);
     m_LineEdit->SetTag(m_Target.nodes.isEmpty() ? TargetTag(m_Target) : NodeTag(m_Target));
@@ -106,7 +110,13 @@ void Receiver::OpenTarget(const TargetArgs &target){
 }
 
 void Receiver::TakeSelectionHtml(quint64 request, const QString &html){
-    if(m_TargetRequest == request) m_Target.selectionHtml = html;
+    if(m_TargetRequest != request) return;
+    m_Target.selectionHtml = html;
+    m_Target.idle = IdleActions(m_Target);
+    for(SuggestRow &row : m_Rows)
+        if(row.serial == quint64(TargetSelection) && row.kind == SuggestRow::TargetAction)
+            row.enabled = !m_Target.idle.contains(row.text);
+    update();
 }
 
 ViewNode *Receiver::HeldNode(quint64 serial){
@@ -205,6 +215,62 @@ namespace {
         }
         return name;
     }
+
+    bool HoldsAddress(const QString &text){
+        static const QRegularExpression separators(QStringLiteral("[<>{}()\"`'^|\\s\\\\]+"));
+        static const QRegularExpression marks(QStringLiteral("[/:.]"));
+        int asked = 0;
+        for(const QString &word : text.split(separators, Qt::SkipEmptyParts)){
+            if(!word.contains(marks)) continue;
+            if(++asked > 200 || !Page::ExtractUrlsFromText(word).isEmpty()) return true;
+        }
+        return false;
+    }
+}
+
+QStringList Receiver::IdleActions(const TargetArgs &target){
+    QStringList idle;
+    if(!target.nodes.isEmpty()){
+        QList<ViewNode*> nodes;
+        for(const quint64 serial : target.nodes)
+            if(ViewNode *vn = HeldNode(serial)) nodes << vn;
+        bool page = false;
+        bool view = false;
+        for(ViewNode *vn : std::as_const(nodes)){
+            if(vn->IsDirectory()) continue;
+            page = true;
+            if(vn->GetView()) view = true;
+        }
+        if(!page) idle << Names({ "OpenNode", "OpenNodeOnNewWindow", "OpenNodeWithDefault",
+                                  "CopyNodeUrl", "CopyNodeAsLink", "TogglePinNode" });
+        if(!view) idle << QStringLiteral("ReloadNode");
+        if(!TreeBank::HasClipboardNodes()) idle << QStringLiteral("PasteNode");
+        if(target.trash || nodes.isEmpty()) return idle;
+        const ViewNode *first = nodes.first();
+        if(Node::SiblingsToClose(first, 1).isEmpty())  idle << QStringLiteral("DeleteRightNode");
+        if(Node::SiblingsToClose(first, -1).isEmpty()) idle << QStringLiteral("DeleteLeftNode");
+        if(Node::SiblingsToClose(first, 0).isEmpty())  idle << QStringLiteral("DeleteOtherNode");
+        QSet<QString> hosts;
+        for(Node *nd : first->GetSiblings())
+            if(!nd->IsDirectory()) hosts << nd->GetUrl().host();
+        if(hosts.size() <= 1) idle << QStringLiteral("MakeDirectoryWithSameDomainNode");
+        return idle;
+    }
+    if(!target.selection.isEmpty()){
+        const QString &html = target.selectionHtml;
+        if(html.isEmpty()) idle << QStringLiteral("CopySelectedHtml");
+        if(Page::ExtractUrlsFromHtml(html, target.base, Page::HaveReference).isEmpty())
+            idle << Names({ "OpenAllUrl", "SaveAllUrl" });
+        if(Page::ExtractUrlsFromHtml(html, target.base, Page::HaveSource).isEmpty())
+            idle << Names({ "OpenAllImage", "SaveAllImage" });
+        if(!HoldsAddress(target.selection))
+            idle << Names({ "OpenTextAsUrl", "SaveTextAsUrl" });
+    }
+    if(target.element && target.element->IsEditableElement()){
+        const QMimeData *data = QApplication::clipboard()->mimeData();
+        if(!data || data->formats().isEmpty()) idle << QStringLiteral("Paste");
+    }
+    return idle;
 }
 
 bool Receiver::TargetHits(const QString &action){
@@ -233,6 +299,7 @@ QString Receiver::TargetPartName(TargetPart part){
     case TargetElement:   return tr("Element");
     case TargetNode:      return tr("Tab");
     case TargetField:     return tr("Text field");
+    case TargetFile:      return tr("File");
     }
     return QString();
 }
@@ -243,6 +310,13 @@ QString Receiver::TargetTag(const TargetArgs &target){
         text = text.simplified();
         return text.length() > length ? text.left(length) + QStringLiteral("...") : text;
     };
+    if(target.files.length() > 1)
+        return TargetPartName(TargetFile) + QStringLiteral(" ") + tr("%n item(s)", nullptr, target.files.length());
+    if(!target.files.isEmpty()){
+        const QString path = target.files.first().toLocalFile();
+        const QString name = QFileInfo(path).fileName();
+        return TargetPartName(TargetFile) + QStringLiteral(" ") + cut(name.isEmpty() ? path : name);
+    }
     const QUrl link = target.element ? target.element->LinkUrl() : QUrl();
     const QUrl image = target.element ? target.element->ImageUrl() : QUrl();
     if(!image.isEmpty())
@@ -269,6 +343,8 @@ Receiver::SuggestRows Receiver::TargetRows(const TargetArgs &target, const Targe
             if(row.kind == kind && row.serial == quint64(part) && row.text == name) return;
         SuggestRow row{ SuggestRow::Commands, kind, title, QString(), name, quint64(part),
                         QIcon(), TargetPartName(part), key, QStringList() };
+        row.enabled = !target.idle.contains(kind == SuggestRow::TargetCommand && part == TargetNode
+                                            ? QStringLiteral("OpenNodeWithDefault") : name);
         rows << row;
     };
     const auto action = [&](TargetPart part, const QString &name){
@@ -324,6 +400,16 @@ Receiver::SuggestRows Receiver::TargetRows(const TargetArgs &target, const Targe
         return rows;
     }
 
+    if(!target.files.isEmpty()){
+        action(TargetFile, QStringLiteral("OpenInNewViewNode"));
+        action(TargetFile, QStringLiteral("OpenInNewViewNodeNewWindow"));
+        add(TargetFile, SuggestRow::TargetAction, QStringLiteral("OpenFileWithDefault"),
+            tr("OpenFileWithDefault"), QString());
+        commands(TargetFile, QUrl());
+        for(const QString &name : OpenVariants(QString())) action(TargetFile, name);
+        return rows;
+    }
+
     const QUrl link = target.element ? target.element->LinkUrl() : QUrl();
     const QUrl image = target.element ? target.element->ImageUrl() : QUrl();
     if(!link.isEmpty())
@@ -376,6 +462,10 @@ void Receiver::RunTargetRow(const SuggestRow &row){
     const quint64 request = m_TargetRequest;
     if(!target.nodes.isEmpty()){
         RunNodeRow(row, target, request);
+        return;
+    }
+    if(!target.files.isEmpty()){
+        RunFileRow(row, target, bank);
         return;
     }
     const SharedView view = LiveTarget(target, bank);
@@ -457,6 +547,22 @@ void Receiver::RunTargetRow(const SuggestRow &row){
         return;
     }
     view->TriggerAction(row.text, QVariant::fromValue(target.element));
+}
+
+void Receiver::RunFileRow(const SuggestRow &row, const TargetArgs &target, QPointer<TreeBank> bank){
+    const WeakView held = target.view;
+    const auto still = [held, bank](){
+        const SharedView view = held.lock();
+        return view && bank && TreeBank::IsLive(bank) && bank->GetCurrentView() == view;
+    };
+    if(!still()) return;
+    const SharedView view = held.lock();
+    Page *page = qobject_cast<Page*>(view->page());
+    if(!page) return;
+    if(row.kind == SuggestRow::TargetCommand)
+        page->OpenHeldFiles(QStringLiteral("OpenWithCommand"), row.text, target.files, still);
+    else if(row.kind == SuggestRow::TargetAction)
+        page->OpenHeldFiles(row.text, QString(), target.files, still);
 }
 
 void Receiver::RunNodeRow(const SuggestRow &row, const TargetArgs &target, quint64 request){

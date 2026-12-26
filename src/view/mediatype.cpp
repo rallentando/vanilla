@@ -48,7 +48,38 @@ namespace MediaType {
         return formats.contains(reader.format());
     }
 
+    bool IsPdf(const QString &path){
+        return MimeNameOfPath(path) == QStringLiteral("application/pdf");
+    }
+
+    QImage Thumbnail(const QString &path, const QSize &size){
+        QImageReader reader(path);
+        if(IsPdf(path)){
+            reader.setBackgroundColor(Qt::white);
+            const QSize page = reader.size();
+            if(!page.isEmpty())
+                reader.setScaledSize(page.scaled(size, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
+        }
+        const QImage image = reader.read();
+        if(image.isNull()) return image;
+        return image.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
+
+    QImage TrimFileIcon(const QImage &jumbo){
+        const QImage image = jumbo.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        int side = 0;
+        for(int y = 0; y < image.height(); y++){
+            const QRgb *line = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+            for(int x = 0; x < image.width(); x++)
+                if(qAlpha(line[x])) side = qMax(side, qMax(x, y) + 1);
+        }
+        if(side == 0 || side > qMin(image.width(), image.height()) / 2) return image;
+        return image.copy(0, 0, side, side);
+    }
+
     Kind KindOfPath(const QString &path){
+        if(IsPdf(path)) return NotMedia;
+
         if(IsDecodableImage(path)) return Image;
 
         Kind kind = KindOfMimeName(MimeNameOfPath(path));

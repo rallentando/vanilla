@@ -1,6 +1,7 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "theme.hpp"
+#include "menuloop.hpp"
 
 #include "receiver.hpp"
 
@@ -625,8 +626,8 @@ void Receiver::ScrollSuggestsBy(int rows){
     if(!ListScrolls() || !VisibleSuggestCount() || VisibleSuggestCount() >= m_SuggestStrings.length()) return;
     m_SuggestScroll = qBound(0, m_SuggestScroll + rows, qMax(0, LastSuggestScroll()));
     if(m_CurrentSuggestIndex != -1)
-        m_CurrentSuggestIndex = qBound(m_SuggestScroll, m_CurrentSuggestIndex,
-                                       m_SuggestScroll + VisibleSuggestCount() - 1);
+        m_CurrentSuggestIndex = NearestEnabledRow(m_CurrentSuggestIndex, m_SuggestScroll,
+                                                  m_SuggestScroll + VisibleSuggestCount() - 1);
     repaint();
 }
 
@@ -656,7 +657,21 @@ QRect Receiver::SuggestRect(int index) const {
 int Receiver::SuggestAt(const QPoint &pos) const {
     const int count = VisibleSuggestCount();
     for(int i = m_SuggestScroll; i < m_SuggestScroll + count; i++){
-        if(SuggestRect(i).contains(pos)) return i;
+        if(SuggestRect(i).contains(pos)) return RowEnabled(i) ? i : -1;
+    }
+    return -1;
+}
+
+bool Receiver::RowEnabled(int index) const {
+    return index < 0 || index >= m_Rows.length() || m_Rows[index].enabled;
+}
+
+int Receiver::NearestEnabledRow(int index, int first, int last) const {
+    if(first > last) return -1;
+    index = qBound(first, index, last);
+    for(int away = 0; away <= last - first; away++){
+        if(index + away <= last && RowEnabled(index + away)) return index + away;
+        if(index - away >= first && RowEnabled(index - away)) return index - away;
     }
     return -1;
 }
@@ -1155,7 +1170,7 @@ void Receiver::OpenRowActions(int index, const QPoint &globalPos){
     menu.setDefaultAction(menu.actions().first());
     menu.setActiveAction(menu.actions().first());
     const QPointer<Receiver> self(this);
-    QAction *chosen = menu.exec(globalPos);
+    QAction *chosen = MenuLoop::Exec(&menu, globalPos);
     if(!self) return;
     QTimer::singleShot(0, this, &Receiver::CloseIfFocusLeft);
     if(chosen) RunRowAction(row, actions[chosen->data().toInt()]);
@@ -1201,7 +1216,7 @@ bool Receiver::HandleMappedKey(QKeyEvent *ev){
             const int step = qMax(VisibleSuggestCount() - 1, 1) *
                 (action == QStringLiteral("NextCommandLinePage") ? 1 : -1);
             if(rows){
-                m_CurrentSuggestIndex = qBound(0, m_CurrentSuggestIndex + step, rows - 1);
+                m_CurrentSuggestIndex = NearestEnabledRow(m_CurrentSuggestIndex + step, 0, rows - 1);
                 KeepSelectionShown();
                 repaint();
             }
@@ -1483,7 +1498,13 @@ void Receiver::DispatchAction(const QString &action){
 void Receiver::SelectNextSuggest(){
     const int count = SelectableSuggestCount();
     if(!count) return;
-    m_CurrentSuggestIndex = m_CurrentSuggestIndex + 1 < count ? m_CurrentSuggestIndex + 1 : 0;
+    int next = m_CurrentSuggestIndex;
+    for(int i = 0; i < count; i++){
+        next = next + 1 < count ? next + 1 : 0;
+        if(RowEnabled(next)) break;
+    }
+    if(!RowEnabled(next)) return;
+    m_CurrentSuggestIndex = next;
     KeepSelectionShown();
     repaint();
 }
@@ -1491,7 +1512,13 @@ void Receiver::SelectNextSuggest(){
 void Receiver::SelectPrevSuggest(){
     const int count = SelectableSuggestCount();
     if(!count) return;
-    m_CurrentSuggestIndex = m_CurrentSuggestIndex > 0 ? m_CurrentSuggestIndex - 1 : count - 1;
+    int prev = m_CurrentSuggestIndex;
+    for(int i = 0; i < count; i++){
+        prev = prev > 0 ? prev - 1 : count - 1;
+        if(RowEnabled(prev)) break;
+    }
+    if(!RowEnabled(prev)) return;
+    m_CurrentSuggestIndex = prev;
     KeepSelectionShown();
     repaint();
 }
@@ -1638,8 +1665,10 @@ void Receiver::paintEvent(QPaintEvent *ev){
             text.setLeft(text.left() + size + ScaleByDevice(RECEIVER_PADDING));
         }
         painter.setPen(Theme::Pen(selected ? Theme::ReceiverTextContrast : Theme::ReceiverText));
+        painter.setOpacity(RowEnabled(i) ? 1.0 : 0.4);
         painter.drawText(text, Qt::AlignLeft | Qt::AlignVCenter,
                          painter.fontMetrics().elidedText(m_SuggestStrings[i], Qt::ElideRight, text.width()));
+        painter.setOpacity(1.0);
     }
 
     PreviewChosenTab();

@@ -566,7 +566,7 @@ void tst_shutdown::applicationHandsItsExitToTheFlow(){
         const int wait = app.indexOf(QStringLiteral("WaitForPredecessor(argc, argv);"), boot);
         const int transmitter = app.indexOf(QStringLiteral("new Transmitter(instance);"), boot);
         const int memory = app.indexOf(QStringLiteral("static QSharedMemory mem("), boot);
-        const int graphics = app.indexOf(QStringLiteral("ApplyGraphicsApi();"), boot);
+        const int graphics = app.indexOf(QStringLiteral("ApplyGraphicsApi(hint.webEngine);"), boot);
         const int flags = app.indexOf(QStringLiteral("ApplyChromiumFlags();"), boot);
         QVERIFY(boot >= 0);
         QVERIFY(environment > boot);

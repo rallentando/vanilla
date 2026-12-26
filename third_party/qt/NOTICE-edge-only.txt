@@ -1,0 +1,53 @@
+NOTICES FOR THE COMPONENTS SHIPPED WITH VANILLA
+
+Vanilla itself is under the BSD 3-Clause licence; that text is 'LICENSE',
+beside the executable. What follows is about the components which travel
+with it.
+
+
+Qt
+--
+
+Vanilla uses the Qt libraries under the GNU Lesser General Public License
+version 3. The version shipped here is Qt 6.12.1, in the binaries built and
+published by The Qt Company; they are not modified. Qt WebEngine is not part
+of this package.
+
+  LGPL-3.0-only.txt   the LGPLv3 itself
+  GPL-3.0-only.txt    the GPLv3, which the LGPLv3 builds upon
+
+The corresponding source is published at
+
+  https://download.qt.io/archive/qt/6.12/6.12.1/single/
+
+Qt is linked dynamically. Its libraries sit next to 'vanilla.exe' as separate
+DLLs, so they can be replaced with another build of the same Qt version
+without rebuilding vanilla.
+
+The third-party code inside the Qt libraries, with its notices and licences,
+is listed in 'THIRD-PARTY-QT.txt'. This software is based in part on the work
+of the Independent JPEG Group.
+
+
+Graphics libraries
+------------------
+
+'opengl32sw.dll' is Mesa's software renderer, built by The Qt Company.
+'dxcompiler.dll', 'dxil.dll' and 'd3dcompiler_47.dll' are Microsoft's, from the
+Windows SDK, unmodified. The notices are in 'THIRD-PARTY-GRAPHICS.txt'.
+
+
+Microsoft Edge WebView2
+-----------------------
+
+'WebView2Loader.dll' comes from the Microsoft.Web.WebView2 SDK. Its licence
+and notices are in 'licenses/webview2/'. The Edge WebView2 runtime itself is
+not shipped here; it is what the loader looks for on the machine.
+
+
+Microsoft Visual C++ Redistributable
+------------------------------------
+
+'vc_redist.x64.exe' is Microsoft's redistributable installer for the Visual
+C++ runtime, included under the distribution terms which come with Visual
+Studio. It is Microsoft's binary, unmodified.

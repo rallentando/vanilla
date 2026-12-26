@@ -2,6 +2,7 @@
 #include "const.hpp"
 
 #include <QtTest>
+#include <QDirIterator>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -56,7 +57,43 @@ private slots:
     void resetGivesTheDefaultBack();
     void theViewKeepsWhatThePageWrote();
     void thePageShowsEachMenuWithItsIconsFirst();
+    void theZoomsLineIsOfferedAndNotADefault();
+    void onlyWhatDiffersFromTheDefaultIsMarked_data();
+    void onlyWhatDiffersFromTheDefaultIsMarked();
+    void theDescriptionSaysWhatOnlyTheDefaultHas();
+    void everyMenuIsRunThroughItsLoop();
 };
+
+void tst_menuschema::everyMenuIsRunThroughItsLoop(){
+    static const QRegularExpression bare(QStringLiteral(
+        "(?<!\\bloop)(?<!\\bdrag)(?<!\\bApp)(?:->|\\.|::)\\s*exec\\s*\\("));
+    QDirIterator it(QStringLiteral(VANILLA_SOURCE_DIR), { QStringLiteral("*.cpp"), QStringLiteral("*.hpp") },
+                    QDir::Files, QDirIterator::Subdirectories);
+    int files = 0;
+    while(it.hasNext()){
+        const QString path = it.next();
+        if(path.endsWith(QStringLiteral("menuloop.hpp"))) continue;
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        files++;
+        for(const QByteArray &line : file.readAll().split('\n')){
+            const QString text = QString::fromUtf8(line).trimmed();
+            if(text.startsWith(QStringLiteral("//")) || text.startsWith(QLatin1Char('"'))) continue;
+            QVERIFY2(!text.contains(bare), qPrintable(path + QStringLiteral(": ") + text));
+        }
+    }
+    QVERIFY(files > 100);
+}
+
+void tst_menuschema::theZoomsLineIsOfferedAndNotADefault(){
+    const QString zoom = QStringLiteral("ZoomRow");
+    for(const MenuSchema::Table &table : MenuSchema::Tables()){
+        const QString name = QString::fromLatin1(table.name);
+        const bool offered = name == QStringLiteral("RegularMenu") || name == QStringLiteral("TableMenu");
+        QVERIFY2(MenuSchema::IsKnown(table, zoom) == offered, table.name);
+        QVERIFY2(!Split(table.defaults).contains(zoom), table.name);
+    }
+}
 
 void tst_menuschema::everyDefaultNameIsKnown(){
     QCOMPARE(MenuSchema::Tables().size(), 20);
@@ -254,6 +291,64 @@ void tst_menuschema::thePageShowsEachMenuWithItsIconsFirst(){
     QVERIFY(!strings[QStringLiteral("icons")].toString().isEmpty());
     QVERIFY(!strings[QStringLiteral("items")].toString().isEmpty());
 
+}
+
+void tst_menuschema::onlyWhatDiffersFromTheDefaultIsMarked_data(){
+    QTest::addColumn<QString>("current");
+    QTest::addColumn<QString>("marks");
+    QTest::newRow("the default")            << "A,B,|,C,D"     << ".....";
+    QTest::newRow("added at the top")       << "X,A,B,|,C,D"   << "a.....";
+    QTest::newRow("added in the middle")    << "A,B,X,|,C,D"   << "..a...";
+    QTest::newRow("removed")                << "B,|,C,D"       << "....";
+    QTest::newRow("moved to the end")       << "B,|,C,D,A"     << "....m";
+    QTest::newRow("moved to the top")       << "D,A,B,|,C"     << "m....";
+    QTest::newRow("over the separator")     << "A,|,B,C,D"     << "..m..";
+    QTest::newRow("over it, the other way") << "A,B,C,|,D"     << "..m..";
+    QTest::newRow("a second separator")     << "A,|,B,|,C,D"   << ".m....";
+    QTest::newRow("twice")                  << "A,B,|,C,D,A"   << ".....m";
+    QTest::newRow("another in its place")   << "A,X,|,C,D"     << ".a...";
+    QTest::newRow("nothing in common")      << "X,Y"           << "aa";
+    QTest::newRow("emptied")                << ""              << "";
+}
+
+void tst_menuschema::onlyWhatDiffersFromTheDefaultIsMarked(){
+    QFETCH(QString, current);
+    QFETCH(QString, marks);
+    const auto names = [](QString text){ return Split(text.replace(QLatin1Char('|'), QStringLiteral("Separator"))); };
+    QString got;
+    for(const QString &mark : MenuSchema::Marks(names(QStringLiteral("A,B,|,C,D")), names(current)))
+        got += mark.isEmpty() ? QLatin1Char('.') : mark[0];
+    QCOMPARE(got, marks);
+}
+
+void tst_menuschema::theDescriptionSaysWhatOnlyTheDefaultHas(){
+    const MenuSchema::Table &table = TableOf("SelectionMenu");
+    QVERIFY(Split(table.defaults).contains(QStringLiteral("Separator")));
+    SettingsIO::Map settings;
+    QJsonObject described = MenuSchema::DescribeTable(settings, table);
+    QCOMPARE(described[QStringLiteral("missing")].toString(), QString());
+    for(const QJsonValue &entry : described[QStringLiteral("entries")].toArray())
+        QCOMPARE(entry.toObject()[QStringLiteral("mark")].toString(), QString());
+
+    QStringList names = Split(table.defaults);
+    names.removeAll(QStringLiteral("Separator"));
+    const QString first = names.takeFirst();
+    const QString second = names.takeFirst();
+    names << QStringLiteral("CopyUrl");
+    QCOMPARE(MenuSchema::Write(settings, table, Names(names)), QString());
+    described = MenuSchema::DescribeTable(settings, table);
+    QCOMPARE(described[QStringLiteral("missing")].toString(),
+             QStringLiteral("Removed: %1, %2").arg(MenuSchema::Label(first), MenuSchema::Label(second)));
+    QCOMPARE(described[QStringLiteral("moved")].toString(), QString());
+    QCOMPARE(described[QStringLiteral("entries")].toArray().last().toObject()[QStringLiteral("mark")].toString(),
+             QStringLiteral("added"));
+
+    names = Split(table.defaults);
+    names << QStringLiteral("Separator") << names.takeFirst();
+    QCOMPARE(MenuSchema::Write(settings, table, Names(names)), QString());
+    described = MenuSchema::DescribeTable(settings, table);
+    QCOMPARE(described[QStringLiteral("moved")].toString(), QStringLiteral("Moved: %1").arg(MenuSchema::Label(first)));
+    QCOMPARE(described[QStringLiteral("missing")].toString(), QString());
 }
 
 #ifdef WEBENGINEVIEW

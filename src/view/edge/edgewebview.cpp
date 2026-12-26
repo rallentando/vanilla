@@ -238,6 +238,11 @@ void EdgeWebView::EnvironmentReady(){
 void EdgeWebView::EnvironmentFailed(long result){
     if(m_Impl->m_State.EnvironmentFailed() != EdgeControllerState::Effect::ReportFailure) return;
 
+    if(!RuntimeAvailable()){
+        ShowFailure(tr("The Microsoft Edge WebView2 Runtime is not installed.\n"
+                       "Install it from Microsoft's website, then restart vanilla."));
+        return;
+    }
     ShowFailure(tr("The Edge WebView2 runtime could not be started (0x%1).")
                 .arg(static_cast<uint>(result), 8, 16, QLatin1Char('0')) + EdgeFailureHint(result));
 }

@@ -3,6 +3,7 @@
 
 #include "switch.hpp"
 
+#include <QImage>
 #include <QString>
 
 namespace MediaType {
@@ -19,6 +20,13 @@ namespace MediaType {
     QString MimeNameOfPath(const QString &path);
 
     bool IsDecodableImage(const QString &path);
+
+    bool IsPdf(const QString &path);
+
+    QImage Thumbnail(const QString &path, const QSize &size);
+
+    const int FileIconSize = 256;
+    QImage TrimFileIcon(const QImage &jumbo);
 
     Kind KindOfPath(const QString &path);
 

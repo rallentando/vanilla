@@ -9,14 +9,7 @@
 #include <QAction>
 #include <QVariant>
 #include <QDrag>
-#include <QNetworkCookie>
 #include <QClipboard>
-#include <QRegularExpression>
-
-#ifdef WEBENGINEVIEW
-#  include <QWebEngineProfile>
-#  include <QWebEngineSettings>
-#endif
 
 #ifdef Q_OS_WIN
 #  include <windows.h>
@@ -29,8 +22,12 @@
 #include "treebar.hpp"
 #include "notifier.hpp"
 #include "receiver.hpp"
+#ifdef EDGEWEBVIEW
+#  include "edgewebview.hpp"
+#endif
 #include "networkcontroller.hpp"
 #include "application.hpp"
+#include "directorypage.hpp"
 #include "mainwindow.hpp"
 #include "dialog.hpp"
 
@@ -41,6 +38,9 @@ QuickNativeWebView::QuickNativeWebView(TreeBank *parent, QString id, QStringList
     , View(parent, id, set)
 {
     Initialize();
+#ifdef WEBENGINEVIEW
+    if(!RunsOnWebView2()) NetworkController::BringUpEngine(NetworkController::ForPage);
+#endif
 
     m_QuickView = new QQuickView();
     m_QuickView->setResizeMode(QQuickView::SizeRootObjectToView);
@@ -124,7 +124,6 @@ QuickNativeWebView::~QuickNativeWebView(){
 
 void QuickNativeWebView::ApplySpecificSettings(QStringList set){
     View::ApplySpecificSettings(set);
-    m_SpecificSet = set;
     ApplyUserAgent();
     ApplyPageSettings();
 }
@@ -136,22 +135,33 @@ void QuickNativeWebView::ApplyUserAgent(){
         m_QmlNativeWebView->setProperty("httpUserAgent", ua);
 }
 
+bool QuickNativeWebView::RunsOnWebView2(){
+#ifdef EDGEWEBVIEW
+    const QByteArray plugin = qgetenv("QT_WEBVIEW_PLUGIN").toLower();
+    return plugin.isEmpty() || plugin == QByteArrayLiteral("webview2") || plugin == QByteArrayLiteral("native");
+#else
+    return false;
+#endif
+}
+
+void QuickNativeWebView::DressRequest(QNetworkRequest &request){
+#ifdef EDGEWEBVIEW
+    if(!RunsOnWebView2()) return;
+    const QString ua = EdgeWebView::UserAgentIn(page() ? page()->GetNetworkAccessManager() : nullptr);
+    if(!ua.isEmpty() && !request.hasRawHeader("User-Agent"))
+        request.setRawHeader("User-Agent", ua.toLatin1());
+#else
+    Q_UNUSED(request)
+#endif
+}
+
 void QuickNativeWebView::ApplyPageSettings(){
     QObject *settings = m_QmlNativeWebView->property("settings").value<QObject*>();
     if(!settings) return;
 
-    bool js = true, storage = true;
-#ifdef WEBENGINEVIEW
-    QWebEngineSettings *g = QWebEngineProfile::defaultProfile()->settings();
-    js      = g->testAttribute(QWebEngineSettings::JavascriptEnabled);
-    storage = g->testAttribute(QWebEngineSettings::LocalStorageEnabled);
-#endif
-
-    static const QString token = QStringLiteral("[jJ](?:ava)?[sS](?:cript)?");
-    if(m_SpecificSet.indexOf(QRegularExpression(QStringLiteral("\\A!%1\\Z").arg(token))) != -1)
-        js = false;
-    else if(m_SpecificSet.indexOf(QRegularExpression(QStringLiteral("\\A%1\\Z").arg(token))) != -1)
-        js = true;
+    const bool storage = Application::GlobalSettings().value
+        (QStringLiteral("webview/preferences/LocalStorageEnabled"), true).toBool();
+    const bool js = DirectoryPage::JavascriptEnabled(SpecificSettings());
 
     settings->setProperty("javaScriptEnabled", js);
     settings->setProperty("localStorageEnabled", storage);
@@ -212,10 +222,6 @@ QUrl QuickNativeWebView::url(){
     return m_QmlNativeWebView->property("url").toUrl();
 }
 
-QString QuickNativeWebView::html(){
-    return WholeHtml();
-}
-
 TreeBank *QuickNativeWebView::parent(){
     return m_TreeBank;
 }
@@ -258,8 +264,6 @@ void QuickNativeWebView::OnSetViewNode(ViewNode*){}
 void QuickNativeWebView::OnSetThis(WeakView){}
 
 void QuickNativeWebView::OnSetMaster(WeakView){}
-
-void QuickNativeWebView::OnSetSlave(WeakView){}
 
 void QuickNativeWebView::OnLoadStarted(){
     m_LoadTail.Started();
@@ -512,32 +516,7 @@ void QuickNativeWebView::SetTextValue(QString xpath, QString text){
 }
 
 void QuickNativeWebView::UpdateIcon(const QUrl &iconUrl){
-    m_Icon = QIcon();
-    TreeBank::TabsLookChanged();
-    if(!page()) return;
-    QString host = url().host();
-    const bool offTheRecord = Page::OffTheRecord(this);
-    QNetworkRequest req(iconUrl);
-    NetworkAccessManager::SetRequestOffTheRecord(req, offTheRecord);
-    DownloadItem *item = NetworkController::Download
-        (page()->GetNetworkAccessManager(),
-         req, NetworkController::ToVariable);
-
-    if(!item) return;
-
-    item->setParent(base());
-
-    connect(item, &DownloadItem::DownloadResult, [this, host, offTheRecord](const QByteArray &result){
-        QPixmap pixmap;
-        if(pixmap.loadFromData(result)){
-            QIcon icon = QIcon(pixmap);
-            Application::RegisterIcon(host, icon, offTheRecord || Page::OffTheRecord(this));
-            if(url().host() == host){
-                m_Icon = icon;
-                TreeBank::TabsLookChanged();
-            }
-        }
-    });
+    FetchIcon(page() ? page()->GetNetworkAccessManager() : nullptr, iconUrl, &m_Icon);
 }
 
 void QuickNativeWebView::HandleWindowClose(){
@@ -976,11 +955,12 @@ void QuickNativeWebView::mouseReleaseEvent(QMouseEvent *ev){
         if(!m_Gesture.isEmpty()){
             GestureFinished(ev->pos(), ev->button());
         } else if(!m_GestureStartedPos.isNull()){
+            const QPointer<QuickNativeWebView> alive(this);
             if(!TakeRightButtonConsumed()){
                 SharedWebElement elem = m_ClickedElement;
                 page()->DisplayContextMenu(m_TreeBank, elem, ev->pos(), ev->globalPosition().toPoint());
             }
-            GestureAborted();
+            if(alive) GestureAborted();
         }
         ev->setAccepted(true);
         return;

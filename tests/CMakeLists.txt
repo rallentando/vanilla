@@ -1,6 +1,6 @@
 # the tests link 'vanilla_core', so they compile against the same headers and
 # the same feature macros the executable is built with.
-find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
 # lupdate reads every target of this project. nothing here holds a string a
 # translator should ever see.
@@ -64,6 +64,8 @@ vanilla_add_test(tst_inputmap)
 vanilla_add_test(tst_inputmapschema)
 vanilla_add_test(tst_menuschema)
 vanilla_add_test(tst_cookiefilter)
+vanilla_add_test(tst_edgeaccess)
+vanilla_add_test(tst_engineputoff)
 vanilla_add_test(tst_urlblock)
 vanilla_add_test(tst_dnrrules)
 vanilla_add_test(tst_cdpshims)
@@ -134,10 +136,12 @@ target_compile_definitions(tst_passwordpolicy PRIVATE
     VANILLA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src")
 vanilla_add_test(tst_permissiontable)
 vanilla_add_test(tst_siteinfo)
-vanilla_add_test(tst_webenginesitedatalink)
-# reads the quick inspector's QML, which the panel reaches the page through (D-674).
-target_compile_definitions(tst_webenginesitedatalink PRIVATE
-    VANILLA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src")
+if(TARGET Qt6::WebEngineWidgets)
+    vanilla_add_test(tst_webenginesitedatalink)
+    # reads the quick inspector's QML, which the panel reaches the page through (D-674).
+    target_compile_definitions(tst_webenginesitedatalink PRIVATE
+        VANILLA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src")
+endif()
 vanilla_add_test(tst_passwordstore)
 vanilla_add_test(tst_spacerename)
 vanilla_add_test(tst_profilelist)
@@ -211,6 +215,11 @@ target_compile_definitions(tst_viewinterface PRIVATE
 # compile error when it is wrong, and neither can be reached without an
 # engine (D-257).
 target_compile_definitions(tst_cookiefilter PRIVATE
+    VANILLA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src")
+
+# 'tst_engineputoff' reads the sources for who asks for the default profile
+# (D-772).
+target_compile_definitions(tst_engineputoff PRIVATE
     VANILLA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src")
 
 # 'tst_urlblock' reads 'networkcontroller.cpp' to check that every engine

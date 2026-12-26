@@ -95,6 +95,7 @@ public:
 
     static bool AnyRunning();
     static bool InFileDialog();
+    static void AboutQt();
 
     static quint64 Generation();
 

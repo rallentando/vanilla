@@ -1,4 +1,5 @@
 #include "switch.hpp"
+#include "menuloop.hpp"
 
 #include "webengineextensions.hpp"
 
@@ -338,7 +339,7 @@ namespace {
         }
         if(!menu.isEmpty()) menu.addSeparator();
         add(QT_TRANSLATE_NOOP("ExtensionPopup", "Reload"), QStringLiteral("reload"));
-        menu.exec(at);
+        MenuLoop::Exec(&menu, at);
     }
 
     void OpenAsked(const WeakView &opener, ExtensionController *controller, const QUrl &made,

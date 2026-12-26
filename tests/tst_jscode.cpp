@@ -15,6 +15,7 @@
 #include "view.hpp"
 #include "page.hpp"
 
+#include "edgewebviewstate.hpp"
 #include "testsupport.hpp"
 
 class tst_jscode : public QObject {
@@ -130,7 +131,8 @@ private slots:
         const QString tagged = QStringLiteral("\"") + token + QStringLiteral("\"");
         QVERIFY(View::EdgeInputBridgeJsCode(QList<int>() << 81, QList<int>())
                 .contains(QStringLiteral("var tag = ") + tagged + QStringLiteral(";")));
-        QVERIFY(View::EdgeScrollReportJsCode().contains(QStringLiteral("tag: ") + tagged));
+        QVERIFY(View::EdgeScrollReportJsCode()
+                .contains(QStringLiteral("var tag = ") + tagged + QStringLiteral(";")));
     }
 
     void theInputBridgeTakesKeysOnlyInTheTopDocument(){
@@ -179,7 +181,7 @@ private slots:
         QCOMPARE(frame.property(QStringLiteral("prevented")).toInt(), 0);
 
         QVERIFY(top.property(QStringLiteral("print")).toBool());
-        QVERIFY(frame.property(QStringLiteral("print")).toBool());
+        QVERIFY(!frame.property(QStringLiteral("print")).toBool());
     }
 
     void thePopupSizeIsTheDocumentsMinContent_data(){
@@ -733,6 +735,85 @@ private slots:
         QVERIFY(out.property(QStringLiteral("hidden")).toBool());
         QCOMPARE(out.property(QStringLiteral("keys")).toInt(), 1);
         QCOMPARE(out.property(QStringLiteral("scrolls")).toInt(), 1);
+    }
+
+    void thePageCannotReadOrRewriteAReport(){
+#ifndef EDGEWEBVIEW
+        QSKIP("the reports are read by 'EdgeMessage', which this build has not.");
+#else
+        QJSEngine engine;
+        const QString script =
+            View::EdgeInputBridgeJsCode(QList<int>() << 27 << 81, QList<int>())
+            + View::EdgeScrollReportJsCode();
+
+        const QString harness = QStringLiteral(
+            "(function(){\n"
+            "  var out = { sent: [], seen: 0 };\n"
+            "  var keydown = null, scroll = null, timers = [];\n"
+            "  var de = { scrollWidth: 800, scrollHeight: 2000 };\n"
+            "  var document = { activeElement: null, documentElement: de, body: null,\n"
+            "      addEventListener: function(t, f){ if(t === 'keydown') keydown = f; } };\n"
+            "  var location = { href: 'https://a/' };\n"
+            "  var stringify = JSON.stringify;\n"
+            "  var wv = { postMessage: function(m){ out.sent.push(stringify(m)); } };\n"
+            "  var window = { chrome: { webview: wv },\n"
+            "      pageXOffset: 0, pageYOffset: 0, innerWidth: 800, innerHeight: 600,\n"
+            "      setTimeout: function(f){ timers.push(f); },\n"
+            "      addEventListener: function(t, f){ if(t === 'scroll') scroll = f; } };\n"
+            "  window.top = window;\n"
+            "  var requestAnimationFrame = function(f){ f(); };\n"
+            "  var setInterval = function(){};\n"
+            "%1\n"
+            "  var key = function(code, tag){\n"
+            "      document.activeElement = { tagName: tag };\n"
+            "      keydown({ keyCode: code, shiftKey: false, repeat: false, isTrusted: true,\n"
+            "                isComposing: false, ctrlKey: false, altKey: false, metaKey: false,\n"
+            "                preventDefault: function(){} }); };\n"
+            "  var apply = Reflect.apply;\n"
+            "  Object.prototype.toJSON = function(){ out.seen++; return { kind: 'forged' }; };\n"
+            "  Reflect.apply = function(){ out.seen++; };\n"
+            "  wv.postMessage = function(){ out.seen++; };\n"
+            "  try {\n"
+            "      key(81, 'BODY'); key(81, 'BUTTON'); key(27, 'BODY');\n"
+            "      while(timers.length) timers.shift()();\n"
+            "      window.print(); scroll();\n"
+            "  } finally { delete Object.prototype.toJSON; Reflect.apply = apply; }\n"
+            "  out.sent = out.sent.join('\\n');\n"
+            "  return out;\n"
+            "})").arg(script);
+
+        const QJSValue fn = engine.evaluate(harness);
+        QVERIFY2(!fn.isError(),
+                 qPrintable(fn.property(QStringLiteral("message")).toString()));
+        const QJSValue out = fn.call();
+        QVERIFY2(!out.isError(),
+                 qPrintable(out.property(QStringLiteral("message")).toString()));
+        const QString token = Application::EdgeEventToken();
+        QStringList read;
+        foreach(const QString &json, out.property(QStringLiteral("sent")).toString().split(QLatin1Char('\n'))){
+            const EdgeMessage message = EdgeMessage::Parse(json, token);
+            switch(message.GetKind()){
+            case EdgeMessage::Kind::Key:
+                read << QStringLiteral("key %1 %2").arg(message.GetCode()).arg(message.GetShift()); break;
+            case EdgeMessage::Kind::Print:
+                read << QStringLiteral("print"); break;
+            case EdgeMessage::Kind::Scroll:
+                read << QStringLiteral("scroll %1x%2").arg(message.GetContentsSize().width())
+                                                      .arg(message.GetContentsSize().height()); break;
+            default:
+                read << QStringLiteral("refused ") + json; break;
+            }
+        }
+        QCOMPARE(read.join(QLatin1Char(',')),
+                 QStringLiteral("key 81 0,key 81 0,key 27 0,print,scroll 800x2000"));
+        QCOMPARE(out.property(QStringLiteral("seen")).toInt(), 0);
+
+        const QString tag = View::EdgeBridgeTag();
+        QCOMPARE(script.count(tag), 2);
+        const QString scroll = View::EdgeScrollReportJsCode();
+        QVERIFY(scroll.indexOf(tag) >= 0);
+        QVERIFY(scroll.lastIndexOf(tag) < scroll.indexOf(QStringLiteral("function report()")));
+#endif
     }
 
     void theScrollReporterRepeatsItselfWhenTheUrlMoves(){
@@ -1422,6 +1503,31 @@ private slots:
         QVERIFY(matches(QStringLiteral("more  ind")));
         QVERIFY(!matches(QStringLiteral("more zzz")));
         QVERIFY(!matches(QStringLiteral("zzz")));
+    }
+
+    void anInputIsTheSameInAnyOrderOfItsModifiers(){
+        QFile file(QStringLiteral(VANILLA_RESOURCE_DIR "/settings/settings.js"));
+        QVERIFY2(file.open(QFile::ReadOnly | QFile::Text), qPrintable(file.fileName()));
+        const QString source = QString::fromUtf8(file.readAll());
+        const int begin = source.indexOf(QStringLiteral("function inputKey(input) {"));
+        const int end = source.indexOf(QStringLiteral("\n}"), begin);
+        QVERIFY(begin >= 0);
+        QVERIFY(end > begin);
+        QJSEngine engine;
+        engine.evaluate(source.mid(begin, end + 2 - begin));
+        const auto same = [&engine](const char *a, const char *b){
+            return engine.evaluate(QStringLiteral("inputKey('%1') === inputKey('%2')")
+                                   .arg(QLatin1String(a), QLatin1String(b))).toBool();
+        };
+        QVERIFY(same("Ctrl+Shift+Meta+X", "Meta+Ctrl+Shift+X"));
+        QVERIFY(same("Shift+Ctrl++", "Ctrl+Shift++"));
+        QVERIFY(same("+", "+"));
+        QVERIFY(same("Shift+Ctrl+RightButton+WheelUp", "Ctrl+Shift+RightButton+WheelUp"));
+        QVERIFY(same("U,D", "U,D"));
+        QVERIFY(!same("Ctrl+X", "Ctrl+Shift+X"));
+        QVERIFY(!same("Ctrl++", "Ctrl+Shift++"));
+        QVERIFY(!same("LeftButton+RightButton", "RightButton+LeftButton"));
+        QVERIFY(!same("U,D", "D,U"));
     }
 
     void settingsCategoryIsTheAddressFragment(){

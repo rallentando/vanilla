@@ -175,7 +175,6 @@ public:
     Page *page() override { return nullptr;}
 
     QUrl url() override { return QUrl();}
-    QString html() override { return QString();}
     TreeBank *parent() override;
     void setUrl(const QUrl &) override {}
     void setHtml(const QString &, const QUrl &) override {}

@@ -401,6 +401,29 @@ private slots:
         QCOMPARE(all[QStringLiteral("tables")].toArray().size(), 11);
     }
 
+    void theDescriptionSaysWhatOnlyTheDefaultHas(){
+        SettingsIO::Map settings;
+        const InputMapSchema::Table &gestures = TableOf("webview/rightgesture");
+        QCOMPARE(InputMapSchema::DescribeTable(settings, gestures)[QStringLiteral("missing")].toString(), QString());
+
+        const auto defaults = InputMapSchema::Defaults(gestures);
+        QVERIFY(defaults.size() > 2);
+        QJsonArray entries;
+        entries << Entry(defaults[1].first, QStringLiteral("NoAction"));
+        for(int i = 2; i < defaults.size(); i++) entries << Entry(defaults[i].first, defaults[i].second);
+        QCOMPARE(InputMapSchema::Write(settings, gestures, entries), QString());
+
+        const QString missing = InputMapSchema::DescribeTable(settings, gestures)[QStringLiteral("missing")].toString();
+        QVERIFY2(missing.startsWith(QStringLiteral("Removed: ")), qPrintable(missing));
+        const QJsonObject described = InputMapSchema::DescribeTable(settings, gestures);
+        const QJsonArray removed = described[QStringLiteral("removed")].toArray();
+        QCOMPARE(removed.size(), 1);
+        QCOMPARE(described[QStringLiteral("removedLead")].toString() + QLatin1Char(' ') + removed[0].toString(), missing);
+        QVERIFY2(missing.endsWith(QStringLiteral(" (%1)").arg(
+                     InputMapSchema::ActionLabel(gestures.vocabulary, defaults[0].second))), qPrintable(missing));
+        QCOMPARE(missing.count(QStringLiteral(" (")), 1);
+    }
+
     void everyBindingOfTheTablesIsThereInWordsAUserUses(){
         const SettingsIO::Map none;
         const QList<InputMapSchema::Binding> all = InputMapSchema::Bindings(none, true);

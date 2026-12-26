@@ -1,6 +1,7 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "theme.hpp"
+#include "menuloop.hpp"
 
 #include "treebar.hpp"
 
@@ -352,7 +353,7 @@ namespace {
                 else m_TreeBank->DisplayViewTree();
             } else if(ev->button() == Qt::RightButton){
                 QMenu *menu = m_TreeBar->TreeBarMenu();
-                menu->exec(ev->screenPos());
+                MenuLoop::Exec(menu, ev->screenPos());
                 delete menu;
             }
         }
@@ -398,7 +399,7 @@ namespace {
             if(ev->button() != Qt::RightButton) return;
             QMenu *menu = m_TreeBar->TreeBarMenu();
             if(!menu) return;
-            menu->exec(ev->screenPos());
+            MenuLoop::Exec(menu, ev->screenPos());
             delete menu;
         }
     };
@@ -2986,7 +2987,7 @@ void LayerItem::mousePressEvent(QGraphicsSceneMouseEvent *ev){
 void LayerItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
     if(ev->button() == Qt::RightButton && IsClick(ev)){
         QMenu *menu = m_TreeBar->TreeBarMenu();
-        menu->exec(ev->screenPos());
+        MenuLoop::Exec(menu, ev->screenPos());
         delete menu;
     }
 }
@@ -3131,6 +3132,8 @@ QRect NodeItem::CenteredIconRect(const QRect &area, const QSize &size){
                size));
 }
 
+static const int TITLE_FADE_WIDTH = 16;
+
 void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget){
     Q_UNUSED(option) Q_UNUSED(widget)
 
@@ -3188,19 +3191,6 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
 
     const auto pickIcon = [&](bool &internal) -> QIcon {
         QIcon icon;
-
-        static QIcon blank    = Theme::Icon(QStringLiteral(":/resources/blank.png"));
-        static QIcon page     = Theme::Icon(QStringLiteral(":/resources/page.png"));
-        static QIcon folder   = Theme::Icon(QStringLiteral(":/resources/folder.png"));
-        static QIcon folded   = Theme::Icon(QStringLiteral(":/resources/folded.png"));
-        static QIcon unfolded = Theme::Icon(QStringLiteral(":/resources/unfolded.png"));
-
-        static QIcon blankw    = Theme::Icon(QStringLiteral(":/resources/blankw.png"));
-        static QIcon pagew     = Theme::Icon(QStringLiteral(":/resources/pagew.png"));
-        static QIcon folderw   = Theme::Icon(QStringLiteral(":/resources/folderw.png"));
-        static QIcon foldedw   = Theme::Icon(QStringLiteral(":/resources/foldedw.png"));
-        static QIcon unfoldedw = Theme::Icon(QStringLiteral(":/resources/unfoldedw.png"));
-
         bool foldable = m_TreeBar->orientation() == Qt::Vertical;
         bool isFolded = m_Node->GetFolded();
         internal = false;
@@ -3211,9 +3201,7 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             icon = m_Node->GetIcon();
         }
         if(Theme::IsNoIcon(icon)){
-            if(contrast != Theme::IsDark())
-                icon  = !isDir ? (view ? pagew : blankw) : !foldable ? folderw : isFolded ? foldedw : unfoldedw;
-            else icon = !isDir ? (view ? page  : blank)  : !foldable ? folder  : isFolded ? folded  : unfolded;
+            icon = Theme::NodeMark(isDir, view, foldable, isFolded, contrast != Theme::IsDark());
             internal = true;
         }
         return icon;
@@ -3322,9 +3310,20 @@ void NodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
         painter->setBrush(Qt::NoBrush);
         painter->setFont(TreeBarTitleFont());
         if(title_rect.isValid()){
-            painter->drawText(TitleTextRect(bound, title_rect),
-                              Qt::AlignLeft | Qt::AlignVCenter,
-                              m_Node->ReadableTitle());
+            const QRectF textRect = TitleTextRect(bound, title_rect);
+            const QString title = m_Node->ReadableTitle();
+            if(painter->fontMetrics().horizontalAdvance(title) > textRect.width()){
+                const QColor solid = painter->pen().color();
+                QColor clear = solid;
+                clear.setAlpha(0);
+                const qreal fade = qMin<qreal>(m_TreeBar->ScaleByDevice(TITLE_FADE_WIDTH),
+                                               textRect.width() / 2);
+                QLinearGradient gradient(textRect.right() - fade, 0, textRect.right(), 0);
+                gradient.setColorAt(0, solid);
+                gradient.setColorAt(1, clear);
+                painter->setPen(QPen(QBrush(gradient), 1));
+            }
+            painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, title);
         }
     }
 
@@ -4143,7 +4142,7 @@ void NodeItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *ev){
         if(IsClick(ev)){
             ungrabMouse();
             QMenu *menu = NodeMenu();
-            menu->exec(ev->screenPos());
+            MenuLoop::Exec(menu, ev->screenPos());
             delete menu;
             return;
         }
@@ -4256,6 +4255,8 @@ QRect NodeItem::GlobalRect() const {
                  inViewport.size());
 }
 
+static const int PREVIEW_FOLDER_ITEMS = 3;
+
 void NodeItem::RequestPreview(){
     if(!m_Node) return;
     const QString title = m_Node->ReadableTitle();
@@ -4269,7 +4270,12 @@ void NodeItem::RequestPreview(){
     default:                    side = Qt::BottomEdge; break;
     }
     QString host;
-    if(!m_Node->IsDirectory()){
+    QStringList items;
+    int more = 0;
+    if(m_Node->IsDirectory()){
+        items = m_Node->ChildTitlesLastOpenedFirst(PREVIEW_FOLDER_ITEMS);
+        more = m_Node->ChildrenLength() - items.length();
+    } else {
         const QUrl url = m_Node->GetUrl();
         host = url.host().isEmpty()
             ? url.toDisplayString(QUrl::RemoveQuery | QUrl::RemoveFragment)
@@ -4280,7 +4286,7 @@ void NodeItem::RequestPreview(){
                                      QRect(m_TreeBar->mapToGlobal(QPoint(0, 0)),
                                            m_TreeBar->size()),
                                      side,
-                                     QCursor::pos(), m_TreeBar);
+                                     QCursor::pos(), m_TreeBar, items, more);
 }
 
 void NodeItem::hoverEnterEvent(QGraphicsSceneHoverEvent *ev){

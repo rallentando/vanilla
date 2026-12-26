@@ -13,6 +13,9 @@
 
 #include "lightnode.hpp"
 #include "treebank.hpp"
+#ifdef EDGEWEBVIEW
+#  include "edgewebview.hpp"
+#endif
 #include "application.hpp"
 
 #include "testsupport.hpp"
@@ -100,7 +103,7 @@ private slots:
 
     void theDownloadCarrierIsTakenApartInOneOrder();
     void aTabIsLeftOutOfTheSavesUntilItsLastRegistrationGoes();
-    void theStartHintSaysEdgeOnlyForAnEdgeTabTheSaveWrites();
+    void theStartHintSaysTheKindsOfTheTabsTheSaveWrites();
     void theStartHintReadsBackOnlyWhatItWrote();
     void nothingAboutADownloadCarrierGoesThroughTheTrash();
     void quarantineLetsGoOfAllThreePointers();
@@ -1242,7 +1245,7 @@ void tst_viewnode::theCommandIsTheButtonAtTheEnd(){
     QVERIFY(MenuSchema::Default(QStringLiteral("RegularMenu")).endsWith(QStringLiteral("ViewOrApplySource,InspectElement")));
     const int keys = menu.indexOf(QStringLiteral("MenuKeys::Show(menu, keys);"));
     const int card = menu.indexOf(QStringLiteral("Action(Page::_OpenCommand, QVariant::fromValue(elem))"));
-    const int exec = menu.indexOf(QStringLiteral("menu->exec(globalPos);"));
+    const int exec = menu.indexOf(QStringLiteral("MenuLoop::Exec(menu, globalPos);"));
     QVERIFY(regular >= 0 && keys > regular && card > keys && exec > card);
     QVERIFY(menu.contains(QStringLiteral("View::AddMenuCommandCell(menu, Action(Page::_OpenCommand, QVariant::fromValue(elem)));")));
     QVERIFY(menu.contains(QStringLiteral("keys.remove(QStringLiteral(\"OpenCommand\"));")));
@@ -1331,7 +1334,7 @@ void tst_viewnode::theTabMenuGoesInTheOverviewsOrder(){
     const QString onLeft = click.mid(left, click.indexOf(QLatin1Char('}'), left) - left);
     QVERIFY(onLeft.indexOf(QStringLiteral("return;")) > onLeft.indexOf(QStringLiteral("->NewViewNode();")));
     QVERIFY(onLeft.contains(QStringLiteral("->NewViewNode();")));
-    QVERIFY(click.indexOf(QStringLiteral("menu->exec(")) > click.indexOf(QStringLiteral("m_TreeBar->TreeBarMenu();")));
+    QVERIFY(click.indexOf(QStringLiteral("MenuLoop::Exec(menu, ")) > click.indexOf(QStringLiteral("m_TreeBar->TreeBarMenu();")));
     const QString make = BodyOf(source, QStringLiteral("void LayerItem::NewViewNode()"));
     QVERIFY(make.indexOf(QStringLiteral("if(Node *nd = GetNode())")) >= 0);
     QVERIFY(make.indexOf(QStringLiteral("m_TreeBank->NewViewNode(nd->ToViewNode());"))
@@ -1484,10 +1487,6 @@ void tst_viewnode::overviewSharesTheWebViewAreaAndLeavesCompanionsAlone(){
     QVERIFY2(resizeArea > setMiniMap,
              "a tab switch sizes the overview before the minimap chooses ViewSize");
 
-    QVERIFY2(!before.contains(QStringLiteral("SuspendInspectorPane")),
-             "opening the overview still moves the inspector");
-    QVERIFY2(!after.contains(QStringLiteral("SuspendInspectorPane")),
-             "closing the overview still moves the inspector");
     QVERIFY2(!before.contains(QStringLiteral("m_MiniMap->hide()")),
              "opening the overview still hides the minimap");
     QVERIFY2(!after.contains(QStringLiteral("m_MiniMap->show()")),
@@ -1679,8 +1678,7 @@ void tst_viewnode::everyInputATabDrawsTellsTheBars(){
         { "/core/lightnode.cpp", "void Node::ResetPrimaryPath()", 1 },
         { "/app/application.cpp", "void Application::RegisterIcon(", 1 },
         { "/view/webengine/webengineview.cpp", "void WebEngineView::OnIconChanged(", 1 },
-        { "/view/webengine/quickwebengineview.cpp", "void QuickWebEngineView::UpdateIcon(", 2 },
-        { "/view/quicknativewebview.cpp", "void QuickNativeWebView::UpdateIcon(", 2 },
+        { "/view/view.cpp", "void View::FetchIcon(", 2 },
         { "/view/webengine/quickwebengineview.hpp", "void SetAudioMuted(bool muted) override", 1 },
         { "/view/edge/edgewebviewpage.cpp", "void EdgeWebView::SetAudioMuted(", 1 },
         { "/view/edge/edgewebviewpage.cpp", "void EdgeWebView::HandleAudioStateChanged(", 1 },
@@ -1818,7 +1816,7 @@ void tst_viewnode::aTabIsLeftOutOfTheSavesUntilItsLastRegistrationGoes(){
     QVERIFY(!TreeBank::LeftOutOfSaves().contains(0));
 }
 
-void tst_viewnode::theStartHintSaysEdgeOnlyForAnEdgeTabTheSaveWrites(){
+void tst_viewnode::theStartHintSaysTheKindsOfTheTabsTheSaveWrites(){
 #if !defined(EDGEWEBVIEW) || !defined(WEBENGINEVIEW)
     QSKIP("needs both Edge and the engine in this build");
 #else
@@ -1832,32 +1830,67 @@ void tst_viewnode::theStartHintSaysEdgeOnlyForAnEdgeTabTheSaveWrites(){
     QVERIFY(e->GetSerial() && edge->GetSerial());
     const QSet<quint64> none;
 
+    const auto kinds = [](const TreeBank::WindowIndexMap &currents, const QSet<quint64> &leftOut){
+        const Application::StartHint hint = TreeBank::KindsAtNextStart(currents, leftOut);
+        return QString(hint.edge ? "e" : "") + QString(hint.webEngine ? "w" : "") + QString(hint.native ? "n" : "");
+    };
     TreeBank::WindowIndexMap currents;
+    QCOMPARE(kinds(currents, none), QString());
     currents[w] = 1;
-    QVERIFY(!TreeBank::EdgeAtNextStart(currents, none));
+    QCOMPARE(kinds(currents, none), QStringLiteral("w"));
     currents[bare] = 3;
-    QVERIFY(!TreeBank::EdgeAtNextStart(currents, none));
+    QCOMPARE(kinds(currents, none), QStringLiteral("w"));
     currents[e] = 2;
-    QVERIFY(TreeBank::EdgeAtNextStart(currents, none));
-    QVERIFY(!TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << e->GetSerial()));
-    QVERIFY(!TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << edge->GetSerial()));
-    QVERIFY(TreeBank::EdgeAtNextStart(currents, QSet<quint64>() << w->GetSerial()));
-    QVERIFY(!TreeBank::EdgeAtNextStart(TreeBank::WindowIndexMap(), none));
+    QCOMPARE(kinds(currents, none), QStringLiteral("ew"));
+    QCOMPARE(kinds(currents, QSet<quint64>() << e->GetSerial()), QStringLiteral("w"));
+    QCOMPARE(kinds(currents, QSet<quint64>() << edge->GetSerial()), QStringLiteral("w"));
+    QCOMPARE(kinds(currents, QSet<quint64>() << w->GetSerial()), QStringLiteral("e"));
+
+    ViewNode *quick = MakeFolder(root, QStringLiteral("q;qwev"));
+    TreeBank::WindowIndexMap only;
+    only[MakeTab(quick, QStringLiteral("q"), QStringLiteral("about:blank"))] = 1;
+    QCOMPARE(kinds(only, none), QStringLiteral("w"));
+#ifdef NATIVEWEBVIEW
+    ViewNode *native = MakeFolder(root, QStringLiteral("n;nwv"));
+    only.clear();
+    only[MakeTab(native, QStringLiteral("n"), QStringLiteral("https://example.com/"))] = 1;
+    QCOMPARE(kinds(only, none), QStringLiteral("n"));
+    only.clear();
+    only[MakeTab(native, QStringLiteral("s"), QStringLiteral("vanilla://start/"))] = 1;
+    QCOMPARE(kinds(only, none), EdgeWebView::RuntimeAvailable() ? QStringLiteral("e") : QStringLiteral("w"));
+#endif
 
     delete root;
 #endif
 }
 
 void tst_viewnode::theStartHintReadsBackOnlyWhatItWrote(){
-    QVERIFY(Application::StartHintSaysEdge(Application::StartHintBytes(true)));
-    QVERIFY(!Application::StartHintSaysEdge(Application::StartHintBytes(false)));
-    QVERIFY(!Application::StartHintSaysEdge(QByteArray()));
-    QVERIFY(!Application::StartHintSaysEdge("{"));
-    QVERIFY(!Application::StartHintSaysEdge("[true]"));
-    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": 1}"));
-    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": \"true\"}"));
-    QVERIFY(!Application::StartHintSaysEdge("{\"edge\": false}"));
-    QVERIFY(Application::StartHintSaysEdge("{\"edge\": true, \"more\": 1}"));
+    const auto read = [](const QByteArray &bytes){
+        const Application::StartHint hint = Application::StartHintFrom(bytes);
+        return qMakePair(hint.edge, hint.webEngine);
+    };
+    for(bool edge : {false, true}) for(bool webEngine : {false, true}){
+        Application::StartHint hint;
+        hint.edge = edge;
+        hint.webEngine = webEngine;
+        QCOMPARE(read(Application::StartHintBytes(hint)), qMakePair(edge, webEngine));
+    }
+    {
+        Application::StartHint native;
+        native.native = true;
+        QVERIFY(Application::StartHintFrom(Application::StartHintBytes(native)).native);
+        QVERIFY(!Application::StartHintFrom("{\"edge\": true, \"webengine\": true}").native);
+        QVERIFY(!Application::StartHintFrom("{\"native\": 1}").native);
+    }
+    const auto nothing = qMakePair(false, false);
+    QCOMPARE(read(QByteArray()), nothing);
+    QCOMPARE(read("{"), nothing);
+    QCOMPARE(read("[true]"), nothing);
+    QCOMPARE(read("{\"edge\": 1, \"webengine\": 1}"), nothing);
+    QCOMPARE(read("{\"edge\": \"true\", \"webengine\": \"true\"}"), nothing);
+    QCOMPARE(read("{\"edge\": false, \"webengine\": false}"), nothing);
+    QCOMPARE(read("{\"edge\": true}"), qMakePair(true, false));
+    QCOMPARE(read("{\"edge\": true, \"more\": 1}"), qMakePair(true, false));
 }
 
 QTEST_MAIN(tst_viewnode)

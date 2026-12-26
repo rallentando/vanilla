@@ -137,6 +137,7 @@ private slots:
     void aFolderCreatedAfterTheTilesKeepsItsChildrenInOrder();
     void aTabPinnedSlidesFromWhereItWasSeen();
     void aTilesTooltipIsTheTitleOfTheMoment();
+    void aTitleWithNoRoomFadesOut();
     void aPinnedTabCreatedGrowsFromItsTile();
     void aTileLetGoOffItsRunAcrossGoesBackToItsSlot();
     void aWidenedTilesRunReachesNoFurtherThanItsFrames();
@@ -1772,6 +1773,65 @@ int tst_treebaritem::TilesInAFrame(NodeItem *tile) const {
                            m_Bar->ScaleByDevice(PINNED_TILE_MIN_HEIGHT)),
                     columns, lines);
     return columns * lines;
+}
+
+void tst_treebaritem::aTitleWithNoRoomFadesOut(){
+    Build();
+    ViewNode *node = m_Root->MakeChild();
+    node->SetHoldView(true);
+    NodeItem *item = AddItem(node);
+    item->SetRect(QRectF(0, 0, 200, 28));
+    const bool closeWasEnabled = TreeBar::m_EnableCloseButton;
+    const bool cloneWasEnabled = TreeBar::m_EnableCloneButton;
+    TreeBar::m_EnableCloseButton = true;
+    TreeBar::m_EnableCloneButton = true;
+    m_Bar->m_Scene->setSceneRect(0, 0, 200, 28);
+    const auto draw = [&](const QString &title){
+        node->SetTitle(title);
+        QImage image(200, 28, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::white);
+        QPainter painter(&image);
+        item->paint(&painter, nullptr, nullptr);
+        return image;
+    };
+
+    const auto ink = [&](const QImage &image, const QImage &ground, int from, int to){
+        int most = 0;
+        for(int y = 0; y < image.height(); y++)
+            for(int x = from; x < to; x++)
+                most = qMax(most, qAbs(image.pixelColor(x, y).lightness()
+                                       - ground.pixelColor(x, y).lightness()));
+        return most;
+    };
+    const int step = m_Bar->ScaleByDevice(8);
+    foreach(bool hovered, QList<bool>() << false << true){
+        item->m_IsHovered = hovered;
+        const int buttons = hovered ? m_Bar->ScaleByDevice(18) * 2 : 0;
+        const QRect band = item->TitleBandRect(item->boundingRect())
+            .adjusted(m_Bar->ScaleByDevice(20), 0, -buttons, 0);
+        const int right = band.right() + 1;
+        const QImage ground = draw(QStringLiteral(" "));
+        const QImage faded = draw(QString(80, QLatin1Char('m')));
+        const int full = ink(faded, ground, right - step * 6, right - step * 4);
+        const int middle = ink(faded, ground, right - step, right - step / 2);
+        const int end = ink(faded, ground, right - step / 2, right);
+        QVERIFY2(full > middle && middle > end && end < full / 3,
+                 qPrintable(QStringLiteral("%1 %2 %3").arg(full).arg(middle).arg(end)));
+
+        const int letters = band.width() / QFontMetrics(TreeBarTitleFont()).horizontalAdvance(QLatin1Char('m'));
+        const QString fits = QString(letters, QLatin1Char('m'));
+        const int last = band.left() + QFontMetrics(TreeBarTitleFont()).horizontalAdvance(fits);
+        const QImage narrow = draw(fits);
+        QVERIFY(ink(narrow, ground, last - step * 2, last) > full / 2);
+        item->SetRect(QRectF(0, 0, 400, 28));
+        const QImage wide = draw(fits);
+        item->SetRect(QRectF(0, 0, 200, 28));
+        QCOMPARE(narrow.copy(0, 0, last, 28), wide.copy(0, 0, last, 28));
+    }
+    item->m_IsHovered = false;
+    TreeBar::m_EnableCloseButton = closeWasEnabled;
+    TreeBar::m_EnableCloneButton = cloneWasEnabled;
+    TearDown();
 }
 
 void tst_treebaritem::aTilesTooltipIsTheTitleOfTheMoment(){

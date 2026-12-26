@@ -1,12 +1,12 @@
 #include "switch.hpp"
 #include "const.hpp"
 #include "theme.hpp"
+#include "menuloop.hpp"
 
 #include "notifier.hpp"
 
 #include <QWidget>
 #include <QPaintEvent>
-#include <QTimerEvent>
 #include <QTimer>
 #include <QPainter>
 #include <QFont>
@@ -27,6 +27,7 @@ Notifier::Notifier(TreeBank *parent, bool purge)
     , m_LowerIsLink(false)
     , m_StatusTimer(new QTimer(this))
     , m_LinkTimer(new QTimer(this))
+    , m_WindowTimer(new QTimer(this))
 {
     if(purge) OwnedToolWindow::Prepare(*this);
     setMouseTracking(true);
@@ -45,11 +46,17 @@ Notifier::Notifier(TreeBank *parent, bool purge)
     m_LinkTimer->setInterval(NOTIFIER_LINK_LINGER);
     connect(m_LinkTimer, &QTimer::timeout, this, &Notifier::ResetLink);
 
+    m_WindowTimer->setSingleShot(true);
+    m_WindowTimer->setInterval(NOTIFIER_WINDOW_DELAY);
+    connect(m_WindowTimer, &QTimer::timeout, this, [this](){
+        if(ShouldBeVisible()) m_ToolWindow.BeforeShow(*this, m_TreeBank);
+        ResizeNotify(m_TreeBank->size());
+        m_TreeBank->RestackChildWidgets();
+    });
+
     resize(0, 0);
     hide();
 }
-
-Notifier::~Notifier(){}
 
 bool Notifier::IsPurged() const {
     return m_ToolWindow.IsPurged(*this);
@@ -60,11 +67,16 @@ void Notifier::Purge(){
 }
 
 void Notifier::setVisible(bool visible){
-    if(visible) m_ToolWindow.BeforeShow(*this, m_TreeBank);
+    if(visible && m_ToolWindow.IsPending()){
+        if(!m_WindowTimer->isActive()) m_WindowTimer->start();
+        return;
+    }
+    m_WindowTimer->stop();
     QWidget::setVisible(visible);
 }
 
 void Notifier::Join(){
+    m_WindowTimer->stop();
     m_ToolWindow.Join(*this, m_TreeBank);
 }
 
@@ -237,10 +249,6 @@ bool Notifier::EmitScrollRequest(QPoint pos){
     return true;
 }
 
-void Notifier::timerEvent(QTimerEvent *ev){
-    Q_UNUSED(ev)
-}
-
 void Notifier::paintEvent(QPaintEvent *ev){
     const QRect area = ScrollAreaRect();
     const int lineHeight = ScaleByDevice(NOTIFIER_LINE_HEIGHT);
@@ -340,7 +348,7 @@ void Notifier::mousePressEvent(QMouseEvent *ev){
         }
     } else if(ev->button() == Qt::RightButton){
         QMenu *menu = m_TreeBank->GlobalContextMenu();
-        menu->exec(ev->globalPosition().toPoint());
+        MenuLoop::Exec(menu, ev->globalPosition().toPoint());
         delete menu;
         ev->setAccepted(true);
     }

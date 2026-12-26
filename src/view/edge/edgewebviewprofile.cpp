@@ -10,10 +10,6 @@
 #include <QTimer>
 #include <QDir>
 #include <QDebug>
-#ifdef WEBENGINEVIEW
-#  include <QWebEngineSettings>
-#  include <QWebEngineProfile>
-#endif
 
 #include "directorypage.hpp"
 #include "page.hpp"
@@ -417,7 +413,6 @@ void EdgeWebView::SettlePermissionSync(const QString &key, int run, bool ok){
 
 void EdgeWebView::ApplySpecificSettings(QStringList set){
     View::ApplySpecificSettings(set);
-    m_Impl->m_SpecificSet = set;
     ApplyPageSettings();
     ApplyUserAgent();
 
@@ -431,17 +426,9 @@ void EdgeWebView::ApplyPageSettings(){
     ComPtr<ICoreWebView2Settings> settings;
     if(FAILED(m_Impl->m_WebView->get_Settings(&settings)) || !settings) return;
 
-    bool script = true;
-    bool errorPage = true;
-#ifdef WEBENGINEVIEW
-    QWebEngineSettings *g = QWebEngineProfile::defaultProfile()->settings();
-    script    = g->testAttribute(QWebEngineSettings::JavascriptEnabled);
-    errorPage = g->testAttribute(QWebEngineSettings::ErrorPageEnabled);
-#endif
-
-    static const QString token = QStringLiteral("[jJ](?:ava)?[sS](?:cript)?");
-    const int state = DirectoryPage::StateIn(m_Impl->m_SpecificSet, token);
-    if(state != -1) script = state == 1;
+    const bool errorPage = Application::GlobalSettings().value
+        (QStringLiteral("webview/preferences/ErrorPageEnabled"), true).toBool();
+    const bool script = DirectoryPage::JavascriptEnabled(SpecificSettings());
 
     settings->put_IsScriptEnabled(script ? TRUE : FALSE);
     settings->put_IsBuiltInErrorPageEnabled(errorPage ? TRUE : FALSE);
@@ -534,17 +521,36 @@ void EdgeWebView::ApplyThemeToBackend(){
        :                                    COREWEBVIEW2_PREFERRED_COLOR_SCHEME_AUTO);
 }
 
+QString EdgeWebView::s_BackendUserAgent;
+
+QString EdgeWebView::RuntimeUserAgent(){
+    return s_BackendUserAgent.isEmpty() ? EdgeUserAgentOf(RuntimeVersion()) : s_BackendUserAgent;
+}
+
+QString EdgeWebView::UserAgentIn(const NetworkAccessManager *nam){
+    const QString said = nam ? nam->GetUserAgent() : QString();
+    return said.isEmpty() ? RuntimeUserAgent() : said;
+}
+
 void EdgeWebView::ApplyUserAgent(){
     if(!m_Impl->m_WebView) return;
     if(!page() || !page()->GetNetworkAccessManager()) return;
-
-    const QString ua = page()->GetNetworkAccessManager()->GetUserAgent();
-    if(ua.isEmpty()) return;
 
     ComPtr<ICoreWebView2Settings2> settings2;
     ComPtr<ICoreWebView2Settings> settings;
     if(FAILED(m_Impl->m_WebView->get_Settings(&settings)) || !settings) return;
     if(FAILED(settings->QueryInterface(IID_PPV_ARGS(&settings2))) || !settings2) return;
+
+    static bool read = false;
+    if(!read){
+        read = true;
+        LPWSTR text = nullptr;
+        if(SUCCEEDED(settings2->get_UserAgent(&text)) && text) s_BackendUserAgent = QString::fromWCharArray(text);
+        if(text) CoTaskMemFree(text);
+    }
+
+    const QString ua = page()->GetNetworkAccessManager()->GetUserAgent();
+    if(ua.isEmpty()) return;
     settings2->put_UserAgent(reinterpret_cast<PCWSTR>(ua.utf16()));
 }
 

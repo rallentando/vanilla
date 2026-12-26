@@ -44,9 +44,16 @@
 #  include <QtWebEngineQuick/private/qquickwebengineframe_p.h>
 #endif
 
+namespace {
+    QUrl SourceWithEngine(){
+        NetworkController::BringUpEngine(NetworkController::ForPage);
+        return QUrl(QStringLiteral("qrc:/view/quickwebengineview6.qml"));
+    }
+}
+
 QuickWebEngineView::QuickWebEngineView(TreeBank *parent, QString id, QStringList set)
     :
-    QQuickWidget(QUrl(QStringLiteral("qrc:/view/quickwebengineview6.qml")), parent)
+    QQuickWidget(SourceWithEngine(), parent)
     , View(parent, id, set)
 {
     Initialize();
@@ -307,12 +314,8 @@ void QuickWebEngineView::ApplySpecificSettings(QStringList set){
     SetPreference(QWebEngineSettings::DnsPrefetchEnabled,                "DnsPrefetchEnabled");
     SetPreference(QWebEngineSettings::PdfViewerEnabled,                  "PdfViewerEnabled");
     SetPreference(QWebEngineSettings::NavigateOnDropEnabled,             "NavigateOnDropEnabled");
-#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     SetPreference(QWebEngineSettings::ReadingFromCanvasEnabled,          "ReadingFromCanvasEnabled");
-#endif
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     SetPreference(QWebEngineSettings::ForceDarkMode,                     "ForceDarkMode");
-#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
     SetPreference(QWebEngineSettings::PrintHeaderAndFooter,              "PrintHeaderAndFooter");
     SetPreference(QWebEngineSettings::PreferCSSMarginsForPrinting,       "PreferCSSMarginsForPrinting");
@@ -370,10 +373,6 @@ WebEnginePage *QuickWebEngineView::page(){
 
 QUrl QuickWebEngineView::url(){
     return m_QmlWebEngineView->property("url").toUrl();
-}
-
-QString QuickWebEngineView::html(){
-    return WholeHtml();
 }
 
 TreeBank *QuickWebEngineView::parent(){
@@ -442,8 +441,6 @@ void QuickWebEngineView::OnSetViewNode(ViewNode*){}
 void QuickWebEngineView::OnSetThis(WeakView){}
 
 void QuickWebEngineView::OnSetMaster(WeakView){}
-
-void QuickWebEngineView::OnSetSlave(WeakView){}
 
 void QuickWebEngineView::OnLoadStarted(){
     if(!GetViewNode()) return;
@@ -673,32 +670,8 @@ void QuickWebEngineView::SetTextValue(QString xpath, QString text){
 }
 
 void QuickWebEngineView::UpdateIcon(const QUrl &iconUrl){
-    m_Icon = QIcon();
-    TreeBank::TabsLookChanged();
-    if(!page()) return;
-    QString host = url().host();
-    const bool offTheRecord = Page::OffTheRecord(this);
-    QNetworkRequest req(iconUrl);
-    NetworkAccessManager::SetRequestOffTheRecord(req, offTheRecord);
-    DownloadItem *item = NetworkController::Download
-        (static_cast<NetworkAccessManager*>(page()->networkAccessManager()),
-         req, NetworkController::ToVariable);
-
-    if(!item) return;
-
-    item->setParent(base());
-
-    connect(item, &DownloadItem::DownloadResult, [this, host, offTheRecord](const QByteArray &result){
-        QPixmap pixmap;
-        if(pixmap.loadFromData(result)){
-            QIcon icon = QIcon(pixmap);
-            Application::RegisterIcon(host, icon, offTheRecord || Page::OffTheRecord(this));
-            if(url().host() == host){
-                m_Icon = icon;
-                TreeBank::TabsLookChanged();
-            }
-        }
-    });
+    FetchIcon(page() ? static_cast<NetworkAccessManager*>(page()->networkAccessManager()) : nullptr,
+              iconUrl, &m_Icon);
 }
 
 void QuickWebEngineView::HandleWindowClose(){
@@ -847,7 +820,6 @@ void QuickWebEngineView::certificateError(QWebEngineCertificateError error){
     if(page()) page()->HandleCertificateError(error);
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
 void QuickWebEngineView::desktopMediaRequested(const QWebEngineDesktopMediaRequest &request){
     if(page()) page()->HandleDesktopMedia(request);
 }
@@ -855,7 +827,6 @@ void QuickWebEngineView::desktopMediaRequested(const QWebEngineDesktopMediaReque
 void QuickWebEngineView::webAuthUxRequested(QWebEngineWebAuthUxRequest *request){
     if(page()) page()->HandleWebAuthUx(request);
 }
-#endif
 
 void QuickWebEngineView::HandleFullScreen(bool on){
     if(TreeBank *tb = GetTreeBank()){
@@ -928,8 +899,9 @@ void QuickWebEngineView::HandleContextMenu(QObject *object, bool isMedia){
     }
     else if(elem && !elem->ImageUrl().isEmpty())
         type = Page::MediaTypeImage;
+    const QPointer<QuickWebEngineView> alive(this);
     page()->DisplayContextMenu(m_TreeBank, elem, pos, mapToGlobal(pos), type);
-    GestureAborted();
+    if(alive) GestureAborted();
 }
 
 void QuickWebEngineView::HandleDownload(QObject *object){

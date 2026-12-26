@@ -71,13 +71,8 @@ WebEnginePage::WebEnginePage(NetworkAccessManager *nam, bool offTheRecord, QObje
 
     connect(this, SIGNAL(linkHovered(const QString&)),
             this, SLOT(OnLinkHovered(const QString&)));
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     connect(this, &QWebEnginePage::permissionRequested,
             this, &WebEnginePage::HandlePermission);
-#else
-    connect(this, SIGNAL(featurePermissionRequested(const QUrl&, QWebEnginePage::Feature)),
-            this, SLOT(HandleFeaturePermission(const QUrl&, QWebEnginePage::Feature)));
-#endif
     connect(this, SIGNAL(authenticationRequired(const QUrl&, QAuthenticator*)),
             this, SLOT(HandleAuthentication(const QUrl&, QAuthenticator*)));
     connect(this, SIGNAL(proxyAuthenticationRequired(const QUrl&, QAuthenticator*, const QString&)),
@@ -102,12 +97,10 @@ WebEnginePage::WebEnginePage(NetworkAccessManager *nam, bool offTheRecord, QObje
             this, &WebEnginePage::HandleCertificateError);
     connect(this, &QWebEnginePage::fileSystemAccessRequested,
             this, &WebEnginePage::HandleFileSystemAccess);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     connect(this, &QWebEnginePage::desktopMediaRequested,
             this, &WebEnginePage::HandleDesktopMedia);
     connect(this, &QWebEnginePage::webAuthUxRequested,
             this, &WebEnginePage::HandleWebAuthUx);
-#endif
     connect(this, &QWebEnginePage::printRequested,
             this, &WebEnginePage::HandlePrintRequest);
     connect(this, &QWebEnginePage::loadingChanged,
@@ -283,8 +276,6 @@ void WebEnginePage::OnLinkHovered(const QString &url){
     emit linkHovered(url, QString(), QString());
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-
 void WebEnginePage::HandlePermission(QWebEnginePermission permission){
     if(!permission.isValid()) return;
 
@@ -344,51 +335,6 @@ void WebEnginePage::HandlePermission(QWebEnginePermission permission){
                               clicked == Dialog::Yes ? PermissionTable::Allow : PermissionTable::Block,
                               profile()->isOffTheRecord());
 }
-#else
-void WebEnginePage::HandleFeaturePermission(const QUrl &securityOrigin,
-                                            QWebEnginePage::Feature feature){
-    QString featureString;
-    switch(feature){
-    case QWebEnginePage::Notifications:
-        featureString = QStringLiteral("Notifications");          break;
-    case QWebEnginePage::Geolocation:
-        featureString = QStringLiteral("Geolocation");            break;
-    case QWebEnginePage::MediaAudioCapture:
-        featureString = QStringLiteral("MediaAudioCapture");      break;
-    case QWebEnginePage::MediaVideoCapture:
-        featureString = QStringLiteral("MediaVideoCapture");      break;
-    case QWebEnginePage::MediaAudioVideoCapture:
-        featureString = QStringLiteral("MediaAudioVideoCapture"); break;
-    case QWebEnginePage::MouseLock:
-        featureString = QStringLiteral("MouseLock");              break;
-    case QWebEnginePage::DesktopVideoCapture:
-        featureString = QStringLiteral("DesktopVideoCapture");    break;
-    case QWebEnginePage::DesktopAudioVideoCapture:
-        featureString = QStringLiteral("DesktopAudioVideoCapture"); break;
-    }
-
-    ModalDialog *dialog = new ModalDialog();
-    dialog->SetTitle(tr("Feature Permission Requested."));
-    dialog->SetCaption(tr("Feature Permission Requested."));
-    dialog->SetInformativeText
-        (tr("Url: ") + securityOrigin.toString() + QStringLiteral("\n") +
-         tr("Feature: ") + featureString + QStringLiteral("\n\n") +
-         tr("Allow this feature?"));
-    dialog->SetButtons(Dialog::Yes | Dialog::No | Dialog::Cancel);
-    dialog->Execute();
-
-    const Dialog::Button clicked = dialog->ClickedButton();
-    if(clicked == Dialog::Yes){
-        setFeaturePermission(securityOrigin, feature,
-                             QWebEnginePage::PermissionGrantedByUser);
-    } else if(clicked == Dialog::No){
-        setFeaturePermission(securityOrigin, feature,
-                             QWebEnginePage::PermissionDeniedByUser);
-    } else if(clicked == Dialog::Cancel){
-        emit featurePermissionRequestCanceled(securityOrigin, feature);
-    }
-}
-#endif
 
 void WebEnginePage::HandleAuthentication(const QUrl &requestUrl,
                                          QAuthenticator *authenticator){
@@ -634,8 +580,6 @@ void WebEnginePage::HandleFileSystemAccess(QWebEngineFileSystemAccessRequest req
     AskAllowOrBlock(this, tr("File system access requested."), info, request);
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-
 void WebEnginePage::HandleDesktopMedia(const QWebEngineDesktopMediaRequest &request){
     QAbstractListModel *screens = request.screensModel();
     QAbstractListModel *windows = request.windowsModel();
@@ -724,7 +668,6 @@ void WebEnginePage::HandleWebAuthUx(QWebEngineWebAuthUxRequest *request){
         return;
     }
 }
-#endif
 
 void WebEnginePage::HandlePrintRequest(){
     if(m_Page) m_Page->Print();

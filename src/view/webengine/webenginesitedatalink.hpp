@@ -3,6 +3,8 @@
 
 #include "switch.hpp"
 
+#ifdef WEBENGINEVIEW
+
 #include "sitedatalink.hpp"
 
 #include <QElapsedTimer>
@@ -111,4 +113,5 @@ private:
     QHash<int, DevToolsSiteDataLink::Evaluated> m_Evaluations;
 };
 
+#endif
 #endif

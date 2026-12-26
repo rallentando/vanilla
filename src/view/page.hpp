@@ -25,6 +25,7 @@ class ViewNode;
 class TreeBank;
 class MainWindow;
 class NetworkAccessManager;
+class Settings;
 
 typedef QStringList Bookmarklet;
 
@@ -112,6 +113,16 @@ public:
     static QMap<QString, SearchEngine> GetSearchEngineMap();
     static SearchEngine GetSearchEngine(QString);
     static SearchEngine PrimarySearchEngine();
+    static QStringList SearchEngineNames();
+    static void OrderSearchEngines(const QStringList &names);
+
+    static bool IsSearchEngineName(const QString &name);
+    static QString ChangeSearchEngine(const QString &from, const QString &name, const QString &url);
+    static QString DropSearchEngine(const QString &name);
+    static QString MarkPrimarySearchEngine(const QString &name);
+    static QString MoveSearchEngine(const QString &name, int step);
+    static QString SearchTemplate(const QString &url);
+    static void StoreSearchEngines(Settings &settings);
 
     static bool ShiftMod();
     static bool CtrlMod();
@@ -424,6 +435,8 @@ public:
     void OpenHeldUrls(HeldUrls kind, const QString &held, const QUrl &base,
                       const std::function<bool()> &still = std::function<bool()>());
     void SaveHeldUrls(HeldUrls kind, const QString &held, const QUrl &base);
+    void OpenHeldFiles(const QString &name, const QString &command, const QList<QUrl> &files,
+                       const std::function<bool()> &still);
 
 public slots:
     void DownloadSuggest(const QUrl&);
@@ -443,6 +456,7 @@ private:
     void CallWithHeldSelection(StringCallBack callBack);
 
     static QMap<QString, SearchEngine> m_SearchEngineMap;
+    static QStringList m_SearchEngineOrder;
     static QMap<QString, Bookmarklet> m_BookmarkletMap;
     static OpenCommandOperation m_OpenCommandOperation;
 
@@ -461,6 +475,7 @@ private:
     void ImageReq(QAction*, std::function<void(QList<QNetworkRequest>)>);
 
     void UrlCountCheck(int count, BoolCallBack callBack);
+    void CountCheck(int count, const QString &title, BoolCallBack callBack);
     QList<QNetworkRequest> RequestsFor(const QList<QUrl> &urls, bool referer) const;
     void DownloadInto(const QList<QUrl> &urls, bool referer);
 };

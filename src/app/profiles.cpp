@@ -285,13 +285,14 @@ QString Begin(const QString &id){
     s_Removing = true;
     const QString name = row->name;
     QList<QPointer<QObject>> going;
-    if(!name.isEmpty())
+    if(!name.isEmpty()){
         foreach(QObject *profile, NetworkController::SpaceProfiles(name)) going << QPointer<QObject>(profile);
+        NetworkController::ReleaseSpace(name);
+    }
     if(going.isEmpty()){
         Finish(id);
         return QString();
     }
-    NetworkController::ReleaseSpace(name);
     SpaceRename::WhenGone(going, 10000, [id](bool gone){
         if(gone) Finish(id);
         else Stop();

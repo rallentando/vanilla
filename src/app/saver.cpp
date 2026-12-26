@@ -62,7 +62,7 @@ bool AutoSaver::CaptureProductionSnapshot(SaveSnapshot *snapshot){
 #ifdef EDGEWEBVIEW
     try {
         snapshot->startHint = Application::StartHintBytes
-            (TreeBank::EdgeAtNextStart(snapshot->windowIndices, snapshot->leftOut));
+            (TreeBank::KindsAtNextStart(snapshot->windowIndices, snapshot->leftOut));
     } catch(...) {
         snapshot->startHint = QByteArray();
     }

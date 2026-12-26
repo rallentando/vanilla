@@ -116,8 +116,8 @@ namespace {
         };
         QStringList names;
         const QMap<QString, SearchEngine> engines = Page::GetSearchEngineMap();
-        for(auto it = engines.cbegin(); it != engines.cend(); ++it){
-            if(reachable(it.key())) names << it.key() + QLatin1Char(' ');
+        for(const QString &name : Page::SearchEngineNames()){
+            if(reachable(name)) names << name + QLatin1Char(' ');
         }
         const QMap<QString, Bookmarklet> bookmarklets = Page::GetBookmarkletMap();
         for(auto it = bookmarklets.cbegin(); it != bookmarklets.cend(); ++it){
@@ -132,6 +132,8 @@ bool Receiver::AnswersHere(const QString &action, bool list, bool table){
     const bool elsewhere = InputMapSchema::IsAction(InputMapSchema::PageActions, action) ||
         InputMapSchema::IsAction(InputMapSchema::TreeBankActions, action);
     if(!inList && !elsewhere) return true;
+    if(table && !list && (action == QStringLiteral("MakeDirectoryWithSameDomainNode") ||
+                          action == QStringLiteral("Deactivate"))) return false;
     if(list) return inList;
     return table || elsewhere;
 }
@@ -554,7 +556,8 @@ void Receiver::SuggestFromSources(const QString &typed){
     bool valued = true;
     if(m_Mode == Target){
         rows = TargetRows(m_Target, CurrentTargetTables(m_Target), typed);
-        if(!rows.isEmpty()) selected = 0;
+        for(int i = 0; i < rows.length() && selected == -1; i++)
+            if(rows[i].enabled) selected = i;
     } else if(TabSeeks() && SeekWords(typed)){
     } else if(m_ActiveTab != 0){
         const int limit = RECEIVER_SCROLL_ROWS;

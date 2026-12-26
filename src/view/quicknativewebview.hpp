@@ -27,12 +27,13 @@ public:
     ~QuickNativeWebView();
 
     void ApplySpecificSettings(QStringList set) override;
+    static bool RunsOnWebView2();
+    void DressRequest(QNetworkRequest &request) override;
 
     QWidget *base() override;
     Page *page() override;
 
     QUrl url() override;
-    QString html() override;
     TreeBank *parent() override;
     void setUrl(const QUrl &url) override;
     void setHtml(const QString &html, const QUrl &url) override;
@@ -209,7 +210,6 @@ public slots:
     void OnSetViewNode(ViewNode*) override;
     void OnSetThis(WeakView) override;
     void OnSetMaster(WeakView) override;
-    void OnSetSlave(WeakView) override;
     void OnLoadStarted() override;
     void OnLoadProgress(int) override;
     void OnLoadFinished(bool) override;
@@ -373,7 +373,6 @@ private:
     NativeHistory m_History;
     QIcon m_Icon;
     QImage m_GrabedDisplayData;
-    QStringList m_SpecificSet;
     int m_ScrollSignalTimer;
     int m_MediaTimePollTimer;
     bool m_PreventScrollRestoration;

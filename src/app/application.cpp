@@ -16,6 +16,7 @@
 #include <VERSION>
 
 #include <algorithm>
+#include <optional>
 
 #include <QCoreApplication>
 #include <QJsonDocument>
@@ -28,7 +29,9 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QOpenGLContext>
-#include <QQuickWindow>
+#if defined(WEBENGINEVIEW) || defined(NATIVEWEBVIEW)
+#  include <QQuickWindow>
+#endif
 #include <QAuthenticator>
 #include <QFileSystemModel>
 #include <QDesktopServices>
@@ -55,9 +58,7 @@
 
 #ifdef WEBENGINEVIEW
 #  include <QtWebEngineCore/qtwebenginecoreglobal.h>
-#  if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
-#    include <QWebEngineGlobalSettings>
-#  endif
+#  include <QWebEngineGlobalSettings>
 #endif
 
 #include <functional>
@@ -68,11 +69,13 @@
 #  include <QSharedMemory>
 #  include <QAbstractNativeEventFilter>
 #  include <windows.h>
+#  include <d3d9.h>
 #endif
 
 #include "gadgets.hpp"
 #include "networkcontroller.hpp"
 #include "mainwindow.hpp"
+#include "menuloop.hpp"
 #include "systemmenu.hpp"
 #include "treebar.hpp"
 #include "toolbar.hpp"
@@ -96,6 +99,9 @@
 #endif
 #ifdef EDGEWEBVIEW
 #  include "edgewebview.hpp"
+#  ifdef NATIVEWEBVIEW
+#    include "quicknativewebview.hpp"
+#  endif
 #endif
 
 #ifdef QT_NO_PROCESS
@@ -423,6 +429,48 @@ static QString StartupCommand(int argc, char **argv){
     return words.join(QLatin1Char(' '));
 }
 
+namespace {
+    struct MainWindowDrawing { bool rhi, translucent; };
+    MainWindowDrawing MainWindowDrawingAsked(){
+        const int rhi = qEnvironmentVariableIntValue("QT_WIDGETS_RHI");
+        const int downscale = qEnvironmentVariableIntValue("QT_WIDGETS_HIGHDPI_DOWNSCALE");
+        return { rhi || downscale,
+                 BlurBehind::MainWindowMayBeTranslucent(rhi, downscale, qgetenv("QT_WIDGETS_RHI_BACKEND")) };
+    }
+}
+
+#if defined(Q_OS_WIN)
+namespace {
+    class GpuDriverHold {
+    public:
+        GpuDriverHold(){
+            const MainWindowDrawing asked = MainWindowDrawingAsked();
+            if(!asked.rhi || !asked.translucent) return;
+            const HMODULE module = ::GetModuleHandleW(L"d3d9.dll");
+            if(!module) return;
+            const auto create = reinterpret_cast<decltype(&::Direct3DCreate9)>
+                (reinterpret_cast<QFunctionPointer>(::GetProcAddress(module, "Direct3DCreate9")));
+            if(create) m_Direct3D = create(D3D_SDK_VERSION);
+        }
+        ~GpuDriverHold(){ if(m_Direct3D) m_Direct3D->Release();}
+        Q_DISABLE_COPY_MOVE(GpuDriverHold)
+    private:
+        IDirect3D9 *m_Direct3D = nullptr;
+    };
+}
+#endif
+
+namespace {
+#if defined(WEBENGINEVIEW) || defined(NATIVEWEBVIEW)
+    QSGRendererInterface::GraphicsApi SceneGraphApi(){ return QQuickWindow::graphicsApi();}
+    void SetSceneGraphApi(QSGRendererInterface::GraphicsApi api){ QQuickWindow::setGraphicsApi(api);}
+#else
+    QSGRendererInterface::GraphicsApi g_SceneGraphApi = QSGRendererInterface::Unknown;
+    QSGRendererInterface::GraphicsApi SceneGraphApi(){ return g_SceneGraphApi;}
+    void SetSceneGraphApi(QSGRendererInterface::GraphicsApi api){ g_SceneGraphApi = api;}
+#endif
+}
+
 void Application::BootApplication(int &argc, char **argv, Application *instance){
     BOOT_ENVIRONMENT = QProcessEnvironment::systemEnvironment();
     WaitForPredecessor(argc, argv);
@@ -467,9 +515,10 @@ void Application::BootApplication(int &argc, char **argv, Application *instance)
 #ifdef EDGEWEBVIEW
     EdgeWebView::StartExtensionCopiesAhead();
 #endif
-    ApplyGraphicsApi();
+    const StartHint hint = ReadStartHint();
+    ApplyGraphicsApi(hint.webEngine);
 #ifdef Q_OS_WIN
-    if(QQuickWindow::graphicsApi() == QSGRendererInterface::OpenGL)
+    if(SceneGraphApi() == QSGRendererInterface::OpenGL)
         if(auto *windows = qGuiApp->nativeInterface<QNativeInterface::Private::QWindowsApplication>())
             windows->setHasBorderInFullScreenDefault(true);
 #endif
@@ -486,18 +535,31 @@ void Application::BootApplication(int &argc, char **argv, Application *instance)
     ApplyGlobalWebEngineSettings();
 
     SeedSerials();
+#ifdef EDGEWEBVIEW
+    bool wanted = hint.webEngine;
+#  ifdef NATIVEWEBVIEW
+    wanted = wanted || (hint.native && !QuickNativeWebView::RunsOnWebView2());
+#  endif
+    if((hint.edge || hint.native) && !wanted) NetworkController::PutOffEngine();
+#endif
     TreeBar::Initialize();
     ToolBar::Initialize();
     TreeBank::Initialize();
     m_AutoSaver = new AutoSaver();
     SetRestoringWindows(true);
-    foreach(int id, SavedWindowIds(GlobalSettings())){
-        MainWindow *win = NewWindow(id, QPoint(), false);
-        win->ShowWithFirstFrame();
+    const QList<int> savedWindows = SavedWindowIds(GlobalSettings());
+    if(!savedWindows.isEmpty()){
+#if defined(Q_OS_WIN)
+        const GpuDriverHold driver;
+#endif
+        foreach(int id, savedWindows){
+            MainWindow *win = NewWindow(id, QPoint(), false);
+            win->ShowWithFirstFrame();
+        }
     }
 #ifdef EDGEWEBVIEW
     EdgeWebView::HurryExtensionCopiesAhead();
-    if(ReadStartHint()) EdgeWebView::PrewarmBrowser();
+    if(hint.edge) EdgeWebView::PrewarmBrowser();
 #endif
     NetworkController::Initialize();
     const TreeBank::Restoration restored = TreeBank::LoadTree();
@@ -691,28 +753,30 @@ void Application::AboutVanilla(QWidget *parent){
 #endif
     lines << tr("Data folder: %1").arg(QDir::toNativeSeparators(StateDirectory()));
 
-    QMessageBox box(CurrentWidget());
-    box.setWindowTitle(QStringLiteral("vanilla"));
-    box.setIconPixmap(windowIcon().pixmap(64, 64));
-    box.setText(tr("vanilla is a simple web browser."));
-    box.setInformativeText(lines.join(QLatin1Char('\n')));
-    box.setTextInteractionFlags(Qt::TextSelectableByMouse);
-    box.setStandardButtons(QMessageBox::Ok);
+    QMessageBox *box = new QMessageBox(GetCurrentWindow());
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setWindowModality(Qt::ApplicationModal);
+    box->setWindowTitle(QStringLiteral("vanilla"));
+    box->setIconPixmap(windowIcon().pixmap(64, 64));
+    box->setText(tr("vanilla is a simple web browser."));
+    box->setInformativeText(lines.join(QLatin1Char('\n')));
+    box->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    box->setStandardButtons(QMessageBox::Ok);
 
-    const QFontMetrics metrics(box.font());
+    const QFontMetrics metrics(box->font());
     int widest = 0;
     for(const QString &line : std::as_const(lines))
         widest = qMax(widest, metrics.horizontalAdvance(line));
     const QScreen *screen = CurrentWidget() ? CurrentWidget()->screen() : primaryScreen();
     const int limit = screen ? screen->availableGeometry().width() * 3 / 4 : 1200;
-    box.setStyleSheet(QStringLiteral("QLabel{min-width:%1px;}")
-                      .arg(qMin(widest + 48, limit)));
-    box.exec();
+    box->setStyleSheet(QStringLiteral("QLabel{min-width:%1px;}")
+                       .arg(qMin(widest + 48, limit)));
+    box->show();
 }
 
 void Application::AboutQt(QWidget *parent){
     Q_UNUSED(parent)
-    QMessageBox::aboutQt(CurrentWidget());
+    ModalDialog::AboutQt();
 }
 
 void Application::Quit(){
@@ -804,8 +868,9 @@ void Application::WaitForPriorSave(){
 void Application::TakeDown(){
     DownloadHistory::Instance()->SetClosing();
 
-    if(ModalDialog::AnyRunning()){
+    if(ModalDialog::AnyRunning() || ModalDialog::InFileDialog() || MenuLoop::Running()){
         ModalDialog::AbortAll();
+        MenuLoop::CloseAll();
         QueueTakeDown();
         return;
     }
@@ -842,6 +907,7 @@ void Application::TakeDown(){
 
     if(action != ShutdownFlow::Action::FinalSave) return;
 #ifdef LOCALVIEW
+    LocalView::EndCollecting();
     LocalView::ClearCache();
 #endif
 #ifdef EDGEWEBVIEW
@@ -883,25 +949,30 @@ static QString StartHintFile(){
     return Application::StateDirectory() + QStringLiteral("start-hint.json");
 }
 
-QByteArray Application::StartHintBytes(bool edge){
-    QJsonObject hint;
-    if(edge) hint[QStringLiteral("edge")] = true;
-    return QJsonDocument(hint).toJson(QJsonDocument::Compact);
+QByteArray Application::StartHintBytes(const StartHint &hint){
+    QJsonObject object;
+    if(hint.edge)      object[QStringLiteral("edge")] = true;
+    if(hint.webEngine) object[QStringLiteral("webengine")] = true;
+    if(hint.native)    object[QStringLiteral("native")] = true;
+    return QJsonDocument(object).toJson(QJsonDocument::Compact);
 }
 
-bool Application::StartHintSaysEdge(const QByteArray &bytes){
+Application::StartHint Application::StartHintFrom(const QByteArray &bytes){
+    StartHint hint;
     QJsonParseError error;
     const QJsonDocument document = QJsonDocument::fromJson(bytes, &error);
-    if(error.error != QJsonParseError::NoError || !document.isObject()) return false;
-    const QJsonValue edge = document.object().value(QStringLiteral("edge"));
-    return edge.isBool() && edge.toBool();
+    if(error.error != QJsonParseError::NoError || !document.isObject()) return hint;
+    hint.edge      = document.object().value(QStringLiteral("edge")).toBool();
+    hint.webEngine = document.object().value(QStringLiteral("webengine")).toBool();
+    hint.native    = document.object().value(QStringLiteral("native")).toBool();
+    return hint;
 }
 
-bool Application::ReadStartHint(){
+Application::StartHint Application::ReadStartHint(){
     QFile file(StartHintFile());
-    if(!file.open(QIODevice::ReadOnly)) return false;
+    if(!file.open(QIODevice::ReadOnly)) return StartHint();
     const QByteArray bytes = file.read(257);
-    return bytes.size() <= 256 && StartHintSaysEdge(bytes);
+    return bytes.size() <= 256 ? StartHintFrom(bytes) : StartHint();
 }
 
 void Application::WriteStartHint(const QByteArray &bytes){
@@ -1128,7 +1199,7 @@ bool Application::GraphicsApiRunsHere(QSGRendererInterface::GraphicsApi api){
     }
 }
 
-void Application::ApplyGraphicsApi(){
+void Application::ApplyGraphicsApi(bool webEngineAtStart){
     const SettingsSchema::Item *item = SettingsSchema::Find(QStringLiteral("application/@GraphicsApi"));
     const QString value =
         m_GlobalSettings.value(QStringLiteral("application/@GraphicsApi"),
@@ -1149,19 +1220,19 @@ void Application::ApplyGraphicsApi(){
         api = QSGRendererInterface::Unknown;
     }
     if(api != QSGRendererInterface::Unknown)
-        QQuickWindow::setGraphicsApi(api);
+        SetSceneGraphApi(api);
 
-    ApplyWidgetsRhi(
+    const bool asked =
         m_GlobalSettings.value(QStringLiteral("application/@EnableMainWindowRhi"),
-                               false).value<bool>(),
-        api, variable);
+                               false).value<bool>();
+    ApplyWidgetsRhi(MainWindowWantsRhi(asked, webEngineAtStart, api,
+                                       variable || qEnvironmentVariableIsSet("QT_WIDGETS_RHI_BACKEND")),
+                    api, variable);
 
     m_TransparentWindowEffective =
         m_EnableTransparentWindow &&
         BlurBehind::Available() &&
-        BlurBehind::MainWindowMayBeTranslucent(qEnvironmentVariableIntValue("QT_WIDGETS_RHI"),
-                                               qEnvironmentVariableIntValue("QT_WIDGETS_HIGHDPI_DOWNSCALE"),
-                                               qgetenv("QT_WIDGETS_RHI_BACKEND"));
+        MainWindowDrawingAsked().translucent;
     m_TransparentWebPagesEffective = m_EnableTransparentWebPages;
 }
 
@@ -1193,7 +1264,7 @@ QByteArray Application::WidgetsRhiBackendFor(QSGRendererInterface::GraphicsApi a
 }
 
 void Application::ApplyGlobalWebEngineSettings(){
-#if defined(WEBENGINEVIEW) && QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+#if defined(WEBENGINEVIEW)
     const QString mode =
         m_GlobalSettings.value(QStringLiteral("network/@SecureDnsMode"),
                                QStringLiteral("SystemOnly")).value<QString>();
@@ -1941,6 +2012,12 @@ QList<QPair<QString, QString> > Application::ExternalCommands(){
     return list;
 }
 
+QString Application::ArgumentOf(const QUrl &url){
+    if(url.isLocalFile() && !url.hasQuery() && !url.hasFragment())
+        return QDir::toNativeSeparators(url.toLocalFile());
+    return QString::fromUtf8(url.toEncoded());
+}
+
 bool Application::RunExternalCommand(QString name, QUrl url){
     if(url.isEmpty() || name.isEmpty()) return false;
     const QList<QPair<QString, QString> > commands = ExternalCommands();
@@ -1949,7 +2026,7 @@ bool Application::RunExternalCommand(QString name, QUrl url){
         QStringList args = QProcess::splitCommand(commands[i].second);
         if(args.isEmpty()) return false;
         const QString program = args.takeFirst();
-        const QString text = QString::fromUtf8(url.toEncoded());
+        const QString text = ArgumentOf(url);
         bool substituted = false;
         for(int j = 0; j < args.length(); j++){
             if(!args[j].contains(QStringLiteral("%u"))) continue;

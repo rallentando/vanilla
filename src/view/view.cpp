@@ -31,6 +31,7 @@
 #include <QMimeData>
 #include <QLineF>
 #include <QStyle>
+#include <QtConcurrent/QtConcurrent>
 #ifdef WEBENGINEVIEW
 #  include <QWebEngineProfile>
 #endif
@@ -173,7 +174,6 @@ View::View(TreeBank *parent, QString id, QStringList set){
     m_TreeBank = parent;
     m_This = WeakView();
     m_Master = WeakView();
-    m_Slave = WeakView();
     m_ViewNode = 0;
     m_Page = 0;
     m_EnableDragGestureLocal = m_EnableDragGesture;
@@ -183,6 +183,7 @@ View::View(TreeBank *parent, QString id, QStringList set){
 }
 
 View::~View(){
+    FinishThumbnail();
     RunningUploads::Instance()->Ended(this);
 
     if(m_TreeBank && m_TreeBank->GetCurrentView().get() == this){
@@ -221,6 +222,7 @@ void View::Initialize(){
                      base(), SLOT(OnScrollChanged()));
 }
 void View::DeleteLater(){
+    FinishThumbnail();
     if(m_ViewNode && m_ViewNode->GetView() == this){
         m_ViewNode->SetView(0);
     }
@@ -230,6 +232,7 @@ void View::DeleteLater(){
 }
 
 void View::Orphan(){
+    FinishThumbnail();
     if(m_ViewNode && m_ViewNode->GetView() == this){
         m_ViewNode->SetView(0);
     }
@@ -261,15 +264,12 @@ WeakView View::GetMaster() const {
     return m_Master;
 }
 
-WeakView View::GetSlave() const {
-    return m_Slave;
-}
-
 void View::SetTreeBank(TreeBank* t){
     m_TreeBank = t;
 }
 
 void View::SetViewNode(ViewNode* vn){
+    if(vn != m_ViewNode) FinishThumbnail();
     m_ViewNode = vn;
     OnSetViewNode(vn);
 }
@@ -282,11 +282,6 @@ void View::SetThis(WeakView view){
 void View::SetMaster(WeakView view){
     m_Master = view;
     OnSetMaster(view);
-}
-
-void View::SetSlave(WeakView view){
-    m_Slave = view;
-    OnSetSlave(view);
 }
 
 static QList<int> Compare(QString str1, QString str2){
@@ -586,12 +581,15 @@ QMimeData *View::CreateMimeDataFromElement(NetworkAccessManager *nam){
 
     QList<QUrl> urls;
 
-    const bool offTheRecord = Page::OffTheRecord(this);
+    const auto copyOf = [&](const QUrl &target){
+        QNetworkRequest req = RequestFor(target);
+        req.setRawHeader("Referer", url().toEncoded());
+        DownloadItem *item = NetworkController::Download(nam, req, NetworkController::TemporaryDirectory);
+        if(item) item->SetRemoteUrl(target);
+        return item;
+    };
     if(!imageUrl.isEmpty()){
-        DownloadItem *item = m_DragToStartDownload
-            ? NetworkController::Download
-              (nam, imageUrl, url(), NetworkController::TemporaryDirectory, offTheRecord)
-            : nullptr;
+        DownloadItem *item = m_DragToStartDownload ? copyOf(imageUrl) : nullptr;
 
         if(item) urls << item->GetUrls();
         else urls << imageUrl;
@@ -600,10 +598,7 @@ QMimeData *View::CreateMimeDataFromElement(NetworkAccessManager *nam){
         mime->setHtml(m_ClickedElement->ImageHtml());
     }
     if(!linkUrl.isEmpty()){
-        DownloadItem *item = m_DragToStartDownload
-            ? NetworkController::Download
-              (nam, linkUrl, url(), NetworkController::TemporaryDirectory, offTheRecord)
-            : nullptr;
+        DownloadItem *item = m_DragToStartDownload ? copyOf(linkUrl) : nullptr;
 
         if(item) urls << item->GetUrls();
         else urls << linkUrl;
@@ -672,7 +667,7 @@ QMenu *View::BookmarkletMenu(){
 QMenu *View::SearchMenu(){
     QMenu *menu = new QMenu(QObject::tr("SearchWith"));
     if(Page *page = base()->findChild<Page*>()){
-        for(QString key : Page::GetSearchEngineMap().keys()){
+        for(QString key : Page::SearchEngineNames()){
             QAction *action = menu->addAction(key, page, SLOT(SearchWith()));
             QUrl url = QUrl::fromEncoded(Page::GetSearchEngine(key).first().toLatin1());
             action->setIcon(Application::GetIcon(url));
@@ -966,6 +961,14 @@ void View::AddRegularMenu(QMenu *menu, SharedWebElement elem){
         else if(str == QStringLiteral("BookmarkletMenu")) menu->addMenu(BookmarkletMenu());
         else if(str == QStringLiteral("OpenWithOtherBrowser"))
             menu->addMenu(OpenWithOtherBrowserMenu());
+        else if(str == QStringLiteral("ZoomRow")){
+            const QPointer<QObject> alive(base());
+            MenuIconRow::AppendZoom
+                (menu, Action(Page::_ZoomOut), Action(Page::_ZoomIn), Action(Page::_ToggleFullScreen), [this, alive](){
+                    ViewNode *vn = alive ? GetViewNode() : nullptr;
+                    return vn ? QString::number(qRound(vn->GetZoom() * 100)) + QLatin1Char('%') : QStringLiteral("-");
+                });
+        }
         else if(str == QStringLiteral("ViewOrApplySource")){
             if(GetViewNode()->GetUrl().toEncoded().startsWith("view-source:")){
                 menu->addAction(Action(Page::_ApplySource));
@@ -998,43 +1001,11 @@ static void ApplyFontFamily(QWebEngineSettings *g, QWebEngineSettings::FontFamil
 }
 #endif
 
-void View::LoadSettings(){
+#ifdef WEBENGINEVIEW
+void View::LoadEngineSettings(){
     Settings &s = Application::GlobalSettings();
-
-#ifdef WEBENGINEVIEW
     QWebEngineSettings *gwes = QWebEngineProfile::defaultProfile()->settings();
-#endif
 
-    m_GestureMode               = s.value(QStringLiteral("webview/@GestureMode"),           4).value<int>();
-    m_EnableDestinationInferrer = s.value(QStringLiteral("webview/@EnableDestinationInferrer"), false).value<bool>();
-    m_EnableDragGesture         = s.value(QStringLiteral("webview/@EnableDragGesture"), false).value<bool>();
-    m_EnableMouseGesture        = s.value(QStringLiteral("webview/@EnableMouseGesture"), true).value<bool>();
-    m_EnableScrollGesture       = s.value(QStringLiteral("webview/@EnableScrollGesture"), false).value<bool>();
-    m_ActivateNewViewDefault    = s.value(QStringLiteral("webview/@ActivateNewViewDefault"), true).value<bool>();
-    m_EnableSingleKeyShortcut   = s.value(QStringLiteral("webview/@EnableSingleKeyShortcut"), false).value<bool>();
-    m_DragToStartDownload       = s.value(QStringLiteral("webview/@DragToStartDownload"), false).value<bool>();
-    m_InspectorInMainWindow     = s.value(QStringLiteral("webview/@InspectorInMainWindow"), true).value<bool>();
-    m_SuspendHiddenViews        = s.value(QStringLiteral("webview/@SuspendHiddenViews"), QStringLiteral("Active")).value<QString>();
-    m_SavePasswords             = s.value(QStringLiteral("webview/@SavePasswords"), true).value<bool>();
-    m_TrackingPrevention        = s.value(QStringLiteral("webview/@TrackingPrevention"), QStringLiteral("Balanced")).value<QString>();
-    m_SmartScreen               = s.value(QStringLiteral("webview/@SmartScreen"), true).value<bool>();
-
-    UrlBlockRules::ReloadRules();
-
-    QString operation = s.value(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("InNewViewNode")).value<QString>();
-    if(operation == QStringLiteral("InNewViewNode"))  Page::SetOpenCommandOperation(Page::InNewViewNode);
-    if(operation == QStringLiteral("InNewDirectory")) Page::SetOpenCommandOperation(Page::InNewDirectory);
-    if(operation == QStringLiteral("OnRoot"))         Page::SetOpenCommandOperation(Page::OnRoot);
-
-    if(operation == QStringLiteral("InNewViewNodeBackground"))  Page::SetOpenCommandOperation(Page::InNewViewNodeBackground);
-    if(operation == QStringLiteral("InNewDirectoryBackground")) Page::SetOpenCommandOperation(Page::InNewDirectoryBackground);
-    if(operation == QStringLiteral("OnRootBackground"))         Page::SetOpenCommandOperation(Page::OnRootBackground);
-
-    if(operation == QStringLiteral("InNewViewNodeNewWindow"))  Page::SetOpenCommandOperation(Page::InNewViewNodeNewWindow);
-    if(operation == QStringLiteral("InNewDirectoryNewWindow")) Page::SetOpenCommandOperation(Page::InNewDirectoryNewWindow);
-    if(operation == QStringLiteral("OnRootNewWindow"))         Page::SetOpenCommandOperation(Page::OnRootNewWindow);
-
-#ifdef WEBENGINEVIEW
     gwes->setAttribute(QWebEngineSettings::AutoLoadImages,                    s.value(QStringLiteral("webview/preferences/AutoLoadImages"),                    EngineDefault(gwes, QWebEngineSettings::AutoLoadImages)                   ).value<bool>());
     gwes->setAttribute(QWebEngineSettings::JavascriptCanAccessClipboard,      s.value(QStringLiteral("webview/preferences/JavascriptCanAccessClipboard"),      EngineDefault(gwes, QWebEngineSettings::JavascriptCanAccessClipboard)     ).value<bool>());
     gwes->setAttribute(QWebEngineSettings::JavascriptCanOpenWindows,          s.value(QStringLiteral("webview/preferences/JavascriptCanOpenWindows"),          true ).value<bool>());
@@ -1066,12 +1037,8 @@ void View::LoadSettings(){
     gwes->setAttribute(QWebEngineSettings::ErrorPageEnabled,                  s.value(QStringLiteral("webview/preferences/ErrorPageEnabled"),                  EngineDefault(gwes, QWebEngineSettings::ErrorPageEnabled)                 ).value<bool>());
     gwes->setAttribute(QWebEngineSettings::FullScreenSupportEnabled,          s.value(QStringLiteral("webview/preferences/FullScreenSupportEnabled"),          true ).value<bool>());
     gwes->setAttribute(QWebEngineSettings::NavigateOnDropEnabled,             s.value(QStringLiteral("webview/preferences/NavigateOnDropEnabled"),             EngineDefault(gwes, QWebEngineSettings::NavigateOnDropEnabled)            ).value<bool>());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     gwes->setAttribute(QWebEngineSettings::ReadingFromCanvasEnabled,          s.value(QStringLiteral("webview/preferences/ReadingFromCanvasEnabled"),          EngineDefault(gwes, QWebEngineSettings::ReadingFromCanvasEnabled)         ).value<bool>());
-#endif
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     gwes->setAttribute(QWebEngineSettings::ForceDarkMode,                     s.value(QStringLiteral("webview/preferences/ForceDarkMode"),                     EngineDefault(gwes, QWebEngineSettings::ForceDarkMode)                    ).value<bool>());
-#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
     gwes->setAttribute(QWebEngineSettings::PrintHeaderAndFooter,              s.value(QStringLiteral("webview/preferences/PrintHeaderAndFooter"),              EngineDefault(gwes, QWebEngineSettings::PrintHeaderAndFooter)             ).value<bool>());
     gwes->setAttribute(QWebEngineSettings::PreferCSSMarginsForPrinting,       s.value(QStringLiteral("webview/preferences/PreferCSSMarginsForPrinting"),       EngineDefault(gwes, QWebEngineSettings::PreferCSSMarginsForPrinting)      ).value<bool>());
@@ -1086,15 +1053,11 @@ void View::LoadSettings(){
 #if QT_VERSION >= QT_VERSION_CHECK(6, 11, 0)
     gwes->setAttribute(QWebEngineSettings::TrimAccessibilityIdentifiers,      s.value(QStringLiteral("webview/preferences/TrimAccessibilityIdentifiers"),      EngineDefault(gwes, QWebEngineSettings::TrimAccessibilityIdentifiers)     ).value<bool>());
 #endif
-#endif
 
-#ifdef WEBENGINEVIEW
     gwes->setDefaultTextEncoding
         (s.value(QStringLiteral("webview/detail/DefaultTextEncoding"),
                   gwes->defaultTextEncoding()).value<QString>());
-#endif
 
-#if defined(WEBENGINEVIEW)
     QString schemePolicy = s.value(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("AllowUnknownUrlSchemesFromUserInteraction")).value<QString>();
     if(schemePolicy == QStringLiteral("DisallowUnknownUrlSchemes"))
         gwes->setUnknownUrlSchemePolicy(QWebEngineSettings::DisallowUnknownUrlSchemes);
@@ -1102,9 +1065,7 @@ void View::LoadSettings(){
         gwes->setUnknownUrlSchemePolicy(QWebEngineSettings::AllowUnknownUrlSchemesFromUserInteraction);
     if(schemePolicy == QStringLiteral("AllowAllUnknownUrlSchemes"))
         gwes->setUnknownUrlSchemePolicy(QWebEngineSettings::AllowAllUnknownUrlSchemes);
-#endif
 
-#ifdef WEBENGINEVIEW
     ApplyFontFamily(gwes, QWebEngineSettings::StandardFont,   s.value(QStringLiteral("webview/font/StandardFont")).value<QString>());
     ApplyFontFamily(gwes, QWebEngineSettings::SansSerifFont,  s.value(QStringLiteral("webview/font/SansSerifFont")).value<QString>());
     ApplyFontFamily(gwes, QWebEngineSettings::SerifFont,      s.value(QStringLiteral("webview/font/SerifFont")).value<QString>());
@@ -1116,6 +1077,43 @@ void View::LoadSettings(){
     gwes->setFontSize(QWebEngineSettings::MinimumLogicalFontSize, s.value(QStringLiteral("webview/font/MinimumLogicalFontSize"), EngineDefault(gwes, QWebEngineSettings::MinimumLogicalFontSize) ).value<int>());
     gwes->setFontSize(QWebEngineSettings::DefaultFontSize,        s.value(QStringLiteral("webview/font/DefaultFontSize"),        EngineDefault(gwes, QWebEngineSettings::DefaultFontSize)        ).value<int>());
     gwes->setFontSize(QWebEngineSettings::DefaultFixedFontSize,   s.value(QStringLiteral("webview/font/DefaultFixedFontSize"),   EngineDefault(gwes, QWebEngineSettings::DefaultFixedFontSize)   ).value<int>());
+}
+#endif
+
+void View::LoadSettings(){
+    Settings &s = Application::GlobalSettings();
+
+    m_GestureMode               = s.value(QStringLiteral("webview/@GestureMode"),           4).value<int>();
+    m_EnableDestinationInferrer = s.value(QStringLiteral("webview/@EnableDestinationInferrer"), false).value<bool>();
+    m_EnableDragGesture         = s.value(QStringLiteral("webview/@EnableDragGesture"), false).value<bool>();
+    m_EnableMouseGesture        = s.value(QStringLiteral("webview/@EnableMouseGesture"), true).value<bool>();
+    m_EnableScrollGesture       = s.value(QStringLiteral("webview/@EnableScrollGesture"), false).value<bool>();
+    m_ActivateNewViewDefault    = s.value(QStringLiteral("webview/@ActivateNewViewDefault"), true).value<bool>();
+    m_EnableSingleKeyShortcut   = s.value(QStringLiteral("webview/@EnableSingleKeyShortcut"), false).value<bool>();
+    m_DragToStartDownload       = s.value(QStringLiteral("webview/@DragToStartDownload"), false).value<bool>();
+    m_InspectorInMainWindow     = s.value(QStringLiteral("webview/@InspectorInMainWindow"), true).value<bool>();
+    m_SuspendHiddenViews        = s.value(QStringLiteral("webview/@SuspendHiddenViews"), QStringLiteral("Active")).value<QString>();
+    m_SavePasswords             = s.value(QStringLiteral("webview/@SavePasswords"), true).value<bool>();
+    m_TrackingPrevention        = s.value(QStringLiteral("webview/@TrackingPrevention"), QStringLiteral("Balanced")).value<QString>();
+    m_SmartScreen               = s.value(QStringLiteral("webview/@SmartScreen"), true).value<bool>();
+
+    UrlBlockRules::ReloadRules();
+
+    QString operation = s.value(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("InNewViewNode")).value<QString>();
+    if(operation == QStringLiteral("InNewViewNode"))  Page::SetOpenCommandOperation(Page::InNewViewNode);
+    if(operation == QStringLiteral("InNewDirectory")) Page::SetOpenCommandOperation(Page::InNewDirectory);
+    if(operation == QStringLiteral("OnRoot"))         Page::SetOpenCommandOperation(Page::OnRoot);
+
+    if(operation == QStringLiteral("InNewViewNodeBackground"))  Page::SetOpenCommandOperation(Page::InNewViewNodeBackground);
+    if(operation == QStringLiteral("InNewDirectoryBackground")) Page::SetOpenCommandOperation(Page::InNewDirectoryBackground);
+    if(operation == QStringLiteral("OnRootBackground"))         Page::SetOpenCommandOperation(Page::OnRootBackground);
+
+    if(operation == QStringLiteral("InNewViewNodeNewWindow"))  Page::SetOpenCommandOperation(Page::InNewViewNodeNewWindow);
+    if(operation == QStringLiteral("InNewDirectoryNewWindow")) Page::SetOpenCommandOperation(Page::InNewDirectoryNewWindow);
+    if(operation == QStringLiteral("OnRootNewWindow"))         Page::SetOpenCommandOperation(Page::OnRootNewWindow);
+
+#ifdef WEBENGINEVIEW
+    if(NetworkController::EngineIsUp()) LoadEngineSettings();
 #endif
 
     const auto read = [&s](const char *name){
@@ -1163,6 +1161,7 @@ void View::LoadSettings(){
         if(Page::GetSearchEngineMap().isEmpty()){
             Page::RegisterDefaultSearchEngines();
         }
+        Page::OrderSearchEngines(s.value(QStringLiteral("webview/@SearchEngineOrder")).toStringList());
     }
     {   QStringList keys = s.allKeys(QStringLiteral("webview/bookmarklet"));
 
@@ -1180,10 +1179,6 @@ void View::LoadSettings(){
 
 void View::SaveSettings(){
     Settings &s = Application::GlobalSettings();
-
-#ifdef WEBENGINEVIEW
-    QWebEngineSettings *gwes = QWebEngineProfile::defaultProfile()->settings();
-#endif
 
     s.setValue(QStringLiteral("webview/@GestureMode"),          m_GestureMode);
     s.setValue(QStringLiteral("webview/@EnableDestinationInferrer"), m_EnableDestinationInferrer);
@@ -1209,17 +1204,17 @@ void View::SaveSettings(){
     if(operation == Page::OnRootNewWindow)         s.setValue(QStringLiteral("webview/@OpenCommandOperation"), QStringLiteral("OnRootNewWindow"));
 
 #ifdef WEBENGINEVIEW
-    s.setValue(QStringLiteral("webview/detail/DefaultTextEncoding"),             gwes->defaultTextEncoding());
-#endif
-
-#if defined(WEBENGINEVIEW)
-    QWebEngineSettings::UnknownUrlSchemePolicy schemePolicy = gwes->unknownUrlSchemePolicy();
-    if(schemePolicy == QWebEngineSettings::DisallowUnknownUrlSchemes)
-        s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("DisallowUnknownUrlSchemes"));
-    if(schemePolicy == QWebEngineSettings::AllowUnknownUrlSchemesFromUserInteraction)
-        s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("AllowUnknownUrlSchemesFromUserInteraction"));
-    if(schemePolicy == QWebEngineSettings::AllowAllUnknownUrlSchemes)
-        s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("AllowAllUnknownUrlSchemes"));
+    if(NetworkController::EngineIsUp()){
+        QWebEngineSettings *gwes = QWebEngineProfile::defaultProfile()->settings();
+        s.setValue(QStringLiteral("webview/detail/DefaultTextEncoding"),             gwes->defaultTextEncoding());
+        QWebEngineSettings::UnknownUrlSchemePolicy schemePolicy = gwes->unknownUrlSchemePolicy();
+        if(schemePolicy == QWebEngineSettings::DisallowUnknownUrlSchemes)
+            s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("DisallowUnknownUrlSchemes"));
+        if(schemePolicy == QWebEngineSettings::AllowUnknownUrlSchemesFromUserInteraction)
+            s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("AllowUnknownUrlSchemesFromUserInteraction"));
+        if(schemePolicy == QWebEngineSettings::AllowAllUnknownUrlSchemes)
+            s.setValue(QStringLiteral("webview/detail/UnknownUrlSchemePolicy"), QStringLiteral("AllowAllUnknownUrlSchemes"));
+    }
 #endif
 
     InputMap::SaveKeyMap    (s, QStringLiteral("webview/keymap"),        m_KeyMap);
@@ -1282,6 +1277,37 @@ bool View::KeepsOffDisk(){
         (m_ViewNode && TreeBank::IsOffTheRecord(m_ViewNode));
 }
 
+QNetworkRequest View::RequestFor(const QUrl &url){
+    QNetworkRequest request(url);
+    NetworkAccessManager::SetRequestOffTheRecord(request, Page::OffTheRecord(this));
+    DressRequest(request);
+    return request;
+}
+
+void View::FetchIcon(NetworkAccessManager *nam, const QUrl &iconUrl, QIcon *icon){
+    *icon = QIcon();
+    TreeBank::TabsLookChanged();
+    if(!nam) return;
+    const QString host = url().host();
+    const bool offTheRecord = Page::OffTheRecord(this);
+    DownloadItem *item = NetworkController::Download
+        (nam, RequestFor(iconUrl), NetworkController::ToVariable);
+
+    if(!item) return;
+
+    item->setParent(base());
+
+    QObject::connect(item, &DownloadItem::DownloadResult, [this, host, offTheRecord, icon](const QByteArray &result){
+        QPixmap pixmap;
+        if(!pixmap.loadFromData(result)) return;
+        const QIcon fetched(pixmap);
+        Application::RegisterIcon(host, fetched, offTheRecord || Page::OffTheRecord(this));
+        if(url().host() != host) return;
+        *icon = fetched;
+        TreeBank::TabsLookChanged();
+    });
+}
+
 void View::ApplySpecificSettings(QStringList set){
     m_SpecificSettings = set;
 
@@ -1325,12 +1351,8 @@ void View::ApplySpecificSettings(QStringList set){
         s->setAttribute(QWebEngineSettings::ErrorPageEnabled, g->testAttribute(QWebEngineSettings::ErrorPageEnabled));
         s->setAttribute(QWebEngineSettings::FullScreenSupportEnabled, g->testAttribute(QWebEngineSettings::FullScreenSupportEnabled));
         s->setAttribute(QWebEngineSettings::NavigateOnDropEnabled, g->testAttribute(QWebEngineSettings::NavigateOnDropEnabled));
-#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
         s->setAttribute(QWebEngineSettings::ReadingFromCanvasEnabled, g->testAttribute(QWebEngineSettings::ReadingFromCanvasEnabled));
-#endif
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
         s->setAttribute(QWebEngineSettings::ForceDarkMode, g->testAttribute(QWebEngineSettings::ForceDarkMode));
-#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         s->setAttribute(QWebEngineSettings::PrintHeaderAndFooter, g->testAttribute(QWebEngineSettings::PrintHeaderAndFooter));
         s->setAttribute(QWebEngineSettings::PreferCSSMarginsForPrinting, g->testAttribute(QWebEngineSettings::PreferCSSMarginsForPrinting));
@@ -1481,9 +1503,7 @@ void View::UpdateThumbnail(){
     }
 }
 
-void View::SetThumbnailFrom(const QImage &image){
-    if(!m_ViewNode) return;
-
+static QImage ThumbnailOf(const QImage &image){
     QSize parentsize = image.size();
     parentsize.scale(SAVING_THUMBNAIL_SIZE,
                      Qt::KeepAspectRatioByExpanding);
@@ -1491,22 +1511,42 @@ void View::SetThumbnailFrom(const QImage &image){
     int width_diff  = parentsize.width()  - SAVING_THUMBNAIL_SIZE.width();
     int height_diff = parentsize.height() - SAVING_THUMBNAIL_SIZE.height();
 
-    if(width_diff == 0 && height_diff == 0){
-        m_ViewNode->SetImage(
-            image.
-            scaled(SAVING_THUMBNAIL_SIZE,
-                   Qt::KeepAspectRatioByExpanding,
-                   Qt::SmoothTransformation), KeepsOffDisk());
-    } else {
-        m_ViewNode->SetImage(
-            image.
-            scaled(parentsize,
-                   Qt::KeepAspectRatio,
-                   Qt::SmoothTransformation).
-            copy(width_diff / 2, height_diff / 2,
-                 SAVING_THUMBNAIL_SIZE.width(),
-                 SAVING_THUMBNAIL_SIZE.height()), KeepsOffDisk());
-    }
+    if(width_diff == 0 && height_diff == 0)
+        return image.scaled(SAVING_THUMBNAIL_SIZE,
+                            Qt::KeepAspectRatioByExpanding,
+                            Qt::SmoothTransformation);
+    return image.
+        scaled(parentsize,
+               Qt::KeepAspectRatio,
+               Qt::SmoothTransformation).
+        copy(width_diff / 2, height_diff / 2,
+             SAVING_THUMBNAIL_SIZE.width(),
+             SAVING_THUMBNAIL_SIZE.height());
+}
+
+void View::SetThumbnailFrom(const QImage &image){
+    if(!m_ViewNode) return;
+    m_ThumbnailOffRecord = KeepsOffDisk();
+    m_ThumbnailOwed = std::make_shared<char>();
+    m_Thumbnail = QtConcurrent::run(ThumbnailOf, image);
+    if(QObject *object = base())
+        m_Thumbnail.then(object, [this, object, owed = std::weak_ptr<char>(m_ThumbnailOwed)](const QImage&){
+            QMetaObject::invokeMethod(object, [this, owed](){
+                if(!owed.expired()) FinishThumbnail();
+            }, Qt::QueuedConnection);
+        });
+    else
+        FinishThumbnail();
+}
+
+void View::FinishThumbnail(){
+    if(!m_ThumbnailOwed) return;
+    m_ThumbnailOwed.reset();
+    const QImage image = m_Thumbnail.result();
+    m_Thumbnail = QFuture<QImage>();
+    if(m_ViewNode)
+        m_ViewNode->SetImage(image, m_ThumbnailOffRecord || m_ViewNode->IsOffDisk() ||
+                                    TreeBank::IsOffTheRecord(m_ViewNode));
 }
 
 bool View::TriggerAction(QString str, QVariant data){
@@ -1575,10 +1615,8 @@ void View::Load(const QString &url){
         CallWithEvaluatedJavaScriptResult(url.mid(11), [](QVariant){});
     } else {
         QString reconverted = QString::fromLatin1(url.toLatin1());
-        if(url == reconverted)
-            TriggerNativeLoadAction(QUrl::fromEncoded(url.toLatin1()));
-        else
-            TriggerNativeLoadAction(QUrl(url));
+        const QUrl target = url == reconverted ? QUrl::fromEncoded(url.toLatin1()) : QUrl(url);
+        if(!RecreatedFor(target)) TriggerNativeLoadAction(target);
     }
 }
 
@@ -1596,7 +1634,28 @@ void View::RestoreHistoryOrLoad(const QNetworkRequest &request){
     });
 }
 
+bool View::RecreatedFor(const QUrl &url){
+    if(!TreeBank::LeavesForItsOwnKind(m_ViewNode, url)) return false;
+    const WeakView weak = GetThis();
+    const QPointer<TreeBank> bank = m_TreeBank;
+    const bool shown = bank && bank->GetCurrentViewNode() == m_ViewNode;
+    TreeBank::WhenItMayChange([weak, bank, shown, url](){
+        SharedView view = weak.lock();
+        if(!view || !bank || !TreeBank::IsLive(bank) || view->GetTreeBank() != bank) return;
+        ViewNode *vn = view->GetViewNode();
+        if(!vn || vn->GetView() != view.get()) return;
+        if((bank->GetCurrentViewNode() == vn) != shown) return;
+        if(!TreeBank::LeavesForItsOwnKind(vn, url)) return;
+        view.reset();
+        View::SetSwitchingState(true);
+        bank->RecreateAt(vn, url);
+        View::SetSwitchingState(false);
+    });
+    return true;
+}
+
 void View::Load(const QNetworkRequest &req){
+    if(RecreatedFor(req.url())) return;
     TreeBank::AddToUpdateBox(GetThis().lock());
     bool forbidden = ForbidToOverlap();
     QString str = QString::fromUtf8(req.url().toEncoded());

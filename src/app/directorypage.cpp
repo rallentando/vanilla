@@ -22,12 +22,9 @@
 #include "treebank.hpp"
 #include "useragent.hpp"
 #include "view.hpp"
-#ifdef WEBENGINEVIEW
-#  include <QWebEngineProfile>
-#  include <QWebEngineSettings>
-#endif
 
 namespace {
+    const char JAVASCRIPT_PATTERN[] = "[jJ](?:ava)?[sS](?:cript)?";
 
     const DirectoryPage::Token TOKENS[] = {
         { "id",
@@ -72,7 +69,7 @@ namespace {
         { "javascript",
           QT_TRANSLATE_NOOP("DirectoryPage", "JavaScript"),
           "",
-          "[jJ](?:ava)?[sS](?:cript)?", "Javascript", "!Javascript",
+          JAVASCRIPT_PATTERN, "Javascript", "!Javascript",
           -1, false, false },
         { "plugins",
           QT_TRANSLATE_NOOP("DirectoryPage", "Plugins"),
@@ -438,23 +435,13 @@ namespace {
             return View::EnableDragGesture() ? 1 : 0;
         if(key == QLatin1String("id") || key == QLatin1String("private"))
             return 0;
-#ifdef WEBENGINEVIEW
-        const auto *settings = QWebEngineProfile::defaultProfile()->settings();
-        if(key == QLatin1String("image"))
-            return settings->testAttribute(QWebEngineSettings::AutoLoadImages) ? 1 : 0;
-        if(key == QLatin1String("javascript"))
-            return settings->testAttribute(QWebEngineSettings::JavascriptEnabled) ? 1 : 0;
-        if(key == QLatin1String("plugins"))
-            return settings->testAttribute(QWebEngineSettings::PluginsEnabled) ? 1 : 0;
-#else
         const auto &settings = Application::GlobalSettings();
         if(key == QLatin1String("image"))
             return settings.value(QStringLiteral("webview/preferences/AutoLoadImages"), true).toBool() ? 1 : 0;
         if(key == QLatin1String("javascript"))
-            return settings.value(QStringLiteral("webview/preferences/JavascriptEnabled"), true).toBool() ? 1 : 0;
+            return DirectoryPage::JavascriptEnabled(QStringList()) ? 1 : 0;
         if(key == QLatin1String("plugins"))
             return settings.value(QStringLiteral("webview/preferences/PluginsEnabled"), true).toBool() ? 1 : 0;
-#endif
         return token.absence;
     }
 }
@@ -573,6 +560,13 @@ int StateIn(const QStringList &set, const QString &pattern){
 
 bool SaysPrivate(const QStringList &set){
     return StateIn(set, QStringLiteral("(?:[pP]rivate|[oO]ff[tT]he[rR]ecord)")) == 1;
+}
+
+bool JavascriptEnabled(const QStringList &set){
+    const int state = StateIn(set, QLatin1String(JAVASCRIPT_PATTERN));
+    if(state != -1) return state == 1;
+    return Application::GlobalSettings().value
+        (QStringLiteral("webview/preferences/JavascriptEnabled"), true).toBool();
 }
 
 QStringList ChangedWords(const QString &before, const QString &after){

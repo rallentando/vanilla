@@ -1,5 +1,7 @@
 #include "switch.hpp"
 
+#ifdef WEBENGINEVIEW
+
 #include "webenginesitedatalink.hpp"
 
 #include <QJsonArray>
@@ -432,3 +434,5 @@ void QuickWebEngineSiteDataLink::HiddenLoaded(bool ok){
     }
     Install();
 }
+
+#endif

@@ -13,8 +13,8 @@
 
 ### Qt
 
-**Windows は Qt 6.12.1 + QtWebEngine 6.140.0、Linux はディストリの Qt 6.10.2 で動作確認済み。Qt5 では動かない**（D-003）。
-CMake は 6.5 以上を要求する。
+**Windows は Qt 6.12.1 + QtWebEngine 6.140.1、Linux はディストリの Qt 6.10.2 で動作確認済み。Qt5 では動かない**（D-003）。
+CMake は 6.8 以上を要求する（D-810）。
 
 必要なモジュール:
 
@@ -32,48 +32,40 @@ WebEngine が見つからないときは configure 時に警告が出る。
 
 > Qt Maintenance Tool で Qt をインストールする際、**WebEngine は既定で選択されない**ことがある。
 > 明示的にチェックすること。
-> **Qt 6.12 から QtWebEngine は Qt とは別の製品で、版も別**（QtWebEngine 6.140.0 は Qt 6.12.0 でビルドされ、
-> Qt 6.12.0 以降で動く。6.140 は土台の Chromium 140 を表す）。Maintenance Tool では「Extensions」に出て、
-> ビルドに使った Qt の場所（`C:/Qt/6.12.0/msvc2022_64`）にだけ入る。Qt 6.12.1 で使うときは、
-> `C:/Qt/6.12.0/msvc2022_64` にあって `C:/Qt/6.12.1/msvc2022_64` に無いファイルのうち、QtWebEngine と QtPdf のものを
-> 同じ相対パスへ写す。名前に WebEngine か Pdf を含むもの（`bin` の DLL と `QtWebEngineProcess.exe`、`resources/qtwebengine_*.pak`、
-> `translations/qtwebengine_locales`、`lib`・`lib/cmake`、`include/QtWebEngine*`・`include/QtPdf*`、`qml/QtWebEngine`・`qml/QtQuick/Pdf`、
-> `plugins`、`mkspecs/modules`、`metatypes`、`modules`、`sbom`）に加えて、名前に含まない
-> `resources/icudtl.dat`・`resources/v8_context_snapshot*.bin`・`bin/gn.exe`・`lib/cmake/Qt6/Find*.cmake`（GPerf・Gn・Ninja・Nodejs・
-> PkgConfigHost・QWEBindgen・QWELibClang・QWERust・Snappy）も QtWebEngine のもの。`include/QtGui` の `qpdf_p.h` は QtGui のもので写さない。
-> QtWebEngine が使う Qt Positioning は Qt 6.12.1 のものを Maintenance Tool で入れる。
+> **Qt 6.12 から QtWebEngine は Qt とは別の製品で、版も別**（6.140 は土台の Chromium 140 を表す）。Maintenance Tool では「Extensions」に出る。
+> 使う Qt の版（例: Qt 6.12.1）の下にある Qt WebEngine 6.140.1 を選ぶと、その Qt の場所（`C:/Qt/6.12.1/msvc2022_64`）に入る。
+> QtWebEngine が使う Qt Positioning も、同じ Qt の版のものを Maintenance Tool で入れる。
+> Qt PDF（同じく「Extensions」）も入れると、フォルダの表示で PDF の 1 ページ目がサムネイルになる。無くてもビルドはできる。
 
 #### Qt WebEngine へのパッチ
 
-Qt WebEngine（6.11.2 と、Qt 6.12.0 と組む 6.140.0 で確認）は、Web ページから拡張のリソース（manifest の `web_accessible_resources`）を
-読む要求を必ず `chrome-extension://invalid/` に書き換える（Qt が自前の判定表を持つが、そこに誰も登録しないため）。
-このため、Vimium の vomnibar（`o` / `b` / `T`）・HUD・ページの上のヘルプなど、拡張が Web ページの中に
-自分のページを iframe で置く機能が動かない。**配布物にはパッチを当てた Qt WebEngine を入れていない。**
-Edge のビューには関係しない。パッチ無しでも、拡張自身のページ（オプションなど）とページ内の操作は動く。
+Qt のビューで拡張の一部の機能を使うには、Qt WebEngine にパッチを当てて自分でビルドする。
+**配布物にはパッチを当てた Qt WebEngine を入れていない。** Edge のビューには関係しない。
 
-パッチは tools/patches/ の 3 本（Qt WebEngine 6.140.0 と 6.11.2 の Sources にそのまま当たる）:
+パッチは tools/patches/ の 2 本（Qt WebEngine 6.140.1 の Sources にそのまま当たる）:
 
-- `qtwebengine-6.140.0-web-accessible-resources.patch`: `src/core/renderer/` の 3 ファイル。Qt 側の `WillSendRequest` が
-  Chromium 本体の判定を呼ぶようにする（上の `web_accessible_resources`）
-- `qtwebengine-6.140.0-isolated-world-unsafe-eval.patch`: MV3 の content script の world で eval を許す。
-  Qt のビューの `scripting.executeScript` に関数を渡す拡張（SingleFile など）に要る
-- `qtwebengine-6.140.0-ime-to-active-widget.patch`: IME の入力を別プロセスの iframe（vomnibar など）へも送る
+- `qtwebengine-6.140.1-isolated-world-unsafe-eval.patch`: MV3 の content script の world で eval を許す。
+  Qt のビューで `scripting.executeScript` を使う拡張（SingleFile の保存、uBlock Origin Lite の要素選択など）に要る
+- `qtwebengine-6.140.1-ime-to-active-widget.patch`: IME の入力を別プロセスの iframe（Vimium の vomnibar など）へも送る
+
+Qt WebEngine 6.140.0 以前には、Web ページから拡張のリソース（manifest の `web_accessible_resources`）を読めない不具合もあり、
+Vimium の vomnibar（`o` / `b` / `T`）・HUD・ページの上のヘルプが出ない。6.140.1 で直った（QTBUG-150590）ので、そのためのパッチは外した。
+古い版で要るときは、git の履歴の `qtwebengine-6.140.0-web-accessible-resources.patch` を使う。
 
 用意と適用:
 
 ```powershell
-# 1. Qt の Maintenance Tool で Qt WebEngine の Sources を入れる（例: C:\Qt\6.12.0\Src\qtwebengine）
+# 1. Qt の Maintenance Tool で Qt WebEngine の Sources を入れる（例: C:\Qt\6.12.1\Src\qtwebengine）
 # 2. 当てる（Git for Windows の patch。-p1 は先頭の a/ b/ を落とす。--binary は改行を書き換えないため。PowerShell の < は使えないので -i で渡す）
 $patch = "$env:ProgramFiles\Git\usr\bin\patch.exe"   # Git for Windows に入っている patch（PATH には無い）
-foreach ($p in Get-ChildItem tools\patches\*.patch) { & $patch --binary -p1 -d C:\Qt\6.12.0\Src\qtwebengine -i $p.FullName }
+foreach ($p in Get-ChildItem tools\patches\*.patch) { & $patch --binary -p1 -d C:\Qt\6.12.1\Src\qtwebengine -i $p.FullName }
 # 3. Qt WebEngine を configure してビルドし、Qt のインストール先へ入れる（下の「Qt WebEngine をビルドする」）
 # 4. vanilla を再ビルドする
 ```
 
 パッチは当てる先のファイルの改行に合わせてある（`isolated-world-unsafe-eval` だけが LF。`.gitattributes` で変換を止めている）。
-当たっているかは、Vimium を入れた Qt のビューで `o` を押して vomnibar が出るかで分かる。
-`patch` が当たらないときは、Qt 側で直ったか、当てる先のコードが変わっている
-（`extensions_renderer_client_qt.cpp` の `WillSendRequest` が `extensions::ExtensionsRendererClient::WillSendRequest` を呼んでいれば直っている）。
+当たっているかは、SingleFile を入れた Qt のビュー（`WebEngineView`）でページを保存できるかで分かる。
+`patch` が当たらないときは、Qt 側で直ったか、当てる先のコードが変わっている。
 パッチを外すには `patch --binary -R -p1` で戻す。
 
 #### Qt WebEngine をビルドする
@@ -81,16 +73,16 @@ foreach ($p in Get-ChildItem tools\patches\*.patch) { & $patch --binary -p1 -d C
 公式の Qt WebEngine をそのまま使うなら、この節は要らない。上のパッチを当てるとき、または H.264 / AAC（公式バイナリには入っていない）を
 再生したいときだけ、自分でビルドする。全体のビルドには数時間かかる。
 
-下の例は Qt 6.12.0 を既定の場所へ入れたときのもの。`<...>` は自分の環境の場所に置き換える。
+下の例は Qt 6.12.1 を既定の場所へ入れたときのもの。`<...>` は自分の環境の場所に置き換える。
 
 ```bat
 call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
 set VSLANG=1033
 set PYTHONUTF8=1
-set QTDIR=C:\Qt\6.12.0\msvc2022_64
+set QTDIR=C:\Qt\6.12.1\msvc2022_64
 set PATH=C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;<bison・flex・gperf の場所>;<node の場所>;<Python の場所>;%QTDIR%\bin;%PATH%;C:\Program Files\Git\usr\bin
 cd /d <空のビルドディレクトリ>
-call "%QTDIR%\bin\qt-configure-module.bat" C:/Qt/6.12.0/Src/qtwebengine -webengine-proprietary-codecs -- -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_SHOW_EXTRA_IDE_SOURCES=OFF
+call "%QTDIR%\bin\qt-configure-module.bat" C:/Qt/6.12.1/Src/qtwebengine -webengine-proprietary-codecs -- -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_SHOW_EXTRA_IDE_SOURCES=OFF
 ninja
 cmake --install . --prefix <出力先>
 ```
@@ -206,6 +198,10 @@ cmake -S . -B ..\vanilla-build\release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMA
 cmake --build ..\vanilla-build\release
 ```
 
+- **Edge WebView2 だけのビルド**（Qt WebEngine と Qt WebView なし。Windows x64）は `cmake --preset release-edge`
+  （プリセットを使わないなら `-DVANILLA_EDGE_ONLY=ON`）。置き場は `..\vanilla-build\release-edge`。
+  `build.bat -preset release-edge` でビルドと ctest を回せる。`third_party/webview2` の SDK が無いと configure が止まる（D-779）。
+  エンジンの `#ifdef` に触れたら、こちらもビルドして壊れていないことを見る。
 - デバッグビルドは `cmake --preset debug`（プリセットを使わないなら
   `-DCMAKE_BUILD_TYPE=Debug`）。置き場は `..\vanilla-build\debug`。
 - 実行時に Qt の DLL が必要なので、`%QTDIR%\bin` に PATH を通したまま起動するか、
@@ -384,6 +380,15 @@ cmake --install ..\vanilla-build\release --prefix %BUILDROOT%\package
 Qt の入っていないマシンで動くディレクトリが1発でできる。中身は `windeployqt`（macOS では
 `macdeployqt`）が決めるので、こちらで DLL を並べる必要はない。**実測 426MB / 1600 ファイル**（2026-08-30、0.3.0 の配布物。FFmpeg 除外後、ライセンス通知込み）。
 
+- **Edge だけの配布物**は、全部入りとは**別の空のディレクトリ**へ作る（D-779）。同じ所へ重ねると WebEngine のファイルが残る。
+
+  ```bat
+  cmake --install ..\vanilla-build\release-edge --prefix %BUILDROOT%\package-edge
+  ```
+
+  **実測 111MB / 75 ファイル**（2026-12-26）。
+  QML・Qt Quick の DLL・`resources/`・`QtWebEngineProcess.exe`・`LICENSE.Chromium`・`THIRD-PARTY-CHROMIUM.txt` は入らず、`licenses/qt/NOTICE.txt` は
+  `third_party/qt/NOTICE-edge-only.txt` の中身になる。
 - 出力先はビルドツリーの隣の `vanilla-build\package`。
 - **`--prefix` は絶対パスで渡すこと。** 相対パスだと `qt.conf` を書く段で
 
@@ -416,17 +421,17 @@ Qt の入っていないマシンで動くディレクトリが1発でできる�
   `QtWebEngineProcess.exe`、`translations/`（Qt の `qt_*.qm` ＋ 本体の `vanilla_*.qm` / `custom_*.qm` ＋
   `qtwebengine_locales/*.pak`）、`vc_redist.x64.exe`、
   本体の `LICENSE`、`licenses/webview2/` の `LICENSE.txt` / `NOTICE.txt`、
-  `licenses/qt/` の `NOTICE.txt` と LGPLv3 / GPLv3 / `LICENSE.Chromium`。
+  `licenses/qt/` の `NOTICE.txt` と LGPLv3 / GPLv3 / `LICENSE.Chromium`、Qt と Qt WebEngine の中の第三者のコードの通知（`THIRD-PARTY-QT.txt`・`THIRD-PARTY-CHROMIUM.txt`）、描画の DLL の通知（`THIRD-PARTY-GRAPHICS.txt`）。
 - `qml/` は `QtQuick` / `QtWebEngine` / `QtWebView` とその実行時依存だけを残す。
   `windeployqt` がoptional import経由で拾う未使用moduleは、生成deploy scriptの実行後に
   CMakeのinstall ruleで削除する（D-297）。Windows styleが必須importするFusionと、
   WindowsのMenuが使うEffectsは実行時依存なので削除しない。
 - **Qt を LGPLv3 で配るための通知は `third_party/qt/` に置いてある**（D-241 追記3）。
   `NOTICE.txt` は Qt と Chromium の版番号を持つので、**ビルドに使う Qt を上げたら
-  書き換えること** —— 版が食い違うと configure が warning を出す。
+  書き換えること** —— 版が食い違うと configure が warning を出す。Edge だけの分（`NOTICE-edge-only.txt`）も同時に直し、`THIRD-PARTY-QT.txt` と `THIRD-PARTY-CHROMIUM.txt` を `third_party/qt/make-third-party.py` で作り直す。`THIRD-PARTY-GRAPHICS.txt` は手で見直す（`third_party/qt/README.md`）。
 - **FFmpeg は package の種類で分かれる**（D-241 追記6）。
   - **配布用（既定）は入らない**: deploy に `--no-ffmpeg` と
-    `--exclude-plugins qpdf,ffmpegmediaplugin` が渡り、`plugins/multimedia/` に残るのは
+    `--exclude-plugins ffmpegmediaplugin` が渡り、`plugins/multimedia/` に残るのは
     `windowsmediaplugin.dll` だけになる。
   - **人に配らない、自分のマシンだけで使う package には入れてよい**:
     `cmake --preset release -DVANILLA_PACKAGE_FFMPEG=ON` で configure してから
@@ -434,8 +439,8 @@ Qt の入っていないマシンで動くディレクトリが1発でできる�
     **Qt Multimedia は FFmpeg バックエンドを選ぶ**（`LocalView` は WMF で
     再生できない形式もこちらで動く）。**キャッシュに残るので、配布物を作る前に
     OFF へ戻すこと**。
-- **Qt PDF は入らない**: Qt PDF が Qt と同じ場所にあると windeployqt は PDF の画像形式プラグイン
-  `qpdf.dll` と `Qt6Pdf.dll` を足すので、FFmpeg の有無に関わらず `--exclude-plugins` に `qpdf` を渡す（D-714）。
+- **Qt PDF が入る**: Qt PDF が Qt と同じ場所にあると、windeployqt が PDF の画像形式プラグイン `qpdf.dll` と `Qt6Pdf.dll` を足す。
+  フォルダの表示の PDF のサムネイルに使う（D-783）。無ければ configure が warning を出す。Edge だけの配布物では除く。
 - **`vc_redist.x64.exe` が入るのは vcvars を通した環境だけ。** windeployqt は
   既定でコンパイラランタイムを配るが、置き場を `VCINSTALLDIR` から探すので、
   **素のシェルで install すると警告も出さずに落とす**（`--compiler-runtime` を

@@ -9,7 +9,7 @@ Qt
 --
 
 Vanilla uses the Qt libraries under the GNU Lesser General Public License
-version 3. The version shipped here is Qt 6.12.1 with Qt WebEngine 6.140.0,
+version 3. The version shipped here is Qt 6.12.1 with Qt WebEngine 6.140.1,
 in the binaries built and published by The Qt Company; they are not modified.
 
   LGPL-3.0-only.txt   the LGPLv3 itself
@@ -22,28 +22,47 @@ The corresponding source is published at
 and, for Qt WebEngine, which The Qt Company releases separately from Qt
 since Qt 6.12, at
 
-  https://download.qt.io/official_releases/qtwebengine/6.140/6.140.0/src/
-  https://code.qt.io/cgit/qt/qtwebengine.git/tag/?h=v6.140.0
-    (commit e081473af432e2b09d17caa3ca3bffd45992a0bd)
+  https://download.qt.io/official_releases/qtwebengine/6.140/6.140.1/src/
+  https://code.qt.io/cgit/qt/qtwebengine.git/tag/?h=v6.140.1
+    (commit 278f27ce6269499bbc72afb660f913e1d206f5fd)
 
 Qt is linked dynamically. Its libraries sit next to 'vanilla.exe' as separate
 DLLs, so they can be replaced with another build of the same Qt version
 without rebuilding vanilla.
 
+The third-party code inside the Qt libraries, with its notices and licences,
+is listed in 'THIRD-PARTY-QT.txt'. This software is based in part on the work
+of the Independent JPEG Group.
+
 
 Qt WebEngine and Chromium
 -------------------------
 
-Qt WebEngine 6.140.0 is one of those Qt libraries, and it carries Chromium
+Qt WebEngine 6.140.1 is one of those Qt libraries, and it carries Chromium
 (based on Chromium 140.0.7339.264) together with the third-party code
 Chromium itself carries.
 
   LICENSE.Chromium    Chromium's own licence
 
-The full list of the third-party components inside Qt WebEngine, with their
-licences, is published by The Qt Company as "Qt WebEngine Third-Party Code":
+The third-party components inside Qt WebEngine, with their notices and
+licences, are listed in 'THIRD-PARTY-CHROMIUM.txt'. The Qt Company publishes
+the list as "Qt WebEngine Third-Party Code":
 
   https://doc.qt.io/qt-6/qtwebengine-3rdparty.html
+
+Qt PDF 6.140.1 ('Qt6Pdf.dll') is built from the same source as Qt WebEngine
+and carries PDFium, a part of Chromium. Its notices and licences are in
+'THIRD-PARTY-CHROMIUM.txt' as well, and are listed at
+
+  https://doc.qt.io/qt-6/qtpdf-licensing.html
+
+
+Graphics libraries
+------------------
+
+'opengl32sw.dll' is Mesa's software renderer, built by The Qt Company.
+'dxcompiler.dll', 'dxil.dll' and 'd3dcompiler_47.dll' are Microsoft's, from the
+Windows SDK, unmodified. The notices are in 'THIRD-PARTY-GRAPHICS.txt'.
 
 
 Microsoft Edge WebView2

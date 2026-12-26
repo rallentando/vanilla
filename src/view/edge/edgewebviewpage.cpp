@@ -28,34 +28,44 @@ void EdgeWebView::PullCookiesIntoJar(){
     NetworkAccessManager *nam = page()->GetNetworkAccessManager();
     if(!nam || !nam->GetNetworkCookieJar()) return;
 
-    ComPtr<ICoreWebView2_2> webview2;
-    if(FAILED(m_Impl->m_WebView.As(&webview2)) || !webview2) return;
-
-    ComPtr<ICoreWebView2CookieManager> cookies;
-    if(FAILED(webview2->get_CookieManager(&cookies)) || !cookies) return;
-
-    NetworkCookieJar *jar = nam->GetNetworkCookieJar();
-
-    const QString uri = m_Impl->m_Url.toString();
-    if(uri.isEmpty()) return;
-
     const QUrl scope = m_Impl->m_Url;
+    if(scope.isEmpty()) return;
+
+    const QPointer<NetworkCookieJar> jar = nam->GetNetworkCookieJar();
     const QString source = QStringLiteral("edge:") + ProfileKey();
     const quint64 turn = jar->BeginMirrorScope(source, scope);
+    ReadCookies(scope, [jar, scope, source, turn](bool ok, const QList<QNetworkCookie> &gathered){
+        if(ok && jar) jar->MirrorScope(source, scope, turn, gathered);
+    });
+}
+
+bool EdgeWebView::ReadCookies(const QUrl &url,
+                              const std::function<void(bool, const QList<QNetworkCookie>&)> &answer){
+    if(!m_Impl->m_WebView) return false;
+
+    ComPtr<ICoreWebView2_2> webview2;
+    if(FAILED(m_Impl->m_WebView.As(&webview2)) || !webview2) return false;
+
+    ComPtr<ICoreWebView2CookieManager> cookies;
+    if(FAILED(webview2->get_CookieManager(&cookies)) || !cookies) return false;
+
+    const QString uri = QString::fromLatin1(url.toEncoded());
     const int ticket = s_Profiles.Cookies().Ticket();
     const QString key = ProfileKey();
 
-    cookies->GetCookies
+    return SUCCEEDED(cookies->GetCookies
         (reinterpret_cast<PCWSTR>(uri.utf16()),
          Callback<ICoreWebView2GetCookiesCompletedHandler>
-         ([jar, scope, source, turn, ticket, key](HRESULT result, ICoreWebView2CookieList *list) -> HRESULT {
-             if(!s_Profiles.Cookies().MayWrite(ticket, key)) return S_OK;
-             if(FAILED(result) || !list) return S_OK;
+         ([answer, ticket, key](HRESULT result, ICoreWebView2CookieList *list) -> HRESULT {
+             QList<QNetworkCookie> gathered;
+             if(!s_Profiles.Cookies().MayWrite(ticket, key) || FAILED(result) || !list){
+                 answer(false, gathered);
+                 return S_OK;
+             }
 
              UINT count = 0;
              list->get_Count(&count);
 
-             QList<QNetworkCookie> gathered;
              for(UINT i = 0; i < count; i++){
                  ComPtr<ICoreWebView2Cookie> cookie;
                  if(FAILED(list->GetValueAtIndex(i, &cookie)) || !cookie) continue;
@@ -77,6 +87,12 @@ void EdgeWebView::PullCookiesIntoJar(){
                      BOOL secure = FALSE;
                      if(FAILED(cookie->get_IsHttpOnly(&httpOnly))) httpOnly = FALSE;
                      if(FAILED(cookie->get_IsSecure(&secure))) secure = FALSE;
+                     COREWEBVIEW2_COOKIE_SAME_SITE_KIND kind = COREWEBVIEW2_COOKIE_SAME_SITE_KIND_LAX;
+                     if(FAILED(cookie->get_SameSite(&kind))) kind = COREWEBVIEW2_COOKIE_SAME_SITE_KIND_LAX;
+                     const QNetworkCookie::SameSite sameSite =
+                         kind == COREWEBVIEW2_COOKIE_SAME_SITE_KIND_STRICT ? QNetworkCookie::SameSite::Strict :
+                         kind == COREWEBVIEW2_COOKIE_SAME_SITE_KIND_NONE   ? QNetworkCookie::SameSite::None :
+                                                                             QNetworkCookie::SameSite::Lax;
 
                      gathered.append
                          (EdgeCookieFromParts
@@ -84,7 +100,7 @@ void EdgeWebView::PullCookiesIntoJar(){
                            QString::fromWCharArray(value),
                            QString::fromWCharArray(domain),
                            path ? QString::fromWCharArray(path) : QString(),
-                           expires, httpOnly ? true : false, secure ? true : false));
+                           expires, httpOnly ? true : false, secure ? true : false, sameSite));
                  }
 
                  if(name) CoTaskMemFree(name);
@@ -93,9 +109,41 @@ void EdgeWebView::PullCookiesIntoJar(){
                  if(path) CoTaskMemFree(path);
              }
 
-             jar->MirrorScope(source, scope, turn, gathered);
+             answer(true, gathered);
              return S_OK;
-         }).Get());
+         }).Get()));
+}
+
+void EdgeWebView::DressRequest(QNetworkRequest &request){
+    NetworkAccessManager *nam = page() ? page()->GetNetworkAccessManager() : nullptr;
+    NetworkAccessManager::EdgeAccess access;
+    if(m_Impl->m_WebView){
+        access.from = ReportedSource();
+        if(access.from.isEmpty()) access.from = BLANK_URL;
+    }
+    access.userAgent = UserAgentIn(nam);
+    if(!m_Impl->m_PrivateMode && nam && nam->GetNetworkCookieJar())
+        access.cookies = nam->GetNetworkCookieJar()->MirroredFrom(QStringLiteral("edge:") + ProfileKey());
+    NetworkAccessManager::SetEdgeAccess(request, access);
+}
+
+void EdgeWebView::WithDressedRequest(const QNetworkRequest &request,
+                                     const std::function<void(const QNetworkRequest&)> &then){
+    static const int PATIENCE = 2000;
+
+    QNetworkRequest dressed(request);
+    DressRequest(dressed);
+
+    const int ticket = s_Profiles.Cookies().Ticket();
+    const QString key = ProfileKey();
+    const auto wait = std::make_shared<EdgeFetchWait>
+        (dressed, [ticket, key](){ return s_Profiles.Cookies().MayWrite(ticket, key);}, then);
+
+    const bool asked = ReadCookies(request.url(), [wait](bool ok, const QList<QNetworkCookie> &fresh){
+        wait->Settle(ok ? &fresh : nullptr);
+    });
+    if(!asked) wait->Settle(nullptr);
+    else QTimer::singleShot(PATIENCE, qApp, [wait](){ wait->Settle(nullptr);});
 }
 
 void EdgeWebView::CallWithScriptResult(const QString &script, VariantCallBack callBack,
@@ -615,8 +663,13 @@ void EdgeWebView::Render(QPainter *painter){
 
 void EdgeWebView::Render(QPainter *painter, const QRegion &clip){
     if(visible()) m_Impl->m_GrabbedDisplayData = GrabView();
-    foreach(const QRect &rect, clip)
-        painter->drawImage(rect, m_Impl->m_GrabbedDisplayData.copy(rect));
+    const QImage &grabbed = m_Impl->m_GrabbedDisplayData;
+    foreach(const QRect &rect, clip){
+        if(grabbed.rect().contains(rect))
+            painter->drawImage(rect, grabbed, rect);
+        else
+            painter->drawImage(rect, grabbed.copy(rect));
+    }
 }
 
 QSize EdgeWebView::GetViewportSize(){

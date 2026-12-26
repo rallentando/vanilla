@@ -11,6 +11,7 @@
 #include <QUuid>
 #include <QtConcurrent/QtConcurrent>
 
+#include <limits>
 #include <utility>
 
 std::atomic<quint64> Node::m_SerialCounter(1);
@@ -206,6 +207,21 @@ QImage Node::VisibleLargeImage(){
     return owner ? owner->GetLargeImage() : QImage();
 }
 
+QStringList Node::ChildTitlesLastOpenedFirst(int max){
+    Node *lead = GetPrimary() ? GetPrimary() : GetFirstChild();
+    QList<QPair<qint64, Node*>> children;
+    foreach(Node *nd, GetChildren())
+        children << qMakePair(nd == lead ? std::numeric_limits<qint64>::max()
+                              : nd->GetLastAccessDate().toMSecsSinceEpoch(), nd);
+    std::stable_sort(children.begin(), children.end(), [](const auto &a, const auto &b){
+        return a.first > b.first;
+    });
+    QStringList titles;
+    for(int i = 0; i < children.length() && i < max; i++)
+        titles << children[i].second->ReadableTitle();
+    return titles;
+}
+
 QIcon Node::GetIcon(){
     if(GetUrl().isEmpty()) return QIcon();
     return Application::GetIcon(GetUrl(), GetView() != nullptr);
@@ -238,6 +254,7 @@ ViewNode::ViewNode()
 }
 
 ViewNode::~ViewNode(){
+    if(View *view = GetView()) view->DropThumbnail();
     m_ImageLoad.waitForFinished();
 }
 
@@ -865,7 +882,37 @@ bool ViewNode::IsOffDisk(){
     return m_OffDisk;
 }
 
-QCache<QString, QImage> LocalNode::m_FileImageCache(DEFAULT_LOCALVIEW_MAX_FILEIMAGE);
+namespace {
+    QMutex g_FileImageMutex;
+    QCache<QString, LocalNode::FileImage> g_FileImages(DEFAULT_LOCALVIEW_MAX_FILEIMAGE);
+}
+
+LocalNode::FileImage LocalNode::GetFileImage(const QString &path){
+    QMutexLocker locker(&g_FileImageMutex);
+    if(FileImage *found = g_FileImages.object(path)) return *found;
+    return FileImage();
+}
+
+void LocalNode::SetFileImage(const QString &path, const FileImage &image){
+    QMutexLocker locker(&g_FileImageMutex);
+    g_FileImages.insert(path, new FileImage(image));
+}
+
+void LocalNode::RemoveFileImage(const QString &path){
+    QMutexLocker locker(&g_FileImageMutex);
+    g_FileImages.remove(path);
+}
+
+void LocalNode::ClearFileImages(){
+    QMutexLocker locker(&g_FileImageMutex);
+    g_FileImages.clear();
+}
+
+void LocalNode::RaiseFileImageLimit(int count){
+    QMutexLocker locker(&g_FileImageMutex);
+    if(g_FileImages.maxCost() < count) g_FileImages.setMaxCost(count);
+}
+
 QMutex LocalNode::m_DiskAccessMutex = QMutex();
 
 LocalNode::LocalNode()
@@ -968,8 +1015,6 @@ QDateTime LocalNode::GetLastAccessDate(){
 }
 
 QImage LocalNode::GetImage(){
-    if(QImage *i = m_FileImageCache.object(m_Url.toLocalFile()))
-        return *i;
-    return QImage();
+    return GetFileImage(m_Url.toLocalFile()).image;
 }
 

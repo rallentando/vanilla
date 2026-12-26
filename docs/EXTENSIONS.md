@@ -9,7 +9,10 @@ vanilla で Chrome 拡張（Manifest V3）がどこまで動くかを、拡張�
 - 拡張は、ページを表示するエンジンが用意する仕組みの上で動く。エンジンは 2 つあり、拡張 API の出どころが違う
   - Edge WebView2（Windows の既定）: API の大部分は WebView2 自身のもの。vanilla が答えるのは、アプリの木構造に関わる部分（タブ・ウィンドウ・ブックマーク・履歴）と、ボタンやサイドパネルなどアプリの画面に出るもの
   - Qt WebEngine（Windows 以外の既定。Windows でもディレクトリ単位で選べる）: エンジン自身が持つ API が少ないため、vanilla は拡張のコピーに互換レイヤー（シム）を入れて足りない API を補う（設定 `network/@ExtensionShims`）。Windows 以外の OS については、Linux でビルドとテストを通しているが、実際の拡張の動作は確認していない。macOS ではビルドもしていない
-- Qt WebEngine では、ページから拡張のリソース（`web_accessible_resources`）を読む機能に Qt WebEngine へのパッチが要る（[BUILD.md](BUILD.md)「Qt WebEngine へのパッチ」）
+- Qt WebEngine では、次の機能に Qt WebEngine へのパッチが要る（[BUILD.md](BUILD.md)「Qt WebEngine へのパッチ」）
+  - `scripting.executeScript` を使う（SingleFile での保存、uBlock Origin Lite の要素選択など）
+  - ページに埋め込まれた拡張のページ（Vimium の Vomnibar など）に、日本語などを IME で入力する
+  - ページから拡張のリソース（`web_accessible_resources`）を読む（Qt WebEngine 6.140.0 以前だけ。6.140.1 からはパッチなしで動く）
 - private（OTR）のプロファイルでは拡張を動かさない
 - 開発中に実機で使って確かめてきた拡張は Vimium、uBlock Origin Lite、Stands、SingleFile、Dark Reader。どこまで動くかは拡張のバージョンとエンジンによる
 

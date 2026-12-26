@@ -21,6 +21,13 @@
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
         },
         {
+            "name": "release-edge",
+            "displayName": "Release, Edge WebView2 only",
+            "description": "Builds into ../vanilla-build/release-edge, without Qt WebEngine and Qt WebView (Windows x64). Set QTDIR first.",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "VANILLA_EDGE_ONLY": "ON" }
+        },
+        {
             "name": "debug",
             "displayName": "Debug",
             "description": "Builds into ../vanilla-build/debug. Set QTDIR first.",
@@ -31,6 +38,7 @@
 
     "buildPresets": [
         { "name": "release", "configurePreset": "release" },
+        { "name": "release-edge", "configurePreset": "release-edge" },
         { "name": "debug",   "configurePreset": "debug" }
     ],
 
@@ -38,6 +46,11 @@
         {
             "name": "release",
             "configurePreset": "release",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "release-edge",
+            "configurePreset": "release-edge",
             "output": { "outputOnFailure": true }
         },
         {

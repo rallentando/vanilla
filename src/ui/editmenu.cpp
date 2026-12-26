@@ -1,4 +1,5 @@
 #include "switch.hpp"
+#include "menuloop.hpp"
 
 #include "editmenu.hpp"
 
@@ -96,7 +97,7 @@ void Install(QLineEdit *edit){
     edit->setContextMenuPolicy(Qt::CustomContextMenu);
     QObject::connect(edit, &QWidget::customContextMenuRequested, edit, [edit](const QPoint &pos){
         QMenu *menu = Build(edit, NamesFor(edit));
-        if(!menu->isEmpty()) menu->exec(edit->mapToGlobal(pos));
+        if(!menu->isEmpty()) MenuLoop::Exec(menu, edit->mapToGlobal(pos));
         delete menu;
     });
 }

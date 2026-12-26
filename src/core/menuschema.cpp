@@ -31,6 +31,7 @@ const QList<Special> &Specials(){
         { "OpenWithOtherBrowser",      QT_TRANSLATE_NOOP("MenuSchema", "Open with another browser (submenu)") },
         { "SearchMenu",                QT_TRANSLATE_NOOP("MenuSchema", "Search the selection (submenu)") },
         { "BookmarkletMenu",           QT_TRANSLATE_NOOP("MenuSchema", "Bookmarklets (submenu)") },
+        { "ZoomRow",                   QT_TRANSLATE_NOOP("MenuSchema", "Zoom and full screen") },
         { "ViewOrApplySource",         QT_TRANSLATE_NOOP("MenuSchema", "View source, or apply it on a source page") },
         { "OpenNodeWithOtherBrowser",  QT_TRANSLATE_NOOP("MenuSchema", "Open the tab with another browser (submenu)") },
         { "DirectorySettings",         QT_TRANSLATE_NOOP("MenuSchema", "The directory's settings (submenu)") },
@@ -81,7 +82,7 @@ const QList<Table> &Tables(){
           QT_TRANSLATE_NOOP("MenuSchema", "Page: always"),
           "",
           QStringList() << QStringLiteral("BookmarkletMenu") << QStringLiteral("OpenWithOtherBrowser")
-                        << QStringLiteral("ViewOrApplySource"),
+                        << QStringLiteral("ViewOrApplySource") << QStringLiteral("ZoomRow"),
           QStringLiteral(
               "NewViewNode,"
               "CloneViewNode,"
@@ -175,7 +176,8 @@ const QList<Table> &Tables(){
         { "TableMenu", "webview/menu/TableMenu",
           QT_TRANSLATE_NOOP("MenuSchema", "Tab list: always"),
           "",
-          QStringList() << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu"),
+          QStringList() << QStringLiteral("SortMenu") << QStringLiteral("NodeCollectionTypeMenu")
+                        << QStringLiteral("ZoomRow"),
           QStringLiteral(
               "PasteNode,"
               "Separator,"
@@ -360,12 +362,41 @@ void Reset(SettingsIO::Map &settings, const Table &table){
     settings.remove(Key(table));
 }
 
+QStringList Marks(const QStringList &defaults, const QStringList &current){
+    const int n = defaults.size();
+    const int m = current.size();
+    const auto weight = [&](int i){ return defaults[i] == SEPARATOR ? 1001 : 1000; };
+    QList<QList<int>> common(n + 1, QList<int>(m + 1, 0));
+    for(int i = n - 1; i >= 0; i--)
+        for(int j = m - 1; j >= 0; j--)
+            common[i][j] = defaults[i] == current[j]
+                ? common[i + 1][j + 1] + weight(i)
+                : qMax(common[i + 1][j], common[i][j + 1]);
+
+    QStringList marks;
+    int i = 0;
+    for(int j = 0; j < m; j++){
+        while(i < n && defaults[i] != current[j] && common[i + 1][j] == common[i][j]) i++;
+        if(i < n && defaults[i] == current[j]){
+            marks << QString();
+            i++;
+        } else {
+            marks << (defaults.contains(current[j]) ? QStringLiteral("moved") : QStringLiteral("added"));
+        }
+    }
+    return marks;
+}
+
 QJsonObject DescribeTable(const SettingsIO::Map &settings, const Table &table){
     const QStringList current = Current(settings, table);
+    const QStringList defaults = Split(table.defaults);
+    const QStringList marks = Marks(defaults, current);
 
     QJsonArray entries;
-    for(const QString &name : current){
+    for(int i = 0; i < current.size(); i++){
+        const QString &name = current[i];
         QJsonObject entry;
+        entry[QStringLiteral("mark")]  = marks[i];
         entry[QStringLiteral("name")]  = name;
         entry[QStringLiteral("label")] = Label(name);
         entry[QStringLiteral("known")] = IsKnown(table, name);
@@ -413,11 +444,24 @@ QJsonObject DescribeTable(const SettingsIO::Map &settings, const Table &table){
         groups.append(group);
     }
 
+    QStringList moved;
+    for(int i = 0; i < current.size(); i++)
+        if(current[i] != SEPARATOR && marks[i] == QStringLiteral("moved")) moved << Label(current[i]);
+    QStringList missing;
+    for(const QString &name : defaults)
+        if(name != SEPARATOR && !current.contains(name)) missing << Label(name);
+
     QJsonObject object;
+    object[QStringLiteral("moved")] = moved.isEmpty() ? QString()
+        : QCoreApplication::translate("MenuSchema", "Moved: %1")
+              .arg(moved.join(QCoreApplication::translate("MenuSchema", ", ")));
+    object[QStringLiteral("missing")] = missing.isEmpty() ? QString()
+        : QCoreApplication::translate("MenuSchema", "Removed: %1")
+              .arg(missing.join(QCoreApplication::translate("MenuSchema", ", ")));
     object[QStringLiteral("group")] = QString::fromLatin1(table.name);
     object[QStringLiteral("label")] = QCoreApplication::translate("MenuSchema", table.label);
     object[QStringLiteral("hint")]  = QCoreApplication::translate("MenuSchema", table.hint);
-    object[QStringLiteral("changed")] = current != Split(table.defaults);
+    object[QStringLiteral("changed")] = current != defaults;
     object[QStringLiteral("entries")] = entries;
     object[QStringLiteral("groups")]  = groups;
     return object;
@@ -452,12 +496,14 @@ QJsonObject Describe(const SettingsIO::Map &settings){
         QCoreApplication::translate("MenuSchema", "Separator");
     strings[QStringLiteral("addSeparator")] =
         QCoreApplication::translate("MenuSchema", "Add a separator");
-    strings[QStringLiteral("moveUp")] =
-        QCoreApplication::translate("MenuSchema", "Move up");
-    strings[QStringLiteral("moveDown")] =
-        QCoreApplication::translate("MenuSchema", "Move down");
+    strings[QStringLiteral("move")] =
+        QCoreApplication::translate("MenuSchema", "Drag, or press the up or down arrow key, to reorder");
     strings[QStringLiteral("empty")] =
         QCoreApplication::translate("MenuSchema", "The menu has nothing of its own.");
+    strings[QStringLiteral("added")] =
+        QCoreApplication::translate("MenuSchema", "Added item");
+    strings[QStringLiteral("moved")] =
+        QCoreApplication::translate("MenuSchema", "Moved item");
     strings[QStringLiteral("unknown")] =
         QCoreApplication::translate("MenuSchema", "Not an action this version knows. Kept as it is.");
 

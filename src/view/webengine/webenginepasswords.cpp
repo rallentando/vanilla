@@ -528,7 +528,9 @@ QString WebEnginePasswords::ScriptSource(){
 }
 
 QString WebEnginePasswords::FrameScriptSource(){
-    static const QString source = QStringLiteral("if(window.top !== window){\n") +
+    static const QString source = QStringLiteral(
+        "if(window.top !== window && !Array.prototype.includes.call("
+        "location.ancestorOrigins, 'chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai')){\n") +
         QString::fromUtf8(PasswordJsCode) + QStringLiteral("\n}\n");
     return source;
 }

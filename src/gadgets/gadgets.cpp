@@ -226,9 +226,6 @@ void Gadgets::Deactivate(){
     if(GetTreeBank()){
         if(SharedView master = GetMaster().lock()){
             GetTreeBank()->SetCurrent(master);
-
-            if(GetThis().lock() == master->GetSlave().lock())
-                master->SetSlave(WeakView());
             SetMaster(WeakView());
         }
     }
@@ -239,10 +236,6 @@ void Gadgets::Dismiss(){
 
     QTimer::singleShot(0, this, &Gadgets::DisableAccessKey);
 
-    if(SharedView master = GetMaster().lock()){
-        if(GetThis().lock() == master->GetSlave().lock())
-            master->SetSlave(WeakView());
-    }
     SetMaster(WeakView());
 }
 
@@ -534,7 +527,6 @@ void Gadgets::SetCurrentView(View *view){
     if(m_DisplayType == AccessKey){
         SetMaster(view->GetThis());
         if(view){
-            view->SetSlave(GetThis());
             m_CurrentNode = view->GetViewNode();
             CollectAccessibleWebElement(view);
         }
@@ -1350,6 +1342,11 @@ QMenu *Gadgets::CreateNodeMenu(){
             menu->addMenu(CreateSortMenu(menu));
         } else if(name == QStringLiteral("NodeCollectionTypeMenu")){
             if(IsDisplayingViewNode()) menu->addMenu(CreateNodeCollectionTypeMenu(menu));
+        } else if(name == QStringLiteral("ZoomRow")){
+            MenuIconRow::AppendZoom
+                (menu, Action(_ZoomOut), Action(_ZoomIn), Action(_ToggleFullScreen), [this](){
+                    return QString::number(qRound(GetZoomFactor() * 100)) + QLatin1Char('%');
+                });
         } else if(name == QStringLiteral("Refresh")){
             menu->addAction(Action(_Refresh));
         } else if(name == QStringLiteral("Deactivate")){

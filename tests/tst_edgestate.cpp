@@ -4997,7 +4997,7 @@ void tst_edgestate::theCopiesMadeAheadAreWaitedForBeforeTheEnvironmentAndStartOn
 
     const int settings = boot.indexOf(QStringLiteral("    LoadGlobalSettings();\n"));
     const int start = boot.indexOf(QStringLiteral("EdgeWebView::StartExtensionCopiesAhead();"));
-    const int shells = boot.indexOf(QStringLiteral("win->ShowWithFirstFrame();\n    }"));
+    const int shells = boot.indexOf(QStringLiteral("win->ShowWithFirstFrame();\n        }\n    }\n"));
     const int hurry = boot.indexOf(QStringLiteral("EdgeWebView::HurryExtensionCopiesAhead();"));
     const int profiles = boot.indexOf(QStringLiteral("NetworkController::Initialize();"));
     QVERIFY2(settings >= 0 && start > settings && shells > start && hurry > shells && profiles > hurry,
@@ -5159,7 +5159,7 @@ void tst_edgestate::theMenuTakingTheKeyboardKeepsTheSelection(){
     const QString window = EdgeSourceTextOf(QStringLiteral("../../ui/mainwindow.cpp"));
     const int exec = window.indexOf(QStringLiteral("void MainWindow::ExecApplicationMenu("));
     const int hold = window.indexOf(QStringLiteral("view->HoldKeyboardForMenu(true);"), exec);
-    const int run = window.indexOf(QStringLiteral("menu->exec(at);"), hold);
+    const int run = window.indexOf(QStringLiteral("MenuLoop::Exec(menu, at);"), hold);
     const int free = window.indexOf(QStringLiteral("view->HoldKeyboardForMenu(false);"), run);
     const int focus = window.indexOf(QStringLiteral("SetFocus();"), free);
     QVERIFY(exec > 0 && hold > exec && run > hold && free > run && focus > free);

@@ -148,17 +148,6 @@ private slots:
         QCOMPARE(called, 12);
     }
 
-    void thesynchronousOneDoesNotWaitForAnAnswerItAlreadyHas(){
-        BareView view;
-
-        QElapsedTimer timer;
-        timer.start();
-        const QString html = view.WholeHtml();
-
-        QVERIFY(html.isEmpty());
-        QVERIFY2(timer.elapsed() < 1000, qPrintable(QString::number(timer.elapsed())));
-    }
-
     void aMenuCaptionIsDrawnFaint(){
         QMenu menu;
         QWidgetAction *action = View::MenuCaption(&menu, QStringLiteral("(name)"), Qt::AlignRight);

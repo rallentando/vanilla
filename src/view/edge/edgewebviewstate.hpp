@@ -885,7 +885,10 @@ QPointF EdgeScrollRatio(const QPointF &scroll, const QSizeF &contents,
 
 QNetworkCookie EdgeCookieFromParts(const QString &name, const QString &value,
                                    const QString &domain, const QString &path,
-                                   double expires, bool httpOnly, bool secure);
+                                   double expires, bool httpOnly, bool secure,
+                                   QNetworkCookie::SameSite sameSite = QNetworkCookie::SameSite::Default);
+
+QString EdgeUserAgentOf(const QString &version);
 
 class EdgeOnce {
 public:

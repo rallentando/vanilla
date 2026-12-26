@@ -42,7 +42,6 @@ public:
     WebEnginePage *page() override;
 
     QUrl url() override;
-    QString html() override;
     TreeBank *parent() override;
     void setUrl(const QUrl &url) override;
     void setHtml(const QString &html, const QUrl &url) override;
@@ -315,7 +314,6 @@ public slots:
     void OnSetViewNode(ViewNode*) override;
     void OnSetThis(WeakView) override;
     void OnSetMaster(WeakView) override;
-    void OnSetSlave(WeakView) override;
     void OnLoadStarted() override;
     void OnLoadProgress(int) override;
     void OnLoadFinished(bool) override;

@@ -13,6 +13,8 @@
 #include "theme.hpp"
 #include "application.hpp"
 
+#include "view.hpp"
+#include "treebank.hpp"
 #include "testsupport.hpp"
 
 namespace {
@@ -59,6 +61,14 @@ private slots:
     void aCopyOfANodeJustBackFromPrivateWritesWhatMemoryHolds();
     void aNodeWaitsForItsPictureToBeReadBeforeItGoes();
 
+    void aTakenPictureReachesItsNodeOnALaterTurn();
+    void theLastPictureTakenIsTheOneKept();
+    void aViewPartedFromItsNodeLeavesItThePicture_data();
+    void aViewPartedFromItsNodeLeavesItThePicture();
+    void aNodeGoneBeforeItsPictureIsNotTouched();
+    void aTabGonePrivateMeanwhileWritesNoFile();
+    void theSaveWaitsForThePictureOfATabJustLeft();
+
     void aFolderBorrowsThePictureOfTheTabItWouldOpen();
     void nothingToBorrowLeavesTheFolderWithoutAPicture();
 
@@ -68,6 +78,7 @@ private slots:
     void thePreviewStaysOnTheScreen_data();
 
     void thePreviewLeavesOutWhatIsNotThere();
+    void aFolderNamesItsLastOpenedChildrenFirst();
     void thePreviewKnowsWhichTabItIsWaitingFor();
     void thePreviewHeldStaysAwayUntilThePointerMoves();
     void thePreviewGoesWhenTheFocusWindowChanges();
@@ -78,6 +89,21 @@ private slots:
 
 private:
     ViewNode *m_Root;
+};
+
+class BareView : public QObject, public View {
+public:
+    BareView(ViewNode *vn) : QObject(nullptr), View(nullptr) { SetViewNode(vn);}
+    QObject *base() override { return this;}
+    QSize size() override { return QSize();}
+    void resize(QSize) override {}
+    void show() override {}
+    void hide() override {}
+    void raise() override {}
+    void lower() override {}
+    void repaint() override {}
+    bool visible() override { return false;}
+    void setFocus(Qt::FocusReason = Qt::OtherFocusReason) override {}
 };
 
 static void Drop(ViewNode *vn){
@@ -133,6 +159,116 @@ void tst_thumbnail::aPrivateNodesHistoryIsNeverSaved(){
     QCOMPARE(FilesIn(Application::HistoryDirectory()), 0);
     QVERIFY(vn->GetHistoryFileName().isEmpty());
     QCOMPARE(vn->GetHistoryData(), QByteArrayLiteral("history"));
+    Drop(vn);
+}
+
+void tst_thumbnail::aTakenPictureReachesItsNodeOnALaterTurn(){
+    ViewNode *vn = m_Root->MakeChild();
+    vn->SetHoldView(true);
+    BareView view(vn);
+    view.SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    QVERIFY(vn->GetImageFileName().isEmpty());
+    QTRY_VERIFY(!vn->GetImageFileName().isEmpty());
+    QCOMPARE(vn->GetLargeImage().size(), SAVING_THUMBNAIL_SIZE);
+    QCOMPARE(vn->GetImage().size(), RESIDENT_THUMBNAIL_SIZE);
+
+    vn->SetImage(QImage(), false);
+    view.SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    view.FinishThumbnail();
+    QVERIFY(QFileInfo(ThumbnailPath(vn)).isFile());
+    vn->SetImage(QImage(), false);
+    QTest::qWait(50);
+    QVERIFY(vn->GetImageFileName().isEmpty());
+    view.SetViewNode(nullptr);
+    Drop(vn);
+}
+
+void tst_thumbnail::theLastPictureTakenIsTheOneKept(){
+    ViewNode *vn = m_Root->MakeChild();
+    vn->SetHoldView(true);
+    BareView view(vn);
+    QImage large(QSize(3200, 2400), QImage::Format_ARGB32), small(QSize(400, 300), QImage::Format_ARGB32);
+    large.fill(Qt::red);
+    small.fill(Qt::blue);
+    view.SetThumbnailFrom(large);
+    view.SetThumbnailFrom(small);
+    QTRY_VERIFY(!vn->GetImage().isNull());
+    QTest::qWait(100);
+    QVERIFY(qBlue(vn->GetImage().pixel(10, 10)) > 200);
+    QVERIFY(qRed(vn->GetImage().pixel(10, 10)) < 50);
+    view.SetViewNode(nullptr);
+    Drop(vn);
+}
+
+void tst_thumbnail::aViewPartedFromItsNodeLeavesItThePicture_data(){
+    QTest::addColumn<int>("way");
+    QTest::newRow("deleted") << 0;
+    QTest::newRow("deleted later") << 1;
+    QTest::newRow("orphaned") << 2;
+    QTest::newRow("given another node") << 3;
+    QTest::newRow("the node taken to the trash") << 4;
+}
+
+void tst_thumbnail::aViewPartedFromItsNodeLeavesItThePicture(){
+    QFETCH(int, way);
+    ViewNode *vn = m_Root->MakeChild();
+    vn->SetHoldView(true);
+    BareView *view = new BareView(vn);
+    view->SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    switch(way){
+    case 0: delete view; view = nullptr; break;
+    case 1: view->DeleteLater(); view = nullptr; break;
+    case 2: view->Orphan(); break;
+    case 3: view->SetViewNode(nullptr); break;
+    case 4: view->ForgetViewNode(vn); break;
+    }
+    QVERIFY(QFileInfo(ThumbnailPath(vn)).isFile());
+    QCOMPARE(vn->GetLargeImage().size(), SAVING_THUMBNAIL_SIZE);
+    QCoreApplication::processEvents();
+    delete view;
+    Drop(vn);
+}
+
+void tst_thumbnail::aNodeGoneBeforeItsPictureIsNotTouched(){
+    ViewNode *vn = m_Root->MakeChild();
+    vn->SetHoldView(true);
+    BareView *view = new BareView(vn);
+    vn->SetView(view);
+    QPointer<QObject> alive(view);
+    view->SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    Drop(vn);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QTRY_VERIFY(!alive);
+    QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 0);
+}
+
+void tst_thumbnail::aTabGonePrivateMeanwhileWritesNoFile(){
+    ViewNode *folder = m_Root->MakeChild();
+    folder->SetTitle(QStringLiteral("folder"));
+    ViewNode *vn = folder->MakeChild();
+    vn->SetHoldView(true);
+    BareView view(vn);
+    view.SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    folder->SetTitle(QStringLiteral("folder;Private"));
+    QTRY_VERIFY(!vn->GetImage().isNull());
+    QCOMPARE(FilesIn(Application::ThumbnailDirectory()), 0);
+    QVERIFY(vn->IsOffDisk());
+    view.SetViewNode(nullptr);
+    Drop(vn);
+    Drop(folder);
+}
+
+void tst_thumbnail::theSaveWaitsForThePictureOfATabJustLeft(){
+    ViewNode *vn = m_Root->MakeChild();
+    vn->SetHoldView(true);
+    SharedView view(new BareView(vn));
+    TreeBank::AppendToAllViews(view);
+    view->SetThumbnailFrom(MakeImage(QSize(1600, 900)));
+    TreeBank::UpdateCurrentThumbnails();
+    TreeBank::RemoveFromAllViews(view);
+    QVERIFY(QFileInfo(ThumbnailPath(vn)).isFile());
+    view->SetViewNode(nullptr);
+    view.reset();
     Drop(vn);
 }
 
@@ -263,7 +399,7 @@ void tst_thumbnail::setImageWritesTheFileStraightAway(){
     vn->SetImage(MakeImage(SAVING_THUMBNAIL_SIZE), false);
 
     QVERIFY(!vn->GetImageFileName().isEmpty());
-    QVERIFY(QFile::exists(ThumbnailPath(vn)));
+    QVERIFY(QFileInfo(ThumbnailPath(vn)).isFile());
 
     Drop(vn);
 }
@@ -463,6 +599,47 @@ void tst_thumbnail::thePreviewLeavesOutWhatIsNotThere(){
     QTRY_VERIFY(preview->isVisible());
     QTRY_COMPARE(preview->size(), words);
     preview->Dismiss();
+
+    const int line = noImage.height() - words.height();
+    QCOMPARE(NodePreview::SizeFor(false, false, 3).height(), words.height() + line * 3);
+    const QStringList items = QStringList() << QStringLiteral("a") << QStringLiteral("b") << QStringLiteral("c");
+    preview->Request(QImage(), QStringLiteral("f"), QString(), tab, tab, Qt::BottomEdge, pointer, nullptr, items, 0);
+    QTRY_COMPARE(preview->size(), NodePreview::SizeFor(false, false, 3));
+    preview->Request(QImage(), QStringLiteral("g"), QString(), tab, tab, Qt::BottomEdge, pointer, nullptr, items, 2);
+    QTRY_COMPARE(preview->size(), NodePreview::SizeFor(false, false, 4));
+    preview->Request(QImage(), QStringLiteral("t"), QString(), tab, tab, Qt::BottomEdge, pointer, nullptr);
+    QTRY_COMPARE(preview->size(), words);
+    preview->Dismiss();
+}
+
+void tst_thumbnail::aFolderNamesItsLastOpenedChildrenFirst(){
+    ViewNode folder;
+    QVERIFY(folder.ChildTitlesLastOpenedFirst(3).isEmpty());
+    const QDateTime base = QDateTime::currentDateTime();
+    const auto add = [&](const QString &title, int seconds){
+        ViewNode *nd = folder.MakeChild();
+        nd->SetTitle(title);
+        nd->SetLastAccessDate(base.addSecs(seconds));
+        return nd;
+    };
+    Node *oldest = add(QStringLiteral("oldest"), 0);
+    Node *middle = add(QStringLiteral("middle"), 10);
+    Node *same = add(QStringLiteral("same"), 10);
+    Node *newest = add(QStringLiteral("newest"), 30);
+    const QList<Node*> kept = QList<Node*>() << oldest << middle << same << newest;
+    folder.SetChildren(kept);
+
+    folder.SetPrimary(newest);
+    QCOMPARE(folder.ChildTitlesLastOpenedFirst(3), QStringList() << QStringLiteral("newest")
+             << QStringLiteral("middle") << QStringLiteral("same"));
+    QCOMPARE(folder.GetChildren(), kept);
+
+    folder.SetPrimary(middle);
+    QCOMPARE(folder.ChildTitlesLastOpenedFirst(3), QStringList() << QStringLiteral("middle")
+             << QStringLiteral("newest") << QStringLiteral("same"));
+    folder.SetPrimary(nullptr);
+    QCOMPARE(folder.ChildTitlesLastOpenedFirst(2), QStringList() << QStringLiteral("oldest")
+             << QStringLiteral("newest"));
 }
 
 void tst_thumbnail::thePreviewKnowsWhichTabItIsWaitingFor(){

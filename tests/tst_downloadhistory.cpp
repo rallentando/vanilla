@@ -207,6 +207,13 @@ private slots:
             QVERIFY2(DownloadHistory::IsRunnable(QStringLiteral("C:/d/x.") + QLatin1String(type), false), type);
     }
 
+    void aCommandIsGivenAFileAsItsPath(){
+        const QString path = QDir::rootPath() + QStringLiteral("d/a b#1%20\u3042.png");
+        QCOMPARE(Application::ArgumentOf(QUrl::fromLocalFile(path)), QDir::toNativeSeparators(path));
+        for(const char *url : {"https://example.com/a%20b?c=d", "file:///C:/d/a%20b.html#part", "file:///C:/d/a.html?q"})
+            QCOMPARE(Application::ArgumentOf(QUrl::fromEncoded(url)), QString::fromLatin1(url));
+    }
+
     void theDefaultBrowserIsGivenWhatABrowserOpens(){
         auto may = [](const char *url){
             return Application::MayOpenWithDefaultBrowser(QUrl(QString::fromLatin1(url)));

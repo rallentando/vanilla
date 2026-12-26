@@ -59,7 +59,6 @@ public:
 
     void SetInspectorPane(QWidget *pane, bool request = false);
     QWidget *DockedInspectorPane() const;
-    void SuspendInspectorPane(bool suspend);
     void CloseInspectorPane();
 #if defined(Q_OS_WIN) && defined(EDGEWEBVIEW)
     void ApplyInspectorDockFrame();
@@ -168,7 +167,6 @@ private:
     QDockWidget *m_InspectorDock;
     SidePanels *m_SidePanels;
     bool m_InspectorDockClosed;
-    bool m_InspectorDockSuspended;
     bool m_InspectorDockPlaced;
     ModelessDialogFrame *m_DialogFrame;
     TitleBar *m_TitleBar;

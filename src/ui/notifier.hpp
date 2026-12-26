@@ -10,7 +10,6 @@
 #include <QWidget>
 
 class QMenu;
-class QTimerEvent;
 class QPaintEvent;
 class QShowEvent;
 class QTimer;
@@ -29,7 +28,6 @@ public:
     } m_Position;
 
     Notifier(TreeBank *parent = nullptr, bool purge = false);
-    ~Notifier() override;
 
     template <class T> T ScaleByDevice(T t) const {
         return DeviceScale::FromDpi(t, static_cast<int>(logicalDpiY()));
@@ -75,13 +73,13 @@ private:
     QString m_LowerText;
     QTimer *m_StatusTimer;
     QTimer *m_LinkTimer;
+    QTimer *m_WindowTimer;
     friend class tst_notifier;
     bool EmitScrollRequest(QPoint pos);
     QRect ScrollAreaRect() const;
     int ScrollMarkerInset() const;
 
 protected:
-    void timerEvent(QTimerEvent *ev) override;
     void paintEvent(QPaintEvent *ev) override;
     void showEvent(QShowEvent *ev) override;
     void enterEvent(QEnterEvent *ev) override;

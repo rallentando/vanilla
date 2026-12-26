@@ -26,6 +26,7 @@
 
 #include <QtTest>
 #include <QDataStream>
+#include <QTemporaryDir>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QPointer>
@@ -278,6 +279,100 @@ private slots:
             QVERIFY2(MenuSchema::IsKnown(*bar, name), qPrintable(name));
     }
 
+    void theCardForFilesOffersPlacesAndPrograms(){
+        Receiver::TargetArgs files;
+        files.files << QUrl::fromLocalFile(QStringLiteral("C:/d/a b.png"));
+        const QStringList all = Described(Receiver::TargetRows(files, DefaultTables(), QString()));
+        QCOMPARE(all.mid(0, 5), QStringList()
+                 << QStringLiteral("7:action:OpenInNewViewNode")
+                 << QStringLiteral("7:action:OpenInNewViewNodeNewWindow")
+                 << QStringLiteral("7:action:OpenFileWithDefault") << QStringLiteral("7:command:Other")
+                 << QStringLiteral("7:action:OpenInNewViewNodeForeground"));
+        QCOMPARE(all.length(), 17);
+        QCOMPARE(QSet<QString>(all.begin(), all.end()).size(), 17);
+        const QString part = Receiver::TargetPartName(Receiver::TargetFile);
+        QCOMPARE(Receiver::TargetTag(files), part + QStringLiteral(" a b.png"));
+        files.files = QList<QUrl>() << QUrl::fromLocalFile(QDir::rootPath());
+        QCOMPARE(Receiver::TargetTag(files), part + QLatin1Char(' ') + QDir::rootPath());
+        files.files << QUrl::fromLocalFile(QStringLiteral("D:/"));
+        QVERIFY(Receiver::TargetTag(files).contains(QLatin1Char('2')));
+    }
+
+    void theCardForFilesOpensAllThatIsHeld(){
+        const NodeList tree = TreeBank::GetViewRoot()->GetChildren();
+        Node *primary = TreeBank::GetViewRoot()->GetPrimary();
+        auto drop = qScopeGuard([tree, primary](){
+            foreach(Node *nd, TreeBank::GetViewRoot()->GetDescendants()) nd->SetView(nullptr);
+            TreeBank::ReleaseAllView();
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+            TreeBank::GetViewRoot()->SetPrimary(primary);
+            foreach(Node *nd, TreeBank::GetViewRoot()->GetChildren()){
+                if(tree.contains(nd)) continue;
+                TreeBank::ReleaseAutoLoadIterators(nd->ToViewNode());
+                TreeBank::GetViewRoot()->RemoveChild(nd);
+                nd->Delete();
+            }
+        });
+        Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+        std::unique_ptr<MainWindow> window(Application::NewWindow(979));
+        Application::SetCurrentWindow(window.get());
+        auto forget = qScopeGuard([](){
+            Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+            Application::RemoveWindow(979);
+            for(const SharedView &view : TreeBank::AllViews()) view->setParent(nullptr);
+        });
+        window->show();
+        TreeBank *bank = window->GetTreeBank();
+        Receiver *r = bank->GetReceiver();
+        QTemporaryDir dir;
+        QList<QUrl> held;
+        for(const char *name : {"one", "two"}){
+            QVERIFY(QDir(dir.path()).mkdir(QLatin1String(name)));
+            held << QUrl::fromLocalFile(dir.path() + QLatin1Char('/') + QLatin1String(name));
+        }
+        const auto opened = [&](){
+            QList<QUrl> urls;
+            foreach(Node *nd, TreeBank::GetViewRoot()->GetDescendants())
+                if(held.contains(nd->GetUrl())) urls << nd->GetUrl();
+            return urls;
+        };
+        SharedView listing = bank->OpenOnSuitableNode(QUrl::fromLocalFile(dir.path()), true);
+        QVERIFY(listing);
+        QTRY_VERIFY(bank->GetCurrentView() == listing);
+        const auto run = [&](const QString &name){
+            Receiver::TargetArgs target;
+            target.files = held;
+            target.view = listing;
+            r->OpenTarget(target);
+            QCOMPARE(r->m_Mode, Receiver::Target);
+            for(const Receiver::SuggestRow &row : r->m_Rows){
+                if(row.text != name) continue;
+                r->RunTargetRow(row);
+                return;
+            }
+            QFAIL("no such row");
+        };
+        run(QStringLiteral("OpenOnRootBackground"));
+        QCOMPARE(opened(), held);
+        QVERIFY(bank->GetCurrentView() == listing);
+        struct Placement : public ViewNode {
+            const AddNodePosition before = m_AddSiblingViewNodePosition;
+            Placement(){ m_AddSiblingViewNodePosition = LeftOfPrimary;}
+            ~Placement(){ m_AddSiblingViewNodePosition = before;}
+        } placement;
+        ViewNode *from = listing->GetViewNode();
+        run(QStringLiteral("OpenInNewDirectoryBackground"));
+        NodeList siblings = from->GetSiblings();
+        const int at = siblings.indexOf(from);
+        QVERIFY(at > 0);
+        QCOMPARE(siblings[at - 1]->ChildrenLength(), 2);
+        run(QStringLiteral("OpenOnRootForeground"));
+        QCOMPARE(opened().length(), 6);
+        QTRY_VERIFY(bank->GetCurrentView() != listing);
+        run(QStringLiteral("OpenOnRootBackground"));
+        QCOMPARE(opened().length(), 6);
+    }
+
     void anElementFoundAgainHasToBeTheSameOne(){
         const QUrl link(QStringLiteral("https://example.com/a"));
         const QUrl image(QStringLiteral("https://example.com/b.png"));
@@ -434,6 +529,111 @@ private slots:
         r->TakeSelectionHtml(request, QStringLiteral("<b>w</b>"));
         QCOMPARE(r->m_Target.selectionHtml, QStringLiteral("<b>w</b>"));
         r->Dismiss();
+    }
+
+    static QStringList Offered(const Receiver *r, bool enabled){
+        QStringList names;
+        for(const Receiver::SuggestRow &row : r->m_Rows)
+            if(row.enabled == enabled) names << row.text;
+        return names;
+    }
+    void whatWouldDoNothingToTheSelectionCannotBeChosen(){
+        MainWindow window(977, QPoint(100, 100));
+        window.show();
+        Receiver *r = window.GetTreeBank()->GetReceiver();
+        const QStringList ofHtml{ QStringLiteral("CopySelectedHtml"), QStringLiteral("OpenAllUrl"), QStringLiteral("SaveAllUrl"),
+                                  QStringLiteral("OpenAllImage"), QStringLiteral("SaveAllImage") };
+        const auto sorted = [](QStringList list){ list.sort(); return list;};
+
+        r->OpenTarget(TargetOf(QUrl(), QUrl(), QStringLiteral("plain words, 3.14 and so on.")));
+        QCOMPARE(sorted(Offered(r, false)),
+                 sorted(ofHtml + QStringList{ QStringLiteral("OpenTextAsUrl"), QStringLiteral("SaveTextAsUrl") }));
+        QVERIFY(r->RowEnabled(r->m_CurrentSuggestIndex));
+
+        r->SelectNextSuggest();
+        const int chosen = r->m_CurrentSuggestIndex;
+        const int count = r->m_Rows.length();
+        r->TakeSelectionHtml(r->m_TargetRequest, QStringLiteral("<a href=\"https://example.invalid/\">plain</a> words"));
+        QCOMPARE(r->m_CurrentSuggestIndex, chosen);
+        QCOMPARE(r->m_Rows.length(), count);
+        const QStringList left{ QStringLiteral("OpenAllImage"), QStringLiteral("SaveAllImage"),
+                                QStringLiteral("OpenTextAsUrl"), QStringLiteral("SaveTextAsUrl") };
+        QCOMPARE(sorted(Offered(r, false)), sorted(left));
+
+        for(int i = 0; i < 2 * count; i++){
+            r->SelectNextSuggest();
+            QVERIFY(r->m_Rows[r->m_CurrentSuggestIndex].enabled);
+        }
+        for(int i = 0; i < 2 * count; i++){
+            r->SelectPrevSuggest();
+            QVERIFY(r->m_Rows[r->m_CurrentSuggestIndex].enabled);
+        }
+
+        r->m_LineEdit->setText(QStringLiteral("OpenAllImage"));
+        QCOMPARE(Offered(r, false), QStringList() << QStringLiteral("OpenAllImage"));
+        QCOMPARE(r->m_Rows.length(), 1);
+        QCOMPARE(r->m_CurrentSuggestIndex, -1);
+        r->SelectNextSuggest();
+        QCOMPARE(r->m_CurrentSuggestIndex, -1);
+        r->SelectPrevSuggest();
+        QCOMPARE(r->m_CurrentSuggestIndex, -1);
+        r->SuitableAction();
+        QVERIFY(r->isVisible());
+        QCOMPARE(r->SuggestAt(r->SuggestRect(0).center()), -1);
+        QTest::mouseClick(r, Qt::LeftButton, Qt::NoModifier, r->SuggestRect(0).center());
+        QVERIFY(r->isVisible());
+        r->Dismiss();
+
+        Receiver::TargetArgs whole = TargetOf(QUrl(), QUrl(), QStringLiteral("see (example.com/a) there"));
+        whole.selectionHtml = QStringLiteral("<img src=\"https://example.invalid/a.png\">");
+        QCOMPARE(Receiver::IdleActions(whole),
+                 QStringList() << QStringLiteral("OpenAllUrl") << QStringLiteral("SaveAllUrl"));
+        whole.selection = QStringLiteral("end. ").repeated(150);
+        QVERIFY(Receiver::IdleActions(whole).contains(QStringLiteral("OpenTextAsUrl")));
+        whole.selection = QStringLiteral("end. ").repeated(300);
+        QVERIFY(!Receiver::IdleActions(whole).contains(QStringLiteral("OpenTextAsUrl")));
+    }
+    void whatWouldDoNothingToTheTabsCannotBeChosen(){
+        ViewNode *folder = TreeBank::GetViewRoot()->MakeChild();
+        auto drop = qScopeGuard([folder](){
+            TreeBank::SetClipboardNodes(NodeList(), false);
+            TreeBank::GetViewRoot()->RemoveChild(folder);
+            folder->Delete();
+        });
+        const auto tab = [folder](const QString &url){
+            ViewNode *vn = folder->MakeChild();
+            vn->SetHoldView(true);
+            vn->SetUrl(QUrl(url));
+            return vn;
+        };
+        const auto idle = [](ViewNode *vn){
+            Receiver::TargetArgs target;
+            target.nodes << vn->GetSerial();
+            QStringList names = Receiver::IdleActions(target);
+            names.sort();
+            return names;
+        };
+        TreeBank::SetClipboardNodes(NodeList(), false);
+        ViewNode *a = tab(QStringLiteral("https://a.invalid/"));
+        QCOMPARE(idle(a), QStringList() << QStringLiteral("DeleteLeftNode") << QStringLiteral("DeleteOtherNode")
+                 << QStringLiteral("DeleteRightNode") << QStringLiteral("MakeDirectoryWithSameDomainNode")
+                 << QStringLiteral("PasteNode") << QStringLiteral("ReloadNode"));
+        ViewNode *b = tab(QStringLiteral("https://b.invalid/"));
+        ViewNode *left = folder->GetChildren().first() == a ? a : b;
+        TreeBank::SetClipboardNodes(NodeList() << a, false);
+        QCOMPARE(idle(left), QStringList() << QStringLiteral("DeleteLeftNode") << QStringLiteral("ReloadNode"));
+        Receiver::TargetArgs directory;
+        directory.nodes << folder->GetSerial();
+        directory.idle = Receiver::IdleActions(directory);
+        QVERIFY(directory.idle.contains(QStringLiteral("CopyNodeUrl")));
+        QVERIFY(!directory.idle.contains(QStringLiteral("RenameNode")));
+        int commands = 0;
+        for(const Receiver::SuggestRow &row : Receiver::TargetRows(directory, DefaultTables(), QString())){
+            if(row.kind != Receiver::SuggestRow::TargetCommand) continue;
+            commands++;
+            QVERIFY(!row.enabled);
+        }
+        QCOMPARE(commands, 1);
     }
 
     void nothingHeldIsThePlainBarAndTheAccessKeysOpenTheCard(){
@@ -2824,6 +3024,11 @@ private slots:
         QVERIFY(answers("query", true, true));
         QVERIFY(answers("Reload", false, true));
         QVERIFY(answers("MoveToLeftItem", false, true));
+        QVERIFY(!answers("MakeDirectoryWithSameDomainNode", false, true));
+        QVERIFY(!answers("Deactivate", false, true));
+        QVERIFY(answers("Deactivate", true, true));
+        QVERIFY(answers("MakeDirectoryWithSameDomainNode", true, true));
+        QVERIFY(answers("MakeDirectoryWithSelectedNode", false, true));
         QVERIFY(answers("Reload", false, false));
         QVERIFY(!answers("MoveToLeftItem", false, false));
         QVERIFY(answers("query", false, false));

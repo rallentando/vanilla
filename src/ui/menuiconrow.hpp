@@ -31,6 +31,8 @@ public:
 
     QWidgetAction *Install();
     QWidgetAction *Append();
+    static QWidgetAction *AppendZoom(QMenu *menu, QAction *out, QAction *in, QAction *full,
+                                     const std::function<QString()> &level, bool enabled = true);
     static MenuIconRow *Of(QMenu *menu);
 
     void AddCell(const QString &name, QAction *action, const QString &icon, bool enabled = true);

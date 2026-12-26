@@ -20,8 +20,15 @@
 #include <QMutexLocker>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSemaphore>
+#include <QThread>
+#include <QThreadPool>
 #include <QTimeZone>
 #include <QUrl>
+#include <QUuid>
+
+#include <atomic>
+#include <memory>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -50,6 +57,7 @@ const char WAKE_HTML[] = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><ti
 const QString COMPLETE = QStringLiteral(".vanilla-copy-complete");
 const int PAGE_LIMIT = 8 * 1024 * 1024;
 const QString MAKING = QStringLiteral(".making-");
+const QString GOING = QStringLiteral(".going-");
 const QString PINNED = QStringLiteral("edge");
 const qint64 MESSAGES_LIMIT = 4 * 1024 * 1024;
 
@@ -225,9 +233,28 @@ bool Skipped(const QString &relative){
     return false;
 }
 
+QThreadPool &Hands(){
+    static QThreadPool pool;
+    static const bool set = [](){
+        pool.setMaxThreadCount(4);
+        pool.setThreadPriority(QThread::NormalPriority);
+        return true;
+    }();
+    Q_UNUSED(set);
+    return pool;
+}
+
+QThreadPool &Broom(){
+    static QThreadPool pool;
+    static const bool set = [](){ pool.setMaxThreadCount(1); return true;}();
+    Q_UNUSED(set);
+    return pool;
+}
+
 bool CopyTree(const QString &from, const QString &to, QString *why, QString *detail){
     QDirIterator it(from, QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     const QDir base(from);
+    QStringList files;
     while(it.hasNext()){
         it.next();
         const QFileInfo info = it.fileInfo();
@@ -251,13 +278,31 @@ bool CopyTree(const QString &from, const QString &to, QString *why, QString *det
             continue;
         }
         QDir().mkpath(QFileInfo(to + QLatin1Char('/') + relative).absolutePath());
-        if(!QFile::copy(info.absoluteFilePath(), to + QLatin1Char('/') + relative)){
-            *why = QString::fromLatin1(QT_TRANSLATE_NOOP("ExtensionCopy", "a file could not be copied (%1)"));
-            *detail = relative;
-            return false;
-        }
+        files << relative;
     }
-    return true;
+    QMutex mutex;
+    qsizetype failed = files.size();
+    std::atomic<qsizetype> next = 0;
+    std::atomic_bool stop = false;
+    const auto some = [&](){
+        for(;;){
+            if(stop) return;
+            const qsizetype i = next++;
+            if(i >= files.size()) return;
+            if(QFile::copy(from + QLatin1Char('/') + files.at(i), to + QLatin1Char('/') + files.at(i))) continue;
+            stop = true;
+            QMutexLocker lock(&mutex);
+            failed = qMin(failed, i);
+        }
+    };
+    const int hands = int(qMin<qsizetype>(Hands().maxThreadCount(), files.size()));
+    const auto done = std::make_shared<QSemaphore>();
+    for(int i = 0; i < hands; i++) Hands().start([&some, done](){ some(); done->release(); });
+    done->acquire(hands);
+    if(failed == files.size()) return true;
+    *why = QString::fromLatin1(QT_TRANSLATE_NOOP("ExtensionCopy", "a file could not be copied (%1)"));
+    *detail = files.at(failed);
+    return false;
 }
 
 }
@@ -681,8 +726,16 @@ Made Make(const QString &source, const QString &root, const QString &id, const Q
     for(const QFileInfo &other : QDir(home).entryInfoList(QDir::Dirs | QDir::Hidden | QDir::NoDotAndDotDot)){
         if(other.absoluteFilePath() == to || other.isSymLink() || other.isJunction()) continue;
         if(other.fileName().startsWith(MAKING) && other.lastModified().secsTo(QDateTime::currentDateTime()) < 3600) continue;
-        QFile::remove(other.absoluteFilePath() + QLatin1Char('/') + COMPLETE);
-        QDir(other.absoluteFilePath()).removeRecursively();
+        QString going = other.absoluteFilePath();
+        if(!other.fileName().startsWith(GOING)){
+            going = home + QLatin1Char('/') + GOING + QUuid::createUuid().toString(QUuid::WithoutBraces);
+            if(!QDir().rename(other.absoluteFilePath(), going)){
+                const QString mark = other.absoluteFilePath() + QLatin1Char('/') + COMPLETE;
+                if(!QFile::exists(mark) || QFile::remove(mark)) QDir(other.absoluteFilePath()).removeRecursively();
+                continue;
+            }
+        }
+        Broom().start([going](){ QDir(going).removeRecursively(); });
     }
 
     made.path = to;
@@ -806,6 +859,7 @@ QString SourceOf(const QString &path){
 }
 
 void ForgetForTesting(){
+    Broom().waitForDone();
     QMutexLocker lock(&g_Mutex);
     g_Sources.clear();
     g_Made.clear();

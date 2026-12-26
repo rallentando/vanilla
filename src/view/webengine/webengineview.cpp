@@ -148,10 +148,6 @@ QUrl WebEngineView::url(){
     return base()->url();
 }
 
-QString WebEngineView::html(){
-    return WholeHtml();
-}
-
 TreeBank *WebEngineView::parent(){
     return m_TreeBank;
 }
@@ -307,8 +303,6 @@ void WebEngineView::OnSetViewNode(ViewNode*){}
 void WebEngineView::OnSetThis(WeakView){}
 
 void WebEngineView::OnSetMaster(WeakView){}
-
-void WebEngineView::OnSetSlave(WeakView){}
 
 void WebEngineView::OnLoadStarted(){
     if(!GetViewNode()) return;
@@ -838,8 +832,9 @@ void WebEngineView::contextMenuEvent(QContextMenuEvent *ev){
         m_ScriptMediaPoint = ev->pos() / zoomFactor();
         m_ScriptMediaLoad = LoadSerial();
     }
+    const QPointer<WebEngineView> alive(this);
     page()->DisplayContextMenu(m_TreeBank, elem, ev->pos(), ev->globalPos(), type);
-    GestureAborted();
+    if(alive) GestureAborted();
     ev->setAccepted(true);
 }
 

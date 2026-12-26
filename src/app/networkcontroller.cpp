@@ -8,6 +8,7 @@
 
 #include <QStringList>
 #include <QNetworkProxy>
+#include <QHostAddress>
 #include <QNetworkCookie>
 #include <QNetworkReply>
 #include <QAuthenticator>
@@ -45,18 +46,14 @@
 #  include <QWebEngineDownloadRequest>
 #  include <QWebEngineNotification>
 #  include <QWebEngineCookieStore>
-#  if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-#    include <QWebEnginePermission>
-#  endif
+#  include <QWebEnginePermission>
 #  if QT_VERSION >= QT_VERSION_CHECK(6, 11, 0) && QT_CONFIG(webengine_extensions)
 #    include <QWebEngineExtensionManager>
 #    include <QWebEngineExtensionInfo>
 #  endif
 #  include <QWebEngineUrlRequestInfo>
 #  include <QWebEngineUrlRequestInterceptor>
-#  if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-#    include <QWebEngineClientHints>
-#  endif
+#  include <QWebEngineClientHints>
 #  include <QWebEngineScript>
 #  include <QWebEngineScriptCollection>
 #  include "webengineview.hpp"
@@ -107,6 +104,31 @@ QString NetworkCookieJar::Identity(const QNetworkCookie &cookie){
     return QString::fromLatin1(cookie.name()) + separator + domain + separator + path;
 }
 
+bool NetworkCookieJar::IsSameSite(const QUrl &a, const QUrl &b){
+    const NetworkCookieJar jar;
+    const auto listed = [&jar](const QString &name){
+        QUrl below;
+        below.setHost(QStringLiteral("x.") + name);
+        QNetworkCookie cookie("site");
+        cookie.setDomain(QLatin1Char('.') + name);
+        return !jar.validateCookie(cookie, below);
+    };
+    const auto siteOf = [&listed](const QUrl &url){
+        const QString host = url.host().toLower();
+        const QString root = host.endsWith(QLatin1Char('.')) ? QStringLiteral(".") : QString();
+        const QString name = host.chopped(root.size());
+        if(!QHostAddress(name).isNull()) return host;
+        const QStringList labels = name.split(QLatin1Char('.'));
+        const auto from = [&labels](int i){ return labels.mid(i).join(QLatin1Char('.'));};
+        for(int i = 0; i < labels.size(); i++){
+            if(listed(from(i))) return from(qMax(0, i - 1)) + root;
+            if(i > 0 && listed(QStringLiteral("vanilla-asks-for-a-wildcard.") + from(i))) return from(i - 1) + root;
+        }
+        return from(qMax(0, int(labels.size()) - 2)) + root;
+    };
+    return a.scheme() == b.scheme() && !a.host().isEmpty() && siteOf(a) == siteOf(b);
+}
+
 void NetworkCookieJar::SetAllCookies(const QList<QNetworkCookie> &cookies){
     setAllCookies(cookies);
 
@@ -122,6 +144,11 @@ void NetworkCookieJar::SetAllCookies(const QList<QNetworkCookie> &cookies){
 
 QList<QNetworkCookie> NetworkCookieJar::GetAllCookies(){
     return allCookies();
+}
+
+QList<QNetworkCookie> NetworkCookieJar::cookiesForUrl(const QUrl &url) const {
+    const QList<QNetworkCookie> cookies = QNetworkCookieJar::cookiesForUrl(url);
+    return cookies.isEmpty() ? QList<QNetworkCookie>{QNetworkCookie()} : cookies;
 }
 
 namespace {
@@ -174,7 +201,7 @@ void NetworkCookieJar::MirrorScope(const QString &source, const QUrl &url,
     foreach(const QNetworkCookie &cookie, fresh) arrived.insert(Identity(cookie));
 
     QSet<QString> inScope;
-    foreach(const QNetworkCookie &cookie, cookiesForUrl(url))
+    foreach(const QNetworkCookie &cookie, QNetworkCookieJar::cookiesForUrl(url))
         inScope.insert(Identity(cookie));
 
     QList<QNetworkCookie> kept;
@@ -204,6 +231,30 @@ QList<QNetworkCookie> NetworkCookieJar::GetPersistableCookies(){
         kept.append(cookie);
     }
     return kept;
+}
+
+QList<QNetworkCookie> NetworkCookieJar::MirroredFrom(const QString &source){
+    QList<QNetworkCookie> mirrored;
+    foreach(const QNetworkCookie &cookie, allCookies())
+        if(m_Mirrored.value(Identity(cookie)) == source) mirrored.append(cookie);
+    return mirrored;
+}
+
+QList<QNetworkCookie> NetworkCookieJar::Refreshed(const QList<QNetworkCookie> &mirrored,
+                                                  const QUrl &url,
+                                                  const QList<QNetworkCookie> &fresh){
+    const QString source = QStringLiteral("edge");
+    NetworkCookieJar jar;
+    QList<QNetworkCookie> held;
+    for(qsizetype i = mirrored.size() - 1; i >= 0; i--){
+        const QString id = Identity(mirrored.at(i));
+        if(jar.m_Mirrored.contains(id)) continue;
+        jar.m_Mirrored.insert(id, source);
+        held.prepend(mirrored.at(i));
+    }
+    jar.setAllCookies(held);
+    jar.MirrorScope(source, url, jar.BeginMirrorScope(source, url), fresh);
+    return jar.allCookies();
 }
 
 bool NetworkCookieJar::insertCookie(const QNetworkCookie &cookie){
@@ -538,23 +589,26 @@ NetworkAccessManager::NetworkAccessManager(QString id)
     , m_UserAgentBrand(QString())
     , m_UserAgentFullVersion(QString())
 #ifdef WEBENGINEVIEW
-    , m_Profile(WrapProfile(new QWebEngineProfile(NetworkController::ProfileStorageName(id))))
+    , m_StorageName(NetworkController::ProfileStorageName(id))
 #endif
 {
 #ifdef WEBENGINEVIEW
+    if(NetworkController::EngineIsUp()) MakeDiskProfile();
+#endif
+    AnswerFor(this);
+}
+
+#ifdef WEBENGINEVIEW
+void NetworkAccessManager::MakeDiskProfile(){
+    if(m_Profile) return;
+    m_Profile = WrapProfile(new QWebEngineProfile(m_StorageName));
     SetupProfile(m_Profile.get());
 
     MirrorProfileCookies(m_Profile->cookieStore(), m_Id,
                          QStringLiteral("web:") + m_Profile->storageName(),
                          this, this);
-#endif
-    connect(this, &NetworkAccessManager::authenticationRequired,
-            this, &NetworkAccessManager::HandleAuthentication);
-#ifndef QT_NO_NETWORKPROXY
-    connect(this, &NetworkAccessManager::proxyAuthenticationRequired,
-            this, &NetworkAccessManager::HandleProxyAuthentication);
-#endif
 }
+#endif
 
 NetworkAccessManager::~NetworkAccessManager(){
 }
@@ -816,19 +870,81 @@ void NetworkAccessManager::HandleDownload(QObject *object){
 #endif
 }
 
+namespace {
+
+    class OneRequestJar : public NetworkCookieJar {
+    public:
+        explicit OneRequestJar(const QUrl &from)
+            : m_From(from), m_Own(from.isEmpty() || from.scheme() == QStringLiteral("vanilla")) {}
+        QList<QNetworkCookie> cookiesForUrl(const QUrl &url) const override {
+            QList<QNetworkCookie> cookies = QNetworkCookieJar::cookiesForUrl(url);
+            if(!m_Own && !IsSameSite(m_From, url))
+                cookies.removeIf([](const QNetworkCookie &cookie){
+                    return cookie.sameSitePolicy() == QNetworkCookie::SameSite::Strict;
+                });
+            if(!cookies.isEmpty()) m_Sent = true;
+            else if(m_Sent) cookies << QNetworkCookie();
+            return cookies;
+        }
+    private:
+        const QUrl m_From;
+        const bool m_Own;
+        mutable bool m_Sent = false;
+    };
+}
+
+QNetworkReply *NetworkAccessManager::Fetch(const QNetworkRequest &request){
+    EdgeAccess access;
+    if(!EdgeAccessOf(request, &access)) return get(request);
+
+    QNetworkAccessManager *one = new QNetworkAccessManager(this);
+    OneRequestJar *jar = new OneRequestJar(access.from);
+    jar->SetAllCookies(access.cookies);
+    one->setCookieJar(jar);
+    AnswerFor(one);
+    QNetworkReply *reply = one->get(CompletedRequest(request, access.userAgent));
+    AnswerFor(reply);
+    connect(reply, &QObject::destroyed, one, &QObject::deleteLater);
+    return reply;
+}
+
 QNetworkReply* NetworkAccessManager::createRequest(Operation op,
                                                    const QNetworkRequest &req,
                                                    QIODevice *out){
-    QNetworkRequest newreq = CompletedRequest(req, ResolvedUserAgent());
+    const QString scheme = req.url().scheme();
+    const bool http = scheme == QStringLiteral("http") || scheme == QStringLiteral("https");
+    QNetworkRequest newreq = CompletedRequest
+        (req, http && !req.hasRawHeader("User-Agent") ? ResolvedUserAgent() : QString());
+
+    if(newreq.attribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Automatic).toInt()
+       == QNetworkRequest::Automatic){
+        newreq.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
+        const QList<QNetworkCookie> cookies = cookieJar()->QNetworkCookieJar::cookiesForUrl(newreq.url());
+        if(!cookies.isEmpty())
+            newreq.setHeader(QNetworkRequest::CookieHeader, QVariant::fromValue(cookies));
+    }
 
     QNetworkReply *rep = QNetworkAccessManager::createRequest(op, newreq, out);
 
-    connect(rep,  &QNetworkReply::errorOccurred,
-            this, &NetworkAccessManager::HandleError);
-    connect(rep,  &QNetworkReply::sslErrors,
-            this, &NetworkAccessManager::HandleSslErrors);
+    AnswerFor(rep);
 
     return rep;
+}
+
+void NetworkAccessManager::AnswerFor(QNetworkAccessManager *manager){
+    connect(manager, &QNetworkAccessManager::authenticationRequired,
+            this,    &NetworkAccessManager::HandleAuthentication);
+#ifndef QT_NO_NETWORKPROXY
+    connect(manager, &QNetworkAccessManager::proxyAuthenticationRequired,
+            this,    &NetworkAccessManager::HandleProxyAuthentication);
+#endif
+}
+
+void NetworkAccessManager::AnswerFor(QNetworkReply *reply){
+    connect(reply, &QNetworkReply::errorOccurred,
+            this,  &NetworkAccessManager::HandleError);
+    connect(reply, &QNetworkReply::sslErrors,
+            this,  &NetworkAccessManager::HandleSslErrors);
 }
 
 void NetworkAccessManager::SetNetworkCookieJar(NetworkCookieJar *ncj){
@@ -898,7 +1014,6 @@ void NetworkAccessManager::SetupClientHints(QWebEngineProfile *profile,
                                             const QString &browser,
                                             const QString &ua,
                                             const QString &full){
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     QWebEngineClientHints *hints = profile->clientHints();
     if(!hints) return;
 
@@ -922,9 +1037,6 @@ void NetworkAccessManager::SetupClientHints(QWebEngineProfile *profile,
         list.insert(brands.value(browser), full);
         hints->setFullVersionList(list);
     }
-#else
-    Q_UNUSED(profile) Q_UNUSED(browser) Q_UNUSED(ua) Q_UNUSED(full)
-#endif
 }
 #endif
 
@@ -935,7 +1047,10 @@ QString NetworkAccessManager::GetUserAgent() const {
 QString NetworkAccessManager::ResolvedUserAgent() const {
     if(!m_UserAgent.isEmpty()) return m_UserAgent;
 #ifdef WEBENGINEVIEW
+    NetworkController::BringUpEngine();
     if(m_Profile) return m_Profile->httpUserAgent();
+#elif defined(EDGEWEBVIEW)
+    return EdgeWebView::RuntimeUserAgent();
 #endif
     return QString();
 }
@@ -958,6 +1073,18 @@ void NetworkAccessManager::SetRequestOffTheRecord(QNetworkRequest &request,
 
 bool NetworkAccessManager::IsOffTheRecord(const QNetworkRequest &request){
     return request.attribute(QNetworkRequest::Attribute(QNetworkRequest::User + 1)).toBool();
+}
+
+void NetworkAccessManager::SetEdgeAccess(QNetworkRequest &request, const EdgeAccess &access){
+    request.setAttribute(QNetworkRequest::Attribute(QNetworkRequest::User + 2),
+                         QVariant::fromValue(access));
+}
+
+bool NetworkAccessManager::EdgeAccessOf(const QNetworkRequest &request, EdgeAccess *access){
+    const QVariant said = request.attribute(QNetworkRequest::Attribute(QNetworkRequest::User + 2));
+    if(!said.canConvert<EdgeAccess>()) return false;
+    if(access) *access = said.value<EdgeAccess>();
+    return true;
 }
 
 QNetworkRequest NetworkAccessManager::CompletedRequest(const QNetworkRequest &request,
@@ -1158,6 +1285,8 @@ QWebEngineProfile *NetworkAccessManager::GetProfile(bool offTheRecord){
 }
 
 SharedProfile NetworkAccessManager::GetSharedProfile(bool offTheRecord){
+    NetworkController::BringUpEngine(NetworkController::ForPage);
+    MakeDiskProfile();
     if(!offTheRecord) return m_Profile;
     if(!m_PrivateProfile){
         m_PrivateProfile = WrapProfile(new QWebEngineProfile());
@@ -1559,26 +1688,51 @@ QMap<QString, QList<QNetworkCookie>> NetworkController::m_HeldCookies = QMap<QSt
 QMap<QString, QList<QPointer<QObject>>> NetworkController::m_Releasing = QMap<QString, QList<QPointer<QObject>>>();
 QList<DownloadItem*> NetworkController::m_DownloadList = QList<DownloadItem*>();
 
+void EdgeFetchWait::Settle(const QList<QNetworkCookie> *fresh){
+    if(!m_Then) return;
+    const std::function<void(const QNetworkRequest&)> then = m_Then;
+    m_Then = nullptr;
+
+    NetworkAccessManager::EdgeAccess access;
+    if(NetworkAccessManager::EdgeAccessOf(m_Request, &access)){
+        if(!m_MayUse()) access.cookies.clear();
+        else if(fresh) access.cookies = NetworkCookieJar::Refreshed(access.cookies, m_Request.url(), *fresh);
+        NetworkAccessManager::SetEdgeAccess(m_Request, access);
+    }
+    if(!Application::IsQuitting() && !Application::IsQuitHeld()) then(m_Request);
+    m_Counted.reset();
+}
+
+bool NetworkController::s_EnginePutOff = false;
+bool NetworkController::s_RulesOwed = false;
+
+void NetworkController::PutOffEngine(){
+    Q_ASSERT(m_NetworkAccessManagerTable.isEmpty());
+    s_EnginePutOff = true;
+}
+
+#ifdef WEBENGINEVIEW
+void NetworkController::BringUpEngine(EngineFor what){
+    if(s_EnginePutOff){
+        s_EnginePutOff = false;
+        s_RulesOwed = true;
+        View::LoadEngineSettings();
+        foreach(NetworkAccessManager *nam, LiveNetworkAccessManagers()) nam->MakeDiskProfile();
+    }
+    if(what == ForPage && s_RulesOwed){
+        s_RulesOwed = false;
+        ExtensionNetRules::WaitForLoads();
+    }
+}
+#endif
+
 void NetworkController::Initialize(){
     LoadAllCookies();
 
     Application::ClearTemporaryDirectory();
     if(!m_NetworkAccessManagerTable.isEmpty()){
-        Download(m_NetworkAccessManagerTable.first(), BLANK_URL, EMPTY_URL, NetworkController::TemporaryDirectory, false);
+        Download(m_NetworkAccessManagerTable.first(), QNetworkRequest(BLANK_URL), NetworkController::TemporaryDirectory);
     }
-}
-
-DownloadItem *NetworkController::Download(NetworkAccessManager *nam,
-                                          const QUrl &url, const QUrl &referer,
-                                          DownloadType type, bool offTheRecord){
-    QNetworkRequest req(url);
-    req.setRawHeader("Referer", referer.toEncoded());
-    NetworkAccessManager::SetRequestOffTheRecord(req, offTheRecord);
-    DownloadItem *item = Download(nam, req, type);
-
-    if(item) item->SetRemoteUrl(url);
-
-    return item;
 }
 
 DownloadItem* NetworkController::Download(NetworkAccessManager *nam,
@@ -1586,7 +1740,7 @@ DownloadItem* NetworkController::Download(NetworkAccessManager *nam,
                                           DownloadType type){
     if(request.url().isEmpty()) return nullptr;
 
-    return Download(nam->get(request), DownloadName::FromUrl(request.url()), type);
+    return Download(nam->Fetch(request), DownloadName::FromUrl(request.url()), type);
 }
 
 DownloadItem* NetworkController::Download(QNetworkReply *reply,
@@ -1634,6 +1788,7 @@ void NetworkController::SetUserAgent(NetworkAccessManager *nam, QStringList set)
 
 #ifdef WEBENGINEVIEW
 QWebEngineProfile* NetworkController::InspectorProfile(){
+    BringUpEngine();
     static QWebEngineProfile *profile = nullptr;
     if(!profile){
         static const QString key = QStringLiteral("inspector");
@@ -1704,7 +1859,6 @@ void NetworkController::ConnectQuickNotifications(QQuickWebEngineProfile *profil
 
 namespace {
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     using PermissionType = QWebEnginePermission::PermissionType;
 
     QString KindOfType(PermissionType type){
@@ -1802,38 +1956,24 @@ namespace {
             profile->setPersistentPermissionsPolicy(inMemory);
         MirrorInto(profile);
     }
-#endif
 }
 
 void NetworkController::AdoptPermissions(QWebEngineProfile *profile){
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     Adopt(profile, QWebEngineProfile::PersistentPermissionsPolicy::StoreOnDisk,
           QWebEngineProfile::PersistentPermissionsPolicy::StoreInMemory);
-#else
-    Q_UNUSED(profile)
-#endif
 }
 
 void NetworkController::AdoptPermissions(QQuickWebEngineProfile *profile){
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     Adopt(profile, QQuickWebEngineProfile::PersistentPermissionsPolicy::StoreOnDisk,
           QQuickWebEngineProfile::PersistentPermissionsPolicy::StoreInMemory);
-#else
-    Q_UNUSED(profile)
-#endif
 }
 
 QStringList NetworkController::PermissionKindsOfType(int type){
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     const PermissionType permissionType = static_cast<PermissionType>(type);
     if(permissionType == PermissionType::MediaAudioVideoCapture)
         return QStringList() << QStringLiteral("microphone") << QStringLiteral("camera");
     const QString kind = KindOfType(permissionType);
     return kind.isEmpty() ? QStringList() : QStringList(kind);
-#else
-    Q_UNUSED(type)
-    return QStringList();
-#endif
 }
 
 QStringList NetworkController::PermissionKindsOfFeature(int feature){
@@ -1893,6 +2033,7 @@ void NetworkController::ApplyAcceptLanguage(){
 }
 
 QQuickWebEngineProfile* NetworkController::QuickProfile(const QString &id){
+    BringUpEngine();
     QMap<QString, QQuickWebEngineProfile*> &profiles = QuickProfileTable();
     if(!profiles.contains(id)){
         Settings &s = Application::GlobalSettings();
@@ -1911,10 +2052,8 @@ QQuickWebEngineProfile* NetworkController::QuickProfile(const QString &id){
                 ? QQuickWebEngineProfile::NoCache : cacheType == QStringLiteral("MemoryHttpCache")
                 ? QQuickWebEngineProfile::MemoryHttpCache : QQuickWebEngineProfile::DiskHttpCache)},
             {QStringLiteral("httpCacheMaximumSize"), maxMB > 0 ? qMin(maxMB, INT_MAX / (1024 * 1024)) * 1024 * 1024 : 0},
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
             {QStringLiteral("persistentPermissionsPolicy"), static_cast<int>(
                 QQuickWebEngineProfile::PersistentPermissionsPolicy::StoreOnDisk)}
-#endif
         });
         profile->setProperty(PROFILE_KEY_PROPERTY, key);
         profile->setProperty(CREDENTIAL_SPACE_PROPERTY, id);
@@ -1967,6 +2106,7 @@ QQuickWebEngineProfile* NetworkController::QuickProfile(const QString &id){
 }
 
 QQuickWebEngineProfile* NetworkController::QuickPrivateProfile(const QString &id){
+    BringUpEngine();
     QMap<QString, QQuickWebEngineProfile*> &profiles = QuickPrivateProfileTable();
     if(!profiles.contains(id)){
         QQuickWebEngineProfile *profile =
@@ -2084,8 +2224,7 @@ QList<NetworkAccessManager*> NetworkController::SpaceManagers(const QString &id)
 #ifdef WEBENGINEVIEW
     const QString storage = ProfileStorageName(id);
     foreach(NetworkAccessManager *nam, LiveNetworkAccessManagers()){
-        const QList<QWebEngineProfile*> profiles = nam->Profiles();
-        if(!profiles.isEmpty() && profiles.first()->storageName() == storage) managers << nam;
+        if(nam->StorageName() == storage) managers << nam;
     }
 #else
     if(NetworkAccessManager *nam = FindNetworkAccessManager(id)) managers << nam;
@@ -2186,12 +2325,18 @@ QString NetworkController::WidgetStorageDirectory(){
 }
 
 void NetworkController::ClearCookies(){
+#ifdef WEBENGINEVIEW
+    BringUpEngine();
+#endif
 #ifdef EDGEWEBVIEW
     EdgeWebView::ClearCookies();
 #endif
     foreach(NetworkAccessManager *nam, LiveNetworkAccessManagers()){
         if(NetworkCookieJar *jar = nam->GetNetworkCookieJar())
             jar->SetAllCookies(QList<QNetworkCookie>());
+        foreach(QNetworkAccessManager *one, nam->findChildren<QNetworkAccessManager*>(Qt::FindDirectChildrenOnly))
+            if(NetworkCookieJar *jar = qobject_cast<NetworkCookieJar*>(one->cookieJar()))
+                jar->SetAllCookies(QList<QNetworkCookie>());
 #ifdef WEBENGINEVIEW
         foreach(QWebEngineProfile *profile, nam->Profiles())
             if(QWebEngineCookieStore *store = profile->cookieStore())
@@ -2211,6 +2356,9 @@ void NetworkController::ClearCookies(){
 }
 
 void NetworkController::ClearHttpCache(){
+#ifdef WEBENGINEVIEW
+    BringUpEngine();
+#endif
 #ifdef EDGEWEBVIEW
     EdgeWebView::ClearHttpCache();
 #endif
@@ -2227,6 +2375,9 @@ void NetworkController::ClearHttpCache(){
 }
 
 void NetworkController::ClearVisitedLinks(){
+#ifdef WEBENGINEVIEW
+    BringUpEngine();
+#endif
 #ifdef EDGEWEBVIEW
     EdgeWebView::ClearVisitedLinks();
 #endif
@@ -2252,7 +2403,7 @@ void NetworkController::ClearPasswords(){
 }
 
 void NetworkController::MirrorPermissions(const QList<PermissionTable::Row> &delta){
-#if defined(WEBENGINEVIEW) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+#if defined(WEBENGINEVIEW)
     foreach(NetworkAccessManager *nam, LiveNetworkAccessManagers()){
         foreach(QWebEngineProfile *profile, nam->Profiles()) ApplyDelta(profile, delta);
     }

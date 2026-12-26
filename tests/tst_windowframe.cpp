@@ -9,12 +9,17 @@
 #include "testsupport.hpp"
 #include "windowframereveal.hpp"
 #include "extensionbar.hpp"
+#include <QClipboard>
+#include <QDir>
 #include <QCompleter>
 #include <QAbstractItemView>
 #include "receiver.hpp"
 #include "siteinfo.hpp"
 #include "settingspage.hpp"
 #include "dialog.hpp"
+#include "devicescale.hpp"
+#include "menuiconrow.hpp"
+#include "menuloop.hpp"
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -111,8 +116,13 @@ private slots:
         Application::GlobalSettings().remove(QStringLiteral("mainwindow/titlebartoolbar901"));
         m_Custom = std::make_unique<MainWindow>(901, QPoint(100, 100));
         MainWindow &window = *m_Custom;
+#if defined(Q_OS_WIN)
         QVERIFY(window.GetToolBar()->isHidden());
         QVERIFY(Application::GlobalSettings().value(QStringLiteral("mainwindow/titlebartoolbar901")).toBool());
+#else
+        QVERIFY(!window.GetToolBar()->isHidden());
+        QVERIFY(!Application::GlobalSettings().contains(QStringLiteral("mainwindow/titlebartoolbar901")));
+#endif
         window.GetToolBar()->show();
         window.setAnimated(false);
         window.resize(1200, 800);
@@ -191,8 +201,9 @@ private slots:
             }
         });
         popupCloser.start(0);
-        QVERIFY(title->ButtonRect(TitleBar::ExpandButton).left() == 0);
         QVERIFY(title->ButtonRect(TitleBar::MenuButton).isEmpty());
+#if defined(Q_OS_WIN)
+        QVERIFY(title->ButtonRect(TitleBar::ExpandButton).left() == 0);
         {
             const QSize was = title->size();
             title->resize(title->CompactWidth() - 1, title->height());
@@ -207,6 +218,9 @@ private slots:
             }
             title->resize(was);
         }
+#else
+        QVERIFY(title->ButtonRect(TitleBar::ExpandButton).isEmpty());
+#endif
         const QPointF first(title->ButtonRect(TitleBar::ViewTreeButton).center());
         const QPointF firstGlobal = title->mapToGlobal(first.toPoint());
         QMouseEvent firstPress(QEvent::MouseButtonPress, first, firstGlobal,
@@ -391,6 +405,7 @@ private slots:
         QVERIFY(!bar.ButtonRect(TitleBar::CloseButton).isEmpty());
     }
 
+#if defined(Q_OS_WIN)
     void theMaximizedStripWidensWithItsTitle(){
         MainWindow &window = *m_Custom;
         window.showMaximized();
@@ -571,6 +586,7 @@ private slots:
         QCoreApplication::processEvents();
         window.removeEventFilter(&activation);
     }
+#endif
 
     void theBarsRoomFollowsTheNativeState(){
         using WindowFrameMargin::Inner;
@@ -612,9 +628,17 @@ private slots:
         MainWindow &window = *m_Custom;
         window.showNormal();
         QCoreApplication::processEvents();
+#if defined(Q_OS_WIN)
         TitleBar *bar = window.findChild<TitleBar*>();
         QVERIFY(bar);
         QCOMPARE(bar->GetMode(), TitleBar::Inner);
+#else
+        TitleBar *bar = nullptr;
+        for(QWidget *widget : QApplication::topLevelWidgets())
+            if(auto *each = qobject_cast<TitleBar*>(widget)) bar = each;
+        QVERIFY(bar);
+        QCOMPARE(bar->GetMode(), TitleBar::Outer);
+#endif
         const QPoint at = bar->ButtonRect(TitleBar::ShadeButton).center();
         QVERIFY(bar->ButtonAt(at) == TitleBar::ShadeButton);
         auto send = [&](QEvent::Type type, Qt::MouseButtons buttons){
@@ -1092,7 +1116,7 @@ private slots:
         QCoreApplication::processEvents();
         window.ApplyTitleBarVisibility(away, true, false);
         QVERIFY(!strip->IsSliding());
-        QVERIFY(!strip->isVisible());
+        QCOMPARE(strip->isVisible(), strip->GetMode() == TitleBar::Outer);
 
         window.showMaximized();
         QCoreApplication::processEvents();
@@ -1109,6 +1133,7 @@ private slots:
         QVERIFY(!strip->IsSliding());
         QVERIFY(!strip->isVisible());
 
+#if defined(Q_OS_WIN)
         window.SetStripExpanded(true);
         window.ApplyTitleBarVisibility(away, true, false);
         QTRY_VERIFY(!strip->IsSliding());
@@ -1120,6 +1145,7 @@ private slots:
         QVERIFY(!strip->IsEditing());
         QVERIFY(strip->IsSliding());
         QTRY_VERIFY(!strip->isVisible());
+#endif
 
         window.removeEventFilter(&activation);
         strip->setStyle(nullptr);
@@ -1399,6 +1425,212 @@ private slots:
         QVERIFY(face.value(passwords + 2)->menu());
     }
 
+    void theTabListsMenuZoomsItsCards(){
+        if(!m_Custom){
+            m_Custom = std::make_unique<MainWindow>(901, QPoint(100, 100));
+            m_Custom->setAnimated(false);
+            m_Custom->resize(1200, 800);
+        }
+        TreeBank *treeBank = m_Custom->GetTreeBank();
+        Node *primary = TreeBank::GetViewRoot()->GetPrimary();
+        ViewNode *folder = TreeBank::GetViewRoot()->MakeChild();
+        QList<ViewNode*> tabs;
+        for(int i = 0; i < 2; i++){
+            ViewNode *tab = folder->MakeChild();
+            tab->SetHoldView(true);
+            tab->SetUrl(QUrl(QStringLiteral("about:blank#%1").arg(i)));
+            tabs << tab;
+        }
+        treeBank->DisplayViewTree(tabs[0]);
+        Gadgets *gadgets = treeBank->GetGadgets();
+        QVERIFY(gadgets->IsActive());
+        const float zoom = gadgets->GetZoomFactor();
+        const QString key = QStringLiteral("webview/menu/TableMenu");
+        const auto restore = qScopeGuard([&]{
+            Application::GlobalSettings().remove(key);
+            gadgets->SetZoomFactor(zoom);
+            gadgets->Deactivate();
+            TreeBank::GetViewRoot()->SetPrimary(primary);
+            TreeBank::GetViewRoot()->RemoveChild(folder);
+            gadgets->LetGoOf(QSet<Node*>{ folder, tabs[0], tabs[1] }, TreeBank::GetViewRoot());
+            delete folder;
+        });
+        const auto lineOf = [](QMenu *menu) -> MenuIconRow* {
+            for(QAction *action : menu->actions())
+                if(QWidgetAction *held = qobject_cast<QWidgetAction*>(action))
+                    if(MenuIconRow *row = qobject_cast<MenuIconRow*>(held->defaultWidget()))
+                        if(row->Holds(QStringLiteral("ZoomIn"))) return row;
+            return nullptr;
+        };
+        {
+            std::unique_ptr<QMenu> menu(gadgets->CreateNodeMenu());
+            QVERIFY(menu);
+            QVERIFY(!lineOf(menu.get()));
+        }
+        Application::GlobalSettings().setValue(key, QStringLiteral("ToggleTrash,ZoomRow"));
+        gadgets->SetZoomFactor(1.0f);
+        gadgets->SetHoveredItem(1);
+        struct Table : public Gadgets { using GraphicsTableView::GetHoveredNode; };
+        const auto pointedAt = [gadgets](){ return (gadgets->*(&Table::GetHoveredNode))(); };
+        const Node *hovered = pointedAt();
+        QVERIFY(hovered && tabs.contains(hovered));
+        std::unique_ptr<QMenu> menu(gadgets->CreateNodeMenu());
+        QVERIFY(menu);
+        MenuIconRow *row = lineOf(menu.get());
+        QVERIFY(row);
+        QCOMPARE(row->CellCount(), 4);
+        menu->popup(QPoint(0, 0));
+        QVERIFY(menu->isVisible());
+        const int cell = DeviceScale::FromDpi(36, row->logicalDpiY());
+        const QPoint in(row->width() - 2 * cell - DeviceScale::FromDpi(4, row->logicalDpiY()), row->height() / 2);
+        QTest::mouseClick(row, Qt::LeftButton, Qt::NoModifier, in);
+        QVERIFY(gadgets->GetZoomFactor() > 1.0f);
+        QVERIFY(menu->isVisible());
+        QVERIFY(pointedAt() == hovered);
+        menu->hide();
+        QApplication::clipboard()->clear();
+        QAction *copy = nullptr;
+        for(QAction *action : menu->actions())
+            if(action->objectName() == QStringLiteral("CopyNodeUrl")) copy = action;
+        QVERIFY(copy);
+        copy->trigger();
+        QCOMPARE(QApplication::clipboard()->text(), const_cast<Node*>(hovered)->GetUrl().toString());
+    }
+
+    void aWindowClosedUnderAMenuGoesOnceTheMenuHasReturned(){
+        std::unique_ptr<MainWindow> other(Application::NewWindow(907));
+        QPointer<MainWindow> window = Application::NewWindow(908);
+        const auto cleanup = qScopeGuard([&]{
+            Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+            Application::RemoveWindow(907);
+            Application::RemoveWindow(908);
+            delete window.data();
+        });
+        const auto listed = [&window](){
+            return window && Application::GetMainWindows().values().contains(window.data());
+        };
+        QVERIFY(listed());
+
+        QMenu *menu = new QMenu(window->GetTreeBank());
+        menu->addAction(QStringLiteral("Line"));
+        QWidget panel(other->GetTreeBank(), Qt::Popup);
+        panel.show();
+        bool shown = false, may = true, kept = false;
+        QTimer::singleShot(0, qApp, [&](){
+            shown = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            window->close();
+            window->close();
+            kept = panel.isVisible() && !menu->isVisible();
+            may = qobject_cast<QMenu*>(QApplication::activePopupWidget()) || TreeBank::MayChangeFromOutside();
+        });
+        const QPointer<QMenu> alive(menu);
+        QCOMPARE(MenuLoop::Exec(menu, QPoint(10, 10)), static_cast<QAction*>(nullptr));
+        QVERIFY(shown);
+        QVERIFY(!may);
+        QVERIFY(!MenuLoop::Running());
+        QVERIFY(kept);
+        panel.close();
+        QVERIFY(alive);
+        QVERIFY(listed());
+        delete menu;
+
+        class Closes : public QObject {
+        public:
+            int count = 0;
+            bool eventFilter(QObject *, QEvent *ev) override {
+                if(ev->type() != QEvent::Close) return false;
+                count++;
+                return true;
+            }
+        } closes;
+        window->installEventFilter(&closes);
+        QTRY_COMPARE(closes.count, 1);
+        QTest::qWait(120);
+        QCOMPARE(closes.count, 1);
+    }
+
+    void aWindowClosedUnderADialogWaitsForTheAnswer(){
+        std::unique_ptr<MainWindow> other(Application::NewWindow(907));
+        QPointer<MainWindow> window = Application::NewWindow(908);
+        const auto cleanup = qScopeGuard([&]{
+            Application::SetCurrentWindow(static_cast<MainWindow*>(nullptr));
+            Application::RemoveWindow(907);
+            Application::RemoveWindow(908);
+            delete window.data();
+        });
+        class Closes : public QObject {
+        public:
+            int count = 0;
+            bool eventFilter(QObject *, QEvent *ev) override {
+                if(ev->type() != QEvent::Close) return false;
+                count++;
+                return true;
+            }
+        };
+        const auto listed = [&window](){
+            return window && Application::GetMainWindows().values().contains(window.data());
+        };
+        for(bool own : { true, false }){
+            Closes closes;
+            bool up = false, stays = false;
+            QTimer::singleShot(0, qApp, [&](){
+                up = TreeBank::InNestedLoop();
+                window->close();
+                stays = listed() && (own ? ModalDialog::AnyRunning() : ModalDialog::InFileDialog());
+                window->installEventFilter(&closes);
+                QTimer::singleShot(150, qApp, [&](){
+                    stays = stays && closes.count == 0
+                        && (own ? ModalDialog::AnyRunning() : ModalDialog::InFileDialog());
+                    ModalDialog::AbortAll();
+                });
+            });
+            if(own) ModalDialog::Information(QStringLiteral("title"), QStringLiteral("text"));
+            else ModalDialog::GetExistingDirectory(QStringLiteral("title"), QDir::tempPath());
+            QVERIFY(up);
+            QVERIFY(stays);
+            QVERIFY(listed());
+            QCOMPARE(closes.count, 0);
+            QTRY_COMPARE(closes.count, 1);
+            window->removeEventFilter(&closes);
+            window->show();
+        }
+    }
+
+    void thePagesZoomLineOutlivesItsView(){
+        class ZoomedView : public KeyboardHoldingView {
+        public:
+            using View::Action;
+            QAction *Action(Page::CustomAction, QVariant) override { return new QAction(this); }
+        };
+        const QString key = QStringLiteral("webview/menu/RegularMenu");
+        const auto restore = qScopeGuard([&]{
+            Application::GlobalSettings().remove(key);
+            View::LoadSettings();
+        });
+        Application::GlobalSettings().setValue(key, QStringLiteral("ZoomRow"));
+        View::LoadSettings();
+        ViewNode node;
+        node.SetZoom(2.0f);
+        QMenu menu;
+        auto view = std::make_unique<ZoomedView>();
+        view->SetViewNode(&node);
+        view->AddRegularMenu(&menu, SharedWebElement());
+        MenuIconRow *row = MenuIconRow::Of(&menu);
+        QVERIFY(row);
+        const QImage before = row->grab().toImage();
+        node.SetZoom(0.5f);
+        QVERIFY(row->grab().toImage() != before);
+        node.SetZoom(2.0f);
+        QCOMPARE(row->grab().toImage(), before);
+        view->SetViewNode(nullptr);
+        const QImage none = row->grab().toImage();
+        QVERIFY(none != before);
+        view->SetViewNode(&node);
+        QCOMPARE(row->grab().toImage(), before);
+        view.reset();
+        QCOMPARE(row->grab().toImage(), none);
+    }
+
     void theDialogFrameIsOwnedByItsWindow(){
         if(!m_Custom){
             m_Custom = std::make_unique<MainWindow>(901, QPoint(100, 100));
@@ -1498,14 +1730,8 @@ private slots:
         QToolButton *button = bar->findChild<QToolButton*>(QStringLiteral("MenuButton"));
         QVERIFY(button);
         QWidget *extension = bar->findChild<QWidget*>(QStringLiteral("qt_toolbar_ext_button"));
-        QVERIFY(extension && extension->isVisible());
-        QVERIFY(button->isVisible());
-        QVERIFY(extension->geometry().right() < button->geometry().left());
-        QVERIFY(button->geometry().right() < bar->width());
-        QVERIFY(button->geometry().right() > bar->width() - 2 * button->width());
-
-        {
-            const int height = bar->height();
+        QVERIFY(extension);
+        const auto leftOut = [bar](){
             int hidden = 0;
             for(QAction *action : bar->actions()){
                 QWidget *widget = bar->widgetForAction(action);
@@ -1513,7 +1739,22 @@ private slots:
                    (!qobject_cast<QWidgetAction*>(action) || !widget->findChildren<QWidget*>().isEmpty()))
                     hidden++;
             }
-            QVERIFY(hidden > 0);
+            return hidden;
+        };
+        for(int width = 720; leftOut() < 2 && width >= 400; width -= 40){
+            window.resize(width, 500);
+            QCoreApplication::processEvents();
+        }
+        QVERIFY(leftOut() >= 2);
+        QVERIFY(extension->isVisible());
+        QVERIFY(button->isVisible());
+        QVERIFY(extension->geometry().right() < button->geometry().left());
+        QVERIFY(button->geometry().right() < bar->width());
+        QVERIFY(button->geometry().right() > bar->width() - 2 * button->width());
+
+        {
+            const int height = bar->height();
+            const int hidden = leftOut();
             QTest::mousePress(extension, Qt::LeftButton);
             QWidget *panel = QApplication::activePopupWidget();
             QVERIFY(panel);
@@ -1533,6 +1774,8 @@ private slots:
             panel->close();
             QCoreApplication::processEvents();
         }
+        window.resize(760, 500);
+        QCoreApplication::processEvents();
         QRect menuAt;
         QTimer poll;
         poll.setInterval(10);

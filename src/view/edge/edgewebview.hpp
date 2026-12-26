@@ -34,6 +34,9 @@ public:
 
     void ApplySpecificSettings(QStringList set) override;
     bool IsOffTheRecord() override;
+    void DressRequest(QNetworkRequest &request) override;
+    void WithDressedRequest(const QNetworkRequest &request,
+                            const std::function<void(const QNetworkRequest&)> &then) override;
     QString EngineProfileName() override;
 
     void ApplyTheme() override;
@@ -157,6 +160,8 @@ public:
 
     static bool RuntimeAvailable();
     static QString RuntimeVersion();
+    static QString RuntimeUserAgent();
+    static QString UserAgentIn(const NetworkAccessManager *nam);
     static void StartExtensionCopiesAhead();
     static void HurryExtensionCopiesAhead();
     static void PrewarmBrowser();
@@ -295,6 +300,7 @@ public:
 private:
     void ApplyPageSettings();
     void ApplyUserAgent();
+    static QString s_BackendUserAgent;
     void ApplyThemeToBackend();
     void RemoveWebViewHandlers();
     void RemoveControllerHandlers();
@@ -370,6 +376,8 @@ private:
                          ICoreWebView2Deferral *deferral, int commandId, bool extension);
 
     void PullCookiesIntoJar();
+    bool ReadCookies(const QUrl &url,
+                     const std::function<void(bool, const QList<QNetworkCookie>&)> &answer);
 
     typedef std::function<void(const QVariant&)> VariantCallBack;
     void CallWithScriptResult(const QString &script, VariantCallBack callBack,

@@ -71,12 +71,13 @@ NodePreview::NodePreview()
     });
 }
 
-QSize NodePreview::SizeFor(bool hasImage, bool hasHost){
+QSize NodePreview::SizeFor(bool hasImage, bool hasHost, int itemLines){
     int height = PREVIEW_BORDER * 2
         + ScaleByDevice(PREVIEW_TEXT_PADDING_Y) * 2
         + TitleLineHeight();
     if(hasImage) height += ScaleByDevice(PREVIEW_IMAGE_AREA.height());
     if(hasHost)  height += ScaleByDevice(PREVIEW_LINE_GAP) + HostLineHeight();
+    height += itemLines * (ScaleByDevice(PREVIEW_LINE_GAP) + HostLineHeight());
     return QSize(ScaleByDevice(PREVIEW_IMAGE_AREA.width()) + PREVIEW_BORDER * 2, height);
 }
 
@@ -126,7 +127,8 @@ QRect NodePreview::Place(const QRect &itemRect, const QRect &barRect, Qt::Edge s
 void NodePreview::Request(const QImage &image, const QString &title,
                           const QString &host,
                           const QRect &itemRect, const QRect &barRect, Qt::Edge side,
-                          const QPoint &pointer, QObject *owner){
+                          const QPoint &pointer, QObject *owner,
+                          const QStringList &items, int more){
     if(m_Held && !pointer.isNull()){
         if(pointer == m_HeldAt) return;
         m_Held = false;
@@ -137,6 +139,8 @@ void NodePreview::Request(const QImage &image, const QString &title,
     m_Image = image;
     m_Title = title;
     m_Host = host;
+    m_Items = items;
+    m_More = more;
     m_ItemRect = itemRect;
     m_BarRect = barRect;
     m_Side = side;
@@ -181,7 +185,7 @@ void NodePreview::HoldUntilPointerMoves(const QPoint &pointer){
 void NodePreview::Appear(){
     if(m_ItemRect.isNull()) return;
 
-    const QSize size = SizeFor(!m_Image.isNull(), !m_Host.isEmpty());
+    const QSize size = SizeFor(!m_Image.isNull(), !m_Host.isEmpty(), ItemLines());
     QScreen *screen = QGuiApplication::screenAt(m_ItemRect.center());
     if(!screen) screen = QGuiApplication::primaryScreen();
     if(!screen) return;
@@ -256,16 +260,20 @@ void NodePreview::paintEvent(QPaintEvent *ev){
                      painter.fontMetrics().elidedText(m_Title, Qt::ElideRight,
                                                       titleRect.width()));
 
-    if(!m_Host.isEmpty()){
-        const QRect hostRect(paddingX,
-                             titleRect.bottom() + 1 + ScaleByDevice(PREVIEW_LINE_GAP),
-                             textWidth, HostLineHeight());
-        QColor quiet = Theme::Color(Theme::PreviewText);
-        quiet.setAlphaF(DOWNLOAD_PANEL_QUIET_ALPHA);
-        painter.setPen(quiet);
-        painter.setFont(HostFont());
-        painter.drawText(hostRect, Qt::AlignLeft | Qt::AlignVCenter,
-                         painter.fontMetrics().elidedText(m_Host, Qt::ElideMiddle,
-                                                          hostRect.width()));
-    }
+    QColor quiet = Theme::Color(Theme::PreviewText);
+    quiet.setAlphaF(DOWNLOAD_PANEL_QUIET_ALPHA);
+    painter.setPen(quiet);
+    painter.setFont(HostFont());
+    QRect lineRect(paddingX,
+                   titleRect.bottom() + 1 + ScaleByDevice(PREVIEW_LINE_GAP),
+                   textWidth, HostLineHeight());
+    const auto drawLine = [&](const QString &text, Qt::TextElideMode mode){
+        painter.drawText(lineRect, Qt::AlignLeft | Qt::AlignVCenter,
+                         painter.fontMetrics().elidedText(text, mode, lineRect.width()));
+        lineRect.translate(0, ScaleByDevice(PREVIEW_LINE_GAP) + HostLineHeight());
+    };
+    if(!m_Host.isEmpty()) drawLine(m_Host, Qt::ElideMiddle);
+    foreach(const QString &item, m_Items)
+        drawLine(QString(QChar(0x2022)) + QLatin1Char(' ') + item, Qt::ElideRight);
+    if(m_More > 0) drawLine(tr("and %n more", nullptr, m_More), Qt::ElideRight);
 }

@@ -6,6 +6,7 @@
 #include <QWidget>
 #include <QImage>
 #include <QString>
+#include <QStringList>
 #include <QRect>
 #include <QPoint>
 #include <QPointer>
@@ -23,7 +24,8 @@ public:
     void Request(const QImage &image, const QString &title,
                  const QString &host,
                  const QRect &itemRect, const QRect &barRect, Qt::Edge side,
-                 const QPoint &pointer, QObject *owner);
+                 const QPoint &pointer, QObject *owner,
+                 const QStringList &items = QStringList(), int more = 0);
     void LeaveItem();
     void Dismiss();
     void HoldUntilPointerMoves(const QPoint &pointer);
@@ -32,7 +34,7 @@ public:
     static QRect Place(const QRect &itemRect, const QRect &barRect, Qt::Edge side,
                        const QSize &size, const QRect &screen, int gap);
 
-    static QSize SizeFor(bool hasImage, bool hasHost);
+    static QSize SizeFor(bool hasImage, bool hasHost, int itemLines = 0);
 
 signals:
     void Taken(QObject *from);
@@ -44,10 +46,13 @@ private:
     NodePreview();
 
     void Appear();
+    int ItemLines() const { return m_Items.length() + (m_More > 0 ? 1 : 0);}
 
     QImage m_Image;
     QString m_Title;
     QString m_Host;
+    QStringList m_Items;
+    int m_More = 0;
     QRect m_ItemRect;
     QRect m_BarRect;
     Qt::Edge m_Side = Qt::BottomEdge;

@@ -86,7 +86,7 @@ main.cpp
 | `<日時>-*.json` | 上の起動ごとのバックアップ（`Application::CreateBackUpFiles`） |
 | `image/` / `history/` | ノードのサムネイルと履歴。プライベートのノードの分は置かない（D-581） |
 | `extension-*.json`、`extension-copies/`、`serial-base` | 拡張の状態（「拡張機能」の節） |
-| `start-hint.json` | 次の起動で Edge が要るかのヒント。保存のたびに書く。Edge を指す起動では、木の読みと並べて WebView2 のブラウザを専用のプロファイル `vanilla-warm` で先に立てる（D-762）。速さのためだけで、無くても壊れていても起動の結果は変わらない（D-761） |
+| `start-hint.json` | 次の起動で見せるタブの種類のヒント（Edge、WebEngine、NativeWebView）。WebEngine なら主窓を最初から RHI で作る（D-773）。保存のたびに書く。Edge を指す起動では、木の読みと並べて WebView2 のブラウザを専用のプロファイル `vanilla-warm` で先に立てる（D-762）。速さのためだけで、無くても壊れていても起動の結果は変わらない（D-761） |
 | `password.json` | 旧版の残り。読み書きしない |
 
 - Windows では `AppDataLocation` は Roaming、`AppLocalDataLocation` は Local。インストール版の状態は
@@ -194,8 +194,11 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
   最大化中は帯の左の「<」で帯を窓の幅に広げ、題名とアドレス欄を使える。詳細: D-662
 - 前回の窓（設定の `mainwindow/<名前><id>`）は、最初の WebEngine プロファイルと木の読み込みより前に、空の殻として作って見せる。
   木の読み込みでは同じ id の殻に current を付け、木に無い id の殻は読み込みのあとで消す。殻の間（`Application::IsRestoringWindows()`）は、主窓への入力と閉じる操作を受けない。保存もせず、頼まれた終了は読み込みのあとへ持ち越す。詳細: D-514、D-763
-- 殻が出るまでに最低限かかる時間（Windows）は「DirectWrite の全ファミリーの一覧構築（殻の文字の fallback 照会に要る）→ 殻の生成」で決まる。
+- Qt のエンジンがある起動で殻が出るまでの時間（Windows）は、既定プロファイルの生成に伴う DirectWrite の全ファミリーの一覧構築と、殻の生成で決まる。
   構築を別スレッドへ出しても、WebEngine の全体設定を殻の後へ回しても縮まない（どちらも測って採用しなかった）。詳細: D-516・D-530・D-531
+- ヒントが Edge を指す起動では、Qt のエンジンのプロファイルを 1 つも作らない。最初に要るとき（Qt のタブ・データの消去など）に、`NetworkController::BringUpEngine` が設定を当て、
+  全空間の分をまとめて作る。状態は「無い」と「全部ある」の 2 つだけ。`QWebEngineProfile::defaultProfile()` を新しい場所で呼ばないこと（設定の値は `GlobalSettings` から読む）。詳細: D-772
+- 主窓を OpenGL の RHI で作る起動では、復元する窓を作る間だけ Direct3D 9 を持ち、Qt がドライバを読み直すのを防ぐ。GPU のドライバを別スレッドで読まないこと（デッドロックする）。詳細: D-776
 
 ### `TreeBank`（[treebank.cpp](../src/ui/treebank.cpp)）
 
@@ -204,7 +207,8 @@ URL はパーセントエンコードして書く。`Application::Import` / `Exp
 - ルートは静的メンバ `m_ViewRoot` / `m_TrashRoot`、現在位置は `m_CurrentViewNode`
 - 戻る / 進むはビューに任せる（`View::CanGoBack` など）
 - ノードから View を作る。既定は、`EDGEWEBVIEW` のあるビルドで WebView2 ランタイムがあれば `EdgeWebView`、
-  それ以外なら `WebEngineView`。ディレクトリの設定で他の実装を選べる
+  それ以外なら `WebEngineView`。ディレクトリの設定で他の実装を選べる。
+  Edge だけのビルド（`VANILLA_EDGE_ONLY`）では、ランタイムが無くても `EdgeWebView` を作り、ビューが案内を出す。詳細: D-779
 - 木を変えている最中かどうかを `TreeBank::ChangeScope` が数える。外から木を変える処理（拡張など）は
   `MayChangeFromOutside()` を見てから動く
 - 木から出ていくノード（ゴミ箱の切り詰め・download carrier）はその場では解放しない。`Discard` で削除箱へ入れ、
@@ -314,7 +318,7 @@ TreeBar と俯瞰は、続いて並ぶ固定のタブをアイコンだけのタ
 | Inspector（ウィンドウ内にも） | ○ | ○ | × | ○ |
 | 動画の再生位置 | ○ | ○ | ○ | ○ |
 | 印刷 | ○ | ○ | ×※ | ○ |
-| ページからの `window.print()` | ○ | ○ | ― | ○ |
+| ページからの `window.print()` | ○ | ○ | ― | ○※ |
 | フォントの設定（11件） | ○ | × | × | ×※ |
 | 全画面 | ○ | ○ | × | ○ |
 | 新しい窓 | ○ | ○ | × | ○ |
@@ -358,10 +362,13 @@ TreeBar と俯瞰は、続いて並ぶ固定のタブをアイコンだけのタ
 - キャッシュを無視した再読み込み: Edge ではヘッダだけで、次の1回だけ
 - キーマップ・ページ内のキー: Edge は許可リスト制で、トップ文書だけ
 - 検索エンジンの追加: 本体は `Page::AddSearchEngineAt` で 4 実装共通。右クリックのメニューには、押した点が `text` / `search` の `<input>` のときに出る。
+  名前・URL・並び順の変更、削除、既定の選択、URL を書いての追加は設定画面の「検索エンジン」で行う（詳細: D-792）
   Edge はメニューの要素を WebView2 の情報から組むので、検索欄かどうかは右クリックの当たり判定から取る。Edge の右クリックの位置は本物のカーソルから取る（D-533 追記 5、D-710、D-711）
 - ディレクトリの設定・UA: QuickNative で使えるのは一部（UA は使える）。Edge は JS とエラーページの設定だけ
-- `vanilla://`: QuickNative では開けず、代わりに WebEngine が開く
+- `vanilla://`: QuickNative では開けず、種類の指定が無いときの既定のビュー（Windows では Edge）が開く（詳細: D-774）
 - 印刷: QuickNative は PDF の書き出しだけ
+- ページからの `window.print()`: Edge では、iframe からの分は vanilla の保存ダイアログではなく WebView2 の印刷プレビューが出る（詳細: D-781）
+- Edge のタブのためにアプリ自身が出す要求（リンクや画像の保存など）は、Edge の User-Agent とクッキーだけを持つ使い捨ての通信口で出す（`NetworkAccessManager::Fetch`）。空間の jar は使わない。詳細: D-771
 - ダウンロード: どの実装も履歴（`DownloadHistory`、新しい 500 件）に記録する。履歴は、ツールバーのボタンの吹き出し（`DownloadPanel`。ツールバーが無いときは窓の右上）と設定画面の「ダウンロード」に表示し、Notifier には出さない。
   ボタンは進行中・終わってから 1 分・吹き出しが開いている間だけ出す（詳細: D-506、D-519）。
   Edge のダウンロードはそのビューの `CoreWebView2` が行い、ビューを閉じると進行の通知が何も届かなくなる。そのためダウンロード中のタブを閉じても、ビューは隠したまま終端まで残し（`EdgeDownloadCarriers`）、終わってから消す。
@@ -408,7 +415,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 | [keymap.hpp](../src/input/keymap.hpp) | キー → アクション名の既定（`constexpr` の表。写像にするのは `InputMapSchema::DefaultKeyMap` だけ。D-708）。修飾キーの無い単独キーは、設定 `webview/@EnableSingleKeyShortcut`（既定オフ）がオンのときだけ使える |
 | [mousemap.hpp](../src/input/mousemap.hpp) | マウスジェスチャ → アクション名の既定（表。写像にするのは `InputMapSchema::DefaultGestureMap`） |
 | [commandmap.hpp](../src/core/commandmap.hpp) | コマンドの綴り → アクション名。綴りの揺れはここにだけある |
-| [receiver.hpp](../src/app/receiver.hpp) | 入力欄のカード。Command / Query / UrlEdit / Search / Target の5モードがある。中央に浮かび、ページ内検索（`search <語>` を含む）では右上に出る。ツールバー・タイトルバーの欄から開くと欄の上に重なり、`search <語>` もそこで探す（D-667、D-697）。<br>Target は、右クリックメニューの「コマンド」（操作 OpenCommand に要素を持たせたもの。メニューの先頭のアイコンの列 `MenuIconRow` の右端の「⋯」。列の中身はメニューごとの表にあり、設定画面から編集する。D-706）かアクセスキーから開く。要素と選択を値で持って開き、その部分を取るアクションを表の並びのまま先に出す（D-705）。タブバーとタブ一覧のメニューの「コマンド」からは、タブを持って開く（D-706）。<br>コマンドバーの候補は、コマンド（検索エンジンとブックマークレットの名前を含む）・タブ・ゴミ箱・設定・Web のソース別で、行の操作は Tab か右クリックの一覧から選ぶ（D-622、D-625、D-633）。タブとゴミ箱の行を選ぶと、カードの脇にタブのプレビューが出る（D-692）。入力行の右端の × は Esc と同じくカードを閉じる（D-712）。<br>実装は 3 つに分かれる: receiver.cpp（窓・キー・描画・実行）、receiversuggest.cpp（ソースごとの行）、receivertarget.cpp（要素とタブのカード。D-746） |
+| [receiver.hpp](../src/app/receiver.hpp) | 入力欄のカード。Command / Query / UrlEdit / Search / Target の5モードがある。中央に浮かび、ページ内検索（`search <語>` を含む）では右上に出る。ツールバー・タイトルバーの欄から開くと欄の上に重なり、`search <語>` もそこで探す（D-667、D-697）。<br>Target は、右クリックメニューの「コマンド」（操作 OpenCommand に要素を持たせたもの。メニューの先頭のアイコンの列 `MenuIconRow` の右端の「⋯」。列の中身はメニューごとの表にあり、設定画面から編集する。D-706）かアクセスキーから開く。要素と選択を値で持って開き、その部分を取るアクションを表の並びのまま先に出す（D-705）。実行しても何も起きない行は薄く出し、選べない（D-793）。タブバーとタブ一覧のメニューの「コマンド」からは、タブを持って開く（D-706）。ファイル一覧のメニューからは、ファイルのパスを持って開く（D-795）。<br>コマンドバーの候補は、コマンド（検索エンジンとブックマークレットの名前を含む）・タブ・ゴミ箱・設定・Web のソース別で、行の操作は Tab か右クリックの一覧から選ぶ（D-622、D-625、D-633）。タブとゴミ箱の行を選ぶと、カードの脇にタブのプレビューが出る（D-692）。入力行の右端の × は Esc と同じくカードを閉じる（D-712）。<br>実装は 3 つに分かれる: receiver.cpp（窓・キー・描画・実行）、receiversuggest.cpp（ソースごとの行）、receivertarget.cpp（要素・タブ・ファイルのカード。D-746） |
 | [searchsuggest.hpp](../src/core/searchsuggest.hpp) | 検索の候補を問い合わせる URL と答えの読み取り（Google / Bing / DuckDuckGo。D-622） |
 
 アクション名と入力の綴りの2系統は、互換性のために残っている。綴りの表の全体は `tst_commandmap` が固定する。ページから呼べる JavaScript の API は無い。
@@ -431,7 +438,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 | `Dialog`（[dialog.hpp](../src/ui/dialog.hpp)） | 自前で描くダイアログ。モードレスは窓の右に積む別窓 |
 | `EditMenu`（[editmenu.hpp](../src/ui/editmenu.hpp)） | 入力欄（アドレス欄・コマンドバー・ダイアログ）のコンテキストメニュー。ページの文字メニューと同じ項目と言葉（D-522） |
 | `MenuKeys`（[menukeys.hpp](../src/ui/menukeys.hpp)） | メニューの右に出すキー。開いた場所で押せば使えるキーを項目ごとに 1 つ出す（D-548） |
-| `MiniMap`（[minimap.hpp](../src/ui/minimap.hpp)） | ページの脇の帯。注入した JS が集めた要素の矩形を図にする。文書が動かず中の要素がスクロールするページではその要素を描き、要素の外（ヘッダ・サイドバー）は窓に付けて描く（D-485、D-725）。祖先の overflow が切り取る部分は描かない（D-730）。コードブロック・表・引用は文字の下に色の下地を敷く（D-726）。ページ内検索の語の一致を橙で重ねる（D-676）。<br>フォームの欄は未入力・入力済みで描き分け、不正な欄（未入力は赤の枠、入力済みは赤の塗り）とその理由の文を赤で重ねる。打っても寸法は変わらないので、欄の状態の要約をポーリングで取り直す（D-728）。<br>窓ごとに `ToggleMiniMap`（「表示」メニュー）で作り・消し、`mainwindow/minimap<n>` に残す（既定オフ。D-689）。幅は左端のドラッグで変え、TreeBank が持って `mainwindow/minimapwidth<n>` に残す（D-727）。<br>右クリックのメニュー（表示の項目のあと）で、flex（向きの矢印付き）・grid・スクロール領域の枠を別々に重ね、`mainwindow/minimaplayout<n>` に残す。容器は描いた大きさで、item・track は帯の幅で選んで描き、本文とは別の上限で数える（D-729）。同じメニューで、ページ全体の幅に合わせて窓を左右に動かすか、表示幅に合わせて絵を滑らせるかを選び、`mainwindow/minimapwhole<n>` に残す（D-735）。<br>帯のドラッグは、横に 8 px 離れたあとは横にもスクロールする（D-736）。「その他の設定」の `application/@ShowMiniMapTimings` をオンにすると、収集・往復・解析・描画の時間を下端に出す。オフのときは測らない（D-733） |
+| `MiniMap`（[minimap.hpp](../src/ui/minimap.hpp)） | ページの脇の帯。注入した JS（[minimapjs.cpp](../src/ui/minimapjs.cpp)）が集めた要素の矩形を図にする。文書が動かず中の要素がスクロールするページではその要素を描き、要素の外（ヘッダ・サイドバー）は窓に付けて描く（D-485、D-725）。祖先の overflow が切り取る部分は描かない（D-730）。コードブロック・表・引用は文字の下に色の下地を敷く（D-726）。ページ内検索の語の一致を橙で重ねる（D-676）。<br>フォームの欄は未入力・入力済みで描き分け、不正な欄（未入力は赤の枠、入力済みは赤の塗り）とその理由の文を赤で重ねる。打っても寸法は変わらないので、欄の状態の要約をポーリングで取り直す（D-728）。<br>窓ごとに `ToggleMiniMap`（「表示」メニュー）で作り・消し、`mainwindow/minimap<n>` に残す（既定オフ。D-689）。幅は左端のドラッグで変え、TreeBank が持って `mainwindow/minimapwidth<n>` に残す（D-727）。<br>右クリックのメニュー（表示の項目のあと）で、flex（向きの矢印付き）・grid・スクロール領域の枠を別々に重ね、`mainwindow/minimaplayout<n>` に残す。容器は描いた大きさで、item・track は帯の幅で選んで描き、本文とは別の上限で数える（D-729）。同じメニューで、ページ全体の幅に合わせて窓を左右に動かすか、表示幅に合わせて絵を滑らせるかを選び、`mainwindow/minimapwhole<n>` に残す（D-735）。<br>帯のドラッグは、横に 8 px 離れたあとは横にもスクロールする（D-736）。「その他の設定」の `application/@ShowMiniMapTimings` をオンにすると、収集・往復・解析・描画の時間を下端に出す。オフのときは測らない（D-733） |
 
 パイプのコマンドを受け取る `Receiver` のローカルサーバは、同じユーザーだけが接続でき、1フレームは 1 MiB まで。
 
@@ -455,6 +462,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 | 選択肢の表示名（Choice の値 → 画面の言葉） | 同じファイルの `ChoiceLabels()`。無い選択肢は値の綴りのまま出る |
 | キー・マウス・ジェスチャの表 | [inputmapschema.hpp](../src/core/inputmapschema.hpp) |
 | 右クリックメニューの表（項目とアイコン列。既定の並びもここ。`View::LoadSettings` が読む） | [menuschema.hpp](../src/core/menuschema.hpp) |
+| 検索エンジンの表（分類 `searchengines`） | [page.hpp](../src/view/page.hpp) の `ChangeSearchEngine` ほか。設定の `webview/searchengine/<名前>` と `webview/@SearchEngineOrder` |
 | ページ本体 | [resources/settings/](../resources/settings/)。文書には `/api/schema` の JSON とシートとスクリプトが埋め込まれて 1 往復で届く（`WithEmbeddedSchema` / `WithInlineResources`） |
 
 **設定を1つ画面に出すには、`settingsschema.cpp` の表に1行足すだけでよい。** HTML も JS も触らない。
@@ -479,7 +487,7 @@ Edge の × が「API が無い」ことは D-196、QuickWebEngine の残る × 
 - `needsRestart` の行の値が変わると、`ModelessDialog` のカードが「再起動」を勧める（自動では閉じない）。
   再起動では、`Application::Restart` → 終了の段階を通ったあと `_main` が同じ exe を `--restart-after=<pid>` 付きで起動し、
   新しいプロセスは旧プロセスの終了を待ってから既存インスタンスを探す（D-571）
-- `vanilla://` のページは、ディレクトリが QuickNative を指していても `WebEngineView` が描く
+- `vanilla://` のページは、ディレクトリが QuickNative を指していても既定のビュー（Windows では Edge）が描く（D-774）
 - 型は Bool・Int・Text・Choice・Directory・TextList・Color。Color の値は `#rrggbb` か空（システムの色）で、ページは見本と「色の選択…」（`/api/pick-color` がアプリの `QColorDialog` を開く）を出す（D-666）
 - 検索中は、描き終えたページの文字のうち検索語に当たる所を `<mark>`（アクセント色の太字）で囲む（`markFound`。選択肢と入力欄の中は除く。D-582）
 
@@ -623,6 +631,7 @@ Quick は WebEngine と同じ形で、隠れた QML のビューを `devToolsVie
 機能の入口を比べる机上の道具は `tools/ux-discoverability/` にある。抽出したコマンド・既定割り当て・メニューと
 手書きの発見グラフを使い、文脈／ハブ経由の到達率と、重みを変えた順位の幅を CSV と JSON へ出す。
 再実行の方法とモデルの仮定は同じ場所の README にある。詳細: D-701、D-702
+設定画面の一覧で追加・削除に要るスクロールは `tools/ux-scroll/` が実機の座標で測る。詳細: D-816
 
 ---
 
@@ -673,7 +682,7 @@ WebEngine のビューは中身が QQuickWindow なので、これが Web ビュ
 | 何 | どこ |
 |---|---|
 | 既定のブラウザで開く | `Application::OpenUrlWithDefaultBrowser()`（`QDesktopServices::openUrl()`） |
-| ユーザー定義のコマンド | 設定 `application/@ExternalCommands`。1行が `name = コマンドライン`、URL は `%u` の位置 |
+| ユーザー定義のコマンド | 設定 `application/@ExternalCommands`。1行が `name = コマンドライン`、URL は `%u` の位置。ローカルファイルはパスで渡す（D-795） |
 
 ユーザー定義のコマンドは個数が変わるので、アクションにはしていない。メニューを組むところで `QAction` を作り、
 コマンド名を `EXTERNAL_COMMAND_PROPERTY` に入れて1つのスロットへ送る。そのメニューを組むのは

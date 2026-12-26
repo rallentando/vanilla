@@ -16,13 +16,9 @@
 #  include <QWebEngineLoadingInfo>
 #  include <QWebEngineFindTextResult>
 #  include <QWebEngineFileSystemAccessRequest>
-#  if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-#    include <QWebEngineDesktopMediaRequest>
-#    include <QWebEngineWebAuthUxRequest>
-#  endif
-#  if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-#    include <QWebEnginePermission>
-#  endif
+#  include <QWebEngineDesktopMediaRequest>
+#  include <QWebEngineWebAuthUxRequest>
+#  include <QWebEnginePermission>
 #  include <QSslCertificate>
 
 #include <memory>
@@ -108,11 +104,7 @@ public slots:
     }
 
     void OnLinkHovered(const QString &);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     void HandlePermission(QWebEnginePermission);
-#else
-    void HandleFeaturePermission(const QUrl&, QWebEnginePage::Feature);
-#endif
     void HandleAuthentication(const QUrl&, QAuthenticator*);
     void HandleProxyAuthentication(const QUrl&, QAuthenticator*, const QString&);
     void HandleFullScreen(QWebEngineFullScreenRequest request);
@@ -126,10 +118,8 @@ public slots:
 
     void HandleCertificateError(QWebEngineCertificateError error);
     void HandleFileSystemAccess(QWebEngineFileSystemAccessRequest request);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     void HandleDesktopMedia(const QWebEngineDesktopMediaRequest &request);
     void HandleWebAuthUx(QWebEngineWebAuthUxRequest *request);
-#endif
     void HandlePrintRequest();
     void HandleLoading(const QWebEngineLoadingInfo &info);
     void HandleFindTextFinished(const QWebEngineFindTextResult &result);

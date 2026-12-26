@@ -2,6 +2,12 @@
 #include "const.hpp"
 
 #include <QtTest>
+#include <QFileIconProvider>
+#include <QTemporaryDir>
+#include <atomic>
+#include <memory>
+#include <optional>
+#include <thread>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QElapsedTimer>
@@ -16,6 +22,7 @@
 #include "graphicstableview.hpp"
 #include "gadgets.hpp"
 #include "localview.hpp"
+#include "dialog.hpp"
 #include "treebank.hpp"
 #include <QMenu>
 #include "gadgetsstyle.hpp"
@@ -109,6 +116,8 @@ private slots:
     void closeButtonKeepsTheCardItHangsOn();
     void pinningKeepsThePointerOnTheTab();
     void pinningSlidesTheCardFromItsPlace();
+    void theFilterShowsTheTitlesItAsksFor_data();
+    void theFilterShowsTheTitlesItAsksFor();
     void recursivePrimaryTracksTheDisplayedPage_data();
     void recursivePrimaryTracksTheDisplayedPage();
     void upADirectoryFromWhereTheChosenTabsAre();
@@ -128,6 +137,7 @@ private slots:
     void aScrollIsSteppedByItsOwnClockToTheEnd();
     void aFrameDrawnStepsTheScroll();
     void takingTheScrollBarStopsTheScroll();
+    void eachKindOfNodeHasItsMark();
     void plainStyleIsTheDefault();
     void plainStyleShowsWhatIsBehindAThroughATranslucentWindow();
     void plainStyleHoldsAsManyCardsAsFlatStyle();
@@ -140,10 +150,24 @@ private slots:
     void aCardMovedToByKeyIsOnTheScreenWithItsTitle();
     void plainStyleFillsTheBoxAndRoundsItsCorners();
     void plainStyleCutsALongTitleOnceWithAnEllipsis();
+    void aFileIconIsDrawnWholeInTheMiddle_data();
+    void aFileIconIsDrawnWholeInTheMiddle();
+    void anIconIsHeldAsLargeAsTheCardsNeed();
+    void aCollectionToldToStopLeavesTheCacheAlone();
+    void aFolderLoadedBeforeItHasASizeGetsAllItsPictures();
+    void aLineOnTheScreenInPartIsCollected();
+    void aHiddenTableStopsCollecting();
+    void theCardForFilesHoldsWhatIsSeenChosen();
+    void filesAreMadeCopiedAndMovedByTheNameGiven();
     void plainStyleKeepsTheRingOnTheSmallestCard();
     void plainStyleCutsTheTitleOnceThroughAFold();
     void plainStyleCornersAreAtTheDevicesPixels();
 
+    void aZoomCarriesTheCardsFromWhereTheyAreDrawn_data();
+    void aZoomCarriesTheCardsFromWhereTheyAreDrawn();
+    void aZoomOfTooManyCardsIsDoneAtOnce();
+    void aDropDuringAZoomKeepsTheOtherCardsInOrder();
+    void aZoomAskedForByTheZoomsMessageLeavesNothingBehind();
     void zoomingOutDoesNotDivideByZero_data();
     void zoomingOutDoesNotDivideByZero();
     void aScreenfulOfNodesHoldsTwentyFramesASecond_data();
@@ -151,6 +175,7 @@ private slots:
     void scrollingAScreenful_data();
     void scrollingAScreenful();
     void aChordOnACardIsTheMapsAndNothingElse();
+    void nothingIsCollectedAfterTheEnd();
 
 private:
     static QString KeptAbout(GraphicsTableView *table, const QSet<Node*> &going);
@@ -678,6 +703,446 @@ void tst_gadgetsframe::plainStyleShowsWhatIsBehindAThroughATranslucentWindow(){
     delete table;
     delete root;
     UseStyle(QStringLiteral("FlatStyle"));
+}
+
+void tst_gadgetsframe::aFileIconIsDrawnWholeInTheMiddle_data(){
+    QTest::addColumn<QString>("style");
+    QTest::addColumn<bool>("translucent");
+    QTest::newRow("plain, opaque") << QStringLiteral("PlainStyle") << false;
+    QTest::newRow("plain, translucent") << QStringLiteral("PlainStyle") << true;
+    QTest::newRow("flat") << QStringLiteral("FlatStyle") << false;
+    QTest::newRow("glass") << QStringLiteral("GlassStyle") << false;
+}
+
+void tst_gadgetsframe::aFileIconIsDrawnWholeInTheMiddle(){
+    QFETCH(QString, style);
+    QFETCH(bool, translucent);
+    UseStyle(style);
+    std::optional<TranslucentWindow> window;
+    if(translucent) window.emplace();
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new PlainCardTable;
+    scene.addItem(table);
+    table->Resize(SCREEN);
+    auto *root = MakeDirectory(3);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(root->GetChildAt(0)->ToViewNode()->GetChildAt(0));
+
+    LocalNode file;
+    file.SetTitle(QStringLiteral("file"));
+    file.SetUrl(QUrl::fromLocalFile(QStringLiteral("C:/no/such/icon.bin")));
+    const QString path = file.GetUrl().toLocalFile();
+    QImage icon(48, 48, QImage::Format_ARGB32_Premultiplied);
+    icon.fill(Qt::magenta);
+    LocalNode::SetFileImage(path, { icon, 64 });
+    QVERIFY(!file.GetImage().isNull());
+
+    auto *thumb = new Thumbnail(&file, 0, table);
+    thumb->SetIndex(1000);
+    QVERIFY(!thumb->IsHovered());
+
+    const int margin = table->ScaleByDevice(PlainStyle::m_CardMargin);
+    const int inset = margin + table->ScaleByDevice(PlainStyle::m_ImagePadding);
+    const int title = table->ScaleByDevice(PlainStyle::m_TitleHeight);
+    const auto drawn = [&](const QSize &box){
+        thumb->SetTransitionRect(QRectF(0, 0, box.width() + inset * 2,
+                                        box.height() + inset + title + margin));
+        const QImage frame = PaintCard(thumb, Theme::Color(Theme::PlainSurface));
+        const QPoint offset = thumb->pos().toPoint() + QPoint(inset, inset);
+        QRect found;
+        for(int y = 0; y < box.height(); y++)
+            for(int x = 0; x < box.width(); x++)
+                if(frame.pixelColor(offset + QPoint(x, y)) == QColor(Qt::magenta))
+                    found |= QRect(x, y, 1, 1);
+        return found;
+    };
+
+    if(style != QStringLiteral("PlainStyle")){
+        const QRect icon = drawn(QSize(248, 168));
+        QCOMPARE(icon.width(), icon.height());
+        QVERIFY(icon.height() > 90);
+        QVERIFY(qAbs(icon.left() + icon.right() - 247) <= 2);
+        QVERIFY(qAbs(icon.top() + icon.bottom() - 167) <= 24);
+        delete thumb;
+        LocalNode::RemoveFileImage(path);
+        table->Deactivate();
+        delete table;
+        delete root;
+        UseStyle(QStringLiteral("FlatStyle"));
+        return;
+    }
+
+    QCOMPARE(drawn(QSize(248, 168)), QRect(54, 14, 140, 140));
+    QCOMPARE(drawn(QSize(60, 30)), QRect(17, 2, 26, 26));
+
+    delete thumb;
+    LocalNode::RemoveFileImage(path);
+    table->Deactivate();
+    delete table;
+    delete root;
+    UseStyle(QStringLiteral("FlatStyle"));
+}
+
+void tst_gadgetsframe::anIconIsHeldAsLargeAsTheCardsNeed(){
+    QCOMPARE(LocalView::IconSideFor(60, 50), 64);
+    QCOMPARE(LocalView::IconSideFor(300, 64), 64);
+    QCOMPARE(LocalView::IconSideFor(65, 90), 128);
+    QCOMPARE(LocalView::IconSideFor(300, 250), 256);
+
+    const QString path = QStringLiteral("C:/no/such/held.bin");
+    const auto held = [&](){ return LocalNode::GetFileImage(path); };
+    QImage icon(256, 256, QImage::Format_ARGB32_Premultiplied);
+    icon.fill(Qt::magenta);
+
+    LocalNode::SetFileImage(path, { icon, 256 });
+    LocalView::CollectImage(path, 64);
+    QCOMPARE(held().iconSide, 64);
+    QCOMPARE(held().image.size(), QSize(64, 64));
+    QCOMPARE(held().image.pixelColor(32, 32), QColor(Qt::magenta));
+
+    LocalNode::SetFileImage(path, { icon.copy(0, 0, 48, 48), 256 });
+    const qint64 key = held().image.cacheKey();
+    LocalView::CollectImage(path, 256);
+    QCOMPARE(held().image.cacheKey(), key);
+
+    QTemporaryDir dir;
+    QFile file(dir.filePath(QStringLiteral("a.bin")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+
+    LocalNode::SetFileImage(file.fileName(), { icon, 0 });
+    LocalView::CollectImage(file.fileName(), 64);
+    QCOMPARE(LocalNode::GetFileImage(file.fileName()).image.size(), QSize(256, 256));
+    QCOMPARE(LocalNode::GetFileImage(file.fileName()).iconSide, 0);
+
+    LocalNode::SetFileImage(file.fileName(), { icon.copy(0, 0, 64, 64), 64 });
+    LocalView::CollectImage(file.fileName(), 256);
+    const LocalNode::FileImage again = LocalNode::GetFileImage(file.fileName());
+    QVERIFY(!again.image.isNull());
+    if(!QFileIconProvider().icon(QFileInfo(file.fileName())).isNull()){
+        QCOMPARE(again.iconSide, 256);
+        QVERIFY(again.image.pixelColor(again.image.width() / 2, again.image.height() / 2) != QColor(Qt::magenta));
+    }
+    LocalNode::RemoveFileImage(file.fileName());
+    LocalNode::RemoveFileImage(path);
+}
+
+void tst_gadgetsframe::aCollectionToldToStopLeavesTheCacheAlone(){
+    const QString path = QStringLiteral("C:/no/such/stopped.bin");
+    QImage icon(256, 256, QImage::Format_ARGB32_Premultiplied);
+    icon.fill(Qt::magenta);
+    LocalNode::SetFileImage(path, { icon, 256 });
+    auto cancelled = std::make_shared<std::atomic_bool>(true);
+    LocalView::CollectImages(QStringList{path}, 64, LocalView::NewCollection(), cancelled);
+    QCOMPARE(LocalNode::GetFileImage(path).iconSide, 256);
+    cancelled->store(false);
+
+    const int older = LocalView::NewCollection();
+    LocalView::NewCollection();
+    LocalView::CollectImages(QStringList{path}, 64, older, cancelled);
+    QCOMPARE(LocalNode::GetFileImage(path).iconSide, 256);
+    LocalView::CollectImages(QStringList{path}, 64, LocalView::NewCollection(), cancelled);
+    QCOMPARE(LocalNode::GetFileImage(path).iconSide, 64);
+    LocalNode::RemoveFileImage(path);
+}
+
+void tst_gadgetsframe::aFolderLoadedBeforeItHasASizeGetsAllItsPictures(){
+    QTemporaryDir dir;
+    QStringList paths;
+    QImage page(40, 30, QImage::Format_RGB32);
+    page.fill(Qt::red);
+    for(int i = 0; i < 12; i++){
+        paths << dir.path() + QStringLiteral("/%1.png").arg(i);
+        QVERIFY(page.save(paths.last()));
+    }
+    const auto pictures = [&](){
+        int count = 0;
+        for(const QString &path : paths) count += !LocalNode::GetFileImage(path).image.isNull();
+        return count;
+    };
+    QGraphicsScene scene;
+    LocalView *view = new LocalView(nullptr, QString(), QStringList());
+    scene.addItem(view->base());
+    view->Load(QUrl::fromLocalFile(dir.path()));
+    view->base()->show();
+    view->Resize(SCREEN);
+    QTRY_COMPARE(pictures(), 12);
+
+    LocalView::ClearCache();
+    view->Resize(SCREEN);
+    scene.removeItem(view->base());
+    delete view;
+}
+
+void tst_gadgetsframe::aLineOnTheScreenInPartIsCollected(){
+    QTemporaryDir dir;
+    QImage page(40, 30, QImage::Format_RGB32);
+    page.fill(Qt::red);
+    for(int i = 0; i < 40; i++) QVERIFY(page.save(dir.path() + QStringLiteral("/%1.png").arg(i)));
+    QGraphicsScene scene;
+    LocalView *view = new LocalView(nullptr, QString(), QStringList());
+    GraphicsTableView *table = view;
+    scene.addItem(view->base());
+    view->Load(QUrl::fromLocalFile(dir.path()));
+    view->base()->show();
+    view->Resize(SCREEN);
+    const QRectF second = table->CellRect(table->m_CurrentThumbnailColumnCount);
+    view->Resize(QSizeF(SCREEN.width(), second.top() + second.height() / 2));
+    LocalView::ClearCache();
+    view->Resize(QSizeF(SCREEN.width(), second.top() + second.height() / 2));
+    QCOMPARE(table->m_CurrentThumbnailLineCount, 1);
+    const int shown = 2 * table->m_CurrentThumbnailColumnCount;
+    QVERIFY(shown > 2 && shown <= table->m_DisplayThumbnails.length());
+    const auto missing = [&](){
+        int count = 0;
+        for(int i = 0; i < shown; i++)
+            count += table->m_DisplayThumbnails[i]->GetNode()->GetImage().isNull();
+        return count;
+    };
+    QTRY_COMPARE(missing(), 0);
+
+    const int columns = table->m_CurrentThumbnailColumnCount;
+    LocalView::ClearCache();
+    table->m_CurrentScroll = 2 * columns - 1;
+    view->Resize(QSizeF(SCREEN.width(), second.top() + second.height() / 2));
+    QTRY_VERIFY(!table->m_DisplayThumbnails[columns]->GetNode()->GetImage().isNull());
+    scene.removeItem(view->base());
+    delete view;
+}
+
+void tst_gadgetsframe::aHiddenTableStopsCollecting(){
+    QGraphicsScene scene;
+    LocalView *view = new LocalView(nullptr, QString(), QStringList());
+    scene.addItem(view->base());
+    QTemporaryDir dir;
+    for(int i = 0; i < 12; i++){
+        QFile file(dir.path() + QStringLiteral("/%1.bin").arg(i));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+    }
+    {
+        QMutexLocker locker(&LocalNode::m_DiskAccessMutex);
+        view->Load(QUrl::fromLocalFile(dir.path()));
+        view->base()->show();
+        view->Resize(SCREEN);
+        LocalView::ClearCache();
+        static_cast<View*>(view)->hide();
+    }
+    QTest::qWait(200);
+    for(int i = 0; i < 12; i++)
+        QVERIFY(LocalNode::GetFileImage(dir.path() + QStringLiteral("/%1.bin").arg(i)).image.isNull());
+    scene.removeItem(view->base());
+    delete view;
+}
+
+void tst_gadgetsframe::theCardForFilesHoldsWhatIsSeenChosen(){
+    QTemporaryDir dir;
+    for(const char *name : {"a.bin", "b.bin", "c.txt"}){
+        QFile file(dir.path() + QLatin1Char('/') + QLatin1String(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+    }
+    QGraphicsScene scene;
+    LocalView *view = new LocalView(nullptr, QString(), QStringList());
+    GraphicsTableView *table = view;
+    scene.addItem(view->base());
+    view->Load(QUrl::fromLocalFile(dir.path()));
+    view->base()->show();
+    view->Resize(SCREEN);
+    const auto names = [&](){
+        QStringList list;
+        for(const QUrl &url : view->HeldFiles()) list << url.fileName();
+        return list;
+    };
+    const auto at = [&](const QString &name){
+        for(int i = 0; i < table->m_DisplayThumbnails.length(); i++)
+            if(table->m_DisplayThumbnails[i]->GetNode()->GetUrl().fileName() == name) return i;
+        return -1;
+    };
+    QCOMPARE(table->m_DisplayThumbnails.length(), 3);
+    table->m_HoveredItemIndex = -1;
+    QCOMPARE(names(), QStringList());
+    const int first = at(QStringLiteral("a.bin")), last = at(QStringLiteral("c.txt"));
+    QVERIFY(first != -1 && first < last);
+    table->m_HoveredItemIndex = at(QStringLiteral("b.bin"));
+    QCOMPARE(names(), QStringList(QStringLiteral("b.bin")));
+    table->SetSelectedByIndex(last);
+    table->SetSelectedByIndex(first);
+    QCOMPARE(names(), QStringList() << QStringLiteral("a.bin") << QStringLiteral("c.txt"));
+    QVERIFY(GraphicsTableView::m_SharedSelection.isEmpty());
+    LocalView *behind = new LocalView(nullptr, QString(), QStringList());
+    scene.addItem(behind->base());
+    behind->Load(QUrl::fromLocalFile(dir.path()));
+    GraphicsTableView *back = behind;
+    QVERIFY(back->m_NodesRegister.isEmpty());
+    back->SetSelectedByIndex(0);
+    static_cast<View*>(behind)->hide();
+    QVERIFY(back->m_NodesRegister.isEmpty());
+    scene.removeItem(behind->base());
+    delete behind;
+    QCOMPARE(names(), QStringList() << QStringLiteral("a.bin") << QStringLiteral("c.txt"));
+    static_cast<View*>(view)->OnBeforeStartingDisplayGadgets();
+    QVERIFY(table->m_NodesRegister.isEmpty());
+    QVERIFY(scene.selectedItems().isEmpty());
+    QCOMPARE(view->base()->opacity(), 0.0);
+    static_cast<View*>(view)->OnAfterFinishingDisplayGadgets();
+    QCOMPARE(view->base()->opacity(), 1.0);
+    static_cast<View*>(view)->OnBeforeStartingDisplayGadgets();
+    static_cast<View*>(view)->show();
+    QCOMPARE(view->base()->opacity(), 1.0);
+    table->SetSelectedByIndex(first);
+    table->SetFilter(QStringLiteral("txt"));
+    QVERIFY(table->m_NodesRegister.isEmpty());
+    table->m_HoveredItemIndex = 0;
+    QCOMPARE(names(), QStringList(QStringLiteral("c.txt")));
+    scene.removeItem(view->base());
+    delete view;
+}
+
+void tst_gadgetsframe::filesAreMadeCopiedAndMovedByTheNameGiven(){
+    QTemporaryDir dir;
+    const QString at = dir.path() + QLatin1Char('/');
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("folder/deep")));
+    for(const char *name : {"folder/deep/x.bin", "a.bin", "b.bin"}){
+        QFile file(at + QLatin1String(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+    }
+    QGraphicsScene scene;
+    QPointer<LocalView> view = new LocalView(nullptr, QString(), QStringList());
+    GraphicsTableView *table = view;
+    scene.addItem(view->base());
+    view->Load(QUrl::fromLocalFile(dir.path()));
+    view->base()->show();
+    view->Resize(SCREEN);
+    const auto at_ = [&](const QString &name){
+        for(int i = 0; i < table->m_DisplayThumbnails.length(); i++)
+            if(table->m_DisplayThumbnails[i]->GetNode()->GetUrl().fileName() == name) return i;
+        return -1;
+    };
+    const auto point = [&](const char *name){ table->m_HoveredItemIndex = at_(QLatin1String(name));};
+    int asked = 0;
+    const auto answer = [&asked](const QString &name, std::function<void()> meanwhile = nullptr){
+        auto *timer = new QTimer(qApp);
+        QObject::connect(timer, &QTimer::timeout, timer, [timer, name, meanwhile, &asked](){
+            for(QWidget *widget : QApplication::allWidgets()){
+                auto *field = qobject_cast<DialogLineEdit*>(widget);
+                if(!field || !field->isVisible()) continue;
+                timer->stop();
+                timer->deleteLater();
+                asked++;
+                if(meanwhile) meanwhile();
+                field->setText(name);
+                if(name.isNull()) emit field->Aborted();
+                else emit field->Returned();
+                return;
+            }
+        });
+        timer->start(10);
+    };
+    const auto told = [](){
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        int count = 0;
+        for(QWidget *widget : QApplication::allWidgets()){
+            auto *dialog = qobject_cast<ModelessDialog*>(widget);
+            if(!dialog || dialog->property("told").toBool()) continue;
+            dialog->setProperty("told", true);
+            count++;
+        }
+        return count;
+    };
+    const auto there = [&](const char *name){ return QFileInfo::exists(at + QLatin1String(name));};
+
+    point("a.bin");
+    answer(QString());
+    QVERIFY(!view->ThumbList_MakeDirectory());
+    QCOMPARE(asked, 1);
+    QCOMPARE(told(), 0);
+    answer(QStringLiteral("made"));
+    QVERIFY(view->ThumbList_MakeDirectory());
+    QVERIFY(QFileInfo(at + QStringLiteral("made")).isDir());
+    QVERIFY(at_(QStringLiteral("made")) != -1);
+    point("a.bin");
+    answer(QStringLiteral("folder"));
+    QVERIFY(!view->ThumbList_MakeDirectory());
+    QCOMPARE(told(), 1);
+
+    point("folder");
+    answer(QStringLiteral("copy"));
+    QVERIFY(view->ThumbList_CloneNode());
+    QTRY_VERIFY(!view->m_FileOperationRunning);
+    QVERIFY(there("copy/deep/x.bin") && there("folder/deep/x.bin"));
+    QVERIFY(at_(QStringLiteral("copy")) != -1);
+    QCOMPARE(told(), 0);
+    point("folder");
+    answer(QStringLiteral("made"));
+    QVERIFY(!view->ThumbList_CloneNode());
+    QVERIFY(!there("made/deep"));
+    QCOMPARE(told(), 1);
+
+    asked = 0;
+    QVERIFY(!view->ThumbList_MakeDirectoryWithSelectedNode());
+    QCOMPARE(asked, 0);
+    table->SetSelectedByIndex(at_(QStringLiteral("a.bin")));
+    table->SetSelectedByIndex(at_(QStringLiteral("folder")));
+    answer(QStringLiteral("together"));
+    QVERIFY(view->ThumbList_MakeDirectoryWithSelectedNode());
+    QTRY_VERIFY(!view->m_FileOperationRunning);
+    QVERIFY(there("together/a.bin") && there("together/folder/deep/x.bin"));
+    QVERIFY(!there("a.bin") && !there("folder") && there("b.bin"));
+    QCOMPARE(told(), 0);
+    asked = 0;
+    QVERIFY(!view->ThumbList_MakeDirectoryWithSameDomainNode());
+    QCOMPARE(asked, 0);
+
+    table->SetSelectedByIndex(at_(QStringLiteral("b.bin")));
+    answer(QStringLiteral("elsewhere"), [&](){ view->Load(QUrl::fromLocalFile(at + QStringLiteral("made")));});
+    QVERIFY(!view->ThumbList_MakeDirectoryWithSelectedNode());
+    QVERIFY(there("b.bin") && !there("elsewhere") && !there("made/elsewhere"));
+    view->Load(QUrl::fromLocalFile(dir.path()));
+
+    point("b.bin");
+    answer(QStringLiteral("late"), [&](){ scene.removeItem(view->base()); delete view;});
+    QVERIFY(!view->ThumbList_CloneNode());
+    QVERIFY(view.isNull());
+    QVERIFY(!there("late"));
+}
+
+void tst_gadgetsframe::nothingIsCollectedAfterTheEnd(){
+    QTemporaryDir dir;
+    QFile file(dir.path() + QStringLiteral("/a.bin"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    QGraphicsScene scene;
+    LocalView *view = new LocalView(nullptr, QString(), QStringList());
+    scene.addItem(view->base());
+    std::atomic_bool held(false), ending(false), released(false);
+    std::thread disk([&](){
+        LocalNode::m_DiskAccessMutex.lock();
+        held.store(true);
+        while(!ending.load()) QThread::msleep(1);
+        QThread::msleep(200);
+        released.store(true);
+        LocalNode::m_DiskAccessMutex.unlock();
+    });
+    while(!held.load()) QThread::msleep(1);
+    view->Load(QUrl::fromLocalFile(dir.path()));
+    view->base()->show();
+    view->Resize(SCREEN);
+    ending.store(true);
+    LocalView::EndCollecting();
+    const bool waited = released.load();
+    disk.join();
+    QVERIFY(waited);
+    scene.removeItem(view->base());
+    delete view;
+
+    const QString path = QStringLiteral("C:/no/such/ended.bin");
+    QImage icon(256, 256, QImage::Format_ARGB32_Premultiplied);
+    icon.fill(Qt::magenta);
+    LocalNode::SetFileImage(path, { icon, 256 });
+    LocalView::EndCollecting();
+    LocalView::CollectImages(QStringList{path}, 64, LocalView::NewCollection(), std::make_shared<std::atomic_bool>(false));
+    QCOMPARE(LocalNode::GetFileImage(path).iconSide, 256);
+    LocalNode::RemoveFileImage(path);
 }
 
 void tst_gadgetsframe::plainStyleKeepsTheRingOnTheSmallestCard(){
@@ -1567,7 +2032,7 @@ QString tst_gadgetsframe::KeptAbout(GraphicsTableView *table, const QSet<Node*> 
         for(Node *nd : table->m_NodeTitleCache.keys()) if(going.contains(nd)) found << QStringLiteral("title cache");
         for(Thumbnail *t : table->m_DisplayThumbnails) if(going.contains(t->GetNode())) found << QStringLiteral("display");
         for(NodeTitle *t : table->m_DisplayNodeTitles) if(going.contains(t->GetNode())) found << QStringLiteral("display titles");
-        for(Node *nd : GraphicsTableView::m_NodesRegister) if(going.contains(nd)) found << QStringLiteral("register");
+        for(Node *nd : table->m_NodesRegister) if(going.contains(nd)) found << QStringLiteral("register");
         if(going.contains(table->m_CurrentNode)) found << QStringLiteral("current");
         if(going.contains(table->m_DummyViewNode->GetParent())) found << QStringLiteral("empty place");
         if(going.contains(table->m_CloseButton->GetNode())) found << QStringLiteral("close button");
@@ -1597,7 +2062,7 @@ void tst_gadgetsframe::theTableLetsGoOfEverythingAboutALeavingNode(){
     table->m_CloneButton->SetItem(thumb);
     table->m_SoundButton->SetItem(thumb);
     table->m_InPlaceNotifier->SetNode(hovered);
-    GraphicsTableView::m_NodesRegister << current << hovered;
+    GraphicsTableView::m_SharedSelection << current << hovered;
 
     const QSet<Node*> going = QSet<Node*>() << current << hovered;
     TakeOutOfTree(current);
@@ -1618,7 +2083,7 @@ void tst_gadgetsframe::theTableLetsGoOfEverythingAboutALeavingNode(){
     painter.end();
 
     table->Deactivate();
-    GraphicsTableView::m_NodesRegister.clear();
+    GraphicsTableView::m_SharedSelection.clear();
     delete root;
 }
 
@@ -1696,18 +2161,18 @@ void tst_gadgetsframe::theTrashDeletesForGoodOnlyWhenTheUserSaysSo(){
     TreeBank::SetDiscardConfirmer([&](int count){ askedAbout = count; return answer; });
     const auto unhook = qScopeGuard([]{ TreeBank::SetDiscardConfirmer(nullptr); });
 
-    GraphicsTableView::m_NodesRegister << table->m_DummyViewNode;
+    GraphicsTableView::m_SharedSelection << table->m_DummyViewNode;
     QVERIFY(!table->ThumbList_DeleteNode());
     QTest::qWait(50);
     QCOMPARE(askedAbout, -1);
 
-    GraphicsTableView::m_NodesRegister = NodeList() << folder << inner << inner2 << loose << loose;
+    GraphicsTableView::m_SharedSelection = NodeList() << folder << inner << inner2 << loose << loose;
     QVERIFY(table->ThumbList_DeleteNode());
     QTRY_COMPARE_WITH_TIMEOUT(askedAbout, 3, 1000);
     QTest::qWait(50);
     QCOMPARE(trash->GetChildren(), NodeList() << folder << loose);
     QCOMPARE(table->m_DisplayThumbnails.length(), 4);
-    QCOMPARE(GraphicsTableView::m_NodesRegister.length(), 4);
+    QCOMPARE(GraphicsTableView::m_SharedSelection.length(), 4);
 
     askedAbout = -1;
     QVERIFY(table->DeleteNodes(NodeList() << folder << inner2 << loose));
@@ -1719,9 +2184,9 @@ void tst_gadgetsframe::theTrashDeletesForGoodOnlyWhenTheUserSaysSo(){
 
     answer = true;
     askedAbout = -1;
-    GraphicsTableView::m_NodesRegister = NodeList() << folder;
+    GraphicsTableView::m_SharedSelection = NodeList() << folder;
     QVERIFY(table->ThumbList_DeleteOtherNode());
-    GraphicsTableView::m_NodesRegister.clear();
+    GraphicsTableView::m_SharedSelection.clear();
     table->Deactivate();
     delete table;
     QTRY_COMPARE_WITH_TIMEOUT(trash->GetChildren(), NodeList() << folder, 1000);
@@ -1939,6 +2404,30 @@ void tst_gadgetsframe::aFrameDrawnStepsTheScroll(){
     QCOMPARE(table->m_ScrollAnimation->state(), QAbstractAnimation::Paused);
 }
 
+void tst_gadgetsframe::eachKindOfNodeHasItsMark(){
+    const auto check = [](bool dir, bool loaded, bool foldable, bool folded, const char *name){
+        for(const bool light : { false, true }){
+            const QString path = QStringLiteral(":/resources/%1%2.png")
+                .arg(QLatin1String(name), light ? QStringLiteral("w") : QString());
+            const QImage wanted = Theme::Icon(path).pixmap(16, 16).toImage();
+            QVERIFY2(!wanted.isNull(), qPrintable(path));
+            QVERIFY2(Theme::NodeMark(dir, loaded, foldable, folded, light).pixmap(16, 16).toImage() == wanted,
+                     qPrintable(path));
+        }
+    };
+    for(const bool foldable : { false, true })
+        for(const bool folded : { false, true }){
+            check(false, false, foldable, folded, "blank");
+            check(false, true,  foldable, folded, "page");
+        }
+    for(const bool loaded : { false, true }){
+        check(true, loaded, false, false, "folder");
+        check(true, loaded, false, true,  "folder");
+        check(true, loaded, true,  true,  "folded");
+        check(true, loaded, true,  false, "unfolded");
+    }
+}
+
 void tst_gadgetsframe::takingTheScrollBarStopsTheScroll(){
     ScrolledTable t;
     GraphicsTableView *table = t.table;
@@ -1956,6 +2445,241 @@ void tst_gadgetsframe::takingTheScrollBarStopsTheScroll(){
     QCOMPARE(table->m_TargetScroll, at);
     QTest::qWait(60);
     QCOMPARE(table->m_CurrentScroll, at);
+}
+
+void tst_gadgetsframe::aZoomCarriesTheCardsFromWhereTheyAreDrawn_data(){ StyleData();}
+void tst_gadgetsframe::aZoomCarriesTheCardsFromWhereTheyAreDrawn(){
+    QFETCH(QString, style);
+    UseStyle(style);
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    ViewNode *root = MakeDirectory(60);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(root->GetChildAt(0)->GetChildAt(0));
+    auto *animation = table->findChild<QVariantAnimation*>(QStringLiteral("foldAnimation"));
+    QVERIFY(animation);
+
+    const QRectF screen(QPointF(0, 0), QSizeF(SCREEN));
+    const auto drawn = [&]{
+        QList<QRectF> rects;
+        for(const Thumbnail *thumb : std::as_const(table->m_DisplayThumbnails)) rects << thumb->boundingRect();
+        for(const NodeTitle *title : std::as_const(table->m_DisplayNodeTitles)) rects << title->boundingRect();
+        return rects;
+    };
+    const auto placed = [&]{
+        QList<QRectF> rects;
+        for(int i = 0; i < table->m_DisplayThumbnails.length(); i++)
+            rects << table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i);
+        for(int i = 0; i < table->m_DisplayNodeTitles.length(); i++)
+            rects << table->ComputeRect(static_cast<const NodeTitle*>(nullptr), i);
+        return rects;
+    };
+    const auto startsFrom = [&](const QList<QRectF> &from){
+        const QList<QRectF> now = drawn(), to = placed();
+        int moving = 0;
+        for(int i = 0; i < now.length(); i++){
+            const bool shown = from[i].intersects(screen) || to[i].intersects(screen);
+            if(now[i] != (shown ? from[i] : to[i])) return -1;
+            if(shown && from[i] != to[i]) moving++;
+        }
+        return moving;
+    };
+
+    const auto layoutAt = [&](float zoom){
+        const float now = std::exchange(table->m_CurrentThumbnailZoomFactor, zoom);
+        int col = 0, line = 0, width = 0, height = 0;
+        GraphicsTableView::GetStyle()->ComputeContentsLayout(table, col, line, width, height);
+        table->m_CurrentThumbnailZoomFactor = now;
+        return QList<int>{col, width, height};
+    };
+    const auto outMoves = [&]{
+        const auto levels = View::GetZoomFactorLevels();
+        const int level = levels.indexOf(table->m_CurrentThumbnailZoomFactor);
+        return layoutAt(levels[level]) != layoutAt(levels[level - 1]);
+    };
+    while(!outMoves()){
+        QVERIFY(table->ThumbList_ZoomOut());
+        QCOMPARE(animation->state(), QAbstractAnimation::Stopped);
+    }
+
+    const QList<QRectF> before = drawn();
+    QCOMPARE(before, placed());
+    QVERIFY(table->ThumbList_ZoomOut());
+    QCOMPARE(animation->state(), QAbstractAnimation::Running);
+    QCOMPARE(animation->currentTime(), 16);
+    animation->setCurrentTime(0);
+    QVERIFY(startsFrom(before) > 0);
+
+    animation->setCurrentTime(60);
+    const QList<QRectF> midway = drawn();
+    QVERIFY(midway != before && midway != placed());
+    QVERIFY(table->ThumbList_ZoomIn());
+    QCOMPARE(animation->state(), QAbstractAnimation::Running);
+    animation->setCurrentTime(0);
+    QVERIFY(startsFrom(midway) > 0);
+
+    animation->setCurrentTime(animation->duration());
+    QCOMPARE(animation->state(), QAbstractAnimation::Stopped);
+    QCOMPARE(drawn(), placed());
+    QCOMPARE(drawn(), before);
+
+    int kept = 0;
+    for(int i = 0; i < 12; i++){
+        table->FinishFoldAnimation();
+        const auto levels = View::GetZoomFactorLevels();
+        const int level = levels.indexOf(table->m_CurrentThumbnailZoomFactor);
+        const bool nextStays = layoutAt(levels[level - 1]) == layoutAt(levels[level - 2]);
+        QVERIFY(table->ThumbList_ZoomOut());
+        if(!nextStays || animation->state() != QAbstractAnimation::Running) continue;
+        animation->setCurrentTime(80);
+        const QList<QRectF> shown = drawn();
+        QVERIFY(table->ThumbList_ZoomOut());
+        QCOMPARE(animation->currentTime(), 80);
+        QCOMPARE(drawn(), shown);
+        kept++;
+    }
+    if(style != QLatin1String("GlassStyle")) QVERIFY(kept > 0);
+    table->FinishFoldAnimation();
+    while(table->m_CurrentThumbnailZoomFactor < 1.0f) QVERIFY(table->ThumbList_ZoomIn());
+    while(!outMoves()) QVERIFY(table->ThumbList_ZoomOut());
+    table->FinishFoldAnimation();
+
+    Thumbnail *held = table->m_DisplayThumbnails[1];
+    held->setPos(30, 20);
+    const QRectF at = held->sceneBoundingRect();
+    QVERIFY(table->ThumbList_ZoomOut());
+    animation->setCurrentTime(0);
+    QCOMPARE(held->sceneBoundingRect(), at);
+
+    table->Deactivate();
+    QCOMPARE(animation->state(), QAbstractAnimation::Stopped);
+    QVERIFY(table->m_FoldTransitions.isEmpty());
+    delete root;
+}
+
+void tst_gadgetsframe::aZoomOfTooManyCardsIsDoneAtOnce(){
+    UseStyle(QStringLiteral("PlainStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    ViewNode *root = MakeDirectory(NODES);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(root->GetChildAt(0)->GetChildAt(0));
+    auto *animation = table->findChild<QVariantAnimation*>(QStringLiteral("foldAnimation"));
+    QVERIFY(animation);
+
+    for(int i = 0; i < 4 && animation->state() != QAbstractAnimation::Running; i++)
+        QVERIFY(table->ThumbList_ZoomOut());
+    QCOMPARE(animation->state(), QAbstractAnimation::Running);
+
+    const QRectF screen(QPointF(0, 0), QSizeF(SCREEN));
+    int crowdedSteps = 0;
+    for(int step = 0; step < 40; step++){
+        QList<QRectF> before;
+        for(const Thumbnail *thumb : std::as_const(table->m_DisplayThumbnails))
+            before << thumb->boundingRect();
+        QVERIFY(table->ThumbList_ZoomOut());
+        int moving = 0;
+        for(int i = 0; i < NODES; i++){
+            const QRectF place = table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i);
+            if(before[i] != place && (before[i].intersects(screen) || place.intersects(screen))) moving++;
+        }
+        if(moving <= 300) continue;
+        crowdedSteps++;
+        QCOMPARE(animation->state(), QAbstractAnimation::Stopped);
+        QVERIFY(table->m_FoldTransitions.isEmpty());
+        for(int i = 0; i < NODES; i++)
+            QCOMPARE(table->m_DisplayThumbnails[i]->boundingRect(),
+                     table->ComputeRect(static_cast<const Thumbnail*>(nullptr), i));
+    }
+    QVERIFY(crowdedSteps > 0);
+
+    const auto moved = [&]{
+        auto from = table->ShownRects();
+        for(int i = 0; i < 5; i++) from[table->m_DisplayThumbnails[i]].translate(3, 3);
+        return from;
+    };
+    table->SlideFrom(moved(), 4);
+    QCOMPARE(animation->state(), QAbstractAnimation::Stopped);
+    QVERIFY(table->m_FoldTransitions.isEmpty());
+    table->SlideFrom(moved(), 5);
+    QCOMPARE(animation->state(), QAbstractAnimation::Running);
+    QCOMPARE(table->m_FoldTransitions.length(), 5);
+
+    table->Deactivate();
+    delete root;
+}
+
+void tst_gadgetsframe::aDropDuringAZoomKeepsTheOtherCardsInOrder(){
+    class FlatTable : public GraphicsTableView {
+    public:
+        NodeCollectionType GetNodeCollectionType() const override { return Flat; }
+    };
+    UseStyle(QStringLiteral("FlatStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new FlatTable;
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    ViewNode *root = MakeDirectory(60);
+    Node *folder = root->GetChildAt(0);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(0));
+    table->ThumbList_ApplyChildrenOrder(GraphicsTableView::ThumbnailArea);
+    const NodeList order = folder->GetChildren();
+    QCOMPARE(order.length(), 60);
+
+    int dropped = 0;
+    for(int i = 0; i < 12; i++){
+        QVERIFY(table->ThumbList_ZoomOut());
+        if(table->m_FoldTransitions.isEmpty()) continue;
+        table->ThumbList_ApplyChildrenOrder(GraphicsTableView::ThumbnailArea);
+        QCOMPARE(folder->GetChildren(), order);
+        dropped++;
+    }
+    QVERIFY(dropped > 0);
+    table->Deactivate();
+    delete root;
+}
+
+void tst_gadgetsframe::aZoomAskedForByTheZoomsMessageLeavesNothingBehind(){
+    UseStyle(QStringLiteral("GlassStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new GraphicsTableView(nullptr);
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    ViewNode *root = MakeDirectory(NODES);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(root->GetChildAt(0)->GetChildAt(0));
+    const auto movingCards = [&]{
+        int cards = 0;
+        for(const auto &entry : std::as_const(table->m_FoldTransitions))
+            if(dynamic_cast<Thumbnail*>(entry.item)) cards++;
+        return cards;
+    };
+    for(int i = 0; i < 20 && movingCards() <= 150; i++) QVERIFY(table->ThumbList_ZoomOut());
+    QVERIFY(movingCards() > 150);
+    table->FinishFoldAnimation();
+
+    bool again = true;
+    connect(table, &GraphicsTableView::statusBarMessage, table, [&]{
+        if(std::exchange(again, false)) table->ThumbList_ZoomOut();
+    });
+    QVERIFY(table->ThumbList_ZoomIn());
+    QVERIFY(!again);
+    table->FinishFoldAnimation();
+    for(const Thumbnail *thumb : std::as_const(table->m_DisplayThumbnails))
+        QVERIFY(!thumb->m_TransitionRect);
+    for(const NodeTitle *title : std::as_const(table->m_DisplayNodeTitles))
+        QVERIFY(!title->m_TransitionRect);
+    table->Deactivate();
+    delete root;
 }
 
 void tst_gadgetsframe::zoomingOutDoesNotDivideByZero(){
@@ -2125,6 +2849,57 @@ void tst_gadgetsframe::scrollingAScreenful(){
     delete root;
 }
 
+void tst_gadgetsframe::theFilterShowsTheTitlesItAsksFor_data(){
+    QTest::addColumn<QString>("filter");
+    QTest::addColumn<QList<int>>("shown");
+    QTest::newRow("a word")          << QStringLiteral("apple")        << QList<int>{0, 1};
+    QTest::newRow("in either case")  << QStringLiteral("APPLE")        << QList<int>{0, 1};
+    QTest::newRow("every word")      << QStringLiteral("pie apple")    << QList<int>{1};
+    QTest::newRow("any space")       << QStringLiteral(" pie \t apple ") << QList<int>{1};
+    QTest::newRow("only spaces")     << QStringLiteral("  ")           << QList<int>{0, 1, 2};
+    QTest::newRow("a pattern")       << QStringLiteral("/^Apple$/")    << QList<int>{0};
+    QTest::newRow("its case counts") << QStringLiteral("/^apple/")     << QList<int>{1};
+    QTest::newRow("a space in it")   << QStringLiteral("/e P/")        << QList<int>{1};
+    QTest::newRow("a broken one")    << QStringLiteral("/(/")          << QList<int>{};
+    QTest::newRow("an empty one")    << QStringLiteral("//")           << QList<int>{0, 1, 2};
+    QTest::newRow("a slash")         << QStringLiteral("/")            << QList<int>{0, 1, 2};
+}
+
+void tst_gadgetsframe::theFilterShowsTheTitlesItAsksFor(){
+    QFETCH(QString, filter);
+    QFETCH(QList<int>, shown);
+    class Table : public GraphicsTableView {
+    public:
+        QList<Node*> Nodes() const {
+            QList<Node*> nodes;
+            for(Thumbnail *thumb : m_DisplayThumbnails) nodes << thumb->GetNode();
+            return nodes;
+        }
+    };
+    UseStyle(QStringLiteral("FlatStyle"));
+    QGraphicsScene scene;
+    scene.setSceneRect(QRectF(QPointF(), QSizeF(SCREEN)));
+    auto *table = new Table;
+    scene.addItem(table);
+    table->Resize(QSizeF(SCREEN));
+    auto *root = MakeDirectory(3);
+    auto *folder = root->GetChildAt(0)->ToViewNode();
+    const QStringList titles = { QStringLiteral("Apple"), QStringLiteral("apple PIE"), QStringLiteral("Cherry") };
+    for(int i = 0; i < titles.length(); i++) folder->GetChildAt(i)->SetTitle(titles[i]);
+    table->Activate(GraphicsTableView::ViewTree);
+    table->SetCurrent(folder->GetChildAt(0));
+    QCOMPARE(table->Nodes().length(), 3);
+    table->SetFilter(filter);
+    QList<Node*> expected;
+    for(int i : shown) expected << folder->GetChildAt(i);
+    QCOMPARE(table->Nodes(), expected);
+    table->SetFilter(QString());
+    QCOMPARE(table->Nodes().length(), 3);
+    table->Deactivate();
+    delete table;
+    delete root;
+}
+
 void tst_gadgetsframe::recursivePrimaryTracksTheDisplayedPage_data(){
     QTest::addColumn<int>("collection");
     QTest::newRow("recursive") << int(GraphicsTableView::Recursive);
@@ -2227,6 +3002,8 @@ void tst_gadgetsframe::aLocalViewOfItsOwnStaysOnDeactivate(){
     scene.addItem(view->base());
     view->base()->show();
     view->Deactivate();
+    QVERIFY(view->base()->isVisible());
+    static_cast<View*>(view)->TriggerAction(QStringLiteral("Deactivate"));
     QVERIFY(view->base()->isVisible());
 
     QGraphicsSceneMouseEvent ev(QEvent::GraphicsSceneMouseDoubleClick);

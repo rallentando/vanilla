@@ -3,6 +3,7 @@
 #include "theme.hpp"
 #include "settingspage.hpp"
 #include "directorypage.hpp"
+#include "menuloop.hpp"
 
 #include "treebank.hpp"
 #include "actiontext.hpp"
@@ -65,6 +66,7 @@
 #include "treebar.hpp"
 #include "toolbar.hpp"
 #include "localview.hpp"
+#include "mediatype.hpp"
 #include "dialog.hpp"
 #include "spacerename.hpp"
 #include "passwordstore.hpp"
@@ -1334,6 +1336,7 @@ void TreeBank::UpdateCurrentThumbnails(){
             }
         }
     }
+    foreach(SharedView view, m_AllViews) view->FinishThumbnail();
 }
 
 TreeBank::WindowIndexMap TreeBank::WindowIndexSnapshot(){
@@ -1348,9 +1351,9 @@ TreeBank::WindowIndexMap TreeBank::WindowIndexSnapshot(){
     return snapshot;
 }
 
-bool TreeBank::EdgeAtNextStart(const WindowIndexMap &windowIndices,
-                               const QSet<quint64> &leftOut){
-#ifdef EDGEWEBVIEW
+Application::StartHint TreeBank::KindsAtNextStart(const WindowIndexMap &windowIndices,
+                                                  const QSet<quint64> &leftOut){
+    Application::StartHint hint;
     for(auto it = windowIndices.constBegin(); it != windowIndices.constEnd(); ++it){
         ViewNode *nd = it.key();
         if(!nd || !nd->HoldsView()) continue;
@@ -1363,13 +1366,12 @@ bool TreeBank::EdgeAtNextStart(const WindowIndexMap &windowIndices,
             if(up->IsRoot()) break;
         }
         if(!written) continue;
-        if(ViewKindFor(nd->GetUrl(), GetNodeSettings(nd)) == EdgeKind) return true;
+        const ViewKind kind = ViewKindFor(nd->GetUrl(), GetNodeSettings(nd));
+        if(kind == EdgeKind) hint.edge = true;
+        if(kind == WebEngineKind || kind == QuickWebEngineKind) hint.webEngine = true;
+        if(kind == QuickNativeKind) hint.native = true;
     }
-#else
-    Q_UNUSED(windowIndices)
-    Q_UNUSED(leftOut)
-#endif
-    return false;
+    return hint;
 }
 
 void TreeBank::LeaveOutOfSaves(quint64 serial){
@@ -1539,10 +1541,13 @@ void TreeBank::RebuildViewForOffTheRecord(ViewNode *vn){
 
 bool TreeBank::MayChangeFromOutside(){
     Q_ASSERT(QThread::currentThread() == qApp->thread());
-    return ChangeScope::Depth() == 0
-        && !qobject_cast<QMenu*>(QApplication::activePopupWidget()) && !QApplication::activeModalWidget()
-        && !ModalDialog::AnyRunning() && !ModalDialog::InFileDialog()
-        && !View::IsDraggingOut();
+    return ChangeScope::Depth() == 0 && !InNestedLoop()
+        && !qobject_cast<QMenu*>(QApplication::activePopupWidget()) && !QApplication::activeModalWidget();
+}
+
+bool TreeBank::InNestedLoop(){
+    return MenuLoop::Running() || ModalDialog::AnyRunning() || ModalDialog::InFileDialog()
+        || View::IsDraggingOut();
 }
 
 void TreeBank::WhenItMayChange(std::function<void()> action, int milliseconds){
@@ -1933,7 +1938,10 @@ bool TreeBank::CloseWithoutTrash(ViewNode *vn){
     SteerAutoLoadWalks(vn, false);
     QuarantineViewNode(vn);
     DislinkView(vn);
-    if(held) held->ForgetViewNode(vn);
+    if(held){
+        held->DropThumbnail();
+        held->ForgetViewNode(vn);
+    }
 
     DisownNode(vn);
     NodeList deleted = NodeList() << vn;
@@ -2163,26 +2171,7 @@ bool TreeBank::SetCurrent(Node *nd){
         GetMainWindow()->SetWindowTitle(m_CurrentView->url().toString());
     }
 
-#ifdef LOCALVIEW
-    if(SharedView v = m_CurrentView->GetSlave().lock()){
-        if(qobject_cast<LocalView*>(v->base())){
-            v->lower();
-            v->hide();
-            v->SetMaster(WeakView());
-            m_CurrentView->SetSlave(WeakView());
-        }
-    }
-#endif
-    if(prev && (prev != m_CurrentView)){
-        if(SharedView v = prev->GetMaster().lock()){
-            v->lower();
-            v->hide();
-            v->SetSlave(WeakView());
-            prev->SetMaster(WeakView());
-        }
-    }
     m_Gadgets->SetMaster(m_CurrentView->GetThis());
-    m_CurrentView->SetSlave(m_Gadgets->GetThis());
 
     if(!(prev && prev->ForbidToOverlap()) &&
        m_CurrentView->ForbidToOverlap()){
@@ -2204,20 +2193,9 @@ bool TreeBank::SetCurrent(Node *nd){
         DoUpdate();
         m_CurrentView->show();
 
-#ifdef LOCALVIEW
-        if(qobject_cast<LocalView*>(m_CurrentView->base())){
-            if(prev && prev != m_CurrentView){
-                m_CurrentView->SetMaster(prev);
-                prev->SetSlave(m_CurrentView);
-                prev->OnBeforeStartingDisplayGadgets();
-            }
-        } else
-#endif
-        {
-            if(prev && prev != m_CurrentView){
-                prev->lower();
-                prev->hide();
-            }
+        if(prev && prev != m_CurrentView){
+            prev->lower();
+            prev->hide();
         }
     }
 
@@ -2236,6 +2214,7 @@ bool TreeBank::SetCurrent(Node *nd){
 
         QTimer::singleShot(0, this, [this](){
             if(Application::GetCurrentWindow() != GetMainWindow()) return;
+            if(!m_CurrentView) return;
             GetMainWindow()->ActivateIfNeeded();
             if(TreeBank::PurgeView())
                 if(QWidget *w = qobject_cast<QWidget*>(m_CurrentView->base()))
@@ -2302,10 +2281,8 @@ void TreeBank::BeforeStartingDisplayGadgets(){
     m_Gadgets->Connect(this);
     m_Gadgets->setParent(this);
 
-    if(m_CurrentView){
+    if(m_CurrentView)
         m_Gadgets->SetMaster(m_CurrentView->GetThis());
-        m_CurrentView->SetSlave(m_Gadgets->GetThis());
-    }
 
     RestackChildWidgets(OverviewUp);
     m_View->setFocus();
@@ -2524,16 +2501,16 @@ SharedView TreeBank::OpenInNewDirectory(QList<QNetworkRequest> reqs, bool activa
     View::SetSwitchingState(true);
 
     SharedView v = SharedView();
+    ViewNode *directory = nullptr;
     for(int i = 0; i < reqs.length(); i++){
         bool last = (i == (reqs.length() - 1));
         bool first = (i == 0);
         SharedView view = SharedView();
         if(first){
             view = OpenInNewDirectory(reqs[i], last && activate, older);
+            if(view) directory = view->GetViewNode()->GetParent()->ToViewNode();
         } else {
-            NodeList sibling = older->GetSiblings();
-            view = OpenOnSuitableNode(reqs[i], last && activate,
-                                      sibling[sibling.indexOf(older)+1]->ToViewNode());
+            view = OpenOnSuitableNode(reqs[i], last && activate, directory);
         }
         if(!view){
             View::SetSwitchingState(false);
@@ -2714,12 +2691,6 @@ QMenu *TreeBank::GlobalContextMenu(){
         menu->addAction(action);
         MenuCards::InCard(action);
     };
-    auto row = [menu](const QString &label){
-        MenuIconRow *row = new MenuIconRow(menu);
-        row->SetLook(MenuIconRow::Control, label);
-        return row;
-    };
-    const bool page = static_cast<bool>(m_CurrentView);
 
     MenuIconRow *top = new MenuIconRow(menu);
     top->SetLook(MenuIconRow::Buttons);
@@ -2748,16 +2719,11 @@ QMenu *TreeBank::GlobalContextMenu(){
     card(search);
 
     MenuCards::AddHeading(menu, tr("Page"));
-    MenuIconRow *zoom = row(tr("Zoom"));
-    zoom->AddStayingCell(QStringLiteral("ZoomOut"), Action(_ZoomOut), QStringLiteral("Minus"), page);
-    zoom->AddReadout([this](){
-        ViewNode *vn = m_CurrentView ? m_CurrentView->GetViewNode() : nullptr;
-        return vn ? QString::number(qRound(vn->GetZoom() * 100)) + QLatin1Char('%') : QStringLiteral("-");
-    });
-    zoom->AddStayingCell(QStringLiteral("ZoomIn"), Action(_ZoomIn), QStringLiteral("New"), page);
-    zoom->AddDivider();
-    zoom->AddCell(QStringLiteral("ToggleFullScreen"), Action(_ToggleFullScreen), QStringLiteral("FullScreen"));
-    MenuCards::InCard(zoom->Append());
+    MenuCards::InCard(MenuIconRow::AppendZoom
+        (menu, Action(_ZoomOut), Action(_ZoomIn), Action(_ToggleFullScreen), [this](){
+            ViewNode *vn = m_CurrentView ? m_CurrentView->GetViewNode() : nullptr;
+            return vn ? QString::number(qRound(vn->GetZoom() * 100)) + QLatin1Char('%') : QStringLiteral("-");
+        }, static_cast<bool>(m_CurrentView)));
     card(Action(_Print));
     card(Action(_Save));
 
@@ -2977,7 +2943,7 @@ void TreeBank::contextMenuEvent(QContextMenuEvent *ev){
     }
 
     QMenu *menu = GlobalContextMenu();
-    menu->exec(ev->globalPos());
+    MenuLoop::Exec(menu, ev->globalPos());
     delete menu;
     ev->setAccepted(true);
 }
@@ -3117,9 +3083,9 @@ void TreeBank::OpenByCommandOperation(const QUrl &url){
 }
 
 void TreeBank::OpenSettings(const QString &category){
-#ifdef WEBENGINEVIEW
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
     DirectoryPage::ClearPendingSubject();
-    QUrl url = SettingsSchemeHandler::SettingsUrl();
+    QUrl url = VanillaPage::SettingsUrl();
     if(!category.isEmpty()) url.setFragment(category);
 
     if(ViewNode *found = FindByUrl(m_ViewRoot, url)){
@@ -3146,7 +3112,7 @@ static ViewNode *DirectoryOf(Node *nd){
     return TreeBank::GetViewRoot();
 }
 
-#ifdef WEBENGINEVIEW
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
 static ViewNode *SettingsPageIn(Node *directory){
     if(!directory) return nullptr;
     foreach(Node *nd, directory->GetChildren()){
@@ -3157,7 +3123,7 @@ static ViewNode *SettingsPageIn(Node *directory){
 }
 
 void TreeBank::OpenDirectorySection(ViewNode *directory, std::function<void(const QUrl&)> place){
-    QUrl url = SettingsSchemeHandler::SettingsUrl();
+    QUrl url = VanillaPage::SettingsUrl();
     url.setFragment(QStringLiteral("directory"));
     DirectoryPage::ClearPendingSubject();
     if(ViewNode *found = SettingsPageIn(directory)){
@@ -3174,14 +3140,14 @@ void TreeBank::OpenDirectorySection(ViewNode *directory, std::function<void(cons
 #endif
 
 void TreeBank::OpenDirectorySettings(){
-#ifdef WEBENGINEVIEW
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
     OpenDirectorySection(DirectoryOf(m_CurrentViewNode),
                          [this](const QUrl &url){ OpenByCommandOperation(url);});
 #endif
 }
 
 void TreeBank::OpenDirectorySettings(ViewNode *subject){
-#ifdef WEBENGINEVIEW
+#if defined(WEBENGINEVIEW) || defined(EDGEWEBVIEW)
     ViewNode *directory = DirectoryOf(subject);
     OpenDirectorySection(directory, [this, directory](const QUrl &url){
         OpenOnSuitableNode(url, true, directory);
@@ -3480,6 +3446,16 @@ void TreeBank::Recreate(ViewNode *vn){
     if(!vn) return;
     DislinkView(vn);
     SetCurrent(vn);
+}
+
+void TreeBank::RecreateAt(ViewNode *vn, const QUrl &url){
+    ChangeScope changing;
+    if(!vn) return;
+    const bool shown = vn == m_CurrentViewNode;
+    DislinkView(vn);
+    vn->SetHistoryData(QByteArray(), IsOffTheRecord(vn));
+    vn->SetUrl(url);
+    if(shown) SetCurrent(vn);
 }
 
 namespace {
@@ -4239,10 +4215,24 @@ void TreeBank::DeleteView(View *view){
 
 #define QRE(str) QRegularExpression(QStringLiteral(str))
 
-bool TreeBank::NeedsEngineForVanillaPage(const QUrl &url, const QStringList &set){
-    if(!VanillaPage::IsPageUrl(url)) return false;
+static bool NamesNativeKind(const QStringList &set){
     return set.indexOf(QRE("\\A"              "[nN](?:ative)?" "[wW](?:eb)?" "(?:[vV](?:iew)?)?\\Z")) != -1
         || set.indexOf(QRE("\\A[qQ](?:uick)?" "[nN](?:ative)?" "[wW](?:eb)?" "(?:[vV](?:iew)?)?\\Z")) != -1;
+}
+
+bool TreeBank::NeedsEngineForVanillaPage(const QUrl &url, const QStringList &set){
+    return VanillaPage::IsPageUrl(url) && NamesNativeKind(set);
+}
+
+bool TreeBank::LeavesForItsOwnKind(ViewNode *vn, const QUrl &url){
+    if(!vn) return false;
+    const QString scheme = url.scheme();
+    if(scheme != QStringLiteral("http") && scheme != QStringLiteral("https") &&
+       scheme != QStringLiteral("file")) return false;
+    if(!VanillaPage::IsPageUrl(vn->GetUrl())) return false;
+    const QStringList set = GetNodeSettings(vn);
+    if(DirectoryPage::SaysPrivate(set)) return false;
+    return NeedsEngineForVanillaPage(vn->GetUrl(), set) && ViewKindFor(url, set) == QuickNativeKind;
 }
 
 TreeBank::ViewKind TreeBank::ViewKindNamedIn(const QStringList &set){
@@ -4255,8 +4245,7 @@ TreeBank::ViewKind TreeBank::ViewKindNamedIn(const QStringList &set){
     if(set.indexOf(QRE("\\A[qQ](?:uick)?"    "[wW](?:eb)?" "[eE](?:ngine)?" "(?:[vV](?:iew)?)?\\Z")) != -1) return QuickWebEngineKind;
 #endif
 #ifdef NATIVEWEBVIEW
-    if(set.indexOf(QRE("\\A"                 "[nN](?:ative)?" "[wW](?:eb)?" "(?:[vV](?:iew)?)?\\Z")) != -1) return QuickNativeKind;
-    if(set.indexOf(QRE("\\A[qQ](?:uick)?"    "[nN](?:ative)?" "[wW](?:eb)?" "(?:[vV](?:iew)?)?\\Z")) != -1) return QuickNativeKind;
+    if(NamesNativeKind(set)) return QuickNativeKind;
 #endif
 #ifdef EDGEWEBVIEW
     if(set.indexOf(QRE("\\A"                 "[eE](?:dge)?" "(?:[wW](?:eb)?)?" "(?:[vV](?:iew)?)?\\Z")) != -1) return EdgeKind;
@@ -4275,15 +4264,17 @@ TreeBank::ViewKind TreeBank::ViewKindFor(const QUrl &url, const QStringList &set
 #ifdef LOCALVIEW
     if(urlstr.startsWith(QStringLiteral("file:///")) && (QFileInfo(url.toLocalFile()).isDir() || LocalView::IsSupported(url))) return LocalKind;
 #endif
-    const ViewKind named = ViewKindNamedIn(set);
-#if defined(NATIVEWEBVIEW) && defined(WEBENGINEVIEW)
-    if(named == QuickNativeKind && NeedsEngineForVanillaPage(url, set)) return WebEngineKind;
+    ViewKind named = ViewKindNamedIn(set);
+    if(named == QuickNativeKind && VanillaPage::IsPageUrl(url)) named = NoView;
+#ifdef LOCALVIEW
+    if(named == LocalKind && url.isLocalFile() && MediaType::IsPdf(url.toLocalFile())) named = NoView;
 #endif
     if(named != NoView) return named;
-#if defined(EDGEWEBVIEW)
-    if(EdgeWebView::RuntimeAvailable()) return EdgeKind;
-#endif
-#if defined(WEBENGINEVIEW)
+#if defined(EDGEWEBVIEW) && defined(WEBENGINEVIEW)
+    return EdgeWebView::RuntimeAvailable() ? EdgeKind : WebEngineKind;
+#elif defined(EDGEWEBVIEW)
+    return EdgeKind;
+#elif defined(WEBENGINEVIEW)
     return WebEngineKind;
 #elif defined(NATIVEWEBVIEW)
     return QuickNativeKind;

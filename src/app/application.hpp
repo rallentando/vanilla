@@ -100,10 +100,14 @@ public:
     static QStringList ChromiumSwitches(const QString &flags, QStringList *ignored = nullptr);
     static QStringList ChromiumSwitchesIn(const QStringList &lines, QStringList *ignored = nullptr);
     static QString JoinChromiumSwitches(const QStringList &switches, bool forWindows);
-    static void ApplyGraphicsApi();
+    static void ApplyGraphicsApi(bool webEngineAtStart);
     static QSGRendererInterface::GraphicsApi GraphicsApiFor(const QString &value);
     static bool GraphicsApiRunsHere(QSGRendererInterface::GraphicsApi api);
     static QByteArray WidgetsRhiBackendFor(QSGRendererInterface::GraphicsApi api);
+    static bool MainWindowWantsRhi(bool asked, bool webEngineAtStart,
+                                   QSGRendererInterface::GraphicsApi api, bool variables){
+        return asked || (webEngineAtStart && api == QSGRendererInterface::OpenGL && !variables);
+    }
     static void ApplyWidgetsRhi(bool enabled, QSGRendererInterface::GraphicsApi api, bool variable);
     static void ApplyGlobalWebEngineSettings();
     static void ReassertColorSchemeForWeb();
@@ -255,9 +259,14 @@ public:
 
     static QString StateDirectory();
 
-    static QByteArray StartHintBytes(bool edge);
-    static bool StartHintSaysEdge(const QByteArray &bytes);
-    static bool ReadStartHint();
+    struct StartHint {
+        bool edge = false;
+        bool webEngine = false;
+        bool native = false;
+    };
+    static QByteArray StartHintBytes(const StartHint &hint);
+    static StartHint StartHintFrom(const QByteArray &bytes);
+    static StartHint ReadStartHint();
     static void WriteStartHint(const QByteArray &bytes);
 
     static QString ThumbnailDirectory();
@@ -301,6 +310,7 @@ public:
     static QList<QPair<QString, QString> > ExternalCommands();
 
     static bool RunExternalCommand(QString name, QUrl url);
+    static QString ArgumentOf(const QUrl &url);
 
 public:
     static inline QKeySequence MakeKeySequence(QKeyEvent *ev){

@@ -154,6 +154,91 @@ namespace {
         return Json(Compact(MenuSchema::DescribeTable(settings, *table)));
     }
 
+    QString PrimarySearchEngineKey(){
+        const QMap<QString, SearchEngine> engines = Page::GetSearchEngineMap();
+        for(auto it = engines.cbegin(); it != engines.cend(); ++it)
+            if(it.value().length() >= 3 && it.value()[2] == QStringLiteral("true"))
+                return it.key();
+        if(engines.contains(QStringLiteral("google"))) return QStringLiteral("google");
+        return engines.isEmpty() ? QString() : engines.firstKey();
+    }
+
+    QJsonObject DescribeEngines(){
+        QJsonObject strings;
+        strings[QStringLiteral("primary")] =
+            QCoreApplication::translate("SettingsPage", "Default");
+        strings[QStringLiteral("name")] =
+            QCoreApplication::translate("SettingsPage", "Name");
+        strings[QStringLiteral("url")] =
+            QCoreApplication::translate("SettingsPage", "URL");
+        strings[QStringLiteral("add")] =
+            QCoreApplication::translate("SettingsPage", "Add");
+        strings[QStringLiteral("remove")] =
+            QCoreApplication::translate("SettingsPage", "Remove");
+        strings[QStringLiteral("about")] =
+            QCoreApplication::translate("SettingsPage", "The name is shown in the menu, and is also the command that searches with that engine. %1 in the URL is where the search words go.");
+        strings[QStringLiteral("badName")] =
+            QCoreApplication::translate("SettingsPage", "This name cannot be used: it must not contain spaces, / or \\, or be the same as a command");
+        strings[QStringLiteral("taken")] =
+            QCoreApplication::translate("SettingsPage", "There is already a search engine with that name");
+        strings[QStringLiteral("badUrl")] =
+            QCoreApplication::translate("SettingsPage", "This URL cannot be used to search: it must begin with https:// or http://, and have %1 where the search words go");
+
+        strings[QStringLiteral("move")] =
+            QCoreApplication::translate("MenuSchema", "Drag, or press the up or down arrow key, to reorder");
+
+        QJsonArray engines;
+        const QString primary = PrimarySearchEngineKey();
+        const QMap<QString, SearchEngine> table = Page::GetSearchEngineMap();
+        for(const QString &name : Page::SearchEngineNames()){
+            QJsonObject engine;
+            engine[QStringLiteral("name")]    = name;
+            engine[QStringLiteral("url")]     = table.value(name).value(0);
+            engine[QStringLiteral("primary")] = name == primary;
+            engines.append(engine);
+        }
+
+        QJsonObject reply;
+        reply[QStringLiteral("engines")] = engines;
+        reply[QStringLiteral("strings")] = strings;
+        return reply;
+    }
+
+    VanillaPageResponse EnginesApi(const QString &endpoint,
+                                   const QByteArray &method,
+                                   const QByteArray &body){
+        if(endpoint == QStringLiteral("engines")){
+            if(method != QByteArrayLiteral("GET")) return Failure(403);
+            return Json(Compact(DescribeEngines()));
+        }
+
+        if(method != QByteArrayLiteral("POST")) return Failure(403);
+
+        const QJsonObject request = QJsonDocument::fromJson(body).object();
+        QString name = request[QStringLiteral("name")].toString();
+        QString error;
+        if(endpoint == QStringLiteral("engine-set")){
+            const QString from = request[QStringLiteral("from")].toString();
+            name = request.contains(QStringLiteral("name")) ? name.trimmed() : from;
+            error = Page::ChangeSearchEngine
+                (from, name, request.contains(QStringLiteral("url"))
+                 ? request[QStringLiteral("url")].toString()
+                 : Page::GetSearchEngine(from).value(0));
+        } else if(endpoint == QStringLiteral("engine-remove"))
+            error = Page::DropSearchEngine(name);
+        else if(endpoint == QStringLiteral("engine-move"))
+            error = Page::MoveSearchEngine(name, request[QStringLiteral("step")].toInt());
+        else
+            error = Page::MarkPrimarySearchEngine(name);
+        if(!error.isEmpty()) return Json(Error(error));
+
+        Page::StoreSearchEngines(Application::GlobalSettings());
+        Application::Reconfigure();
+        QJsonObject reply = DescribeEngines();
+        reply[QStringLiteral("name")] = name;
+        return Json(Compact(reply));
+    }
+
     VanillaPageResponse Deferred(std::function<QByteArray()> work){
         VanillaPageResponse response = Json(QByteArrayLiteral("{}"));
         response.m_UserInteraction = VanillaPageResponse::UserInteraction::Deferred;
@@ -471,6 +556,7 @@ namespace {
             InputMapSchema::Describe(Application::GlobalSettings());
         schema[QStringLiteral("menus")] =
             MenuSchema::Describe(Application::GlobalSettings());
+        schema[QStringLiteral("engines")] = DescribeEngines();
         schema[QStringLiteral("translucent")] = Application::EnableTransparentWindow();
         return Compact(schema);
     }
@@ -527,6 +613,13 @@ namespace {
            endpoint == QStringLiteral("menu-set") ||
            endpoint == QStringLiteral("menu-reset"))
             return MenuApi(endpoint, method, body);
+
+        if(endpoint == QStringLiteral("engines") ||
+           endpoint == QStringLiteral("engine-set") ||
+           endpoint == QStringLiteral("engine-remove") ||
+           endpoint == QStringLiteral("engine-move") ||
+           endpoint == QStringLiteral("engine-primary"))
+            return EnginesApi(endpoint, method, body);
 
         if(endpoint == QStringLiteral("passwords") ||
            endpoint == QStringLiteral("passwords-remove") ||
@@ -941,15 +1034,6 @@ namespace {
         return true;
     }
 
-    QString PrimarySearchEngineKey(){
-        const QMap<QString, SearchEngine> engines = Page::GetSearchEngineMap();
-        for(auto it = engines.cbegin(); it != engines.cend(); ++it)
-            if(it.value().length() >= 3 && it.value()[2] == QStringLiteral("true"))
-                return it.key();
-        if(engines.contains(QStringLiteral("google"))) return QStringLiteral("google");
-        return engines.isEmpty() ? QString() : engines.firstKey();
-    }
-
     QUrl ResolveStartQuery(const QString &text, const QString &engine = QString()){
         const QString trimmed = text.trimmed();
         if(trimmed.isEmpty()) return QUrl();
@@ -995,7 +1079,7 @@ namespace {
         }
         data[QStringLiteral("actions")] = actions;
         QJsonArray engines;
-        for(const QString &key : Page::GetSearchEngineMap().keys())
+        for(const QString &key : Page::SearchEngineNames())
             engines.append(key);
         data[QStringLiteral("engines")] = engines;
         data[QStringLiteral("engine")] = PrimarySearchEngineKey();
@@ -1042,14 +1126,29 @@ namespace {
                 return Failure(403);
             const QString endpoint = path.mid(5);
             const QUrlQuery query(url);
+            const auto asked = [&query](){
+                return ResolveStartQuery
+                    (query.queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded),
+                     query.queryItemValue(QStringLiteral("engine"), QUrl::FullyDecoded));
+            };
             if(endpoint == QStringLiteral("resolve")){
                 if(method != QByteArrayLiteral("GET")) return Failure(403);
                 QJsonObject answer;
-                answer[QStringLiteral("url")] = ResolveStartQuery
-                    (query.queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded),
-                     query.queryItemValue(QStringLiteral("engine"), QUrl::FullyDecoded))
-                    .toString(QUrl::FullyEncoded);
+                const QUrl target = asked();
+                answer[QStringLiteral("url")] = target.toString(QUrl::FullyEncoded);
+                ViewNode *self = ShowingStartPage(CurrentTreeBank());
+                if(TreeBank::LeavesForItsOwnKind(self, target))
+                    answer[QStringLiteral("remade")] = QString::number(self->GetSerial());
                 return Json(Compact(answer));
+            }
+            if(endpoint == QStringLiteral("go")){
+                if(method != QByteArrayLiteral("POST")) return Failure(403);
+                if(!VanillaPage::IsStartUrl(initiator)) return Failure(403);
+                ViewNode *self = ShowingStartPage(CurrentTreeBank());
+                const QUrl target = asked();
+                if(!self || self->GetSerial() != query.queryItemValue(QStringLiteral("node")).toULongLong() ||
+                   !self->GetView() || !self->GetView()->RecreatedFor(target)) return Failure(400);
+                return Json(QByteArrayLiteral("{}"));
             }
             if(endpoint == QStringLiteral("tabs")){
                 if(method != QByteArrayLiteral("GET")) return Failure(403);

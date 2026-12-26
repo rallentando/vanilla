@@ -149,6 +149,33 @@ class tst_passwordpolicy : public QObject {
 
 private slots:
 
+#if defined(WEBENGINEVIEW) && defined(VANILLA_PASSWORDS)
+    void theFramesScriptKeepsOutOfThePdfViewer_data(){
+        const QString viewer = QStringLiteral("chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai");
+        const QString page = QStringLiteral("https://a.example");
+        QTest::addColumn<QStringList>("ancestors");
+        QTest::addColumn<bool>("begins");
+        QTest::newRow("the viewer") << QStringList{ viewer } << false;
+        QTest::newRow("deeper, under the viewer") << QStringList{ page, viewer } << false;
+        QTest::newRow("a page") << QStringList{ page } << true;
+        QTest::newRow("an extension's page") << QStringList{ QStringLiteral("chrome-extension://aaaabbbbccccddddeeeeffffgggghhhh") } << true;
+        QTest::newRow("the main frame") << QStringList() << false;
+    }
+    void theFramesScriptKeepsOutOfThePdfViewer(){
+        QFETCH(QStringList, ancestors);
+        QFETCH(bool, begins);
+        QJSEngine engine;
+        const QString origins = QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(ancestors)).toJson(QJsonDocument::Compact));
+        const QJSValue began = engine.evaluate(QStringLiteral(
+            "(function(){ var began = false, location = { ancestorOrigins: %1 }, window = {};"
+            " window.top = location.ancestorOrigins.length ? {} : window;"
+            " Object.defineProperty(window, '__vanillaPasswords', { get: function(){ began = true; return {}; } });\n")
+            .arg(origins) + WebEnginePasswords::FrameScriptSource() + QStringLiteral("\nreturn began; })()"));
+        QVERIFY2(!began.isError(), qPrintable(began.toString()));
+        QCOMPARE(began.toBool(), begins);
+    }
+#endif
+
     void aHeldClickIsOfferedOnceItTurnsOutToHaveSent(){
         const QString doc = QStringLiteral("d1");
         const QUrl at(QStringLiteral("https://a.example/login#x"));

@@ -43,7 +43,6 @@ public:
 
     QUrl url() override;
     QUrl CommittedUrl() override;
-    QString html() override;
     TreeBank *parent() override;
     void setUrl(const QUrl &url) override;
     void setHtml(const QString &html, const QUrl &url) override;
@@ -234,7 +233,6 @@ public slots:
     void OnSetViewNode(ViewNode*) override;
     void OnSetThis(WeakView) override;
     void OnSetMaster(WeakView) override;
-    void OnSetSlave(WeakView) override;
     void OnLoadStarted() override;
     void OnLoadProgress(int) override;
     void OnLoadFinished(bool) override;
@@ -375,10 +373,8 @@ public slots:
     void suspendSpecificSettingsIfNeed(const QUrl &url);
 
     void certificateError(QWebEngineCertificateError error);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     void desktopMediaRequested(const QWebEngineDesktopMediaRequest &request);
     void webAuthUxRequested(QWebEngineWebAuthUxRequest *request);
-#endif
 
 public:
     static QString DefaultScript(){

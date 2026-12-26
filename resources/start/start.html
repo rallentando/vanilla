@@ -1105,10 +1105,14 @@
           if(selected >= 0 && shown[selected]){ open(shown[selected]); return; }
           var text = query.value.trim();
           if(!text) return;
-          fetch('/api/resolve?q=' + encodeURIComponent(text) +
-                '&engine=' + encodeURIComponent(engine.value))
+          var asked = '?q=' + encodeURIComponent(text) + '&engine=' + encodeURIComponent(engine.value);
+          fetch('/api/resolve' + asked)
             .then(function(r){ return r.json(); })
-            .then(function(answer){ if(answer.url) location.assign(answer.url); });
+            .then(function(answer){
+              // a directory of native views: the tab is made again there.
+              if(answer.remade) fetch('/api/go' + asked + '&node=' + encodeURIComponent(answer.remade), {method: 'POST'});
+              else if(answer.url) location.assign(answer.url);
+            });
         });
       })();
     </script>

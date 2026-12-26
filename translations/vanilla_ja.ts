@@ -1825,6 +1825,13 @@ Encoding &lt;名前&gt;：文字コードの指定がないページに使う文
         <translation>Edge WebView2 のビューを作れませんでした。</translation>
     </message>
     <message>
+        <location filename="../src/view/edge/edgewebview.cpp" line="435"/>
+        <source>The Microsoft Edge WebView2 Runtime is not installed.
+Install it from Microsoft&apos;s website, then restart vanilla.</source>
+        <translation>Microsoft Edge WebView2 ランタイムがインストールされていません。
+Microsoft の Web サイトからインストールして、vanilla を再起動してください。</translation>
+    </message>
+    <message>
         <location filename="../src/view/edge/edgewebview.cpp" line="433"/>
         <source>The Edge WebView2 runtime could not be started (0x%1).</source>
         <translation>Edge WebView2 ランタイムを開始できませんでした (0x%1)。</translation>
@@ -2747,6 +2754,21 @@ Some extensions may not work fully.</source>
         <translation>何もしない</translation>
     </message>
     <message>
+        <location filename="../src/core/inputmapschema.cpp" line="546"/>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="562"/>
+        <source>Removed: %1</source>
+        <translation>削除した割り当て: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="563"/>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
         <location filename="../src/core/inputmapschema.cpp" line="584"/>
         <source>Edit</source>
         <translation>編集</translation>
@@ -2785,6 +2807,21 @@ Some extensions may not work fully.</source>
         <location filename="../src/core/inputmapschema.cpp" line="600"/>
         <source>Add</source>
         <translation>追加</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="622"/>
+        <source>Already assigned to &apos;%1&apos;. Adding replaces it.</source>
+        <translation>「%1」に割り当て済みです。追加すると元の割り当てと置き換わります。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="624"/>
+        <source>%1 more</source>
+        <translation>ほか %1 件</translation>
+    </message>
+    <message>
+        <location filename="../src/core/inputmapschema.cpp" line="626"/>
+        <source>Show less</source>
+        <translation>折りたたむ</translation>
     </message>
     <message>
         <location filename="../src/core/inputmapschema.cpp" line="602"/>
@@ -2948,6 +2985,40 @@ Some extensions may not work fully.</source>
 <context>
     <name>LocalView</name>
     <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Copying...</source>
+        <translation>コピーしています…</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Could not copy.</source>
+        <translation>コピーできませんでした。</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>These could not be copied:
+%1</source>
+        <translation>次のものをコピーできませんでした：
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Moving...</source>
+        <translation>移動しています…</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>Could not move.</source>
+        <translation>移動できませんでした。</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1"/>
+        <source>These could not be moved:
+%1</source>
+        <translation>次のものを移動できませんでした：
+%1</translation>
+    </message>
+    <message>
         <location filename="../src/view/localview.cpp" line="1494"/>
         <source>Delete Files.</source>
         <translation>ファイルの削除</translation>
@@ -3054,24 +3125,29 @@ Some extensions may not work fully.</source>
         <translation>削除する項目を確認しています…</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1478"/>
-        <source>Are you sure you want to delete these?
-Files: %1
-In: %2</source>
-        <translation>本当に削除しますか？
-ファイル：%1
-場所：%2</translation>
+        <location filename="../src/view/localview.cpp" line="1531"/>
+        <source>Move these to the system trash?</source>
+        <translation>OS のごみ箱へ移動しますか？</translation>
     </message>
     <message>
-        <location filename="../src/view/localview.cpp" line="1482"/>
-        <source>Are you sure you want to delete these?
-Directories: %1 (everything inside them is deleted as well)
-Files: %2
-In: %3</source>
-        <translation>本当に削除しますか？
-ディレクトリ：%1（中身もすべて削除されます）
-ファイル：%2
-場所：%3</translation>
+        <location filename="../src/view/localview.cpp" line="1532"/>
+        <source>The system trash cannot be used here. Delete these permanently?</source>
+        <translation>この場所では OS のごみ箱を使えません。完全に削除しますか？</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1535"/>
+        <source>Directories: %1 (with everything inside them)</source>
+        <translation>ディレクトリ：%1（中身もすべて含みます）</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1537"/>
+        <source>Files: %1</source>
+        <translation>ファイル：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/view/localview.cpp" line="1538"/>
+        <source>In: %1</source>
+        <translation>場所：%1</translation>
     </message>
     <message>
         <location filename="../src/view/localview.cpp" line="1523"/>
@@ -3108,6 +3184,14 @@ In: %3</source>
         <location filename="../src/ui/mainwindow.cpp" line="695"/>
         <source>Inspector</source>
         <translation>インスペクタ</translation>
+    </message>
+</context>
+<context>
+    <name>MenuIconRow</name>
+    <message>
+        <location filename="../src/ui/menuiconrow.cpp" line="288"/>
+        <source>Zoom</source>
+        <translation>ズーム</translation>
     </message>
 </context>
 <context>
@@ -3162,6 +3246,11 @@ In: %3</source>
         <location filename="../src/core/menuschema.cpp" line="34"/>
         <source>Bookmarklets (submenu)</source>
         <translation>ブックマークレット（サブメニュー）</translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="35"/>
+        <source>Zoom and full screen</source>
+        <translation>ズームとフルスクリーン</translation>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="35"/>
@@ -3294,6 +3383,21 @@ In: %3</source>
         <translation>ページ（テキスト選択）: アイコン</translation>
     </message>
     <message>
+        <location filename="../src/core/menuschema.cpp" line="481"/>
+        <source>Moved: %1</source>
+        <translation>移動した項目: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="490"/>
+        <source>Removed: %1</source>
+        <translation>削除した項目: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="482"/>
+        <source>, </source>
+        <translation>、</translation>
+    </message>
+    <message>
         <location filename="../src/core/menuschema.cpp" line="477"/>
         <source>The line of icons at the top of the menu</source>
         <translation>メニュー先頭のアイコン列</translation>
@@ -3355,18 +3459,23 @@ In: %3</source>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="485"/>
-        <source>Move up</source>
-        <translation>上へ</translation>
-    </message>
-    <message>
-        <location filename="../src/core/menuschema.cpp" line="487"/>
-        <source>Move down</source>
-        <translation>下へ</translation>
+        <source>Drag, or press the up or down arrow key, to reorder</source>
+        <translation>ドラッグするか、↑ または ↓ キーを押して並べ替え</translation>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="489"/>
         <source>The menu has nothing of its own.</source>
         <translation>このメニューには項目がありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="533"/>
+        <source>Added item</source>
+        <translation>追加した項目</translation>
+    </message>
+    <message>
+        <location filename="../src/core/menuschema.cpp" line="535"/>
+        <source>Moved item</source>
+        <translation>移動した項目</translation>
     </message>
     <message>
         <location filename="../src/core/menuschema.cpp" line="491"/>
@@ -3541,6 +3650,16 @@ In: %3</source>
     </message>
 </context>
 <context>
+    <name>NodePreview</name>
+    <message numerus="yes">
+        <location filename="../src/ui/nodepreview.cpp" line="350"/>
+        <source>and %n more</source>
+        <translation>
+            <numerusform>他%n個</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>Notifier</name>
     <message>
         <location filename="../src/ui/notifier.cpp" line="180"/>
@@ -3599,6 +3718,11 @@ In: %3</source>
  Ctrl+クリック：フォアグラウンドで開く</translation>
     </message>
     <message>
+        <location filename="../src/view/page.cpp" line="1"/>
+        <source>Too many files.</source>
+        <translation>ファイルが多すぎます。</translation>
+    </message>
+    <message>
         <location filename="../src/view/page.cpp" line="2363"/>
         <source>Too many links or images.</source>
         <translation>選択中の URL または画像が多すぎます。</translation>
@@ -3607,11 +3731,6 @@ In: %3</source>
         <location filename="../src/view/page.cpp" line="2363"/>
         <source>Open anyway?</source>
         <translation>それでも実行しますか？</translation>
-    </message>
-    <message>
-        <location filename="../src/view/page.cpp" line="382"/>
-        <source>https://www.google.com/search?c&amp;q=%1&amp;ie=UTF-8&amp;oe=UTF-8</source>
-        <translation>https://www.google.co.jp/search?c&amp;q=%1&amp;ie=UTF-8&amp;oe=UTF-8</translation>
     </message>
     <message>
         <location filename="../src/view/page.cpp" line="384"/>
@@ -4431,6 +4550,23 @@ Anything a site kept you signed in with goes with them.</source>
         <source>There is no setting &quot;%1&quot;.</source>
         <translation>「%1」という設定はありません。</translation>
     </message>
+    <message>
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>File</source>
+        <translation>ファイル</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>%n item(s)</source>
+        <translation>
+            <numerusform>%n 個</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/app/receivertarget.cpp" line="1"/>
+        <source>OpenFileWithDefault</source>
+        <translation>関連付けられたアプリケーションで開く</translation>
+    </message>
     <message numerus="yes">
         <location filename="../src/app/receivertarget.cpp" line="149"/>
         <source>%n tab(s)</source>
@@ -4567,11 +4703,6 @@ Anything a site kept you signed in with goes with them.</source>
         <source>en</source>
         <translation>ja</translation>
     </message>
-    <message>
-        <location filename="../src/core/searchsuggest.cpp" line="27"/>
-        <source>https://www.google.com/complete/search</source>
-        <translation>https://www.google.co.jp/complete/search</translation>
-    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -4707,6 +4838,21 @@ Anything a site kept you signed in with goes with them.</source>
         <translation>削除</translation>
     </message>
     <message>
+        <location filename="../src/app/settingspage.cpp" line="217"/>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="223"/>
+        <source>The name is shown in the menu, and is also the command that searches with that engine. %1 in the URL is where the search words go.</source>
+        <translation>名前はメニューに表示され、そのエンジンで検索するコマンドにもなります。URL の %1 に検索語が入ります。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="229"/>
+        <source>This URL cannot be used to search: it must begin with https:// or http://, and have %1 where the search words go</source>
+        <translation>検索に使える URL ではありません。https:// か http:// で始め、検索語が入る位置に %1 を入れてください</translation>
+    </message>
+    <message>
         <location filename="../src/app/settingspage.cpp" line="218"/>
         <location filename="../src/app/settingspage.cpp" line="330"/>
         <source>Remove all</source>
@@ -4813,6 +4959,26 @@ Anything a site kept you signed in with goes with them.</source>
         <location filename="../src/app/settingspage.cpp" line="343"/>
         <source>Add</source>
         <translation>追加</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="213"/>
+        <source>Default</source>
+        <translation>既定</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="215"/>
+        <source>Name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="225"/>
+        <source>This name cannot be used: it must not contain spaces, / or \, or be the same as a command</source>
+        <translation>この名前は使えません。空白、/、\ を含む名前や、コマンドと同じ名前は付けられません</translation>
+    </message>
+    <message>
+        <location filename="../src/app/settingspage.cpp" line="227"/>
+        <source>There is already a search engine with that name</source>
+        <translation>同じ名前の検索エンジンがすでにあります</translation>
     </message>
     <message>
         <location filename="../src/app/settingspage.cpp" line="345"/>
@@ -5740,6 +5906,11 @@ Content scripts still run on every page they match, so this does not hide pages 
         <translation>診断</translation>
     </message>
     <message>
+        <location filename="../src/core/settingsschema.cpp" line="1167"/>
+        <source>Search engines</source>
+        <translation>検索エンジン</translation>
+    </message>
+    <message>
         <location filename="../src/core/settingsschema.cpp" line="1237"/>
         <source>Four</source>
         <translation>4 方向</translation>
@@ -6031,9 +6202,9 @@ Content scripts still run on every page they match, so this does not hide pages 
     </message>
     <message>
         <location filename="../src/core/settingsschema.cpp" line="300"/>
-        <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none.
+        <source>Each line adds an item to the right-click menu &apos;Open with other browser&apos;, as &apos;name = command line&apos;. The page&apos;s address goes where &apos;%u&apos; is, or at the end when there is none. A file on this computer is given as its path.
 For example: Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</source>
-        <translation>1 行に 1 つ「名前 = コマンド行」の形で書くと、右クリックメニューの「別のブラウザで開く」に項目が加わります。ページのアドレスは %u の位置に入り、%u が無ければ末尾に付きます。
+        <translation>1 行に 1 つ「名前 = コマンド行」の形で書くと、右クリックメニューの「別のブラウザで開く」に項目が加わります。ページのアドレスは %u の位置に入り、%u が無ければ末尾に付きます。この PC のファイルはパスで渡します。
 例：Firefox = &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot; %u</translation>
     </message>
     <message>
@@ -7081,11 +7252,6 @@ This cannot be undone.</source>
         <location filename="../src/ui/treebank.cpp" line="3503"/>
         <source>Search Tabs</source>
         <translation>タブを検索</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/treebank.cpp" line="3511"/>
-        <source>Zoom</source>
-        <translation>ズーム</translation>
     </message>
     <message>
         <location filename="../src/ui/treebank.cpp" line="3533"/>

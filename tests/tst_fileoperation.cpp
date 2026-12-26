@@ -7,6 +7,18 @@
 
 #include "fileoperation.hpp"
 
+#if defined(Q_OS_WIN)
+#include <windows.h>
+#endif
+
+#if defined(Q_OS_WIN)
+#define NEEDS_TRASH(path) QVERIFY(FileOperation::HasTrash(QStringList() << (path)))
+#define MOVED_OR_SKIP(moved) QVERIFY(moved)
+#else
+#define NEEDS_TRASH(path) Q_UNUSED(path)
+#define MOVED_OR_SKIP(moved) if(!(moved)) QSKIP("no trash here")
+#endif
+
 class tst_fileoperation : public QObject {
     Q_OBJECT
 
@@ -15,6 +27,7 @@ private slots:
     void removeReportsTheMissingRatherThanPretending();
     void theReachIsCountedBeforeAnythingIsDeleted();
     void aCopiedDirectoryArrivesWithItsContents();
+    void aDirectoryIsNotCopiedInAmongAnother();
     void aDirectoryIsNotCopiedIntoItself();
     void aReadOnlyFileIsStillDeleted();
     void whatCouldNotBeTakenIsNamed();
@@ -24,6 +37,15 @@ private slots:
     void aJunctionIsOneEntryAndNotAWayIn();
     void aShortcutIsTheOrdinaryFileItIs();
     void aSymbolicLinkToADirectoryIsRemovedAsItself();
+    void whatIsMovedToTheTrashIsThere();
+    void aJunctionGoesToTheTrashAlone();
+    void askingForATrashMovesNothing();
+    void aPlaceWithoutATrashKeepsItsFiles();
+    void aNameEndingInADotIsNotItsNeighbour();
+    void aNameEndingInADotIsNotRemovedAsItsNeighbour();
+    void whatTheTrashCouldNotTakeIsNamed();
+    void aMoveTakesNothingsPlace();
+    void aNewNameIsOneNameAndFree();
     void aFreeNameIsLeftAlone();
     void aTakenNameIsNumberedAfterTheBaseName();
     void aDoubleExtensionIsNotSplitInTheMiddle();
@@ -53,6 +75,24 @@ private:
         return QDir(dir).entryList(QDir::AllEntries | QDir::Hidden |
                                    QDir::System | QDir::NoDotAndDotDot)
             .contains(name);
+    }
+
+    static void Discard(const QString &inTrash){
+        if(inTrash.isEmpty()) return;
+        if(!FileOperation::Remove(inTrash)){
+            qWarning("left in the trash: %s", qPrintable(inTrash));
+            return;
+        }
+#if defined(Q_OS_WIN)
+        const QFileInfo info(inTrash);
+        if(info.fileName().startsWith(QStringLiteral("$R")))
+            QFile::remove(info.path() + QStringLiteral("/$I") + info.fileName().mid(2));
+#elif !defined(Q_OS_MACOS)
+        const QFileInfo info(inTrash);
+        if(info.dir().dirName() == QStringLiteral("files"))
+            QFile::remove(info.path() + QStringLiteral("/../info/") +
+                          info.fileName() + QStringLiteral(".trashinfo"));
+#endif
     }
 
     static QString Put(const QString &root, const QString &relative,
@@ -123,6 +163,19 @@ void tst_fileoperation::aCopiedDirectoryArrivesWithItsContents(){
     QVERIFY(QFile::exists(tmp.path() + QStringLiteral("/to/top.txt")));
 
     QVERIFY(QFile::exists(tmp.path() + QStringLiteral("/from/top.txt")));
+}
+
+void tst_fileoperation::aDirectoryIsNotCopiedInAmongAnother(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString at = tmp.path() + QLatin1Char('/');
+    QVERIFY(QDir(tmp.path()).mkdir(QStringLiteral("from")));
+    QVERIFY(QDir(tmp.path()).mkdir(QStringLiteral("there")));
+    Put(at + QStringLiteral("from"), QStringLiteral("a.txt"));
+    QStringList failed;
+    QVERIFY(!FileOperation::Copy(at + QStringLiteral("from"), at + QStringLiteral("there"), &failed));
+    QVERIFY(!QFile::exists(at + QStringLiteral("there/a.txt")));
+    QCOMPARE(failed, QStringList(at + QStringLiteral("from")));
 }
 
 void tst_fileoperation::aDirectoryIsNotCopiedIntoItself(){
@@ -319,6 +372,146 @@ void tst_fileoperation::aSymbolicLinkToADirectoryIsRemovedAsItself(){
     QVERIFY(QDir(tmp.path() + QStringLiteral("/outside")).exists());
 }
 
+void tst_fileoperation::whatIsMovedToTheTrashIsThere(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+
+    Put(tmp.path(), QStringLiteral("tree/deep/inner.txt"));
+    const QString keep = Put(tmp.path(), QStringLiteral("beside.txt"));
+    NEEDS_TRASH(keep);
+
+    QStringList failed;
+    QString inTrash;
+    const bool moved = FileOperation::MoveToTrash
+        (tmp.path() + QStringLiteral("/tree"), 0, &failed, &inTrash);
+    const bool whole = !inTrash.isEmpty() &&
+        QFile::exists(inTrash + QStringLiteral("/deep/inner.txt"));
+    Discard(inTrash);
+    MOVED_OR_SKIP(moved);
+    QVERIFY(failed.isEmpty());
+    QVERIFY(!QDir(tmp.path() + QStringLiteral("/tree")).exists());
+    QVERIFY(QFile::exists(keep));
+    QVERIFY(whole);
+}
+
+void tst_fileoperation::aJunctionGoesToTheTrashAlone(){
+#if !defined(Q_OS_WIN)
+    QSKIP("junctions are an NTFS thing");
+#else
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString kept = Put(tmp.path(), QStringLiteral("outside/kept.txt"));
+    const QString link = tmp.path() + QStringLiteral("/link");
+    if(!MakeLink(QStringLiteral("/J"), link, tmp.path() + QStringLiteral("/outside")))
+        QSKIP("this file system would not take a junction");
+    NEEDS_TRASH(kept);
+
+    QString inTrash;
+    const bool moved = FileOperation::MoveToTrash(link, 0, nullptr, &inTrash);
+    Discard(inTrash);
+    QVERIFY(moved);
+    QVERIFY(!IsListed(tmp.path(), QStringLiteral("link")));
+    QVERIFY(QFile::exists(kept));
+#endif
+}
+
+void tst_fileoperation::askingForATrashMovesNothing(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString file = Put(tmp.path(), QStringLiteral("a.txt"));
+    FileOperation::HasTrash(QStringList() << file);
+    QVERIFY(QFile::exists(file));
+}
+
+void tst_fileoperation::aPlaceWithoutATrashKeepsItsFiles(){
+#if !defined(Q_OS_WIN)
+    QSKIP("a share of this machine is a Windows thing");
+#else
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString file = Put(tmp.path(), QStringLiteral("a.txt"));
+    QString shared = QFileInfo(file).absoluteFilePath();
+    shared = QStringLiteral("//localhost/") + shared.replace(1, 1, QStringLiteral("$"));
+    if(!QFile::exists(shared)) QSKIP("the administrative share is not there");
+
+    QVERIFY(!FileOperation::HasTrash(QStringList() << shared));
+    QVERIFY(!FileOperation::HasTrash(QStringList() << shared + QStringLiteral("x") << shared));
+    QStringList failed;
+    QVERIFY(!FileOperation::MoveToTrash(shared, 0, &failed));
+    QCOMPARE(failed, QStringList() << shared);
+    QVERIFY(QFile::exists(file));
+#endif
+}
+
+void tst_fileoperation::aNameEndingInADotIsNotItsNeighbour(){
+#if !defined(Q_OS_WIN)
+    QSKIP("only the Windows shell drops the dot");
+#else
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString neighbour = Put(tmp.path(), QStringLiteral("name"), "neighbour");
+    const QString dotted = tmp.path() + QStringLiteral("/name.");
+    QFile file(QStringLiteral("//?/") + dotted);
+    if(!file.open(QIODevice::WriteOnly)) QSKIP("the name could not be made");
+    file.close();
+
+    QString inTrash;
+    FileOperation::MoveToTrash(dotted, 0, nullptr, &inTrash);
+    const bool there = QFile::exists(neighbour);
+    Discard(inTrash);
+    const bool trash = FileOperation::HasTrash(QStringList() << dotted);
+    QFile::remove(QStringLiteral("//?/") + dotted);
+    QVERIFY(there);
+    QVERIFY(trash);
+#endif
+}
+
+void tst_fileoperation::aNameEndingInADotIsNotRemovedAsItsNeighbour(){
+#if !defined(Q_OS_WIN)
+    QSKIP("only Windows drops the dot");
+#else
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString neighbour = Put(tmp.path(), QStringLiteral("name"));
+    const QString inside = Put(tmp.path(), QStringLiteral("dir/inside"));
+
+    for(const QString &path : { tmp.path() + QStringLiteral("/name."),
+                                tmp.path() + QStringLiteral("/name "),
+                                tmp.path() + QStringLiteral("/dir./inside") }){
+        QStringList failed;
+        QVERIFY(!FileOperation::Remove(path, &failed));
+        QCOMPARE(failed, QStringList() << path);
+        QVERIFY(QFile::exists(neighbour));
+        QVERIFY(QFile::exists(inside));
+    }
+#endif
+}
+
+void tst_fileoperation::whatTheTrashCouldNotTakeIsNamed(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+
+    const QString missing = tmp.path() + QStringLiteral("/not-there");
+    QStringList failed;
+    QVERIFY(!FileOperation::MoveToTrash(missing, 0, &failed));
+    QCOMPARE(failed, QStringList() << missing);
+
+#if defined(Q_OS_WIN)
+    const QString held = Put(tmp.path(), QStringLiteral("held.txt"));
+    NEEDS_TRASH(held);
+    const HANDLE handle = CreateFileW
+        (reinterpret_cast<LPCWSTR>(QDir::toNativeSeparators(held).utf16()),
+         GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    QVERIFY(handle != INVALID_HANDLE_VALUE);
+    failed.clear();
+    const bool moved = FileOperation::MoveToTrash(held, 0, &failed);
+    CloseHandle(handle);
+    QVERIFY(!moved);
+    QCOMPARE(failed, QStringList() << held);
+    QVERIFY(QFile::exists(held));
+#endif
+}
+
 void tst_fileoperation::aFreeNameIsLeftAlone(){
     QTemporaryDir tmp;
     QVERIFY(tmp.isValid());
@@ -326,6 +519,49 @@ void tst_fileoperation::aFreeNameIsLeftAlone(){
     QCOMPARE(FileOperation::UniqueName(tmp.path(), QStringLiteral("a.txt")),
              QStringLiteral("a.txt"));
     QCOMPARE(FileOperation::UniqueName(tmp.path(), QString()), QString());
+}
+
+void tst_fileoperation::aMoveTakesNothingsPlace(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const QString at = tmp.path() + QLatin1Char('/');
+    QVERIFY(QDir(tmp.path()).mkpath(QStringLiteral("from/deep")));
+    QVERIFY(QDir(tmp.path()).mkdir(QStringLiteral("to")));
+    Put(at + QStringLiteral("from/deep"), QStringLiteral("a.txt"));
+    Put(tmp.path(), QStringLiteral("b.txt"));
+    Put(at + QStringLiteral("to"), QStringLiteral("b.txt"));
+
+    QStringList failed;
+    QVERIFY(FileOperation::Move(at + QStringLiteral("from"), at + QStringLiteral("to/from"), &failed));
+    QVERIFY(QFile::exists(at + QStringLiteral("to/from/deep/a.txt")));
+    QVERIFY(!QFile::exists(at + QStringLiteral("from")));
+    QCOMPARE(failed, QStringList());
+
+    QVERIFY(!FileOperation::Move(at + QStringLiteral("b.txt"), at + QStringLiteral("to/b.txt"), &failed));
+    QVERIFY(QFile::exists(at + QStringLiteral("b.txt")));
+    QCOMPARE(failed, QStringList(at + QStringLiteral("b.txt")));
+#if defined(Q_OS_WIN)
+    QVERIFY(!FileOperation::Move(at + QStringLiteral("b.txt."), at + QStringLiteral("to/c.txt")));
+    QVERIFY(QFile::exists(at + QStringLiteral("b.txt")));
+#endif
+}
+
+void tst_fileoperation::aNewNameIsOneNameAndFree(){
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    Put(tmp.path(), QStringLiteral("a.txt"));
+    QVERIFY(QDir(tmp.path()).mkdir(QStringLiteral("folder")));
+    const auto can = [&](const char *name){
+        return FileOperation::CanTakeName(tmp.path(), QString::fromLatin1(name));
+    };
+    QVERIFY(can("b.txt"));
+    QVERIFY(can(".hidden"));
+    for(const char *name : {"", ".", "..", "a.txt", "folder", "../b.txt", "folder/b.txt"})
+        QVERIFY2(!can(name), name);
+#if defined(Q_OS_WIN)
+    for(const char *name : {"A.TXT", "b.", "b ", "..\\b.txt", "a.txt:b"})
+        QVERIFY2(!can(name), name);
+#endif
 }
 
 void tst_fileoperation::aTakenNameIsNumberedAfterTheBaseName(){

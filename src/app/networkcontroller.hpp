@@ -8,6 +8,7 @@
 #include "const.hpp"
 
 #include <QNetworkAccessManager>
+#include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPointer>
 #include <QNetworkReply>
@@ -23,7 +24,9 @@
 #include <QFile>
 #include <QStringList>
 
+#include <functional>
 #include <memory>
+#include <optional>
 
 #ifdef WEBENGINEVIEW
 class QWebEngineProfile;
@@ -40,6 +43,8 @@ public:
     void SetAllCookies(const QList<QNetworkCookie> &cookies);
     QList<QNetworkCookie> GetAllCookies();
 
+    QList<QNetworkCookie> cookiesForUrl(const QUrl &url) const override;
+
     void MirrorCookie(const QString &source, const QNetworkCookie &cookie);
     void UnmirrorCookie(const QString &source, const QNetworkCookie &cookie);
 
@@ -48,8 +53,13 @@ public:
                      const QList<QNetworkCookie> &fresh);
 
     QList<QNetworkCookie> GetPersistableCookies();
+    QList<QNetworkCookie> MirroredFrom(const QString &source);
+    static QList<QNetworkCookie> Refreshed(const QList<QNetworkCookie> &mirrored, const QUrl &url,
+                                           const QList<QNetworkCookie> &fresh);
 
     static QString Identity(const QNetworkCookie &cookie);
+
+    static bool IsSameSite(const QUrl &a, const QUrl &b);
 
 protected:
 
@@ -146,12 +156,27 @@ public:
     static RequestPurpose PurposeOf(const QNetworkRequest &request);
     static void SetRequestOffTheRecord(QNetworkRequest &request, bool offTheRecord);
     static bool IsOffTheRecord(const QNetworkRequest &request);
+
+    struct EdgeAccess {
+        QString userAgent;
+        QUrl from;
+        QList<QNetworkCookie> cookies;
+    };
+    static void SetEdgeAccess(QNetworkRequest &request, const EdgeAccess &access);
+    static bool EdgeAccessOf(const QNetworkRequest &request, EdgeAccess *access = nullptr);
+    QNetworkReply *Fetch(const QNetworkRequest &request);
 #ifdef WEBENGINEVIEW
+    QString StorageName() const { return m_StorageName;}
+    void MakeDiskProfile();
 
     QWebEngineProfile *GetProfile(bool offTheRecord);
     SharedProfile GetSharedProfile(bool offTheRecord);
     QList<QWebEngineProfile*> Profiles() const;
 #endif
+
+private:
+    void AnswerFor(QNetworkAccessManager *manager);
+    void AnswerFor(QNetworkReply *reply);
 
 private slots:
     void HandleError(QNetworkReply::NetworkError code);
@@ -172,6 +197,7 @@ private:
     QString m_UserAgentBrand;
     QString m_UserAgentFullVersion;
 #ifdef WEBENGINEVIEW
+    QString m_StorageName;
     SharedProfile m_Profile;
     SharedProfile m_PrivateProfile;
     void SetupProfile(QWebEngineProfile *profile);
@@ -181,6 +207,8 @@ private:
 #endif
     static const QList<QEvent::Type> m_EventTypes;
 };
+
+Q_DECLARE_METATYPE(NetworkAccessManager::EdgeAccess)
 
 class DownloadItem : public QObject {
     Q_OBJECT
@@ -203,14 +231,15 @@ public:
     void SetSource(const QUrl &page, bool offTheRecord);
 
     static int Running(){ return Counted::count;}
-
-private:
     struct Counted {
         static inline int count = 0;
         Counted(){ count++;}
         ~Counted(){ count--;}
         Counted(const Counted&) = delete;
-    } m_Counted;
+    };
+
+private:
+    Counted m_Counted;
 
     friend class tst_downloaditem;
 
@@ -256,6 +285,21 @@ signals:
     void DownloadResult(const QByteArray&);
 };
 
+class EdgeFetchWait {
+public:
+    EdgeFetchWait(const QNetworkRequest &dressed, const std::function<bool()> &mayUse,
+                  const std::function<void(const QNetworkRequest&)> &then)
+        : m_Request(dressed), m_MayUse(mayUse), m_Then(then), m_Counted(std::in_place) {}
+
+    void Settle(const QList<QNetworkCookie> *fresh);
+
+private:
+    QNetworkRequest m_Request;
+    std::function<bool()> m_MayUse;
+    std::function<void(const QNetworkRequest&)> m_Then;
+    std::optional<DownloadItem::Counted> m_Counted;
+};
+
 class NetworkController : public QObject {
     Q_OBJECT
 
@@ -271,9 +315,6 @@ public:
 
     static bool MadeOffTheRecord(QObject *request);
 
-    static DownloadItem* Download(NetworkAccessManager *nam, const QUrl &url,
-                                  const QUrl &referer, DownloadType type,
-                                  bool offTheRecord);
     static DownloadItem* Download(NetworkAccessManager *nam,
                                   const QNetworkRequest &request,
                                   DownloadType type = SelectedDirectory);
@@ -309,6 +350,13 @@ public:
     static void AdoptPermissions(QQuickWebEngineProfile *profile);
     static QStringList PermissionKindsOfType(int type);
     static QStringList PermissionKindsOfFeature(int feature);
+#endif
+
+    static void PutOffEngine();
+#ifdef WEBENGINEVIEW
+    static bool EngineIsUp(){ return !s_EnginePutOff;}
+    enum EngineFor { ForAnything, ForPage };
+    static void BringUpEngine(EngineFor what = ForAnything);
 #endif
 
     static QString ProfileStorageName(const QString &id);
@@ -353,6 +401,8 @@ private:
     static void RetireNetworkAccessManager(NetworkAccessManager *nam);
     static QList<NetworkAccessManager*> SpaceManagers(const QString &id);
     static QMap<QString, QList<QNetworkCookie>> m_HeldCookies;
+    static bool s_EnginePutOff;
+    static bool s_RulesOwed;
     static QMap<QString, QList<QPointer<QObject>>> m_Releasing;
     static QList<DownloadItem*> m_DownloadList;
 };
